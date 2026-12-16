@@ -671,8 +671,10 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
    Installation depuis GitHub v0.1.2 → v0.1.3 échouée (« reception interrompue » pendant l'effacement
    de 1,6 Mo de la flash du relais, puis début de fichier illisible) ; corrigé en v0.1.4 (reprise par
    Range, effacement progressif `OTA_WITH_SEQUENTIAL_WRITES`, redirections suivies à la main, échec
-   détaillé), installée par la page. Essai GitHub v0.1.4 → v0.1.5 (les images locales n'ont pas
-   `TL_GITHUB_REPO`).
+   détaillé), installée par la page. v0.1.4 → v0.1.5 : « GitHub injoignable » ; `esp_http_client_get_url()`
+   perd la partie « ?… » de l'adresse redirigée (signature du serveur des fichiers) : adresse lue dans
+   l'en-tête Location (v0.1.6, installée par la page), échec détaillé par étape. Essai GitHub
+   v0.1.6 → v0.1.7 (les images locales n'ont pas `TL_GITHUB_REPO`).
 14. Sauvegarde / restauration (2026-12-16) : faite (voir Réglages et accès).
 
 ## À faire
