@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include "app.h"
 #include "esp_app_desc.h"
 #include "esp_crt_bundle.h"
@@ -143,6 +144,20 @@ typedef struct {
     int last_status;
 } dl_t;
 
+// Adresse de redirection lue telle quelle dans l'en-tête « Location » (avec sa partie « ?… » :
+// la signature d'accès de GitHub). esp_http_client_get_url() la perdait (v0.1.4).
+static char *s_location;
+
+static esp_err_t dl_event(esp_http_client_event_t *e)
+{
+    if (e->event_id == HTTP_EVENT_ON_HEADER && e->header_key && e->header_value &&
+        !strcasecmp(e->header_key, "Location")) {
+        free(s_location);
+        s_location = strdup(e->header_value);
+    }
+    return ESP_OK;
+}
+
 static esp_http_client_handle_t dl_client(const char *url)
 {
     esp_http_client_config_t hc = {
@@ -152,6 +167,7 @@ static esp_http_client_handle_t dl_client(const char *url)
         .buffer_size = 4096,
         .buffer_size_tx = 1536,   // l'adresse de redirection de GitHub fait ~920 caractères
         .disable_auto_redirect = true,
+        .event_handler = dl_event,
     };
     esp_http_client_handle_t h = esp_http_client_init(&hc);
     if (h) esp_http_client_set_header(h, "User-Agent", "Trotalink");
@@ -211,34 +227,52 @@ static void install(void)
     bool restart = false;
     // Suit les redirections (github.com -> release-assets.githubusercontent.com) à la main : chaque
     // adresse a son propre client, rien ne reste du corps de la réponse précédente.
+    static char why_open[96];
     d.url = strdup(url);
     for (int i = 0; i < 6 && !err; i++) {
-        d.h = dl_client(d.url);
-        if (!d.h || esp_http_client_open(d.h, 0) != ESP_OK) {
-            err = "GitHub injoignable";
+        free(s_location);
+        s_location = NULL;
+        esp_err_t oe = ESP_FAIL;
+        for (int k = 0; k < 3; k++) {   // ouverture réessayée : TLS parfois refusé faute de mémoire
+            d.h = dl_client(d.url);
+            oe = d.h ? esp_http_client_open(d.h, 0) : ESP_ERR_NO_MEM;
+            if (oe == ESP_OK) break;
+            if (d.h) esp_http_client_cleanup(d.h);
+            d.h = NULL;
+            vTaskDelay(pdMS_TO_TICKS(2000));
+        }
+        if (oe != ESP_OK) {
+            snprintf(why_open, sizeof why_open, "%s injoignable (%s, %u octets libres)",
+                     i ? "serveur des fichiers GitHub" : "github.com", esp_err_to_name(oe),
+                     (unsigned)esp_get_free_heap_size());
+            err = why_open;
             break;
         }
         int64_t len = esp_http_client_fetch_headers(d.h);
         int st = esp_http_client_get_status_code(d.h);
         d.last_status = st;
         if (st == 301 || st == 302 || st == 303 || st == 307 || st == 308) {
-            esp_http_client_set_redirection(d.h);   // adresse suivante dans le client
-            char *next = malloc(1280);
-            if (!next || esp_http_client_get_url(d.h, next, 1280) != ESP_OK) {
-                free(next);
+            if (!s_location || strncmp(s_location, "https://", 8)) {
                 err = "redirection GitHub illisible";
                 break;
             }
             free(d.url);
-            d.url = next;
+            d.url = s_location;   // adresse complète, avec sa partie « ?… »
+            s_location = NULL;
             esp_http_client_cleanup(d.h);
             d.h = NULL;
             continue;
         }
-        if (st != 200) err = "fichier absent de la release";
-        else d.total = len > 0 ? (uint32_t)len : 0;
+        if (st != 200) {
+            snprintf(why_open, sizeof why_open, "fichier absent de la release (HTTP %d, etape %d)", st, i + 1);
+            err = why_open;
+        } else {
+            d.total = len > 0 ? (uint32_t)len : 0;
+        }
         break;
     }
+    free(s_location);
+    s_location = NULL;
     if (!err && !d.h) err = "trop de redirections";
     if (!err) err = bundle_install(http_read, &d, &restart);
     if (d.h) esp_http_client_cleanup(d.h);
@@ -300,6 +334,7 @@ static void kick(void)
 static void timer_cb(TimerHandle_t t)
 {
     if (!net_home_connected() || s_running) return;
+    if (!s_checked_once && app_now_ms() < 60000) return;   // au démarrage, le tas est encore pris (Bluetooth, page) : TLS refusé
     if (!s_checked_once || app_now_ms() - s_last_check_ms > CHECK_EVERY_MS) {
         s_check_req = true;
         kick();
