@@ -665,8 +665,10 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
    SebastienBatteur/trotalink (un commit initial, historique local dans `archive-historique`),
    release v0.1.0 signée après approbation de l'environnement `release` (blocs vérifiés avec
    `keys/trotalink_signing_pub.pem`), paquet installé par la page (les deux cartes en v0.1.0,
-   validées). Reste : mise à jour depuis GitHub, à la prochaine version (les images locales n'ont pas
-   `TL_GITHUB_REPO`).
+   validées). Vérification GitHub (2026-12-16) : en v0.1.0/v0.1.1 le relais restait sur « verification... »
+   (24 Ko + arbre cJSON refusés, état jamais mis à jour) ; corrigé en v0.1.2 (seul `tag_name` lu dans
+   4 Ko, cause et mémoire libre affichées), installée par la page : « a jour (dernière : v0.1.2) ».
+   Reste : installation depuis GitHub, à la v0.1.3 (les images locales n'ont pas `TL_GITHUB_REPO`).
 14. Sauvegarde / restauration (2026-12-16) : faite (voir Réglages et accès).
 
 ## À faire
