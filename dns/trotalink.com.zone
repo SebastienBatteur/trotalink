@@ -1,0 +1,21 @@
+; trotalink.com -> GitHub Pages (SebastienBatteur/trotalink)
+; Import Cloudflare : DNS -> Enregistrements -> Importer et exporter -> Importer
+; Decocher "Proxy des enregistrements DNS importes" : GitHub doit voir le trafic
+; directement pour obtenir son certificat (nuage gris, cf-proxied:false).
+; TTL 1 = automatique pour Cloudflare.
+; Ne contient ni MX ni TXT de messagerie : les enregistrements existants sont gardes.
+$ORIGIN trotalink.com.
+
+@    1 IN A     185.199.108.153 ; cf_tags=cf-proxied:false
+@    1 IN A     185.199.109.153 ; cf_tags=cf-proxied:false
+@    1 IN A     185.199.110.153 ; cf_tags=cf-proxied:false
+@    1 IN A     185.199.111.153 ; cf_tags=cf-proxied:false
+@    1 IN AAAA  2606:50c0:8000::153 ; cf_tags=cf-proxied:false
+@    1 IN AAAA  2606:50c0:8001::153 ; cf_tags=cf-proxied:false
+@    1 IN AAAA  2606:50c0:8002::153 ; cf_tags=cf-proxied:false
+@    1 IN AAAA  2606:50c0:8003::153 ; cf_tags=cf-proxied:false
+www  1 IN CNAME sebastienbatteur.github.io. ; cf_tags=cf-proxied:false
+
+; Verification du domaine (GitHub -> profil -> Settings -> Pages -> Add a domain) :
+; GitHub donne la valeur ; retirer le ";" en debut de ligne et la coller.
+;_github-pages-challenge-SebastienBatteur 1 IN TXT "VALEUR-DONNEE-PAR-GITHUB"

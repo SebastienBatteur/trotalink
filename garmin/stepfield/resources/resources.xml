@@ -1,0 +1,10 @@
+<resources>
+    <strings>
+        <string id="AppName">Etape tapis</string>
+        <string id="WatchCodeTitle">Code montre</string>
+        <string id="WatchCodePrompt">Le code choisi dans la page Trotalink (Reglages, Montre). Vide si aucun.</string>
+    </strings>
+    <drawables>
+        <bitmap id="LauncherIcon" filename="launcher_icon.png"/>
+    </drawables>
+</resources>

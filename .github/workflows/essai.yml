@@ -1,0 +1,138 @@
+# Rapport d'essai déposé par le formulaire .github/ISSUE_TEMPLATE/essai.yml.
+#
+# 1. Issue ouverte ou modifiée (étiquette « essai ») : vérification seulement
+#    (docs/essais/schema.json) et commentaire ; rien n'est écrit dans le dépôt. Une modification
+#    après acceptation retire l'étiquette « essai-accepte » (nouvelle relecture).
+# 2. Étiquette « essai-accepte » posée par une personne qui a les droits d'écriture sur le dépôt
+#    (vérifiés par l'API, pas par author_association) : nouvelle vérification, fiches tapis et
+#    montre, branche essai/<n> et pull request.
+#
+# Le corps de l'issue est lu par tools/essai_rapport.py dans le fichier d'événement
+# ($GITHUB_EVENT_PATH) : il n'est jamais placé dans une commande. Les seules valeurs reprises ici
+# viennent du script (déjà vérifiées et nettoyées), sont des nombres (numéro de l'issue) ou un
+# identifiant de compte GitHub, toujours passés en variables d'environnement.
+name: Essai déposé
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions: {}
+
+concurrency:
+  group: essai-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  verification:
+    if: >-
+      (github.event.action == 'opened' || github.event.action == 'edited') &&
+      contains(github.event.issue.labels.*.name, 'essai') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read        # lecture du schéma et du script
+      issues: write         # commentaire et étiquettes
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NUM: ${{ github.event.issue.number }}
+      ACCEPTE: ${{ contains(github.event.issue.labels.*.name, 'essai-accepte') }}
+      ACTION: ${{ github.event.action }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Vérification
+        id: verif
+        run: python3 tools/essai_rapport.py verifier-issue
+
+      - name: Modification après acceptation
+        if: env.ACTION == 'edited' && env.ACCEPTE == 'true'
+        run: |
+          gh issue edit "$NUM" --remove-label essai-accepte
+          printf '\nL’issue a été modifiée après son acceptation : l’étiquette `essai-accepte` est retirée. La pull request n’est pas mise à jour ; un mainteneur remettra l’étiquette après une nouvelle relecture.\n' >> "$RUNNER_TEMP/commentaire.md"
+
+      - name: Commentaire
+        env:
+          VALIDE: ${{ steps.verif.outputs.valide }}
+        run: |
+          gh label create invalide --color d73a4a --description "Rapport d'essai refusé" 2>/dev/null || true
+          gh issue comment "$NUM" --body-file "$RUNNER_TEMP/commentaire.md"
+          if [ "$VALIDE" = "true" ]; then
+            gh issue edit "$NUM" --remove-label invalide 2>/dev/null || true
+          else
+            gh issue edit "$NUM" --add-label invalide
+          fi
+
+  acceptation:
+    if: >-
+      github.event.action == 'labeled' && github.event.label.name == 'essai-accepte' &&
+      contains(github.event.issue.labels.*.name, 'essai') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NUM: ${{ github.event.issue.number }}
+      BASE: ${{ github.event.repository.default_branch }}
+      AUTEUR: ${{ github.event.sender.login }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Droits de la personne qui a posé l'étiquette
+        id: droits
+        run: |
+          gh api "repos/$GH_REPO/collaborators/$AUTEUR/permission" > "$RUNNER_TEMP/permission.json" 2>/dev/null || echo '{}' > "$RUNNER_TEMP/permission.json"
+          if python3 tools/essai_rapport.py droits "$RUNNER_TEMP/permission.json"; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            gh issue edit "$NUM" --remove-label essai-accepte
+            printf 'L’étiquette `essai-accepte` ne peut être posée que par une personne qui a les droits d’écriture sur le dépôt : elle est retirée.\n' > "$RUNNER_TEMP/refus.md"
+            gh issue comment "$NUM" --body-file "$RUNNER_TEMP/refus.md"
+          fi
+
+      - name: Nouvelle vérification et fiches
+        id: verif
+        if: steps.droits.outputs.ok == 'true'
+        run: python3 tools/essai_rapport.py accepter
+
+      - name: Rapport refusé
+        if: steps.droits.outputs.ok == 'true' && steps.verif.outputs.valide != 'true'
+        run: |
+          gh label create invalide --color d73a4a --description "Rapport d'essai refusé" 2>/dev/null || true
+          gh issue edit "$NUM" --remove-label essai-accepte --add-label invalide
+          gh issue comment "$NUM" --body-file "$RUNNER_TEMP/commentaire.md"
+
+      - name: Pull request
+        if: steps.droits.outputs.ok == 'true' && steps.verif.outputs.valide == 'true'
+        env:
+          TITRE: ${{ steps.verif.outputs.titre }}
+          BRANCHE: ${{ steps.verif.outputs.branche }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCHE"
+          git add docs/essais/tapis docs/essais/montres
+          if git diff --cached --quiet; then
+            echo "Fiches inchangées."
+          else
+            git commit -q -F "$RUNNER_TEMP/commit.txt"
+          fi
+          git push -f origin "$BRANCHE"
+          URL=$(gh pr list --head "$BRANCHE" --state open --json url --jq '.[0].url')
+          if [ -z "$URL" ]; then
+            URL=$(gh pr create --base "$BASE" --head "$BRANCHE" --title "$TITRE" --body-file "$RUNNER_TEMP/pr.md")
+            printf 'Rapport accepté : pull request %s\n' "$URL" > "$RUNNER_TEMP/ok.md"
+          else
+            printf 'Rapport accepté à nouveau : %s mise à jour.\n' "$URL" > "$RUNNER_TEMP/ok.md"
+          fi
+          gh issue comment "$NUM" --body-file "$RUNNER_TEMP/ok.md"
+          gh issue edit "$NUM" --remove-label invalide 2>/dev/null || true

@@ -1,0 +1,677 @@
+# Trotalink — passerelle Garmin Epix Pro ⇄ tapis Domyos T900D
+
+Conception finale du projet. Ce fichier remplace le cadrage du 2026-12-10 et l'historique de
+développement (perdus avec la première machine) : il ne garde que la conception retenue et les
+faits **vérifiés sur le matériel**. Le code a été régénéré le 2026-12-13 à partir de ce
+document : tout le code doit être revalidé sur le matériel (voir « Validation »).
+
+**Nom** : Trotalink, anciennement TapisBridge (renommé le 2026-12-16, avant toute publication ;
+nom choisi après recherche TMview / WIPO, domaines et GitHub libres). Restent volontairement :
+le dossier `tapis-bridge` du dépôt local, les espaces NVS `tapis` et `ident` (réglages et sel
+gardés), les UUID Bluetooth `7a1b…` et l'identifiant de l'app Connect IQ, le nom du champ
+« Etape tapis », et l'hôte `tapisbridge…` encore accepté par le relais (adresses déjà configurées).
+Passage d'une carte TapisBridge à Trotalink : un ancien relais refuse le nouveau paquet (nom de
+projet et en-tête changés), donc flasher d'abord la carte principale par USB, puis le relais par
+`tools/flash_relais.py`, et installer le champ recompilé (l'authentification du code montre passe
+de « TBAUTH1 » à « TLAUTH1 »). **La montre ne retrouve pas l'ancien footpod** (vérifié le
+2026-12-16 sur l'Epix Pro, malgré la même adresse et les clés gardées en NVS) : supprimer le
+capteur « TapisBridge » et ajouter « Trotalink ». Le champ recompilé se reconnecte et s'authentifie
+avec le code montre déjà saisi. La page ressaisit le code d'accès une fois (appareils et commandes
+signées depuis le 2026-12-16, voir Réglages et accès).
+
+## But
+
+Un boîtier qu'on alimente et qu'on oublie, entre la montre et le tapis :
+
+1. il lit la vitesse du tapis et la présente à la montre comme un **footpod** Bluetooth, pour que
+   les activités « Tapis de course » aient une allure et une distance justes ;
+2. il **fait suivre au tapis l'entraînement lancé sur la montre** (cibles d'allure ou de FC),
+   ou une séance saisie sur la page web ;
+3. il sert une **page web** : tableau de bord (vitesse, FC, cadence, distance, graphiques),
+   gros bouton STOP, alertes avant accélération, réglages, mises à jour.
+
+Usage visé : on allume le tapis, on lance un entraînement sur la montre, le tapis suit. Pause,
+STOP ou clé retirée au tapis → la bande s'arrête, le footpod envoie 0, la pause automatique de la
+montre met l'activité en pause (vérifié le 2026-12-16 sur l'Epix Pro, Auto Pause « Si arrêté »).
+Relance à la console → l'entraînement reprend. Aucune interaction obligatoire avec le boîtier.
+
+## Matériel
+
+| Élément | Détail |
+|---|---|
+| Montre | Garmin Epix Pro Gen 2, 47 mm (`epix2pro47mm` dans Connect IQ) |
+| Tapis | Decathlon Domyos T900D, Bluetooth FTMS |
+| Carte principale | **ESP32-C3 Super Mini** (GERUI, 4 Mo, USB-C) — seule cible du code régénéré |
+| Relais | 2e ESP32-C3 Super Mini, relié en UART : champ de données montre, Wi-Fi, page web, mises à jour |
+| Anciennes cartes | 2 XIAO ESP32-C3 avec la version « liaison Wi-Fi » d'origine (code perdu), non ciblées |
+| Version finale | Waveshare ESP32-S3-Touch-LCD-4 + un C3 relais dans le même boîtier (pas commencé) |
+| Alimentation | port USB de la console du tapis : vérifié le 2026-12-16 (31 min tapis au repos sans coupure ; tapis éteint → boîtier éteint, rallumé → tapis prêt et page de retour en ~70 s, réglages gardés). Posé sur la console : signal du tapis −61 à −67 dBm (contre −85 à −115 à ~2 m, coupures et 15 essais de connexion) |
+
+**Pourquoi deux puces** (mesuré) : la montre n'accepte **qu'une seule liaison Bluetooth avec une
+même puce**. Le footpod + la FC occupent cette liaison avec la carte principale ; le champ de
+données Connect IQ doit donc parler à une autre puce, le relais. Une autre adresse sur la même
+puce ne suffit pas.
+
+Câblage entre les cartes (UART, **460 800 bauds** depuis la répartition du 2026-12-14, 8N1) :
+
+| Relais | Carte principale |
+|---|---|
+| TX GPIO1 (broche « 1 ») | RX GPIO0 (broche « 0 ») |
+| RX GPIO0 | TX GPIO1 |
+| GND | GND |
+| 5V | 5V (une seule alimentation USB) |
+
+Les quatre fils sont du même côté de la Super Mini (5V, G, …, 1, 0). Le firmware utilise
+l'UART1 sur GPIO0/1 (ni broches de démarrage, ni sortie de la ROM ; GPIO20/21 marquées RX/TX
+recevaient la sortie de la ROM au démarrage). GPIO2 évitée : broche de démarrage. La console
+passe par l'USB intégré (USB-Serial-JTAG). Bouton BOOT = GPIO9.
+
+Voyant bleu (GPIO8, allumé à l'état bas ; la LED rouge est le témoin d'alimentation) :
+- carte principale : éteint = tapis non trouvé ; 1 éclat/s = tapis connecté ; fixe = la carte
+  commande la bande ; 10 Hz = mise à jour ou alerte avant accélération/départ ;
+- relais : éclat de 150 ms à chaque étape reçue de la montre ; 10 Hz pendant une mise à jour ;
+  fixe 3 s = code d'accès effacé (bouton BOOT du relais tenu 10 s : efface le code et remet le
+  mot de passe d'origine du point d'accès) ; 2 Hz = configuration Wi-Fi par Bluetooth (appui court).
+
+Développement — relais sans le brancher : `python tools\flash_relais.py COM5 relay\.pio\build\c3mini\firmware.bin`
+(python de `penv`), par l'USB de la carte principale puis l'UART. Refusée si la bande tourne ou si
+l'image n'est pas signée (clé de `tools/signer.py`, la même que celle de l'image du relais en marche).
+Les deux cartes doivent avoir la même vitesse d'UART (`LINK_BAUD`) : en changeant cette vitesse,
+flasher d'abord le relais par cet outil (ancienne carte principale), puis la carte principale par USB.
+
+## Architecture
+
+```
+ Tapis T900D ◄──FTMS 0x1826 (central)── CARTE PRINCIPALE ──RSC 0x1814 (périphérique)──► Montre
+                                         │  ▲                                           │
+                                         │  └── FC 0x180D lue sur la même liaison ◄──────┘
+                                         │      (diffusion FC de la montre)
+                     UART 460 800 bauds : étapes ↑, état/journal/historique ↓, actions de la page ↑,
+                                         │          mise à jour de la carte principale ↑
+                                       RELAIS ◄── service « étape » (périphérique) ── champ de
+                                         │                                           données CIQ
+                     Wi-Fi « Trotalink » / maison → page web (téléphone, tablette)
+```
+
+**Répartition** (2026-12-14) : la carte principale garde tout ce qui touche à la bande et à la
+sécurité (tapis, footpod, FC, calculs) ; le relais prend le Wi-Fi, la page, le code d'accès,
+l'historique, le journal et les mises à jour. Raison : avec Wi-Fi + 3 liaisons Bluetooth + TLS,
+la carte principale n'avait plus que 3 Ko de RAM libre et se figeait. La sécurité ne dépend
+jamais du relais : sans lui, la page est muette mais la console, la clé et BOOT arrêtent la bande.
+
+### Carte principale (`src/`)
+
+- `ble_core` : NimBLE, scan partagé (une seule recherche à la fois), scan à 30 % du temps
+  (fenêtre 30 ms / intervalle 100 ms), réglé quand le Wi-Fi était sur cette carte (un scan
+  continu l'empêchait de finir ses connexions) ; pourrait être augmenté. Adresse publique fixe
+  (une adresse aléatoire fait perdre l'appairage de la montre).
+- `ble_treadmill` : client FTMS. Cherche le service 0x1826 (le T900D n'annonce pas de nom),
+  lit Feature et Supported Speed Range, s'abonne à Treadmill Data, Status et Control Point.
+  Commandes Control Point une par une (on attend l'indication de réponse, 3 s max).
+  À la déconnexion : oubli de toute consigne, commande suspendue, nouvelle recherche.
+- `ble_footpod` : serveur RSC + Device Information + Battery, nom « Trotalink »,
+  annonce toutes les 100 ms (une Garmin rate une annonce à 1 s), appairage chiffré avec
+  bonding stocké en NVS. Mesure 1 fois par seconde. **Envoie dès la connexion** et ne remet
+  jamais l'abonnement à zéro à la reconnexion (bug d'origine : la montre coupait au bout de 40 s).
+- `ble_hr` : lit la FC 0x2A37 **sur la liaison ouverte par la montre** (GATT client sur une
+  connexion où l'ESP32 est périphérique). Se réabonne si plus de mesure depuis 10 s (nouvel
+  essai toutes les 60 s). Ceinture cardio : pas encore codée (voir À faire).
+- `control` : le chef d'orchestre, tick 100 ms. Combine séance web (`workout`) ou suivi montre
+  (`watchfollow`), `pacer`, `hrreg` et `safety`, et envoie les commandes au tapis.
+- `essai` (composant pur, `components/essai`) : assistant « Essai du matériel »
+  (`specs/scenario-essai-materiel.md`), parcours Tapis (T1–T17) et Montre (préparation, M1–M8),
+  lancé depuis l'onglet « Essai » de la page (`/api/essai` : start `parcours=tapis|montre|deux`,
+  answer, skip, resume, abort, ping). Mode `MODE_ESSAI` dans `control` : séances, suivi et mises à
+  jour refusés pendant l'essai. Résultats vers le relais en `MSG_ESSAI` (9), servis par
+  `GET /api/essai` ; la page construit le rapport `trotalink-essai/1`, déposé par
+  `docs/deposer.html` (formulaire GitHub, action qui ouvre la PR après l'étiquette `essai-accepte`).
+- Identification (spec § 5) : sel de 16 octets en NVS (`ident`/`salt`) ; tapis = `t-` + HMAC(sel,
+  adresse + numéro de série lu en 0x180A) ; montre = `m-` + HMAC(sel, empreinte du message 'I' du
+  champ), à défaut adresse d'identité de la montre si publique ou statique, sinon aucun. Ni adresse
+  ni numéro de série ne sortent de la carte.
+- `relay_link` : UART (`uartlink`), étapes, présence du relais, PING (empreinte + version de
+  l'image). Une nouvelle image est validée après 30 s de marche.
+- `remote` : état JSON vers le relais 2 fois par seconde, événements du journal, points
+  d'historique, actions de la page (`MSG_CALL` : stop, séance, reprise, suivi, réglages,
+  `can_update`), commandes de console pour le relais.
+- `settings` : réglages en NVS. `console` : commandes série. `led` : voyant.
+
+### Relais (`relay/`)
+
+Projet PlatformIO séparé, qui partage `components/`.
+- `main.c` : périphérique BLE « TrotalinkStep » (service « étape » vérifié puis transmis par
+  l'UART), voyant, bouton BOOT (10 s : code et mot de passe du point d'accès d'origine).
+- `mainlink` : UART, cache de l'état de la carte principale, appels de la page vers elle,
+  validation d'une nouvelle image (PING reçu dans les 30 s, sinon retour arrière).
+- `web` + `web/` : page, API JSON, garde (hôte, en-tête anti-CSRF, code). `net` : Wi-Fi maison
+  + point d'accès, mDNS. `auth` : code d'accès. `applog` / `history` : journal et historique.
+- `bundle` : installe le paquet unique (relais puis carte principale par l'UART, chaque partie
+  sautée si identique à ce qui tourne). `ghupdate` : vérification et installation depuis les
+  releases GitHub (Wi-Fi maison).
+- `captive` : portail captif (DNS du point d'accès : tout nom → 192.168.4.1 ; `web` renvoie
+  toute adresse étrangère ou chemin inconnu vers la page) : la page s'ouvre seule sur le téléphone.
+- `provision` : configuration du Wi-Fi maison par Bluetooth (composant
+  `espressif/network_provisioning`, app « ESP BLE Provisioning », appareil `PROV_Trotalink`,
+  sécurité 1, code de possession = mot de passe du point d'accès). **Démarrage à part** : le
+  gestionnaire prend le Wi-Fi et NimBLE, donc pas de page ni de service « étape » ; il enregistre le
+  réseau dans nos clés NVS puis redémarre. **Puissance Wi-Fi bridée à 8,5 dBm comme dans `net`**
+  (antenne de la Super Mini) : à pleine puissance, la box ne répondait jamais à l'authentification
+  (motif 2, app « Authentication error », vérifié le 2026-12-16). 5 essais de connexion puis échec
+  rapporté à l'app ; résultat et motif Wi-Fi écrits au journal au démarrage suivant. Au 1er démarrage sans Wi-Fi maison (3 min, une fois),
+  appui court sur BOOT du relais ou bouton de la page (5 min), refusé si la bande tourne.
+- `watchauth` : « code montre » facultatif (voir Messages).
+### Champ de données Connect IQ (`garmin/stepfield/`)
+
+Champ « Etape tapis » à ajouter sur un écran de l'activité Tapis de course. Lit l'étape en cours
+et la suivante (`Activity.getCurrentWorkoutStep()` / `getNextWorkoutStep()`), les convertit,
+et les écrit au relais à chaque changement et toutes les 5 s (après l'authentification si un
+« code montre » est saisi dans ses paramètres, app Garmin Connect). Affiche l'état de la liaison,
+la cible convertie et un compteur d'envois. Journal sur la montre : `GARMIN\APPS\LOGS\STEPFIELD.TXT`
+(le fichier doit exister pour que la montre y écrive ; la montre le renomme en `.BAK` quand il est plein).
+Lignes précédées de l'heure de la montre ; une ligne à chaque démarrage du champ (« profil enregistré »,
+donc à chaque entrée dans l'activité), connexion, changement d'étape, envoi impossible ou sans réponse.
+
+### Composants purs (`components/`, testés sur PC, sans Bluetooth ni écran)
+
+`ftms`, `footpod`, `safety`, `pacer`, `hrreg`, `workout`, `watchstep`, `watchfollow`, `course`, `essai`, `link`, `sha256`, `pageauth`, `fwsign` (partie pure : blocs de signature, versions ; la
+vérification RSA est sur la carte).
+Code ESP-IDF partagé par les deux cartes : `uartlink` (sources dans `src/`, hors tests PC).
+
+## Faits vérifiés sur le matériel
+
+### Tapis T900D (FTMS)
+
+- Plage de vitesse lue : **1,00 à 18,00 km/h, pas 0,10**. Le firmware utilise la valeur lue.
+- Treadmill Data 4 fois par seconde. La vitesse envoyée est la **consigne**, pas la vitesse réelle
+  de la bande : la bande la rejoint ensuite.
+- **Rampe mesurée** : ~2 s puis ~0,5 km/h/s dans les deux sens (8→12 : 10 s ; 4→18 : 30 s ;
+  18→4 : 30 s). Modèle retenu : **0,45 km/h par seconde**, sans délai.
+- **Distance par tranches de 100 m** : inutilisable, la carte calcule la distance elle-même.
+- FC à 0 quand le tapis n'a pas de capteur (0 = pas de mesure). Le tapis capte aussi la
+  diffusion FC de la montre.
+- Request Control accepté sans manipulation.
+- **Une consigne de vitesse sur tapis arrêté est acceptée mais la bande ne part pas** : il faut
+  Start/Resume (0x07), la bande part à 1 km/h, puis Set Target Speed.
+- Stop (0x08 param 1) : arrêt, réponse en ~30 ms.
+- **Le T900D renvoie nos propres consignes en Status 0x05** (contrairement à la spécification).
+  `safety` reconnaît cet écho (même valeur, moins de 3 s) ; sinon c'est un geste à la console.
+- « + » / « − » / Stop à la console et clé retirée arrivent en Status : la commande est suspendue.
+- Si l'ESP32 s'éteint, **la bande garde sa dernière vitesse**. Seuls la console et la clé de
+  sécurité arrêtent alors la bande : la clé doit toujours être accrochée.
+- Le tapis n'accepte qu'une connexion : l'app Domyos / Kinomap doivent être fermées.
+
+### Formats (spécification FTMS 1.0 + GATT Specification Supplement)
+
+- Treadmill Data 0x2ACD, flags uint16 : bit 0 à **0** = vitesse présente (uint16, 0,01 km/h) ;
+  b1 vitesse moyenne uint16 ; b2 distance **uint24 en m** ; b3 inclinaison sint16 0,1 % + angle
+  sint16 ; b4 dénivelé + / − uint16 ×2 ; b5 allure instantanée ; b6 allure moyenne ; b7 énergie
+  uint16 + uint16 + uint8 ; b8 FC uint8 ; b9 MET uint8 ; b10 temps écoulé uint16 ; b11 temps
+  restant uint16 ; b12 force sint16 + puissance sint16. Allures : uint16 dans le GSS
+  (**À VÉRIFIER** si un message est rejeté : la FTMS 1.0 les décrivait en uint8). Un message
+  dont la longueur ne correspond pas aux flags est rejeté en entier (et affiché en hexa).
+- Control Point 0x2AD9 : 0x00 Request Control, 0x02 vitesse uint16, 0x03 inclinaison sint16
+  0,1 %, 0x07 Start/Resume, 0x08 Stop/Pause (1 = stop, 2 = pause). Réponse 0x80, opcode,
+  résultat (1 = OK).
+- Status 0x2ADA : 0x02 arrêt/pause par l'utilisateur, 0x03 clé de sécurité, 0x04 démarré par
+  l'utilisateur, 0x05 consigne de vitesse, 0x06 consigne d'inclinaison, 0xFF contrôle perdu.
+- RSC Measurement 0x2A53 : flags (b1 distance, b2 course), vitesse uint16 1/256 m/s, cadence
+  uint8, distance uint32 0,1 m. RSC Feature **0x0006**. Recette reprise de QZ (qdomyos-zwift) :
+  **cadence envoyée par jambe** (la montre la double), statut « course » au-dessus de 7 km/h.
+
+### Montre Epix Pro Gen 2
+
+- Appairage footpod : Paramètres → Capteurs et accessoires → Ajouter → Foulée → « Trotalink ».
+  Liaison stable ; reconnexion seule après redémarrage de l'ESP32.
+- Allure juste en vitesse stable (12 km/h → 5:00 /km, 8 km/h → 7:30, mesuré le 2026-12-16) et
+  pendant les changements grâce au modèle de rampe. À 4 km/h la montre affiche **15:10** au lieu de
+  15:00 (facteur d'étalonnage 100,0) : affichage de la montre aux allures très lentes, le boîtier
+  envoie bien 4,00 km/h ; rien à corriger.
+- Auto Pause en activité Tapis de course : **fonctionne** (essai du 2026-12-16) quand le footpod
+  tombe à 0 (8,8 s après l'arrêt de la bande depuis 4 km/h).
+- **FC pendant l'activité** : Paramètres Course tapis → Diffusion de la FC → Activé. La FC arrive
+  alors sur la liaison du footpod pendant toute l'activité. Une diffusion lancée hors activité
+  s'arrête seule au bout de ~3 min.
+- Champ de données : la lecture de l'étape **fonctionne dans un champ de données** (contrairement
+  à la documentation). Il faut accepter une fois la demande « connexion ouverte » (✓).
+- Unités lues par le champ :
+
+| Cible Garmin Connect | Valeurs lues | Conversion |
+|---|---|---|
+| Allure 5:30–6:00 /km | 2,778 / 3,030 | m/s × 3,6 = km/h (type 0, vitesse) |
+| FC personnalisée 120–130 | 220 / 230 | − 100 = bpm (type 1) |
+| Zone de FC 2 | 2 / 0 | n° de zone → bpm avec les zones de la montre |
+| Cadence 120–130 pas/min | 60 / 65 (type 3) | ignorée |
+| Zone de puissance 1 | 1 / 0 (type 4) | ignorée |
+| Aucune | 0 / 0 | — |
+
+  Durées : secondes ou mètres. `getNextWorkoutStep()` renvoie parfois « rien » pendant ~1 s.
+  En pause, le chrono est rapporté « arrêté » et non « en pause » (traités pareil).
+
+## Messages
+
+### Étape montre → relais → carte principale (`components/watchstep`, 20 octets, LE)
+
+**20 octets au plus** : la montre refuse les écritures BLE plus longues (« long writes are not
+supported », vérifié avec la v2 de 24 octets).
+
+| Octet | Contenu |
+|---|---|
+| 0 | `0x54` ('T') |
+| 1 | version = 3 |
+| 2 | numéro de séquence |
+| 3 | b0 entraînement actif, b1 étape suivante valide, b2–3 réservés (0), b4–7 chrono : 0 absent, 1 arrêté, 2 en pause, 3 en marche |
+| 4 | index de l'étape en cours |
+| 5 / 12 | étape en cours / suivante : b0–3 type de cible (0 aucune, 1 vitesse, 2 FC), b4–7 type de durée (0 ouverte/Lap, 1 temps s, 2 distance m) |
+| 6–7 / 13–14 | cible basse (vitesse 0,01 km/h ou FC bpm) |
+| 8–9 / 15–16 | cible haute |
+| 10–11 / 17–18 | durée (s ou m) |
+| 19 | CRC-8 (poly 0x07, init 0) des octets 0 à 18 |
+
+### Authentification champ de données → relais (`watchauth`, facultative)
+
+Caractéristique 7a1b0003-… du service « étape » : lecture = défi de 8 octets (aléatoire, nouveau à
+chaque connexion et après chaque échec) ; écriture = 8 premiers octets de
+HMAC-SHA256(code montre, "TLAUTH1" + défi). Code montre choisi dans la page (Réglages → Montre,
+NVS du relais) et saisi dans les paramètres du champ (propriété `watchCode`). Avec un code, les
+étapes d'une connexion non authentifiée sont refusées (erreur ATT 0x08) ; 5 échecs = déconnexion et
+attente de 30 s, 1, 2… 16 min pour toutes les connexions. Un changement de code oblige la connexion en
+cours à se réauthentifier ; le champ réessaie seul (3 s après une erreur, 15 s après un code faux,
+3 essais).
+Sans code, tout est accepté (comportement d'avant). Le message d'étape ne change pas. Vecteur de
+test commun : code « tapis42 », défi 01…08 → `015ea5953c39df1c` (test PC `test_sha256` et test
+Connect IQ `AuthTest.mc` dans le simulateur).
+
+### Identification montre → relais → carte principale (`ws_ident_*`, 20 octets)
+
+Caractéristique 7a1b0004-… du service « étape », écrite une fois par connexion après
+l'authentification (`WatchIdent.mc`) : `0x49` 'I', version 1, partie centrale du numéro de pièce
+(5 car., « 00000 » si inconnue), firmware u16 LE (majeur × 100 + mineur), 8 premiers octets de
+SHA-256(uniqueIdentifier) calculés sur la montre, 2 octets à 0, CRC-8. Trame UART `0x03 IDENT`
+(relais → principale), renvoyée toutes les 10 s tant que la montre est connectée. Vecteur commun :
+pièce B4313, firmware 19.15, uid « tapis-uid-test » → `490142343331337b073402ccec92f5035200000f`
+(test PC `test_watch_ident` et test Connect IQ dans le simulateur).
+
+### UART (`components/link`)
+
+Trame : `A5 5A type len payload… crc16` (CRC-16/CCITT-FALSE sur type, len et payload, LE).
+Un octet abîmé ne fait perdre qu'une trame.
+
+| Type | Sens | Contenu |
+|---|---|---|
+| 0x01 STEP | relais → principale | message d'étape (20 octets) |
+| 0x02 HELLO | relais → principale, 1/s | version u16, état BLE u8, messages reçus u16, empreinte 8 octets (13 octets) |
+| 0x03 IDENT | relais → principale, 1/10 s | message d'identification de la montre (20 octets), tant qu'elle est connectée |
+| 0x10 PING | principale → relais, 1/s | empreinte 8 octets + version texte (valide une nouvelle image du relais) |
+| 0x20 OTA_BEGIN | l'une → l'autre | taille u32 (le récepteur refuse si la bande tourne : statut 6) |
+| 0x21 OTA_DATA | | offset u32 + ≤ 240 octets |
+| 0x22 OTA_END | | — (le récepteur vérifie, puis redémarre sur la nouvelle image) |
+| 0x2F OTA_ACK | récepteur → émetteur | statut u8 (0 OK), offset u32 |
+| 0x30 MSG | les deux | message long découpé : genre, id, n° de part, b0 dernière part, puis ≤ 246 octets |
+
+Messages longs (`link_msg_*`) : 1 STATE (JSON de l'état, principale → relais, 2/s), 2 EVENT (ligne
+du journal), 3 HIST (point d'historique, 9 octets), 4 HIST_RESET, 5 CALL (action de la page :
+chemin\0corps, relais → principale), 6 RESULT (`{"ok":..,"msg":..}`), 7 CMD / 8 CMD_RESULT
+(commandes de console de la carte principale exécutées par le relais : `code_efface`, `wifi`…),
+9 ESSAI (résultats de l'essai du matériel, principale → relais, à chaque changement et toutes les 10 s).
+
+Paquet de mise à jour `trotalink-vX.Y.Z.bin` (`tools/make_bundle.py`) : « TLBUNDL1 », taille
+du relais u32, taille de la carte principale u32, puis les deux images. Le relais le lit au fil
+de l'eau (envoi depuis la page ou téléchargement GitHub), vérifie le nom de projet de chaque
+image et saute celle qui est identique à ce qui tourne (`app_elf_sha256`).
+
+**Images signées** (2026-12-16) : RSA-3072 PSS, bloc Secure Boot V2 d'espsecure, **sans secure boot
+matériel ni eFuse**. Vérification **maison** (`components/fwsign`, appelée après `esp_ota_end` et
+avant `esp_ota_set_boot_partition`, dans `uartlink` et `bundle`), pas l'option
+`CONFIG_SECURE_SIGNED_ON_UPDATE_NO_SECURE_BOOT` d'ESP-IDF (vérifié dans ses sources : elle ne compare
+que le 1er bloc à la clé de l'image en marche, donc ni clé de secours ni changement de clé ; ne pas
+l'activer). Une image est acceptée si un de ses blocs (jusqu'à 3) est signé par une clé de
+`components/fwsign/trusted_keys.inc` (écrit par `tools/cles.py confiance` d'après `keys/*_pub.pem` :
+clé du projet + clé de secours hors ligne) ou par la clé du 1er bloc de l'image en marche. Aussi
+refusée : version publiée (`vX.Y.Z`) plus ancienne que celle en marche (versions sans numéro non
+comparées). Chaque carte vérifie elle-même (le relais son image, la carte principale celle que le
+relais lui transmet). Le bootloader ne vérifie rien : le flash USB reste libre. Format vérifié le
+2026-12-16 sur une image signée : n et signature en petit-boutiste, sel PSS de 32 octets, empreinte
+de clé = SHA-256 des 776 octets de la clé du bloc (= `espsecure digest-sbv2-public-key`), test PC
+`test_fwsign` (bloc réel). PlatformIO ne signe pas sans secure boot : `tools/signer.py` (script post)
+ajoute `--secure-pad-v2` et signe `firmware.bin` avec `TROTALINK_SIGNING_KEY` ou
+`keys/trotalink_signing_key.pem` (ignoré par git). CI : la compilation ne voit pas la clé ; le job
+`signature` (tags `v*`, environnement GitHub protégé `release`, secret `TROTALINK_SIGNING_KEY` de
+cet environnement) signe les images, fait le paquet et les images USB. Actions fixées par SHA.
+`make_bundle.py` refuse une image non signée et vérifie la clé si `keys/trotalink_signing_pub.pem`
+existe. Les cartes d'avant la signature acceptent n'importe quelle image.
+## Comportement
+
+### Sécurité (non négociable)
+
+- Vitesse plafonnée par la limite utilisateur, elle-même plafonnée par le max lu sur le tapis.
+  6 km/h par défaut ; la limite est **mémorisée en flash** (changement par rapport à la 1re
+  version, où elle revenait à 6 au redémarrage) pour permettre l'usage sans la page.
+- Toute hausse de **0,5 km/h ou plus** est annoncée **5 s avant** (écran orange, bips) ;
+  le départ de la bande aussi. Les baisses partent tout de suite.
+- FC absente, à 0, incohérente ou vieille de plus de 5 s : la vitesse ne bouge plus.
+- Perte de liaison avec le tapis : séance suspendue, aucune consigne renvoyée à la
+  reconnexion. Perte des étapes de la montre > 15 s : vitesse gardée, suivi en attente,
+  reprise automatique quand les étapes reviennent.
+- Geste à la console (vitesse, stop, clé) : la commande est **suspendue**, le firmware ne se
+  bat jamais avec l'utilisateur.
+- STOP : gros bouton de la page, bouton BOOT de la carte, commande `stop`, console et clé.
+- Pas de démarrage de la bande sans action explicite : bouton de la page, ou chrono de la
+  montre **lancé après l'armement** (un chrono qui tournait déjà ne lance rien, même si le 1er
+  message de la montre arrive après l'armement : il faut le voir arrêté puis relancé), ou démarrage
+  à la console.
+- Mise à jour refusée si l'image n'est pas signée par une clé de confiance, si elle est plus
+  ancienne que la version en marche, si la bande
+  tourne ou si une séance est en cours ; pendant la réception de
+  sa nouvelle image, la carte principale refuse séance, reprise et suivi (le STOP reste accepté).
+- Essai du matériel : liste de départ obligatoire (clé, bande vide, Stop à portée, applis
+  fermées), vitesse d'essai ≤ 4 km/h (et ≤ limite effective), inclinaison ≤ 2 %, alerte de 5 s
+  avant chaque départ ou hausse, STOP et BOOT toujours actifs. Geste à la console **non demandé**
+  par l'étape en cours → essai interrompu. Question sans réponse 60 s ou page muette 15 s, bande
+  en marche → arrêt et pause. **Exception voulue** à la règle de suspension : après un geste
+  console **demandé** par une étape (« + », Stop, Start, clé), la consigne suivante du moteur lève
+  la suspension de `safety` (toujours ≤ 4 km/h, alerte de 5 s avant une hausse) ; un STOP de la
+  page hors de l'étape T14, ou BOOT, termine l'essai.
+
+### Séance web (`workout`)
+
+Paliers en durée avec une vitesse (« 10.3 »), une allure (« 5:50 ») ou une cible FC
+(« fc 135 », départ, min, max). Préréglages : Test court, Seuil, Base (38:00 fc 135, départ
+9,5, 8 à 11,5 km/h), Test FC, Test répétitions, Anaérobie (générateur de répétitions).
+Le temps s'arrête pendant une suspension ; « Reprendre » relance après 5 s d'alerte.
+
+### Suivi de la montre (`watchfollow`)
+
+- Armement : bouton « Suivre la montre », ou automatiquement si « démarrage par la montre » est
+  coché (réglage mémorisé ; réarmement après chaque course).
+- Chrono lancé : 5 s d'alerte puis départ de la bande.
+- Cible vitesse : milieu de la plage. Cible FC : régulation sur le milieu de la plage, bornes
+  « FC min / max » de la page. Sans cible : vitesse gardée (1re étape : vitesse « étape
+  ouverte », 4 km/h par défaut).
+- Chrono arrêté/en pause → bande en pause ; relancé → 5 s d'alerte puis reprise.
+  Fin de l'entraînement ou chrono remis à zéro → arrêt de la bande.
+- Course libre (chrono sans entraînement) : départ à la vitesse « étape ouverte », puis la
+  console règle tout ; le firmware ne gère plus que pause/arrêt.
+- Reprise après une suspension console : bouton Reprendre, pause puis marche sur la montre, ou
+  démarrage à la console.
+
+### Anticipation (`pacer`, séances web et montre)
+
+La hausse vers l'étape suivante part en avance : avance = 2 s + 1 s par 0,45 km/h d'écart,
+au plus la moitié de l'étape en cours ; l'alerte de 5 s passe avant l'envoi (5 s complètes).
+Temps restant : étape au temps → chrono local (figé en pause) ; étape à la distance → distance
+de la bande ; étape terminée par Lap → pas d'anticipation. Les baisses partent au changement
+d'étape.
+
+### Régulation FC (`hrreg`)
+
+Vitesse de départ tenue 90 s, puis une correction toutes les 30 s sur la FC moyenne de la
+période : rien si l'écart ≤ 3 bpm (zone morte gardée à 3, choix de l'utilisateur), sinon
+0,1 km/h par tranche de 3 bpm, au plus 0,4 km/h (sous le seuil d'alerte de 0,5). Bornes min/max
+jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142), sans aller-retour.
+
+### Parcours (`course`, inclinaison d'après un GPX / TCX)
+
+- La page lit le fichier (GPX : `trkpt`/`rtept` + `ele` ; TCX : `Trackpoint` + `AltitudeMeters` et
+  `DistanceMeters`), rééchantillonne l'altitude tous les 10 m, la lisse sur ±50 m et calcule une pente
+  par tronçon de `step` m (≥ 10 m, au plus 1000 tronçons ; 30 m pour les 20 km de Bruxelles), en
+  0,1 % sur un octet signé (±12,7 %). Envoi `name=…&step=…&g=<hex>` (`/api/course`) : la carte
+  principale garde le profil en NVS, le relais garde le texte pour redessiner le profil.
+- Position = distance de la bande + décalage. Remise à zéro avec la distance (départ d'une séance ou
+  de la montre) au « départ au km » choisi ; « Recaler » corrige en cours de route. Exigence : le
+  parcours de la montre vient du même fichier (Garmin Connect), et la distance de la bande est celle
+  du footpod, donc les deux restent alignés.
+- Cible = pente du tronçon 4 s devant (au moins 10 m) × intensité, bornée par la plage du tapis
+  (0x2AD5 ; 0 % au plus bas si inconnue) et l'inclinaison max (6 % par défaut), arrondie au pas
+  (≥ 0,5 %). Une consigne au plus toutes les 5 s, hystérésis de ¾ de pas. Seulement bande en marche,
+  tapis prêt, inclinaison annoncée (plage lue ou Feature cible bit 1) et pas de STOP/pause.
+- Écho de notre consigne en Status 0x06 (< 3 s) ignoré ; autre valeur = geste à la console →
+  inclinaison suspendue (la vitesse n'est pas touchée) jusqu'à « Reprendre ». Suivi coupé ou parcours
+  retiré en montée → retour à 0 %. Fin du parcours → 0 %. Refus 0x03 par le tapis (non supporté /
+  paramètre) → plus d'essai jusqu'à la reconnexion.
+- **À VÉRIFIER** sur le T900D : inclinaison commandable, plage, pas, vitesse du plateau, écho 0x06.
+
+### Footpod
+
+Vitesse envoyée = estimation de la bande (rampe 0,45 km/h/s vers la consigne lue). Distance
+intégrée sur cette estimation. Cadence estimée : 66 + 9,5 × km/h pas/min (≈ 104 à 4 km/h,
+180 à 12), envoyée par jambe. Tapis muet depuis 2 s → vitesse 0.
+
+## Réglages et accès
+
+- Wi-Fi : point d'accès « Trotalink », WPA2, http://192.168.4.1. Mot de passe dans
+  `relay/src/wifi_config.h` (ignoré par git, modèle dans `relay/src/wifi_config.example.h` ; la CI
+  copie le modèle : mot de passe d'origine public « changez-moi »), modifiable depuis la page. QR codes dans
+  `qr/` (ignoré par git).
+- Portail captif : en rejoignant « Trotalink », le téléphone ouvre la page tout seul.
+- Wi-Fi maison : depuis la page (code d'accès obligatoire d'abord) ou par Bluetooth (`provision`).
+  Sans code d'accès, les commandes ne sont acceptées que depuis le point d'accès (adresse locale
+  192.168.4.1 exactement) ; sur le Wi-Fi maison, la page exige d'abord un code (STOP toujours libre), et
+  le premier code ne se choisit que depuis le point d'accès. Le point d'accès s'éteint quand le Wi-Fi
+  maison marche, **sauf tant qu'aucun code n'existe** (2026-12-16 : après une configuration par
+  Bluetooth sans code, plus rien n'était commandable). La configuration Bluetooth est refusée
+  si la bande tourne, une séance ou une mise à jour est en cours, ou si la carte principale ne répond pas.
+- Mot de passe d'origine du point d'accès des versions publiées : public, « changez-moi » (décidé le
+  2026-12-15 : il serait de toute façon lisible dans le fichier) ; `net` le signale (`apdef`).
+  **Depuis le 2026-12-16, tant qu'il est en place, la page refuse toute commande** (réponse
+  `apdef`, garde de `web.c`) sauf STOP, la connexion et son propre changement (`G_APPASS` : sans
+  code, depuis le point d'accès seulement), y compris le premier code. Ordre imposé : mot de passe
+  du point d'accès, puis code. Les versions de développement (mot de passe privé dans
+  `wifi_config.h`) ne sont pas concernées.
+- Code d'accès par **défi-réponse** (`components/pageauth`, `relay/src/web/tlauth.js`) : GET
+  `/api/challenge` (nonce de 16 octets à usage unique, 2 min, 4 en attente ; sel ; sel neuf) ;
+  connexion `nonce` + `resp` = HMAC(H, "TLLOGIN1" ‖ nonce) ; changement : H' (sel neuf) en clair
+  pour le 1er code (point d'accès, mot de passe changé), sinon `enc` = H' XOR HMAC(H, "TLNEW1" ‖
+  nonce) et `mac` = HMAC(H, "TLCHG1" ‖ nonce ‖ enc). H = dérivation d'avant (codes existants
+  gardés). Le relais ne voit plus le code : la page vérifie 8 à 32 caractères (code montre : le
+  relais vérifie 8 à 32 ; les codes plus courts choisis avant restent valables). SHA-256 en JS
+  (pas de `crypto.subtle` en HTTP). Vecteur commun : tests PC `test_page_auth`,
+  `test_page_requests` et `tools/test_tlauth.html` (à ouvrir dans un navigateur, ou servi par un
+  petit serveur local).
+- **Appareils et commandes signées** (2026-12-16, remplace les jetons `tl_token` : chaque appareil
+  ressaisit le code une fois) : connexion ou changement de code → le relais crée un appareil (id de
+  8 octets, nom tiré du navigateur) et répond `dev` ; clé K = HMAC(H, "TLDEV1" ‖ nonce ‖ id), calculée
+  par la page et le relais, jamais envoyée (localStorage `tl_dev` : id, K, compteur). Commande
+  protégée : en-têtes `X-Dev`, `X-Ctr` (millisecondes de l'appareil, strictement croissant),
+  `X-Body` (SHA-256 du corps ou `-` ; vérifié par `read_body`, pas pour `/api/ota`, image signée de
+  toute façon) et `X-Mac` = HMAC(K, "TLREQ1\n" méthode "\n" chemin?requête "\n" compteur "\n"
+  X-Body). Compteur déjà vu → 401 `{"auth":1,"ctr":"<dernier>"}`, la page repart au-dessus et
+  renvoie une fois. Compteur en flash au plus 1 fois par minute (au redémarrage : dernier écrit +
+  60 s). Champs secrets (`pass` du Wi-Fi et du point d'accès, `code` montre) envoyés en `x_<champ>`
+  = XOR du flot HMAC(K, "TLENC1\n" compteur "\n" champ "\n" n° de bloc) ; en clair seulement sans
+  code. 6 appareils au plus (le moins récemment servi laisse sa place), oubli après 90 jours sans
+  servir (par rapport au compteur le plus récent de tous les appareils : le relais n'a pas d'heure).
+  `GET /api/devices`, `POST /api/devices/forget` (`id=`), bouton « Appareils autorisés ». L'état
+  (`/api/state`, `auth`) n'envoie que `X-Dev`.
+- En-têtes de sécurité sur toutes les réponses (`X-Frame-Options: DENY`, `nosniff`,
+  `Referrer-Policy: no-referrer`) et politique de contenu de la page (`'self'` seulement, scripts et
+  styles en ligne permis). `CONFIG_HTTPD_MAX_REQ_HDR_LEN=2048` pour les en-têtes signés.
+  Étiquette QR (point d'accès + configuration Bluetooth) : `tools/qr.html`, dans le navigateur.
+- Partitions : `partitions.csv` (nvs, otadata, phy, ota_0, ota_1) identique pour les deux cartes.
+- Remise à zéro complète (avant de donner ou jeter un boîtier) : page (Entretien, taper EFFACER,
+  `/api/factory`) ou console `usine` de la carte principale. Efface toute la NVS des deux cartes
+  (carte principale d'abord, refusée comme une mise à jour), puis redémarrage : codes, Wi-Fi,
+  mot de passe du point d'accès, réglages, parcours, sel d'identification, appairage de la montre
+  (à refaire). Le firmware reste. Physique : `esptool erase-region 0x9000 0x6000`. La NVS n'est pas
+  chiffrée (choix, voir `SECURITY.md`). Après une remise à zéro, le relais passe d'abord 3 min en
+  configuration Bluetooth : ni page ni point d'accès pendant ce temps.
+- **Sauvegarde / restauration** (2026-12-16, Entretien) : fichier `trotalink-config-AAAA-MM-JJ.json`,
+  format `trotalink-config/1` : réglages (`limit`, `open`, `hrmin`, `hrmax`, `wstart`), parcours,
+  Wi-Fi maison (nom + mot de passe), mot de passe du point d'accès, code montre, sel et clé H du code
+  d'accès. Chiffré **dans la page** par une phrase de passe (8 caractères au moins, jamais envoyée) :
+  clé = `derive(sel 16 octets, phrase, 20000)`, kc = HMAC(clé, "TLBAKENC"), km = HMAC(clé, "TLBAKMAC"),
+  flot HMAC(kc, "TLBAK1\n" n° de bloc), `mac` = HMAC(km, chiffré). `GET /api/backup` (code obligatoire :
+  `G_NEED_CODE`) rend les secrets chiffrés par la clé de l'appareil (`x_<champ>`, flot TLENC1, compteur
+  `c`). `POST /api/restore` (`G_RESTORE` : permis au mot de passe d'origine, sans code depuis le
+  point d'accès seulement) : boîtier au mot de passe d'origine → 1re étape, seul le mot de passe du
+  point d'accès est remis (`again`), puis, reconnecté, tout le reste (tous les secrets lus avant de
+  remettre le code ; Wi-Fi et point d'accès changés après la réponse ; `relogin` : la page oublie sa
+  clé). Le parcours passe par `/api/course` avant. Pas l'appairage de la montre. Vérifié le 2026-12-16 :
+  export, remise à zéro par la page, restauration en deux étapes (code, réglages, Wi-Fi revenus).
+- Mise à jour par la page : la page lit le paquet avant l'envoi (versions et noms de projet), refuse
+  sans rien envoyer si la bande tourne, si une séance est en cours ou si une version `vX.Y.Z` est plus
+  ancienne (les cartes vérifient de toute façon), demande confirmation, montre une barre de
+  progression (envoi, puis vérification ; installation GitHub : état du relais, `ubusy`), bloque les
+  boutons et se recharge quand le relais revient.
+
+## Commandes
+
+Outils sur ce PC : PlatformIO dans `%USERPROFILE%\.platformio\penv` (plateforme espressif32
+9.0, ESP-IDF 6.1), gcc WinLibs (winget) pour les tests PC.
+
+```powershell
+$pio = "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe"
+$env:PATH = "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin;$env:PATH"
+& $pio test -e native                                         # tests PC
+& $pio run -e c3mini -t upload --upload-port COMx             # carte principale
+& $pio run -d relay -e c3mini -t upload --upload-port COMy    # relais
+& $pio device monitor -p COMx -b 115200
+```
+
+Environnements : `c3mini` (carte `esp32-c3-devkitm-1`, 4 Mo) et `native` ; `relay/` a son
+propre `c3mini`. Clés de signature : `python tools\cles.py creer` crée
+`keys/trotalink_signing_key.pem` (clé du projet = secret `TROTALINK_SIGNING_KEY` de l'environnement
+`release`) et `keys/trotalink_backup_key.pem` (secours : à copier hors du PC puis effacer), leurs
+`_pub.pem` (dans git) et `components/fwsign/trusted_keys.inc` ; `cles.py liste` montre les clés de
+confiance. Un `sdkconfig.c3mini` qui contient encore `CONFIG_SECURE_SIGNED_ON_UPDATE_NO_SECURE_BOOT=y`
+(ou d'avant un changement de `sdkconfig.defaults`) le masque : le supprimer (racine et `relay/`),
+`signer.py` le signale. Paquet pour la mise à jour par la page :
+`python tools\make_bundle.py relay\.pio\build\c3mini\firmware.bin .pio\build\c3mini\firmware.bin trotalink-dev.bin`
+(vérifie le nom de projet, `trotalink_relay` puis `trotalink_main`, pour éviter d'inverser les deux).
+
+Console série de la carte principale : `etat`, `stop`, `armer`, `demarrer`, `vitesse 3`,
+`limite 6`, `reprendre`, `suivre`, `nonsuivre`, `seance 30 3;30 4.5;30 3`, `coupe` (test :
+coupe la liaison avec le tapis), `usine` (remise à zéro complète des deux cartes) ; transmises au relais : `code_efface`, `wifi`, `wifi_oublie`.
+
+Champ de données : `garmin/stepfield/` (Monkey C). À compiler avec le SDK Connect IQ (à
+installer sur ce PC, compte Garmin) et une clé de développeur neuve (l'ancienne est restée sur
+l'autre machine) ; copier le `.prg` dans `GARMIN\APPS` et créer `GARMIN\APPS\LOGS\STEPFIELD.TXT`.
+SDK 9.3.1 et clé installés sur ce PC (`%APPDATA%\Garmin\ConnectIQ\Sdks\…`, `%USERPROFILE%\.garmin\developer_key.der`) :
+
+```powershell
+$sdk = (Get-ChildItem "$env:APPDATA\Garmin\ConnectIQ\Sdks" | Select -Last 1).FullName
+cd garmin\stepfield
+& "$sdk\bin\monkeyc.bat" -f monkey.jungle -d epix2pro47mm -o bin\StepField.prg -y "$env:USERPROFILE\.garmin\developer_key.der"
+# test (simulateur) : compiler avec --unit-test vers bin\test.prg, lancer "$sdk\bin\simulator.exe", puis
+& "$sdk\bin\monkeydo.bat" bin\test.prg epix2pro47mm /t
+```
+
+## Validation à refaire (code régénéré)
+
+Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**. Constats :
+- Champ de données ↔ relais ↔ carte principale : étapes reçues (message v3 de 20 octets ; la v2 de
+  24 octets était refusée par la montre). Relais mis à jour par la carte principale (PC, 4 min 30).
+  Reste à vérifier la mise à jour du relais par la page (même chemin UART).
+- Régulation FC (Test FC 100 bpm, départ 4 km/h) : FC de 72 à 100 en ~6 min par paliers de
+  +0,4 km/h, pic à 105, puis stable à 100 ± 1 à 7,2 km/h. Les bornes min/max d'une séance
+  sont celles de la ligne (`fc 100 4 3 6` = max 6), pas les réglages FC de la page (montre).
+- Portée : à quelques mètres (−86 à −92 dBm) la connexion au tapis échoue en boucle (0x3E) et
+  le tapis bipe à chaque essai ; contre le tapis (≈ −80 dBm) elle tient. La carte doit rester
+  près de la console.
+- Ouvrir COM5 depuis .NET (`System.IO.Ports.SerialPort`) **redémarre la carte** (cause USB) :
+  pour lire la console pendant un essai, utiliser pyserial avec `dtr = rts = False` avant
+  `open()` (python de `penv`), et garder le port ouvert. Un redémarrage laisse la bande tourner.
+- 1er Test court : une baisse 4,5 → 3 envoyée n'a pas été appliquée (cause inconnue, pas
+  reproduite). D'où la vérification des consignes (renvoi ×2 puis suspension) et le journal
+  de la page.
+- Clé remise : le tapis envoie ensuite un Status « arrêt » ; rien n'est renvoyé.
+- Essai du matériel (2026-12-15/16, parcours Tapis) : inclinaison **commandable**, plage 0 à 10 %,
+  pas 0,5, écho 0x06 de notre consigne ; Device Information : fabricant DECATHLON, modèle 8754269,
+  firmware « Console: 1.8.0 » + « Bluetooth: V2.7.x » sur deux lignes ; Feature 0x0000160C, cibles
+  0x00000003 ; reconnexion en 6 s. **Clé retirée bande arrêtée : aucun Status** (ni la console ni
+  le boîtier ne réagissent) : T11 se fait donc bande en marche à la vitesse minimale ; bande en
+  marche, la clé arrive en Status 0x03. Réponses parfois lentes : écho de notre Stop jusqu'à 4,9 s
+  (fenêtre d'écho du Stop portée à 8 s), Request Control sans réponse en 3 s juste après une
+  reconnexion (la bande est partie ~9 s après la demande ; délai de départ de l'essai : 20 s).
+
+1. Lecture du tapis (plage 1–18, vitesse, Status console).
+2. Footpod : appairage, allure, reconnexion après redémarrage.
+3. Commande : contrôle, démarrage, vitesse, stop, écho 0x05, suspension console, BOOT, coupure
+   de liaison, clé.
+4. Séance web, alertes, STOP de la page.
+5. FC depuis la montre et régulation.
+6. Relais UART + champ de données ; mise à jour du relais par la page.
+7. Suivi montre : départ par le chrono, pause, fin, Test anticipation (3 / 6 / 3 km/h en allure).
+   **Fait le 2026-12-16** : départ 5 s après le chrono (un Start refusé « contrôle non autorisé » est
+   renvoyé après une nouvelle demande de contrôle), 3 → 6 → 3 km/h, arrêt à la fin. Pause au chrono
+   → pause de la bande tout de suite ; relance → 5 s d'alerte puis reprise. La hausse partait 4 s
+   avant la fin de l'étape : le temps de l'étape ne comptait pas pendant l'alerte de départ ; corrigé
+   et revérifié (hausse 9 s avant, bande à 6 km/h ~2 s avant le changement d'étape, étape coupée par
+   une pause de 4 min). Journal horodaté du champ à la seconde près du boîtier ; le champ met ~14 s
+   entre son démarrage et « connecté ». Armement : le chrono doit être vu arrêté après l'appui sur
+   « Suivre la montre » ; attendre que le champ affiche « connecté ».
+8. Auto Pause de la montre quand la bande s'arrête.
+9. Ajouts du 2026-12-14 (relais) : page servie par le relais, journal et graphiques, paquet de
+   mise à jour, portail captif, configuration Wi-Fi par Bluetooth (vu : annonce
+   `PROV_Trotalink` au 1er démarrage puis retour normal après 3 min), code montre (champ
+   recompilé à installer), avertissement du mot de passe d'origine, mise à jour GitHub.
+   Point d'accès « Trotalink » et portail captif **vérifiés le 2026-12-16** sur iPhone : rejoint
+   dans la minute après un redémarrage, page ouverte seule (après « Oublier ce réseau » : iOS ne
+   l'ouvrait pas pour l'ancien réseau enregistré), code demandé à la 1re commande, point d'accès
+   resté allumé tant que le téléphone y était, éteint après son départ. Configuration Wi-Fi par
+   Bluetooth **réussie le 2026-12-16** sur iPhone (app « ESP BLE Provisioning ») après correction de
+   la puissance d'émission : connecté en 6 s, réseau enregistré, retour normal. Étiquette QR
+   (`tools/qr.html`) imprimée et vérifiée : QR « Page Trotalink » (rejoint le point d'accès) et QR
+   « Wi-Fi de la maison » (l'app trouve `PROV_Trotalink` sans demander le code, configuration réussie).
+10. Parcours (2026-12-15) : plage d'inclinaison lue sur le T900D, consignes appliquées, écho 0x06,
+   geste console, retour à plat ; profil des 20 km de Bruxelles (GPX et TCX identiques : 20,4 km,
+   D+ 160 m, −6 à +4,8 %). Déjà vu sur le bureau : profil chargé, relu, réglages, recalage, refus d'un
+   profil illisible, conservé après la mise à jour de la carte principale par le paquet (page, 1 min 40,
+   relais identique sauté). **En marche le 2026-12-16** avec `docs/exemples/parcours-essai.gpx`
+   (paliers 0 / 2 / 5 / 8 / 0 / −4 / 3 % sur 1,7 km, séance `18:00 6`) : chaque palier atteint à la
+   distance attendue (à ~20 m près), 8 % plafonné à 6 %, −4 % gardé à 0 %, montées et descentes par
+   pas de 0,5 % toutes les 6 à 18 s, toutes les consignes acceptées, retour à plat à 1 713 m, arrêt à
+   la fin de la séance. Attention : « 6:00 » est une allure (10 km/h), « 6 » une vitesse.
+11. Essai du matériel (2026-12-15, code non essayé sur le matériel) : parcours Tapis complet sur le
+   T900D (lecture 0x180A, écho 0x05, durées de rampe T4/T5, T12 coupure et reconnexion, T13
+   inclinaison, T14 STOP de la page) ; parcours Montre sur l'Epix Pro (message 'I' reçu et
+   identifiant `m-`, adresse de la montre publique / statique / privée, allure 15:00 /km et
+   ~104 pas/min à 4 km/h, distance après 2 min, Auto Pause, champ) ; rapport déposé par
+   `docs/deposer.html`. Non fait : M10 (suivi complet de l'entraînement par l'assistant).
+12-13. Signature, remise à zéro et sécurité de la page : **fait le 2026-12-16** (iPhone Safari et
+   Chrome, PC). Remise à zéro par `usine` puis par la page (limite 6 km/h, mot de passe d'origine,
+   `apdef`) ; commandes refusées au mot de passe d'origine puis acceptées ; code de 7 caractères
+   refusé ; code demandé une fois par appareil **et par adresse** (192.168.4.1, IP maison et
+   trotalink.local ont chacune leur stockage) ; deux appareils listés, « Oublier » ; code montre ;
+   Wi-Fi maison chiffré ; redémarrage sans ressaisir le code. Paquets : carte principale signée par une
+   autre clé ou non signée refusée (transfert 1 min 57, vérification ~0,5 s), relais autre clé ou non
+   signé refusé, paquet signé par la clé du projet accepté (les deux cartes) ; mise à jour et `usine`
+   refusés bande en marche ; v0.0.1 refusée après v0.0.2 par la page et par le relais
+   (`flash_relais.py`). **Non expliqué** : un premier envoi du paquet signé a été refusé par le relais
+   (« signature invalide ») puis accepté ; le motif est maintenant détaillé (empreinte, mémoire, RSA).
+   Pas reproduit le 2026-12-16 : 4 paquets signés envoyés de suite par la page en alternant deux
+   versions (les deux images transférées et vérifiées à chaque fois), 4 acceptés.
+   Pas fait : clé de secours seule, job `signature` de la CI.
+14. Sauvegarde / restauration (2026-12-16) : faite (voir Réglages et accès).
+
+## À faire
+
+- Code montre : l'app Garmin Connect n'affiche pas les paramètres d'un champ installé à la main
+  (`.prg` dans `GARMIN\APPS`, hors Connect IQ Store) : saisie du code sur la montre (menu du champ)
+  ou fichier de paramètres à copier. En attendant, pas de code montre.
+- Raison exacte d'un refus d'image par la carte principale jusqu'à la page (aujourd'hui un code
+  d'erreur générique par l'UART ; la console de la carte principale la donne).
+- Une seule adresse pour la page (`trotalink.local` aussi sur le point d'accès) : sinon le code est
+  redemandé à chaque adresse. Prévenir avant l'extinction du point d'accès quand le Wi-Fi maison se
+  connecte (la page perd la réponse).
+- `git describe` échoue dans un worktree au propriétaire différent (« dubious ownership ») : l'image
+  s'annonce alors « 1 » ; compiler avec `GIT_CONFIG_PARAMETERS="'safe.directory=*'"`.
+
+- Ceinture cardio Bluetooth (quand la montre ne diffuse pas la FC).
+- Profils par montre (vitesse de départ apprise par utilisateur pour une FC donnée).
+- Chiffrer la liaison champ de données ↔ relais (elle est authentifiée par le code montre, pas
+  chiffrée ; Connect IQ ne permet pas l'appairage chiffré).
+- Portage sur le Waveshare S3 avec écran.
+
+## Licence
+
+AGPL-3.0-or-later (`LICENSE`) ; participation : `CONTRIBUTING.md` ; sécurité : `SECURITY.md` ;
+avertissement et marques : `NOTICE.md`.
+
+## Références
+
+- https://github.com/Decathlon/domyos-developers
+- https://github.com/janposselt/treadmill-monitor
+- https://github.com/cagnulein/qdomyos-zwift
+- https://github.com/mobilars/RSC
+- https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/
+- https://developer.garmin.com/connect-iq/api-docs/Toybox/Activity/WorkoutStep.html

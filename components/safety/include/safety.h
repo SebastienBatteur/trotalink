@@ -1,0 +1,105 @@
+// Règles de sécurité : limites de vitesse, reconnaissance de l'écho du T900D,
+// suspension sur geste à la console. Sans dépendance Bluetooth.
+#pragma once
+#include <stdbool.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define SAFETY_DEFAULT_LIMIT_CS 600   // 6 km/h
+#define SAFETY_WARN_DELTA_CS    50    // hausse >= 0,5 km/h : alerte obligatoire
+#define SAFETY_WARN_MS          5000  // durée de l'alerte
+#define SAFETY_ECHO_MS          3000  // fenêtre de reconnaissance d'un écho
+#define SAFETY_STOP_ECHO_MS     8000  // écho de notre Stop : le T900D l'a renvoyé 4,9 s après (2026-12-16)
+#define SAFETY_ECHO_TOL_CS      10
+
+typedef enum {
+    SUSP_NONE = 0,
+    SUSP_BOOT,            // démarrage : rien n'est armé
+    SUSP_USER_STOP,       // STOP page / bouton / console série
+    SUSP_CONSOLE_SPEED,   // + / - à la console
+    SUSP_CONSOLE_STOP,    // stop/pause à la console
+    SUSP_SAFETY_KEY,
+    SUSP_CONTROL_LOST,
+    SUSP_LINK_LOST,       // liaison tapis perdue
+    SUSP_CMD_NOT_APPLIED, // consigne non appliquée par le tapis malgré les renvois
+} safety_reason_t;
+
+typedef enum {
+    SEV_IGNORED = 0,
+    SEV_ECHO,             // écho d'une de nos commandes
+    SEV_CONSOLE_SPEED,
+    SEV_CONSOLE_STOP,
+    SEV_CONSOLE_PAUSE,
+    SEV_CONSOLE_START,
+    SEV_SAFETY_KEY,
+    SEV_CONTROL_LOST,
+} safety_event_t;
+
+typedef struct {
+    uint16_t user_limit_cs;
+    bool range_known;
+    uint16_t min_cs, max_cs, step_cs;
+    bool suspended;
+    safety_reason_t reason;
+    struct { uint16_t cs; uint32_t until; bool used; } speed_echo[4];
+    uint32_t start_echo_until;
+    uint32_t stop_echo_until;
+    bool start_echo_armed, stop_echo_armed;
+} safety_t;
+
+void safety_init(safety_t *s, uint16_t user_limit_cs);
+void safety_set_range(safety_t *s, uint16_t min_cs, uint16_t max_cs, uint16_t step_cs);
+void safety_forget_range(safety_t *s);
+void safety_set_user_limit(safety_t *s, uint16_t cs);
+uint16_t safety_effective_max(const safety_t *s);
+
+// Ramène une consigne dans [min, limite effective], arrondie au pas du tapis.
+// Retourne 0 si la consigne demandée est 0.
+uint16_t safety_clamp_speed(const safety_t *s, uint16_t req_cs);
+
+static inline bool safety_requires_warning(uint16_t from_cs, uint16_t to_cs)
+{
+    return to_cs >= from_cs + SAFETY_WARN_DELTA_CS;
+}
+
+// À appeler à chaque commande envoyée, pour reconnaître son écho.
+void safety_note_sent_speed(safety_t *s, uint16_t cs, uint32_t now);
+void safety_note_sent_start(safety_t *s, uint32_t now);
+void safety_note_sent_stop(safety_t *s, uint32_t now);
+
+// Classe un Fitness Machine Status. Suspend la commande sur geste à la console
+// (vitesse, arrêt, pause, clé, contrôle perdu). Un démarrage console ne suspend pas.
+safety_event_t safety_on_status(safety_t *s, uint8_t op, bool has_value, int32_t value, uint32_t now);
+
+void safety_suspend(safety_t *s, safety_reason_t r);
+void safety_resume(safety_t *s);
+const char *safety_reason_name(safety_reason_t r);
+
+// ---- Vérification qu'une consigne de vitesse a été appliquée par le tapis ----
+// Une consigne envoyée doit être rapportée par le tapis (Treadmill Data) dans CC_DELAY_MS.
+// Sinon elle est renvoyée (au plus CC_RETRIES fois), puis la commande est suspendue.
+#define CC_DELAY_MS 3000
+#define CC_RETRIES  2
+#define CC_TOL_CS   5
+
+typedef struct {
+    bool on;
+    uint16_t cs;
+    uint32_t sent_ms;
+    uint8_t retries;
+} cmdcheck_t;
+
+typedef enum { CC_NONE = 0, CC_APPLIED, CC_RESEND, CC_FAIL } cc_action_t;
+
+// Appelée à chaque envoi effectif d'une consigne (un renvoi de la même valeur garde le compteur).
+void cc_on_sent_speed(cmdcheck_t *c, uint16_t cs, uint32_t now);
+static inline void cc_cancel(cmdcheck_t *c) { c->on = false; }
+// reported_cs : vitesse rapportée par le tapis ; fresh : données du tapis récentes.
+cc_action_t cc_check(cmdcheck_t *c, uint16_t reported_cs, bool fresh, uint32_t now);
+
+#ifdef __cplusplus
+}
+#endif

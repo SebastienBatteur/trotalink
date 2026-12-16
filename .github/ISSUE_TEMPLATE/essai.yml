@@ -1,0 +1,38 @@
+name: Essai du matériel (rapport Trotalink)
+description: Déposer le rapport JSON produit par l'assistant « Essai du matériel » du boîtier.
+title: "Essai : "
+labels: ["essai"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Collez ci-dessous le rapport produit par l'assistant « Essai du matériel » de la page du boîtier.
+        La page « Déposer un essai » du site du projet (GitHub Pages) vérifie le rapport et remplit ce formulaire pour vous.
+
+        Une action vérifie le rapport (docs/essais/schema.json) et répond ici. Après relecture, un
+        mainteneur pose l'étiquette `essai-accepte` : l'action sépare alors le rapport en une fiche
+        « tapis » et une fiche « montre » et ouvre une pull request. Modifier l'issue ensuite retire
+        l'étiquette (nouvelle relecture). **Tout ce qui est ici devient public** : pas de nom,
+        d'adresse ni de mot de passe dans le commentaire.
+  - type: textarea
+    id: rapport
+    attributes:
+      label: Rapport
+      description: Le fichier JSON en entier (essai-….json), sans le modifier.
+      render: json
+    validations:
+      required: true
+  - type: checkboxes
+    id: licence
+    attributes:
+      label: Licence
+      options:
+        - label: Je place ce rapport dans le domaine public (CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/deed.fr).
+          required: true
+  - type: checkboxes
+    id: securite
+    attributes:
+      label: Sécurité
+      options:
+        - label: La clé de sécurité était accrochée pendant les essais.
+          required: true

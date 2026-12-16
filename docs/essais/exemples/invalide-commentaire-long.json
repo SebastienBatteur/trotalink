@@ -1,0 +1,110 @@
+{
+  "schema": "trotalink-essai/1",
+  "date": "2026-12-15",
+  "etat": "complet",
+  "trotalink": {
+    "principale": "575752c",
+    "relais": "575752c"
+  },
+  "tapis": {
+    "id": "t-3fa9c1d2e4b5a697",
+    "fabricant": "Decathlon",
+    "modele": "T900D",
+    "firmware": "1.2.3",
+    "materiel": null,
+    "vitesse": {
+      "min": 1.0,
+      "max": 18.0,
+      "pas": 0.1
+    },
+    "inclinaison": null,
+    "feature": "0x0000540c",
+    "cibles": "0x00000003"
+  },
+  "montre": {
+    "id": "m-8c2e7a10b9f4d563",
+    "piece": "006-B4313-00",
+    "ciq": "epix2pro47mm",
+    "firmware": "19.15",
+    "saisi": null
+  },
+  "tests": [
+    {
+      "id": "svc",
+      "statut": "ok",
+      "source": "mesure"
+    },
+    {
+      "id": "range",
+      "statut": "ok",
+      "source": "mesure",
+      "detail": "1,00 à 18,00 km/h, pas 0,10"
+    },
+    {
+      "id": "ctrl",
+      "statut": "ok",
+      "source": "mesure",
+      "detail": "réponse 1 en 31 ms"
+    },
+    {
+      "id": "setspd",
+      "statut": "ok",
+      "source": "mesure",
+      "detail": "réponse 1 en 38 ms, écho 0x05"
+    },
+    {
+      "id": "setspd-console",
+      "statut": "ok",
+      "source": "utilisateur",
+      "attendu": "4.0",
+      "lu": "4.0"
+    },
+    {
+      "id": "stop",
+      "statut": "ok",
+      "source": "utilisateur"
+    },
+    {
+      "id": "stop-page",
+      "statut": "ok",
+      "source": "utilisateur"
+    },
+    {
+      "id": "setinc",
+      "statut": "tbc",
+      "source": "non-fait",
+      "detail": "inclinaison non annoncée"
+    },
+    {
+      "id": "footpod",
+      "statut": "ok",
+      "source": "mesure"
+    },
+    {
+      "id": "hrbcast",
+      "statut": "ok",
+      "source": "mesure"
+    },
+    {
+      "id": "allure",
+      "statut": "ko",
+      "source": "utilisateur",
+      "attendu": "15:00",
+      "lu": "15:40"
+    },
+    {
+      "id": "cadence",
+      "statut": "ok",
+      "source": "utilisateur",
+      "attendu": "104",
+      "lu": "104"
+    },
+    {
+      "id": "autopause",
+      "statut": "tbc",
+      "source": "utilisateur",
+      "detail": "je ne sais pas"
+    }
+  ],
+  "commentaire": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

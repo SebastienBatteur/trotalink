@@ -1,0 +1,26 @@
+.pio/
+relay/.pio/
+sdkconfig.*
+!sdkconfig.defaults
+relay/sdkconfig.*
+!relay/sdkconfig.defaults
+src/wifi_config.h
+qr/
+*.der
+*.prg
+garmin/stepfield/bin/
+.vscode/
+dist/
+src/release_config.h
+managed_components/
+relay/managed_components/
+relay/src/wifi_config.h
+relay/src/release_config.h
+
+# paquets de développement locaux
+*-dev.bin
+
+# clé privée de signature des images (tools/signer.py) ; la clé publique peut être publiée
+keys/*
+!keys/trotalink_signing_pub.pem
+!keys/trotalink_backup_pub.pem

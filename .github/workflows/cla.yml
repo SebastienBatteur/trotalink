@@ -1,0 +1,47 @@
+# Vérifie qu'une demande de fusion accepte l'accord de contribution (CLA.md), ou ne contient que des
+# résultats d'essai (CC0). Sans secret, sans service externe ni action tierce : lit seulement la
+# description de la demande (passée par variable d'environnement, jamais interpolée dans le script).
+name: CLA
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: cla-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  cla:
+    runs-on: ubuntu-latest
+    # Le propriétaire du dépôt n'a pas à s'accorder une licence à lui-même (si le dépôt passe dans
+    # une organisation, son association devient MEMBER : adapter cette condition). Les mises à jour
+    # de Dependabot ne sont pas des contributions au sens du CLA.
+    if: >-
+      github.event.pull_request.author_association != 'OWNER' &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    steps:
+      - name: Case CLA ou « résultats d'essai seulement » cochée
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          # Nom complet : la ligne « Nom complet : … » doit contenir au moins deux lettres hors commentaire HTML.
+          nom=$(printf '%s\n' "$PR_BODY" | sed 's/<!--.*-->//g' | grep -iE "nom complet[[:space:]]*:" | head -n1 | sed -E 's/.*nom complet[[:space:]]*:[[:space:]]*//I; s/[.;[:space:]]*$//')
+          a_nom=0
+          if printf '%s' "$nom" | grep -qE "[[:alpha:]].*[[:alpha:]]"; then a_nom=1; fi
+          cla=0
+          if printf '%s\n' "$PR_BODY" | grep -qiE "^[[:space:]]*- \[x\] .*accepte l.accord de contribution"; then cla=1
+          elif printf '%s\n' "$PR_BODY" | grep -viE "^[[:space:]]*- \[ \]" | grep -qiE "accepte l.accord de contribution \(CLA\) Trotalink"; then cla=1; fi
+          if [ "$cla" = 1 ] && [ "$a_nom" = 1 ]; then
+            echo "Accord de contribution accepté, avec le nom complet (à inscrire dans CLA-signataires.md)."
+          elif [ "$cla" = 1 ]; then
+            echo "::error::Accord accepté, mais il manque votre nom complet sur la ligne « Nom complet : … » (article 8.1 de CLA.md)."
+            exit 1
+          elif printf '%s\n' "$PR_BODY" | grep -qiE "^[[:space:]]*- \[x\] .*sans code"; then
+            echo "Résultats d'essai seulement (CC0)."
+          else
+            echo "::error::Cochez « J'accepte l'accord de contribution (CLA) Trotalink v1.0 » et indiquez votre nom complet (voir CLA.md et CONTRIBUTING.md), ou « Résultats d'essai seulement, sans code » pour un simple rapport d'essai."
+            exit 1
+          fi

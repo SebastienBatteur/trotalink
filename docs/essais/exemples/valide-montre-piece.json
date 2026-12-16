@@ -1,0 +1,32 @@
+{
+  "schema": "trotalink-essai/1",
+  "date": "2026-12-15",
+  "etat": "interrompu",
+  "trotalink": {
+    "principale": "575752c",
+    "relais": "575752c"
+  },
+  "tapis": null,
+  "montre": {
+    "id": null,
+    "piece": "006-B4313-00",
+    "ciq": null,
+    "firmware": null,
+    "saisi": null
+  },
+  "tests": [
+    {
+      "id": "footpod",
+      "statut": "ok",
+      "source": "mesure"
+    },
+    {
+      "id": "allure",
+      "statut": "ko",
+      "source": "utilisateur",
+      "attendu": "15:00",
+      "lu": "15:40"
+    }
+  ],
+  "commentaire": "Essai d'exemple : allure un peu lente au départ."
+}

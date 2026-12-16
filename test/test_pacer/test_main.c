@@ -1,0 +1,120 @@
+#include <string.h>
+#include <unity.h>
+#include "pacer.h"
+
+void setUp(void) {}
+void tearDown(void) {}
+
+static pacer_in_t in_step(uint32_t id, uint16_t cs)
+{
+    pacer_in_t in;
+    memset(&in, 0, sizeof in);
+    in.step_id = id;
+    in.desired_cs = cs;
+    return in;
+}
+
+static void test_decrease_and_small_increase_immediate(void)
+{
+    pacer_t p;
+    pacer_out_t o;
+    pacer_reset(&p, 700);
+    pacer_in_t in = in_step(1, 400);
+    pacer_tick(&p, &in, 0, &o);
+    TEST_ASSERT_TRUE(o.send);
+    TEST_ASSERT_EQUAL_UINT16(400, o.send_cs);
+    in.desired_cs = 440;
+    pacer_tick(&p, &in, 100, &o);
+    TEST_ASSERT_TRUE(o.send);
+    TEST_ASSERT_FALSE(o.warning);
+}
+
+static void test_big_increase_warns_5s(void)
+{
+    pacer_t p;
+    pacer_out_t o;
+    pacer_reset(&p, 400);
+    pacer_in_t in = in_step(1, 700);
+    pacer_tick(&p, &in, 0, &o);
+    TEST_ASSERT_FALSE(o.send);
+    TEST_ASSERT_TRUE(o.warning);
+    pacer_tick(&p, &in, 4900, &o);
+    TEST_ASSERT_TRUE(o.warning);
+    TEST_ASSERT_FALSE(o.send);
+    pacer_tick(&p, &in, 5000, &o);
+    TEST_ASSERT_TRUE(o.send);
+    TEST_ASSERT_EQUAL_UINT16(700, o.send_cs);
+}
+
+// Répétitions 4 -> 7 km/h : envoi ~8,7 s avant le palier, alerte 5 s avant l'envoi.
+static void test_anticipation(void)
+{
+    pacer_t p;
+    pacer_out_t o;
+    pacer_reset(&p, 400);
+    pacer_in_t in = in_step(1, 400);
+    in.next_valid = true;
+    in.next_cs = 700;
+    in.remaining_known = true;
+    in.step_total_ms = 60000;
+    uint32_t lead = pacer_lead_ms(400, 700, 60000);
+    TEST_ASSERT_UINT32_WITHIN(1, 8666, lead);
+
+    uint32_t sent_at = 0, warn_at = 0;
+    for (uint32_t t = 0; t <= 60000; t += 100) {
+        in.remaining_ms = 60000 - t;
+        pacer_tick(&p, &in, t, &o);
+        if (o.warning && !warn_at) warn_at = t;
+        if (o.send) { sent_at = t; TEST_ASSERT_TRUE(o.anticipated); break; }
+    }
+    TEST_ASSERT_UINT32_WITHIN(100, 60000 - lead - 5000, warn_at);
+    TEST_ASSERT_EQUAL_UINT32(warn_at + 5000, sent_at);
+    // la consigne anticipée est tenue jusqu'au changement d'étape
+    in.remaining_ms = 1000;
+    pacer_tick(&p, &in, sent_at + 100, &o);
+    TEST_ASSERT_FALSE(o.send);
+    // nouvelle étape à 7 km/h : rien à renvoyer
+    pacer_in_t in2 = in_step(2, 700);
+    pacer_tick(&p, &in2, 60000, &o);
+    TEST_ASSERT_FALSE(o.send);
+    TEST_ASSERT_FALSE(o.warning);
+    // étape suivante plus lente : baisse au changement d'étape seulement
+    pacer_in_t in3 = in_step(3, 400);
+    pacer_tick(&p, &in3, 105000, &o);
+    TEST_ASSERT_TRUE(o.send);
+    TEST_ASSERT_EQUAL_UINT16(400, o.send_cs);
+}
+
+static void test_lead_capped_half_step(void)
+{
+    TEST_ASSERT_EQUAL_UINT32(22500, pacer_lead_ms(400, 1700, 45000));
+    TEST_ASSERT_UINT32_WITHIN(1, 19333, pacer_lead_ms(920, 1700, 45000));
+    TEST_ASSERT_EQUAL_UINT32(0, pacer_lead_ms(700, 400, 45000));
+}
+
+static void test_small_anticipation_no_warning(void)
+{
+    pacer_t p;
+    pacer_out_t o;
+    pacer_reset(&p, 1000);
+    pacer_in_t in = in_step(1, 1000);
+    in.next_valid = true;
+    in.next_cs = 1030;
+    in.remaining_known = true;
+    in.step_total_ms = 60000;
+    in.remaining_ms = 2600;
+    pacer_tick(&p, &in, 0, &o);
+    TEST_ASSERT_TRUE(o.send);
+    TEST_ASSERT_FALSE(o.warning);
+}
+
+int main(void)
+{
+    UNITY_BEGIN();
+    RUN_TEST(test_decrease_and_small_increase_immediate);
+    RUN_TEST(test_big_increase_warns_5s);
+    RUN_TEST(test_anticipation);
+    RUN_TEST(test_lead_capped_half_step);
+    RUN_TEST(test_small_anticipation_no_warning);
+    return UNITY_END();
+}

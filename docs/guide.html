@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide de démarrage — Trotalink</title>
+<meta name="description" content="Guide illustré de Trotalink : installation, appairage de la montre, champ de données, connexion du téléphone, première séance.">
+<meta name="theme-color" content="#0f766e">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M5 23h22M8 23c2-9 14-9 16 0' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f766e"/><path d="M5 23h22M8 23c2-9 14-9 16 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="16" cy="11" r="2.2" fill="#fff"/></svg>Trotalink</a>
+  <nav class="site-nav" aria-label="Navigation principale">
+    <a href="index.html">Accueil</a>
+    <a href="guide.html" aria-current="page">Guide</a>
+    <a href="manuel.html">Manuel</a>
+    <a href="compatibilite.html">Compatibilité</a>
+    <a href="telechargement.html">Téléchargement</a>
+  </nav>
+</div></header>
+
+<main id="contenu" class="wrap">
+<h1>Guide de démarrage</h1>
+<p class="lead">De la mise en place du boîtier à votre première séance pilotée par la montre, en neuf étapes. Comptez une demi-heure la première fois ; ensuite, il suffit d'allumer le tapis.</p>
+
+<div class="callout danger">
+  <p><strong>Avant tout essai :</strong> accrochez la clé de sécurité du tapis à vos vêtements, restez à portée du bouton Stop de la console, et éloignez enfants et animaux. Si le boîtier s'éteint, la bande garde sa dernière vitesse : seules la console et la clé l'arrêtent alors.</p>
+</div>
+
+<p class="mute small">Les cartes doivent déjà contenir le firmware. Si ce n'est pas le cas, voyez d'abord la <a href="telechargement.html#premiere-installation">première installation par USB</a>.</p>
+
+<ol class="steps">
+
+<li id="installer">
+<h3>Installer le boîtier</h3>
+<div class="photos">
+  <img src="img/boitier.png" width="480" height="320" alt="Le boîtier Trotalink ouvert, vu de trois quarts : emplacements des deux cartes">
+  <img src="img/boitier-dos.png" width="480" height="320" alt="Le boîtier vu de dessus : la carte principale d'un côté, le relais de l'autre">
+  <img src="img/boitier-face.png" width="480" height="320" alt="Côté du boîtier avec l'ouverture de la prise USB-C d'alimentation">
+</div>
+<ul>
+  <li>Posez le boîtier <strong>sur la console du tapis</strong>. À deux mètres, la liaison Bluetooth avec le tapis tombe et le tapis bipe à chaque essai.</li>
+  <li>Branchez le câble USB-C au <strong>port USB de la console</strong> (ou à un chargeur 5 V) : le boîtier s'allume et s'éteint avec le tapis.</li>
+  <li>Fermez l'app Domyos, Kinomap ou toute autre app reliée au tapis : il n'accepte qu'une connexion à la fois.</li>
+  <li>Allumez le tapis. Après quelques secondes, le voyant bleu de la carte principale lance <strong>un éclat par seconde</strong> : le tapis est trouvé.</li>
+  <li>Une fois la page ouverte (plus bas), regardez la pastille <span class="ui">Tapis</span> : elle affiche le signal en dBm. Il doit rester <strong>au-dessus de −80 dBm</strong> ; sinon, rapprochez ou tournez le boîtier.</li>
+</ul>
+</li>
+
+<li id="foulee">
+<h3>Ajouter le capteur de foulée sur la montre</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 240" role="img" aria-labelledby="w1-t">
+  <title id="w1-t">Montre : liste des capteurs avec « Trotalink » trouvé comme capteur de foulée</title>
+  <circle cx="120" cy="120" r="116" class="s-phone"/>
+  <circle cx="120" cy="120" r="104" fill="#0b0f17"/>
+  <text x="120" y="58" text-anchor="middle" fill="#9ca3af" style="font:600 13px system-ui,sans-serif">Foulée</text>
+  <rect x="34" y="92" width="172" height="42" rx="10" fill="#0f766e"/>
+  <text x="120" y="119" text-anchor="middle" fill="#fff" style="font:700 17px system-ui,sans-serif">Trotalink</text>
+  <text x="120" y="160" text-anchor="middle" fill="#9ca3af" style="font:13px system-ui,sans-serif">Recherche…</text>
+</svg>
+<figcaption>Le boîtier apparaît sous le nom « Trotalink ».</figcaption>
+</figure>
+</div>
+<p>Sur la montre : <span class="ui">Paramètres</span> → <span class="ui">Capteurs et accessoires</span> → <span class="ui">Ajouter</span> → <span class="ui">Foulée</span> → <span class="ui">Trotalink</span>.</p>
+<p>C'est à faire une seule fois : ensuite la montre se reconnecte toute seule, même après un redémarrage du boîtier. Dans l'activité « Tapis de course », l'allure et la distance viennent maintenant de la bande.</p>
+</li>
+
+<li id="fc">
+<h3>Activer la diffusion de la fréquence cardiaque</h3>
+<p>Dans les paramètres de l'activité <span class="ui">Course tapis</span> : <span class="ui">Diffusion de la FC</span> → <span class="ui">Activé</span>.</p>
+<p>La montre envoie alors sa fréquence cardiaque au boîtier pendant toute l'activité. Elle sert à l'affichage sur la page et aux séances avec une cible de FC. Une diffusion lancée hors activité s'arrête seule au bout de 3 minutes environ.</p>
+</li>
+
+<li id="champ">
+<h3>Ajouter le champ de données « Etape tapis »</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 240" role="img" aria-labelledby="w2-t">
+  <title id="w2-t">Montre : champ de données Etape tapis affichant ESP32 connecte, étape 1 de 9,5 à 10,0 km/h et le nombre d'envois</title>
+  <circle cx="120" cy="120" r="116" class="s-phone"/>
+  <circle cx="120" cy="120" r="104" fill="#0b0f17"/>
+  <line x1="24" y1="82" x2="216" y2="82" stroke="#374151" stroke-width="2"/>
+  <line x1="24" y1="164" x2="216" y2="164" stroke="#374151" stroke-width="2"/>
+  <text x="120" y="66" text-anchor="middle" fill="#fff" style="font:700 30px system-ui,sans-serif">5:58</text>
+  <text x="120" y="108" text-anchor="middle" fill="#e5e7eb" style="font:600 15px system-ui,sans-serif">ESP32 : connecte</text>
+  <text x="120" y="130" text-anchor="middle" fill="#5eead4" style="font:700 16px system-ui,sans-serif">1: 9.5-10.0 km/h</text>
+  <text x="120" y="152" text-anchor="middle" fill="#9ca3af" style="font:14px system-ui,sans-serif">envois 12</text>
+  <text x="120" y="196" text-anchor="middle" fill="#fff" style="font:700 26px system-ui,sans-serif">1,24</text>
+</svg>
+<figcaption>Le champ indique la liaison avec le boîtier, l'étape en cours et le nombre d'envois.</figcaption>
+</figure>
+</div>
+<p>Ce champ lit l'étape de l'entraînement en cours et la transmet au boîtier. Il doit d'abord être installé sur la montre (voir <a href="telechargement.html#champ-de-donnees">Téléchargement → champ de données</a>).</p>
+<p>Ajoutez-le sur un écran de l'activité « Tapis de course » (paramètres de l'activité → écrans de données → choisir un champ → Connect IQ → <span class="ui">Etape tapis</span>). Au premier lancement, la montre demande d'autoriser une « connexion ouverte » : acceptez (✓), une seule fois.</p>
+</li>
+
+<li id="telephone">
+<h3>Connecter le téléphone</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 460" role="img" aria-labelledby="p1-t">
+  <title id="p1-t">Téléphone : réglages Wi-Fi de la maison sur la page Trotalink, avec le bouton Configurer par Bluetooth</title>
+  <rect x="2" y="2" width="236" height="456" rx="32" class="s-phone"/>
+  <rect x="12" y="14" width="216" height="432" rx="24" class="s-screen"/>
+  <rect x="24" y="30" width="192" height="30" rx="8" class="s-box"/>
+  <text x="44" y="50" class="s-ts">Course</text><text x="94" y="50" class="s-ts">Séances</text><text x="150" y="50" class="s-ta">Réglages</text>
+  <rect x="24" y="72" width="192" height="300" rx="12" class="s-box"/>
+  <text x="36" y="96" class="s-ts" style="font-weight:700">WI-FI DE LA MAISON</text>
+  <text x="36" y="122" class="s-ts">Réseau</text>
+  <rect x="36" y="128" width="112" height="28" rx="6" class="s-fill"/>
+  <rect x="154" y="128" width="50" height="28" rx="6" class="s-fill"/><text x="179" y="146" text-anchor="middle" class="s-ts" style="font-size:9px">Rechercher</text>
+  <text x="36" y="176" class="s-ts">Mot de passe du Wi-Fi</text>
+  <rect x="36" y="182" width="168" height="28" rx="6" class="s-fill"/>
+  <rect x="36" y="222" width="104" height="32" rx="8" class="s-blue"/><text x="88" y="243" text-anchor="middle" fill="#fff" style="font:600 12px system-ui,sans-serif">Connecter</text>
+  <rect x="146" y="222" width="58" height="32" rx="8" class="s-fill"/><text x="175" y="243" text-anchor="middle" class="s-ts" style="font-size:11px">Oublier</text>
+  <rect x="36" y="264" width="168" height="32" rx="8" class="s-fill" stroke="#0f766e" stroke-width="2"/>
+  <text x="120" y="285" text-anchor="middle" class="s-ink" style="font:600 11px system-ui,sans-serif">Configurer par Bluetooth…</text>
+  <text x="36" y="318" class="s-ts" style="font-size:10px">App « ESP BLE Provisioning »,</text>
+  <text x="36" y="332" class="s-ts" style="font-size:10px">appareil PROV_Trotalink…</text>
+  <rect x="24" y="388" width="192" height="44" rx="12" class="s-stop"/>
+  <text x="120" y="417" text-anchor="middle" class="s-white">STOP</text>
+</svg>
+<figcaption>Réglages → Wi-Fi de la maison.</figcaption>
+</figure>
+</div>
+<p><strong>Le plus simple : le point d'accès du boîtier.</strong> Dans les réglages Wi-Fi du téléphone, rejoignez le réseau <span class="ui">Trotalink</span> (ou scannez le QR code « Wi-Fi » de l'étiquette du boîtier). La page s'ouvre toute seule ; sinon, ouvrez <code>http://192.168.4.1</code> dans le navigateur.</p>
+<p><strong>Pour utiliser le Wi-Fi de la maison</strong> (facultatif : il permet aussi les mises à jour depuis GitHub), deux façons :</p>
+<ul>
+  <li><strong>Depuis la page</strong> : <span class="ui">Réglages</span> → <span class="ui">Wi-Fi de la maison</span> → <span class="ui">Rechercher</span>, choisissez le réseau, saisissez son mot de passe, puis <span class="ui">Connecter</span>.</li>
+  <li><strong>Par Bluetooth</strong>, sans passer par la page : installez l'app gratuite <strong>« ESP BLE Provisioning »</strong> d'Espressif (iPhone, Android). Scannez le QR code « Bluetooth » de l'étiquette, ou choisissez l'appareil <span class="ui">PROV_Trotalink</span> et saisissez comme code le mot de passe du point d'accès. Choisissez ensuite votre réseau et son mot de passe.<br>
+  Ce mode s'ouvre pendant 3 min au tout premier démarrage du relais, et pendant 5 min après un appui court sur le bouton BOOT du relais ou sur <span class="ui">Configurer par Bluetooth…</span>. Le voyant du relais clignote alors deux fois par seconde.</li>
+</ul>
+<div class="callout"><p>Le boîtier ne se connecte qu'aux réseaux <strong>2,4 GHz</strong>. Sur le Wi-Fi de la maison, la page est à <code>http://trotalink.local</code> ou à l'adresse IP affichée dans <span class="ui">Réglages</span> → <span class="ui">Wi-Fi de la maison</span>.</p></div>
+<p class="mute small">Astuce : ajoutez la page à l'écran d'accueil du téléphone (menu Partager → « Sur l'écran d'accueil ») pour l'ouvrir comme une app.</p>
+</li>
+
+<li id="code">
+<h3>Choisir un code d'accès</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 460" role="img" aria-labelledby="p2-t">
+  <title id="p2-t">Téléphone : carte Code d'accès dans les réglages, avec les champs Nouveau code et Confirmer</title>
+  <rect x="2" y="2" width="236" height="456" rx="32" class="s-phone"/>
+  <rect x="12" y="14" width="216" height="432" rx="24" class="s-screen"/>
+  <rect x="24" y="30" width="192" height="30" rx="8" class="s-box"/>
+  <text x="44" y="50" class="s-ts">Course</text><text x="94" y="50" class="s-ts">Séances</text><text x="150" y="50" class="s-ta">Réglages</text>
+  <rect x="24" y="72" width="192" height="250" rx="12" class="s-box"/>
+  <text x="36" y="96" class="s-ts" style="font-weight:700">CODE D'ACCÈS</text>
+  <text x="36" y="118" class="s-ts" style="font-size:10px">Aucun code : n'importe qui connecté</text>
+  <text x="36" y="131" class="s-ts" style="font-size:10px">peut commander la bande.</text>
+  <text x="36" y="158" class="s-ts" style="font-size:11px">Nouveau code (4 caractères ou plus)</text>
+  <rect x="36" y="164" width="168" height="28" rx="6" class="s-fill"/>
+  <text x="46" y="183" class="s-ink" style="font:14px system-ui,sans-serif">••••••</text>
+  <text x="36" y="212" class="s-ts" style="font-size:11px">Confirmer</text>
+  <rect x="36" y="218" width="168" height="28" rx="6" class="s-fill"/>
+  <text x="46" y="237" class="s-ink" style="font:14px system-ui,sans-serif">••••••</text>
+  <rect x="36" y="262" width="168" height="34" rx="8" class="s-blue"/>
+  <text x="120" y="284" text-anchor="middle" fill="#fff" style="font:600 12px system-ui,sans-serif">Enregistrer le code</text>
+  <rect x="24" y="388" width="192" height="44" rx="12" class="s-stop"/>
+  <text x="120" y="417" text-anchor="middle" class="s-white">STOP</text>
+</svg>
+<figcaption>Réglages → Code d'accès.</figcaption>
+</figure>
+</div>
+<p>Sans code, toute personne connectée au réseau du boîtier peut commander la bande. Dans <span class="ui">Réglages</span> → <span class="ui">Code d'accès</span>, saisissez un code de 4 caractères ou plus, confirmez-le, puis <span class="ui">Enregistrer le code</span>.</p>
+<ul>
+  <li>Sur le <strong>Wi-Fi de la maison</strong>, le code est <strong>obligatoire</strong> pour commander la bande : la page vous demande d'en choisir un.</li>
+  <li>Sur le <strong>point d'accès</strong> Trotalink, il n'est demandé que si vous en avez choisi un.</li>
+  <li>Chaque appareil ne le saisit qu'une fois. Le bouton <span class="ui">STOP</span> ne demande jamais de code.</li>
+</ul>
+<p class="mute small">Code oublié ? Tenez le bouton BOOT du relais 10 secondes (voir le <a href="manuel.html#code-oublie">manuel</a>).</p>
+<h4>Deux réglages de sécurité de plus (recommandés)</h4>
+<ul>
+  <li><strong>Mot de passe du point d'accès</strong> : celui d'origine (<code>changez-moi</code>) est public et le même pour tous les boîtiers. Tant qu'il n'est pas changé, la page l'affiche en orange : <span class="ui">Réglages</span> → <span class="ui">Wi-Fi de la maison</span> → <span class="ui">Mot de passe du point d'accès « Trotalink »</span>. Refaites ensuite l'étiquette QR (<code>tools/qr.html</code>).</li>
+  <li><strong>Code montre</strong> : empêche un autre appareil à portée d'envoyer des étapes au tapis. Choisissez-le dans <span class="ui">Réglages</span> → <span class="ui">Montre (champ « Etape tapis »)</span> (8 caractères ou plus conseillés), puis saisissez le même dans l'app Garmin Connect : <span class="ui">Appareil</span> → <span class="ui">Activités et applications</span> → <span class="ui">Etape tapis</span> → <span class="ui">Paramètres</span> → <span class="ui">Code montre</span>. Le champ affiche alors « ESP32 : connecte (code) ».</li>
+</ul>
+</li>
+
+<li id="reglages">
+<h3>Régler la vitesse maximale</h3>
+<p>Dans <span class="ui">Réglages</span> → <span class="ui">Vitesse et cardio</span> :</p>
+<ul>
+  <li><span class="ui">Vitesse maximale (km/h)</span> : le boîtier ne dépassera jamais cette vitesse (6 km/h au départ). Choisissez-la selon votre niveau ; elle est gardée en mémoire.</li>
+  <li><span class="ui">Étape sans cible (km/h)</span> : vitesse utilisée quand l'étape de la montre n'a pas de cible (4 km/h au départ).</li>
+  <li><span class="ui">Cible FC : vitesse min</span> / <span class="ui">max</span> : bornes de vitesse quand une étape de la montre vise une fréquence cardiaque.</li>
+</ul>
+<p>Puis <span class="ui">Enregistrer</span>.</p>
+</li>
+
+<li id="courir">
+<h3>Courir avec un entraînement de la montre</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 460" role="img" aria-labelledby="p3-t">
+  <title id="p3-t">Téléphone : onglet Course avec la vitesse de la bande à 9,5 km/h, la fréquence cardiaque, la distance et l'étape en cours</title>
+  <rect x="2" y="2" width="236" height="456" rx="32" class="s-phone"/>
+  <rect x="12" y="14" width="216" height="432" rx="24" class="s-screen"/>
+  <circle cx="30" cy="34" r="4" class="s-ok"/><text x="38" y="38" class="s-ts" style="font-size:10px">Tapis</text>
+  <circle cx="76" cy="34" r="4" class="s-ok"/><text x="84" y="38" class="s-ts" style="font-size:10px">Montre</text>
+  <circle cx="132" cy="34" r="4" class="s-ok"/><text x="140" y="38" class="s-ts" style="font-size:10px">♥ 142</text>
+  <circle cx="180" cy="34" r="4" class="s-ok"/><text x="188" y="38" class="s-ts" style="font-size:10px">Relais</text>
+  <rect x="24" y="48" width="192" height="26" rx="8" class="s-box"/>
+  <text x="40" y="66" class="s-ta">Course</text><text x="94" y="66" class="s-ts">Séances</text><text x="150" y="66" class="s-ts">Réglages</text>
+  <rect x="24" y="82" width="192" height="104" rx="12" class="s-box"/>
+  <text x="36" y="100" class="s-ts" style="font-size:11px">Vitesse de la bande</text>
+  <text x="36" y="152" class="s-tb" style="font-size:50px">9.5</text><text x="126" y="152" class="s-ts">km/h</text>
+  <text x="36" y="174" class="s-ts" style="font-size:10px">6:19 /km · consigne 9.5</text>
+  <rect x="24" y="194" width="93" height="66" rx="12" class="s-box"/>
+  <text x="32" y="211" class="s-ts" style="font-size:8.5px">Fréquence cardiaque</text>
+  <text x="34" y="246" class="s-hr" style="font:700 28px system-ui,sans-serif">142</text>
+  <rect x="123" y="194" width="93" height="66" rx="12" class="s-box"/>
+  <text x="133" y="211" class="s-ts" style="font-size:10px">Distance</text>
+  <text x="133" y="246" class="s-ink" style="font:700 28px system-ui,sans-serif">2.31</text>
+  <rect x="24" y="268" width="192" height="104" rx="12" class="s-box"/>
+  <text x="36" y="288" class="s-ts" style="font-size:10px;font-weight:700">EN COURS</text>
+  <text x="36" y="310" class="s-ink" style="font:700 13px system-ui,sans-serif">Montre : en marche</text>
+  <text x="36" y="328" class="s-ts" style="font-size:10px">étape 2 : 9.5–10.0 km/h · 5:00</text>
+  <text x="36" y="342" class="s-ts" style="font-size:10px">ensuite : 12.0–12.5 km/h</text>
+  <rect x="36" y="352" width="168" height="6" rx="3" class="s-fill"/><rect x="36" y="352" width="70" height="6" rx="3" class="s-blue"/>
+  <rect x="24" y="388" width="192" height="44" rx="12" class="s-stop"/>
+  <text x="120" y="417" text-anchor="middle" class="s-white">STOP</text>
+</svg>
+<figcaption>Onglet Course pendant un entraînement.</figcaption>
+</figure>
+<figure>
+<svg class="mock" viewBox="0 0 240 460" role="img" aria-labelledby="p4-t">
+  <title id="p4-t">Téléphone : écran orange d'alerte, accélération dans 5 secondes vers 12,0 km/h</title>
+  <rect x="2" y="2" width="236" height="456" rx="32" class="s-phone"/>
+  <rect x="12" y="14" width="216" height="432" rx="24" fill="#ea580c"/>
+  <text x="120" y="150" text-anchor="middle" fill="#fff" style="font:600 20px system-ui,sans-serif">Accélération dans</text>
+  <text x="120" y="280" text-anchor="middle" fill="#fff" style="font:800 140px system-ui,sans-serif">5</text>
+  <text x="120" y="330" text-anchor="middle" fill="#fff" style="font:600 20px system-ui,sans-serif">→ 12.0 km/h</text>
+  <rect x="24" y="388" width="192" height="44" rx="12" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+  <text x="120" y="417" text-anchor="middle" class="s-white">STOP</text>
+</svg>
+<figcaption>Alerte de 5 s, avec des bips, avant chaque hausse.</figcaption>
+</figure>
+</div>
+<ol>
+  <li>Sur la page : <span class="ui">Séances</span> → <span class="ui">Suivre la montre</span>. Pour ne plus passer par la page, cochez une fois <span class="ui">Démarrer avec le chrono de la montre, sans passer par cette page</span> dans les réglages : le boîtier s'arme alors tout seul.</li>
+  <li>Sur la montre : activité <span class="ui">Tapis de course</span>, choisissez un entraînement (cibles d'allure ou de fréquence cardiaque).</li>
+  <li>Attendez que le champ <span class="ui">Etape tapis</span> affiche <strong>« connecte »</strong> (une quinzaine de secondes après l'ouverture de l'activité).</li>
+  <li>Montez sur le tapis, clé accrochée, puis <strong>lancez le chrono</strong> de la montre. La page et le voyant annoncent le départ pendant 5 s, puis la bande part.</li>
+  <li>À chaque étape, la bande prend la nouvelle vitesse. Une hausse de 0,5 km/h ou plus est toujours annoncée 5 s avant ; les baisses sont immédiates.</li>
+</ol>
+<p>Vous pouvez aussi courir sans entraînement (chrono seul : la bande part à la vitesse « étape sans cible », puis vous réglez tout à la console) ou lancer une séance depuis l'onglet <span class="ui">Séances</span> de la page (voir le <a href="manuel.html#seances">manuel</a>).</p>
+</li>
+
+<li id="arreter">
+<h3>Faire une pause, s'arrêter</h3>
+<ul>
+  <li><strong>Pause</strong> sur la montre : la bande se met en pause. Relancez le chrono : 5 s d'alerte, puis la bande repart.</li>
+  <li><strong>Fin de l'entraînement</strong> ou chrono remis à zéro : la bande s'arrête.</li>
+  <li><strong>Arrêt immédiat</strong>, à tout moment : le gros bouton <span class="ui">STOP</span> de la page, le bouton Stop de la console, la clé de sécurité, ou le bouton BOOT de la carte principale.</li>
+  <li>Si vous touchez « + », « − » ou Stop sur la console, le boîtier <strong>suspend</strong> sa commande et vous laisse la main. Pour lui rendre la main : <span class="ui">Reprendre</span> sur la page, pause puis reprise sur la montre, ou démarrage à la console.</li>
+</ul>
+</li>
+
+</ol>
+
+<h2 id="voyants">Les voyants en un coup d'œil</h2>
+<p>Chaque carte a un voyant rouge (alimentation) et un voyant bleu (état).</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Voyant bleu</th><th>Carte principale</th><th>Relais</th></tr></thead>
+  <tbody>
+    <tr><td><span class="led off"></span>Éteint</td><td>Tapis non trouvé</td><td>Normal (aucune étape reçue en ce moment)</td></tr>
+    <tr><td><span class="led blink1"></span>1 éclat par seconde</td><td>Tapis connecté</td><td>—</td></tr>
+    <tr><td><span class="led flash"></span>Bref éclat</td><td>—</td><td>Une étape reçue de la montre</td></tr>
+    <tr><td><span class="led"></span>Fixe</td><td>Le boîtier commande la bande</td><td>Pendant 3 s : code effacé (BOOT tenu 10 s)</td></tr>
+    <tr><td><span class="led blink2"></span>2 fois par seconde</td><td>—</td><td>Configuration du Wi-Fi par Bluetooth</td></tr>
+    <tr><td><span class="led blink10"></span>Très rapide</td><td>Alerte avant accélération ou départ, ou mise à jour</td><td>Mise à jour</td></tr>
+  </tbody>
+</table></div>
+
+<div class="actions">
+  <a class="btn" href="manuel.html">Lire le manuel complet</a>
+  <a class="btn sec" href="manuel.html#depannage">Dépannage</a>
+</div>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p>Trotalink est un logiciel libre distribué sous licence <a href="https://www.gnu.org/licenses/agpl-3.0.fr.html">GNU AGPL-3.0 ou ultérieure</a>, <strong>sans aucune garantie</strong>. Usage à vos risques : gardez toujours la clé de sécurité du tapis accrochée. Trotalink n'est pas un appareil médical.</p>
+  <p>Garmin, Connect IQ et Epix sont des marques de Garmin Ltd. ; Decathlon et Domyos sont des marques de Decathlon SE ; Bluetooth est une marque de Bluetooth SIG, Inc. Ces noms indiquent seulement la compatibilité : Trotalink n'est ni affilié à, ni approuvé par ces sociétés.</p>
+</div></footer>
+</body>
+</html>

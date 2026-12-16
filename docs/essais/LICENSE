@@ -1,0 +1,16 @@
+Rapports et fiches d'essai du matériel Trotalink (ce dossier : tapis/, montres/, exemples/,
+schema.json) — CC0 1.0 Universel (domaine public).
+
+Les auteurs des rapports les ont placés dans le domaine public en cochant la case « Je place ce
+rapport dans le domaine public (CC0 1.0) » du formulaire de dépôt. Dans toute la mesure permise par
+la loi, ils ont renoncé à tous leurs droits d'auteur et droits voisins sur ces données, y compris le
+droit sui generis des producteurs de bases de données. Vous pouvez les copier, modifier, distribuer
+et exploiter, même à des fins commerciales, sans demander d'autorisation.
+
+Texte juridique complet de la licence :
+https://creativecommons.org/publicdomain/zero/1.0/legalcode.fr
+Résumé : https://creativecommons.org/publicdomain/zero/1.0/deed.fr
+
+Le reste du dépôt Trotalink reste sous AGPL-3.0-or-later (fichier LICENSE à la racine). Les
+données Decathlon reprises dans docs/compat-data.js restent sous CC-BY-4.0 (source citée :
+https://github.com/Decathlon/domyos-developers).

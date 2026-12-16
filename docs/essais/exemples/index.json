@@ -1,0 +1,97 @@
+{
+  "$comment": "Rapports d'exemple : vérifiés par « python tools/essai_rapport.py tester » et par docs/deposer.html?test (mêmes fichiers, mêmes attentes). erreur = morceau du message attendu ; cles = clés des fiches attendues.",
+  "exemples": [
+    {
+      "fichier": "valide-complet.json",
+      "valide": true,
+      "cles": {
+        "tapis": "decathlon-t900d--t-3fa9c1d2e4b5a697--fw-1.2.3",
+        "montre": "epix2pro47mm--m-8c2e7a10b9f4d563--fw-19.15"
+      }
+    },
+    {
+      "fichier": "valide-tapis-seul.json",
+      "valide": true,
+      "cles": {
+        "tapis": "societe-generale-d-equipement-t900d--t-3fa9c1d2e4b5a697--fw-inconnu"
+      }
+    },
+    {
+      "fichier": "valide-montre-piece.json",
+      "valide": true,
+      "cles": {
+        "montre": "epix2pro47mm--sans-id--fw-inconnu"
+      }
+    },
+    {
+      "fichier": "invalide-adresse-bluetooth.json",
+      "valide": false,
+      "erreur": "adresse Bluetooth"
+    },
+    {
+      "fichier": "invalide-hex-long.json",
+      "valide": false,
+      "erreur": "longue suite hexadécimale"
+    },
+    {
+      "fichier": "invalide-id-inconnu.json",
+      "valide": false,
+      "erreur": "valeur non permise"
+    },
+    {
+      "fichier": "invalide-champ-en-trop.json",
+      "valide": false,
+      "erreur": "champ non permis « serie »"
+    },
+    {
+      "fichier": "invalide-commentaire-long.json",
+      "valide": false,
+      "erreur": "trop long"
+    },
+    {
+      "fichier": "invalide-schema.json",
+      "valide": false,
+      "erreur": "valeur attendue"
+    },
+    {
+      "fichier": "invalide-doublon.json",
+      "valide": false,
+      "erreur": "en double"
+    },
+    {
+      "fichier": "invalide-test-sans-montre.json",
+      "valide": false,
+      "erreur": "sans « montre »"
+    },
+    {
+      "fichier": "invalide-statut.json",
+      "valide": false,
+      "erreur": "valeur non permise"
+    },
+    {
+      "fichier": "invalide-date.json",
+      "valide": false,
+      "erreur": "format non valide"
+    },
+    {
+      "fichier": "invalide-ciq-piece.json",
+      "valide": false,
+      "erreur": "ne correspond pas"
+    },
+    {
+      "fichier": "invalide-rien.json",
+      "valide": false,
+      "erreur": "au moins"
+    },
+    {
+      "fichier": "invalide-trop-gros.json",
+      "valide": false,
+      "erreur": "trop gros"
+    },
+    {
+      "fichier": "invalide-json.json",
+      "valide": false,
+      "erreur": "JSON illisible"
+    }
+  ]
+}

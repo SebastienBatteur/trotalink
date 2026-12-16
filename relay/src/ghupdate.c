@@ -1,0 +1,249 @@
+#include "ghupdate.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "app.h"
+#include "cJSON.h"
+#include "esp_app_desc.h"
+#include "esp_crt_bundle.h"
+#include "esp_http_client.h"
+#include "bundle.h"
+#include "esp_log.h"
+#include "esp_system.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "freertos/timers.h"
+#include "net.h"
+
+// Dépôt GitHub : écrit par la CI dans src/release_config.h (non versionné). Sans lui, la
+// fonction est désactivée (compilation locale).
+#if __has_include("release_config.h")
+#include "release_config.h"
+#endif
+#ifndef TL_GITHUB_REPO
+#define TL_GITHUB_REPO ""
+#endif
+
+static const char *TAG = "github";
+#define CHECK_EVERY_MS (12u * 3600u * 1000u)
+
+static volatile bool s_check_req, s_install_req;
+static char s_state[64] = "jamais verifie";
+static char s_latest[32];
+static bool s_avail;
+
+static void set_state(const char *s)
+{
+    app_lock();
+    snprintf(s_state, sizeof s_state, "%s", s);
+    app_unlock();
+}
+
+// "v1.2.3" (ou "1.2.3", "v1.2.3-4-gabc") -> 1002003 ; 0 si illisible.
+static long ver_num(const char *v)
+{
+    int a = 0, b = 0, c = 0;
+    if (*v == 'v') v++;
+    if (sscanf(v, "%d.%d.%d", &a, &b, &c) < 2) return 0;
+    return a * 1000000L + b * 1000L + c;
+}
+
+static esp_err_t http_get(const char *url, char *buf, int max, int *len)
+{
+    esp_http_client_config_t c = {
+        .url = url,
+        .crt_bundle_attach = esp_crt_bundle_attach,
+        .timeout_ms = 15000,
+        .buffer_size = 2048,
+    };
+    esp_http_client_handle_t h = esp_http_client_init(&c);
+    esp_http_client_set_header(h, "User-Agent", "Trotalink");
+    esp_http_client_set_header(h, "Accept", "application/vnd.github+json");
+    esp_err_t e = esp_http_client_open(h, 0);
+    if (e == ESP_OK) {
+        esp_http_client_fetch_headers(h);
+        int st = esp_http_client_get_status_code(h), got = 0, n;
+        while (got < max - 1 && (n = esp_http_client_read(h, buf + got, max - 1 - got)) > 0) got += n;
+        buf[got] = 0;
+        *len = got;
+        if (st != 200) {
+            ESP_LOGW(TAG, "HTTP %d", st);
+            e = ESP_FAIL;
+        }
+    }
+    esp_http_client_cleanup(h);
+    return e;
+}
+
+static void check(void)
+{
+    if (!TL_GITHUB_REPO[0]) {
+        set_state("depot GitHub non configure (version locale)");
+        return;
+    }
+    if (!net_home_connected()) {
+        set_state("Wi-Fi de la maison necessaire");
+        return;
+    }
+    set_state("verification...");
+    const int max = 24 * 1024;
+    char *buf = malloc(max);
+    if (!buf) return;
+    int len = 0;
+    esp_err_t e = http_get("https://api.github.com/repos/" TL_GITHUB_REPO "/releases/latest", buf, max, &len);
+    cJSON *j = e == ESP_OK ? cJSON_Parse(buf) : NULL;
+    free(buf);
+    const cJSON *tag = j ? cJSON_GetObjectItem(j, "tag_name") : NULL;
+    if (!cJSON_IsString(tag)) {
+        set_state("GitHub injoignable");
+        cJSON_Delete(j);
+        return;
+    }
+    const char *cur = esp_app_get_description()->version;
+    long vl = ver_num(tag->valuestring), vc = ver_num(cur);
+    app_lock();
+    snprintf(s_latest, sizeof s_latest, "%s", tag->valuestring);
+    s_avail = vl > 0 && (vc == 0 || vl > vc);
+    snprintf(s_state, sizeof s_state, "%s", s_avail ? "nouvelle version disponible" : "a jour");
+    app_unlock();
+    if (s_avail) app_event("Nouvelle version sur GitHub : %s (installee : %s)", tag->valuestring, cur);
+    cJSON_Delete(j);
+}
+
+static int http_read(void *ctx, uint8_t *buf, int max)
+{
+    int n = esp_http_client_read((esp_http_client_handle_t)ctx, (char *)buf, max);
+    return n;   // 0 : fin, < 0 : erreur
+}
+
+// Télécharge le paquet de la release et l'installe au fil de l'eau (rien n'est stocké en entier).
+static void install(void)
+{
+    char tag[32];
+    app_lock();
+    snprintf(tag, sizeof tag, "%s", s_latest);
+    bool avail = s_avail;
+    app_unlock();
+    if (!avail) return;
+    char url[200];
+    snprintf(url, sizeof url, "https://github.com/" TL_GITHUB_REPO "/releases/download/%s/trotalink-%s.bin", tag, tag);
+    app_event("Installation de %s depuis GitHub", tag);
+    set_state("telechargement...");
+    esp_http_client_config_t hc = {
+        .url = url,
+        .crt_bundle_attach = esp_crt_bundle_attach,
+        .timeout_ms = 20000,
+        .buffer_size = 4096,
+        .buffer_size_tx = 1024,   // l'adresse de redirection de GitHub est longue
+        .max_redirection_count = 5,
+    };
+    esp_http_client_handle_t h = esp_http_client_init(&hc);
+    esp_http_client_set_header(h, "User-Agent", "Trotalink");
+    const char *err = NULL;
+    bool restart = false;
+    // Suit les redirections (github.com -> objects.githubusercontent.com) avant de lire le corps.
+    for (int i = 0; i < 6 && !err; i++) {
+        if (esp_http_client_open(h, 0) != ESP_OK) {
+            err = "GitHub injoignable";
+            break;
+        }
+        esp_http_client_fetch_headers(h);
+        int st = esp_http_client_get_status_code(h);
+        if (st == 301 || st == 302 || st == 303 || st == 307 || st == 308) {
+            esp_http_client_set_redirection(h);
+            esp_http_client_close(h);
+            continue;
+        }
+        if (st != 200) err = "fichier absent de la release";
+        break;
+    }
+    if (!err) err = bundle_install(http_read, h, &restart);
+    esp_http_client_cleanup(h);
+    if (err) {
+        set_state(err);
+        app_event("Mise a jour GitHub echouee : %s", err);
+        return;
+    }
+    set_state(restart ? "installee, redemarrage" : "installee");
+    if (restart) {
+        vTaskDelay(pdMS_TO_TICKS(1500));
+        esp_restart();
+    }
+}
+// La tâche n'existe que le temps d'une vérification ou d'une installation : ses 6 Ko de pile
+// (TLS) ne sont pris qu'à ce moment-là. Un minuteur la relance toutes les 12 h.
+static volatile bool s_running;
+static uint32_t s_last_check_ms;
+static bool s_checked_once;
+
+static void task(void *arg)
+{
+    while (s_check_req || s_install_req) {
+        if (s_check_req) {
+            s_check_req = false;
+            if (net_home_connected()) {
+                s_checked_once = true;
+                s_last_check_ms = app_now_ms();
+            }
+            check();
+        }
+        if (s_install_req) {
+            s_install_req = false;
+            install();
+        }
+    }
+    s_running = false;
+    vTaskDelete(NULL);
+}
+
+static void kick(void)
+{
+    if (s_running) return;
+    s_running = true;
+    if (xTaskCreate(task, "github", 8192, NULL, 2, NULL) != pdPASS) {   // + vérification RSA (fwsign)
+        s_running = false;
+        set_state("memoire insuffisante, reessayer plus tard");
+    }
+}
+
+// Toutes les 10 s : première vérification dès que le Wi-Fi de la maison est là, puis toutes les 12 h.
+static void timer_cb(TimerHandle_t t)
+{
+    if (!net_home_connected() || s_running) return;
+    if (!s_checked_once || app_now_ms() - s_last_check_ms > CHECK_EVERY_MS) {
+        s_check_req = true;
+        kick();
+    }
+}
+
+void ghu_start(void)
+{
+    TimerHandle_t t = xTimerCreate("github", pdMS_TO_TICKS(10000), pdTRUE, NULL, timer_cb);
+    if (t) xTimerStart(t, 0);
+}
+
+void ghu_request_check(void)
+{
+    s_check_req = true;
+    kick();
+}
+const char *ghu_request_install(void)
+{
+    app_lock();
+    bool avail = s_avail;
+    app_unlock();
+    if (!avail) return "pas de nouvelle version connue (verifier d'abord)";
+    if (bundle_busy()) return "une mise a jour est deja en cours";
+    s_install_req = true;
+    kick();
+    return NULL;
+}
+
+size_t ghu_status_json(char *out, size_t n)
+{
+    app_lock();
+    size_t k = (size_t)snprintf(out, n, "{\"repo\":\"%s\",\"state\":\"%s\",\"latest\":\"%s\",\"avail\":%d}", TL_GITHUB_REPO,
+                                s_state, s_latest, s_avail);
+    app_unlock();
+    return k;
+}

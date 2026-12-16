@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- Icônes PNG de l'application (iPhone, anciens Android) : ouvrir ce fichier dans un navigateur,
+     cliquer sur chaque image pour l'enregistrer dans src/web/, puis
+     python tools/png_small.py src/web/icon-192.png src/web/apple-touch-icon.png (taille divisée par ~3).
+     Le dessin est le même que src/web/icon.svg : modifier les deux ensemble. -->
+<html><head><meta charset="utf-8"><title>Icônes Trotalink</title></head>
+<body style="margin:0;background:#e5e7eb;font:14px system-ui">
+<div id="o" style="display:flex;gap:20px;align-items:center;padding:20px"></div>
+<script>
+// Tapis (bande, montant, console) + signal sans fil : le pont entre la montre et le tapis.
+function svg(round) {
+  const a = r => { const c = Math.SQRT1_2 * r; return `M${188 - c} ${306 - c} A${r} ${r} 0 0 1 ${188 + c} ${306 - c}`; };
+  const bg = round ? "rx='114'" : "";
+  return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'>
+<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#3b82f6'/><stop offset='1' stop-color='#1e3a8a'/></linearGradient>
+<linearGradient id='h' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff' stop-opacity='.18'/><stop offset='.5' stop-color='#fff' stop-opacity='0'/></linearGradient></defs>
+<rect width='512' height='512' ${bg} fill='url(#g)'/><rect width='512' height='512' ${bg} fill='url(#h)'/>
+<g fill='none' stroke='#fff' stroke-linecap='round' stroke-linejoin='round'>
+<path d='M112 372 H372' stroke-width='34'/><path d='M372 372 L338 200' stroke-width='28'/><path d='M312 198 L398 182' stroke-width='28'/>
+<path d='${a(58)}' stroke-width='24' opacity='.95'/><path d='${a(106)}' stroke-width='24' opacity='.7'/></g>
+<circle cx='188' cy='306' r='22' fill='#fb923c'/></svg>`;
+}
+function render(size, round) {
+  return new Promise(ok => {
+    const i = new Image();
+    i.onload = () => { const c = document.createElement('canvas'); c.width = c.height = size;
+      const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, size, size); ok(c.toDataURL('image/png')); };
+    i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(round));
+  });
+}
+let R;
+(async () => {
+  R = { 'icon-192.png': await render(192, true), 'apple-touch-icon.png': await render(180, false) };
+  document.getElementById('o').innerHTML = Object.entries(R).map(([n, u]) =>
+    `<figure style="margin:0;text-align:center"><a download="${n}" href="${u}"><img src="${u}" style="${n == 'icon-192.png' ? '' : 'border-radius:22%'}"></a><figcaption>${n}</figcaption></figure>`).join('');
+})();
+</script></body></html>

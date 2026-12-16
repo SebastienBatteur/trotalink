@@ -1,0 +1,56 @@
+{
+  "schema": "trotalink-essai/1",
+  "date": "2026-12-15",
+  "etat": "partiel",
+  "trotalink": {
+    "principale": "575752c",
+    "relais": "575752c"
+  },
+  "tapis": {
+    "id": "t-3fa9c1d2e4b5a697",
+    "fabricant": "Société Générale d'Équipement",
+    "modele": "T900D",
+    "firmware": null,
+    "materiel": null,
+    "vitesse": {
+      "min": 1.0,
+      "max": 18.0,
+      "pas": 0.1
+    },
+    "inclinaison": null,
+    "feature": "0x0000540c",
+    "cibles": "0x00000003"
+  },
+  "montre": null,
+  "tests": [
+    {
+      "id": "svc",
+      "statut": "ok",
+      "source": "mesure"
+    },
+    {
+      "id": "range",
+      "statut": "ok",
+      "source": "mesure",
+      "detail": "1,00 à 18,00 km/h, pas 0,10"
+    },
+    {
+      "id": "ctrl",
+      "statut": "ok",
+      "source": "mesure",
+      "detail": "réponse 1 en 31 ms"
+    },
+    {
+      "id": "setspd",
+      "statut": "ok",
+      "source": "mesure",
+      "detail": "réponse 1 en 38 ms, écho 0x05"
+    },
+    {
+      "id": "stop",
+      "statut": "ok",
+      "source": "utilisateur"
+    }
+  ],
+  "commentaire": null
+}

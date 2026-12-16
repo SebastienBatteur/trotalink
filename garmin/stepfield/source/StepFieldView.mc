@@ -1,0 +1,200 @@
+// Champ « Etape tapis » : lit l'étape en cours et la suivante, les convertit,
+// et les envoie au relais (message de 24 octets, voir CLAUDE.md).
+import Toybox.Activity;
+import Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.System;
+import Toybox.UserProfile;
+import Toybox.WatchUi;
+
+class StepFieldView extends WatchUi.DataField {
+    // types envoyés
+    const T_NONE = 0;
+    const T_SPEED = 1;
+    const T_HR = 2;
+    const D_OPEN = 0;
+    const D_TIME = 1;
+    const D_DIST = 2;
+
+    var _link;
+    var _index = 0;
+    var _seq = 0;
+    var _prevKey = "";
+    var _line2 = "";
+    var _err = null;
+
+    function initialize(link) {
+        DataField.initialize();
+        _link = link;
+    }
+
+    var _stepDone = false;
+
+    // Signale aussi deux étapes identiques qui se suivent.
+    function onWorkoutStepComplete() {
+        _stepDone = true;
+    }
+
+    function onTimerReset() {
+        _index = 0;
+    }
+
+    // Une étape -> [type, dureeType, bas, haut, duree]
+    function convert(info) {
+        if (info == null) {
+            return [T_NONE, D_OPEN, 0, 0, 0];
+        }
+        var s = info.step;
+        if (s instanceof Activity.WorkoutIntervalStep) {
+            var rest = (info.intensity == Activity.WORKOUT_INTENSITY_REST
+                || info.intensity == Activity.WORKOUT_INTENSITY_RECOVERY);
+            s = (rest && s.restStep != null) ? s.restStep : s.activeStep;
+        }
+        if (s == null) {
+            return [T_NONE, D_OPEN, 0, 0, 0];
+        }
+        var dt = D_OPEN;
+        var dur = 0;
+        if (s.durationType == Activity.WORKOUT_STEP_DURATION_TIME) {
+            dt = D_TIME;
+            dur = s.durationValue;
+        } else if (s.durationType == Activity.WORKOUT_STEP_DURATION_DISTANCE) {
+            dt = D_DIST;
+            dur = s.durationValue;
+        }
+        dur = (dur == null) ? 0 : dur.toNumber();
+        if (dur > 65535) { dur = 65535; }
+        if (dur < 0) { dur = 0; }
+
+        var t = T_NONE;
+        var lo = 0;
+        var hi = 0;
+        var vlo = s.targetValueLow;
+        var vhi = s.targetValueHigh;
+        if (vlo == null) { vlo = 0; }
+        if (vhi == null) { vhi = 0; }
+        if (s.targetType == Activity.WORKOUT_STEP_TARGET_SPEED && vhi > 0) {
+            // m/s -> centièmes de km/h
+            t = T_SPEED;
+            lo = (vlo * 360.0 + 0.5).toNumber();
+            hi = (vhi * 360.0 + 0.5).toNumber();
+        } else if (s.targetType == Activity.WORKOUT_STEP_TARGET_HEART_RATE) {
+            if (vlo > 100) {
+                // FC personnalisée : valeur + 100
+                t = T_HR;
+                lo = vlo.toNumber() - 100;
+                hi = vhi.toNumber() - 100;
+            } else if (vlo >= 1 && vlo <= 5) {
+                // zone : bornes lues dans les zones de la montre
+                var z = UserProfile.getHeartRateZones(UserProfile.HR_ZONE_SPORT_RUNNING);
+                var n = vlo.toNumber();
+                if (z != null && z.size() > n) {
+                    t = T_HR;
+                    lo = z[n - 1];
+                    hi = z[n];
+                }
+            }
+        }
+        if (lo > hi && hi > 0) {
+            var x = lo; lo = hi; hi = x;
+        }
+        return [t, dt, lo, hi, dur];
+    }
+
+    function crc8(b, n) {
+        var c = 0;
+        for (var i = 0; i < n; i++) {
+            c = c ^ b[i];
+            for (var k = 0; k < 8; k++) {
+                c = ((c & 0x80) != 0) ? (((c << 1) ^ 0x07) & 0xFF) : ((c << 1) & 0xFF);
+            }
+        }
+        return c;
+    }
+
+    function put16(b, i, v) {
+        b[i] = v & 0xFF;
+        b[i + 1] = (v >> 8) & 0xFF;
+    }
+
+    function label(c) {
+        if (c[0] == T_SPEED) {
+            return (c[2] / 100.0).format("%.1f") + "-" + (c[3] / 100.0).format("%.1f") + " km/h";
+        }
+        if (c[0] == T_HR) {
+            return "FC " + c[2] + "-" + c[3];
+        }
+        return "sans cible";
+    }
+
+    function compute(info) {
+        var cur = null;
+        var nxt = null;
+        _err = null;
+        try {
+            cur = Activity.getCurrentWorkoutStep();
+            nxt = Activity.getNextWorkoutStep();
+        } catch (e) {
+            _err = e.getErrorMessage();
+        }
+        var timer = 0;
+        if (info != null && info.timerState != null) {
+            timer = info.timerState;
+        }
+        var c = convert(cur);
+        var n = convert(nxt);
+        var active = (cur != null);
+        var nextValid = (nxt != null);
+
+        var key = active + "|" + c.toString() + "|" + (cur != null ? cur.name : "");
+        if (active && !_prevKey.equals("") && (_stepDone || !key.equals(_prevKey))) {
+            _index++;
+        }
+        _stepDone = false;
+        if (!active) {
+            _index = 0;
+        }
+        _prevKey = key;
+
+        var b = new [20]b;
+        // Message v3, 20 octets (une écriture simple est limitée à 20 octets) : voir CLAUDE.md.
+        b[0] = 0x54;
+        b[1] = 3;
+        b[2] = _seq & 0xFF;
+        b[3] = (active ? 1 : 0) | (nextValid ? 2 : 0) | ((timer & 0x0F) << 4);
+        b[4] = _index & 0xFF;
+        b[5] = (c[0] & 0x0F) | ((c[1] & 0x0F) << 4);
+        put16(b, 6, c[2]);
+        put16(b, 8, c[3]);
+        put16(b, 10, c[4]);
+        b[12] = (n[0] & 0x0F) | ((n[1] & 0x0F) << 4);
+        put16(b, 13, n[2]);
+        put16(b, 15, n[3]);
+        put16(b, 17, n[4]);
+        b[19] = crc8(b, 19);
+
+        var sendKey = timer + "|" + _index + "|" + key + "|" + n.toString() + "|" + nextValid;
+        _link.update(b, sendKey, System.getTimer());
+        _seq = (_seq + 1) & 0xFF;
+        _line2 = active ? ((_index + 1) + ": " + label(c)) : "pas d'entrainement";
+        if (_err != null) {
+            _line2 = "exception " + _err;
+        }
+        return null;
+    }
+
+    function onUpdate(dc) {
+        var bg = getBackgroundColor();
+        var fg = (bg == Graphics.COLOR_BLACK) ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK;
+        dc.setColor(fg, bg);
+        dc.clear();
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var f = Graphics.FONT_XTINY;
+        var lh = dc.getFontHeight(f);
+        var y = (h - 3 * lh) / 2;
+        dc.drawText(w / 2, y, f, "ESP32 : " + _link.state, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(w / 2, y + lh, f, _line2, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(w / 2, y + 2 * lh, f, "envois " + _link.sent, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+}

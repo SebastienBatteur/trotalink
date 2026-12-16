@@ -1,0 +1,17 @@
+Trotalink — Copyright (C) 2026 Sebastien Batteur et les contributeurs de Trotalink.
+
+Mainteneur : Sebastien Batteur <contact@trotalink.com> — le « Mainteneur » de CLA.md.
+
+Auteurs :
+- Sebastien Batteur (mainteneur), auteur d'origine.
+
+Contributeurs :
+Les contributeurs de code ou de documentation, avec leur acceptation de l'accord de contribution,
+sont inscrits dans le registre CLA-signataires.md (seule liste qui fait foi) ; voir aussi
+l'historique du dépôt. Les auteurs des rapports d'essai (CC0, sans CLA) sont cités dans leur
+rapport (docs/essais/), s'ils le souhaitent.
+
+Remerciements :
+- Decathlon, documentation FTMS des tapis Domyos (github.com/Decathlon/domyos-developers, CC-BY-4.0).
+- QZ (qdomyos-zwift, Roberto Viola et contributeurs), recette du capteur de foulée RSC.
+- treadmill-monitor (janposselt) et RSC (mobilars), exemples FTMS et RSC.

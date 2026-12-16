@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manuel — Trotalink</title>
+<meta name="description" content="Manuel complet de Trotalink : page web, séances, suivi de la montre, régulation cardio, sécurité, voyants, mises à jour, dépannage.">
+<meta name="theme-color" content="#0f766e">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M5 23h22M8 23c2-9 14-9 16 0' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f766e"/><path d="M5 23h22M8 23c2-9 14-9 16 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="16" cy="11" r="2.2" fill="#fff"/></svg>Trotalink</a>
+  <nav class="site-nav" aria-label="Navigation principale">
+    <a href="index.html">Accueil</a>
+    <a href="guide.html">Guide</a>
+    <a href="manuel.html" aria-current="page">Manuel</a>
+    <a href="compatibilite.html">Compatibilité</a>
+    <a href="telechargement.html">Téléchargement</a>
+  </nav>
+</div></header>
+
+<main id="contenu" class="wrap">
+<h1>Manuel de Trotalink</h1>
+<p class="lead">Toutes les fonctions du boîtier, de la page web et du suivi de la montre. Pour une première mise en route, commencez plutôt par le <a href="guide.html">guide</a>.</p>
+
+<nav class="toc" aria-labelledby="toc-t">
+  <h2 id="toc-t">Sommaire</h2>
+  <ol>
+    <li><a href="#principe">Principe</a></li>
+    <li><a href="#securite">Règles de sécurité</a></li>
+    <li><a href="#installation">Installation et branchements</a></li>
+    <li><a href="#connexion">Se connecter à la page</a></li>
+    <li><a href="#code">Code d'accès</a></li>
+    <li><a href="#page">La page web</a></li>
+    <li><a href="#seances">Séances sans la montre</a></li>
+    <li><a href="#montre">Suivre la montre</a></li>
+    <li><a href="#anticipation">Anticipation des hausses</a></li>
+    <li><a href="#regulation">Régulation cardio</a></li>
+    <li><a href="#parcours">Parcours et inclinaison</a></li>
+<li><a href="#footpod">Capteur de foulée</a></li>
+    <li><a href="#voyants">Voyants et boutons</a></li>
+    <li><a href="#mises-a-jour">Mises à jour</a></li>
+    <li><a href="#depannage">Dépannage</a></li>
+    <li><a href="#console">Console série</a></li>
+    <li><a href="#technique">Caractéristiques techniques</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="principe">1. Principe</h2>
+<p>Le boîtier contient deux cartes ESP32-C3 reliées par un fil :</p>
+<ul>
+  <li>la <strong>carte principale</strong> se connecte au tapis en Bluetooth (service FTMS), lit sa vitesse et lui envoie les consignes. Elle se présente à la montre comme un <strong>capteur de foulée</strong> nommé « Trotalink » et lit la fréquence cardiaque diffusée par la montre sur cette même liaison. Tout ce qui touche à la bande et à la sécurité se décide ici ;</li>
+  <li>le <strong>relais</strong> reçoit les étapes d'entraînement envoyées par le champ de données « Etape tapis » de la montre, sert la page web (Wi-Fi), garde le code d'accès, le journal, l'historique, et installe les mises à jour.</li>
+</ul>
+<p>Deux cartes sont nécessaires : la montre n'accepte qu'une seule liaison Bluetooth avec une même puce. Le capteur de foulée occupe celle de la carte principale, le champ de données doit donc parler à une autre puce.</p>
+<p>Sans le relais, la page est muette, mais la console, la clé et le bouton BOOT de la carte principale arrêtent toujours la bande.</p>
+
+<!-- ============================================================ -->
+<h2 id="securite">2. Règles de sécurité</h2>
+<div class="callout danger">
+  <p><strong>Gardez toujours la clé de sécurité accrochée.</strong> Si le boîtier s'éteint ou redémarre, la bande <strong>garde sa dernière vitesse</strong> : seules la console et la clé l'arrêtent alors. Restez à portée du bouton Stop de la console. N'utilisez pas le boîtier avec des enfants ou des animaux près du tapis.</p>
+  <p>Trotalink n'est pas un appareil médical : la fréquence cardiaque sert à régler l'allure, pas à surveiller votre santé. Logiciel fourni sans aucune garantie, usage à vos risques.</p>
+</div>
+<p>Le firmware applique ces règles en permanence, quelle que soit la source de la commande (page, montre, console série) :</p>
+<ul>
+  <li><strong>Vitesse plafonnée</strong> par la <span class="ui">Vitesse maximale</span> des réglages (6 km/h au départ, gardée en mémoire), elle-même limitée au maximum lu sur le tapis (18 km/h pour le T900D).</li>
+  <li><strong>Alerte de 5 s</strong> (écran orange, bips, vibration du téléphone, voyant rapide) avant toute hausse de 0,5 km/h ou plus, et avant chaque départ de la bande. Les baisses partent tout de suite.</li>
+  <li><strong>Pas de démarrage sans action explicite</strong> : bouton de la page, chrono de la montre lancé <em>après</em> l'armement (un chrono qui tournait déjà ne lance rien), ou démarrage à la console.</li>
+  <li><strong>Le boîtier ne se bat jamais avec vous</strong> : « + », « − », Stop à la console ou clé retirée suspendent sa commande. Il ne renvoie plus rien tant que vous ne lui rendez pas la main.</li>
+  <li><strong>Fréquence cardiaque douteuse</strong> (absente, à 0, incohérente ou vieille de plus de 5 s) : la vitesse ne bouge plus.</li>
+  <li><strong>Liaison avec le tapis perdue</strong> : la séance est suspendue et aucune consigne n'est renvoyée à la reconnexion.</li>
+  <li><strong>Consigne non appliquée</strong> par le tapis : elle est renvoyée deux fois, puis la commande est suspendue (et notée dans le journal).</li>
+  <li><strong>STOP</strong> toujours disponible : gros bouton de la page (jamais de code ni de confirmation), bouton BOOT de la carte principale, commande <code>stop</code>, console et clé.</li>
+  <li><strong>Mises à jour refusées</strong> si la bande tourne ou si une séance est en cours.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="installation">3. Installation et branchements</h2>
+<h3>Placement</h3>
+<p>Posez le boîtier <strong>sur la console</strong>, sans rien de métallique par-dessus, et branchez-le sur son port USB. Le signal du tapis est faible : à deux mètres, il descend vers −85 à −115 dBm, la liaison tombe et peut demander une quinzaine d'essais pour revenir (le tapis bipe à chaque essai) ; posé sur la console, il reste vers −60 à −70 dBm et la connexion réussit du premier coup.</p>
+<p>Vérifiez le placement sur la page : la pastille <span class="ui">Tapis</span> affiche le signal en dBm. Visez <strong>au-dessus de −80 dBm</strong> (−70 vaut mieux que −80). La pastille passe à l'orange sous −85 dBm : rapprochez ou tournez le boîtier. Le journal note le signal à chaque connexion et à chaque coupure.</p>
+<h3>Alimentation</h3>
+<p>Un seul câble USB-C alimente les deux cartes, de préférence sur le <strong>port USB de la console</strong> (vérifié sur le T900D) : le boîtier s'allume et s'éteint avec le tapis, reste alimenté tant que le tapis est allumé (une demi-heure au repos sans coupure), et retrouve le tapis environ une minute après l'avoir rallumé, réglages gardés. Un chargeur 5 V convient aussi.</p>
+<h3>Câblage entre les deux cartes</h3>
+<p>Quatre fils, tous du même côté de la carte Super Mini. Les fils de données sont croisés :</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Relais</th><th>Carte principale</th></tr></thead>
+  <tbody>
+    <tr><td>Broche « 1 » (TX, GPIO1)</td><td>Broche « 0 » (RX, GPIO0)</td></tr>
+    <tr><td>Broche « 0 » (RX, GPIO0)</td><td>Broche « 1 » (TX, GPIO1)</td></tr>
+    <tr><td>G (GND)</td><td>G (GND)</td></tr>
+    <tr><td>5V</td><td>5V</td></tr>
+  </tbody>
+</table></div>
+<p class="mute small">N'utilisez pas les broches marquées RX/TX (GPIO20/21) : elles reçoivent des messages au démarrage.</p>
+<h3>Le tapis</h3>
+<p>Le T900D n'accepte qu'une connexion Bluetooth : fermez l'app Domyos, Kinomap ou toute autre app reliée au tapis.</p>
+
+<!-- ============================================================ -->
+<h2 id="connexion">4. Se connecter à la page</h2>
+<h3>Point d'accès « Trotalink »</h3>
+<p>Le relais crée toujours au départ un réseau Wi-Fi protégé (WPA2) nommé <span class="ui">Trotalink</span>. Rejoignez-le avec le téléphone (ou scannez le QR code « Wi-Fi » de l'étiquette du boîtier) : <strong>la page s'ouvre toute seule</strong> (portail captif). Sinon, ouvrez <code>http://192.168.4.1</code>. Le téléphone peut signaler que ce réseau n'a pas d'accès Internet : choisissez de rester connecté. Sur iPhone, si la page ne s'ouvre pas pour un réseau déjà enregistré, <strong>oubliez le réseau</strong> (Réglages → Wi-Fi → ⓘ → Oublier ce réseau) puis rejoignez-le à nouveau. Le code d'accès est demandé une fois sur cette adresse, à la première commande.</p>
+<p>Une fois le Wi-Fi de la maison configuré, le point d'accès ne reste allumé qu'environ <strong>1 minute après le démarrage</strong> du boîtier, ou tant qu'un appareil y est connecté, puis s'éteint ; il se rallume tout seul si le Wi-Fi de la maison est perdu plus de 20 s. Pour le rejoindre, éteignez et rallumez le tapis, puis connectez-vous dans la minute.</p>
+<p>Quatre appareils au plus peuvent être connectés en même temps au point d'accès. Son mot de passe se change dans <span class="ui">Réglages</span> → <span class="ui">Wi-Fi de la maison</span> → <span class="ui">Mot de passe du point d'accès « Trotalink »</span> (8 caractères ou plus) ; reconnectez ensuite vos appareils avec le nouveau.</p>
+
+<h3>Wi-Fi de la maison</h3>
+<p>Connecté au Wi-Fi de la maison, le boîtier est joignable depuis tous vos appareils sans changer de réseau, et peut chercher ses mises à jour sur GitHub. Le boîtier ne voit que les réseaux <strong>2,4 GHz</strong>.</p>
+<p><strong>Par la page</strong> : <span class="ui">Réglages</span> → <span class="ui">Wi-Fi de la maison</span>. <span class="ui">Rechercher</span> liste les réseaux visibles (touchez ensuite le champ <span class="ui">Réseau</span>), saisissez le <span class="ui">Mot de passe du Wi-Fi</span>, puis <span class="ui">Connecter</span>. <span class="ui">Oublier</span> efface ce réseau.</p>
+<p><strong>Par Bluetooth</strong>, avec l'app gratuite <strong>« ESP BLE Provisioning »</strong> d'Espressif (iPhone et Android) :</p>
+<ol>
+  <li>Mettez le relais en mode configuration : il y entre seul pendant <strong>3 min</strong> à son tout premier démarrage sans Wi-Fi de la maison ; sinon, appui court (moins de 2 s) sur le <strong>bouton BOOT du relais</strong> ou bouton <span class="ui">Configurer par Bluetooth…</span> de la page (<strong>5 min</strong>). Le relais redémarre et son voyant bleu clignote deux fois par seconde : tant qu'il ne clignote pas ainsi, l'app ne le trouve pas.
+    <ul>
+      <li>Le relais est la carte reliée à l'autre par quatre fils, <strong>pas celle branchée au tapis ou au PC</strong> : le bouton BOOT de la carte principale est un <strong>STOP</strong>, il ne lance pas la configuration.</li>
+      <li>Ne tenez pas le bouton : 10 s effacent le code d'accès et remettent le mot de passe d'origine du point d'accès.</li>
+    </ul></li>
+  <li>Dans l'app, scannez le QR code « Bluetooth » de l'étiquette du boîtier, ou choisissez l'appareil <span class="ui">PROV_Trotalink</span> (touchez ↻ si la liste est vide). Laissez <span class="ui">Encrypted Communication</span> activé ; les champs <span class="ui">Username</span> ne servent pas.</li>
+  <li>Le <span class="ui">Proof of possession PIN</span> (code de possession) est le <strong>mot de passe du point d'accès « Trotalink »</strong>, celui qui sert à rejoindre son Wi-Fi : sur l'étiquette du boîtier, ou dans les réglages Wi-Fi du téléphone s'il a déjà rejoint ce réseau. Respectez majuscules et tirets. Après des codes faux, l'app abandonne : refaites un appui court sur BOOT du relais.</li>
+  <li>Choisissez votre réseau et saisissez son mot de passe. Le relais l'essaie, l'enregistre et redémarre normalement.</li>
+</ol>
+<p>Pendant ce mode, la page et le suivi de la montre sont coupés. Il est refusé si la bande tourne ou si une séance est en cours.</p>
+
+<h3>Adresse de la page</h3>
+<ul>
+  <li>Sur le Wi-Fi de la maison : <code>http://trotalink.local</code>, ou l'adresse IP affichée dans <span class="ui">Réglages</span> → <span class="ui">Wi-Fi de la maison</span> (utile si votre téléphone ne connaît pas les adresses <code>.local</code>).</li>
+  <li>Sur le point d'accès : <code>http://192.168.4.1</code>.</li>
+</ul>
+<p>Une fois connecté au Wi-Fi de la maison, le point d'accès s'éteint au bout d'une minute si personne ne l'utilise ; il se rallume si le Wi-Fi de la maison est perdu plus de 20 s. Pour ouvrir la page comme une app, ajoutez-la à l'écran d'accueil du téléphone.</p>
+
+<!-- ============================================================ -->
+<h2 id="code">5. Code d'accès</h2>
+<p>Le code protège toutes les commandes de la page (séances, suivi, réglages, Wi-Fi, mises à jour). <strong>STOP et la lecture de l'état restent toujours libres.</strong></p>
+<ul>
+  <li><strong>Sur le Wi-Fi de la maison</strong>, un code est <strong>obligatoire</strong> pour commander la bande : tant qu'il n'y en a pas, la page demande d'en choisir un.</li>
+  <li><strong>Sur le point d'accès</strong>, le code n'est demandé que si vous en avez choisi un.</li>
+  <li>Chaque appareil ne le saisit qu'une fois (en navigation privée, il peut être redemandé).</li>
+</ul>
+<p>Pour le choisir ou le changer : <span class="ui">Réglages</span> → <span class="ui">Code d'accès</span>, <span class="ui">Code actuel</span> (s'il y en a un), <span class="ui">Nouveau code (4 caractères ou plus)</span>, <span class="ui">Confirmer</span>, puis <span class="ui">Enregistrer le code</span>. Les autres appareils devront saisir le nouveau.</p>
+<h3 id="code-oublie">Code ou mot de passe du point d'accès oublié</h3>
+<p>Tenez le <strong>bouton BOOT du relais</strong> enfoncé <strong>10 secondes</strong>. Le voyant bleu du relais reste allumé 3 s : le code d'accès est effacé et le mot de passe d'origine du point d'accès est rétabli (<code>changez-moi</code> pour une version publiée). Le Wi-Fi de la maison est conservé.</p>
+<p class="mute small">Attention : un appui <em>court</em> sur ce même bouton lance la configuration du Wi-Fi par Bluetooth.</p>
+<h3 id="code-montre">Code montre (liaison champ de données → relais)</h3>
+<p>Sans code montre, tout appareil Bluetooth à portée peut envoyer des étapes au relais (elles restent soumises à la vitesse maximale et à l'alerte de 5 s). Avec un code, le relais envoie un défi aléatoire à chaque connexion ; le champ « Etape tapis » répond avec un calcul HMAC-SHA-256 du code, sans jamais l'envoyer. Les étapes d'un champ non autorisé sont refusées et le journal l'indique.</p>
+<ul>
+  <li>Page : <span class="ui">Réglages</span> → <span class="ui">Montre (champ « Etape tapis »)</span> → <span class="ui">Code montre</span> (6 à 32 caractères, sans espace ni accent ; 8 ou plus conseillés) → <span class="ui">Enregistrer</span>. <span class="ui">Supprimer</span> rouvre la liaison.</li>
+  <li>Montre : app Garmin Connect → <span class="ui">Appareil</span> → <span class="ui">Activités et applications</span> → <span class="ui">Etape tapis</span> → <span class="ui">Paramètres</span> → <span class="ui">Code montre</span> : le même code.</li>
+  <li>Le champ affiche « connecte (code) » quand c'est bon, « code montre faux » ou « code montre ? » sinon. La carte <span class="ui">Montre</span> de la page dit si le champ connecté est autorisé.</li>
+</ul>
+<h3 id="mot-de-passe-ap">Mot de passe du point d'accès</h3>
+<p>Le mot de passe d'origine des versions publiées est public : <code>changez-moi</code>, commun à tous les boîtiers. Changez-le à la première utilisation (la page le rappelle en orange tant qu'il n'a pas changé). Il sert aussi de code pour la configuration du Wi-Fi par Bluetooth. Après un changement, refaites l'étiquette avec <code>tools/qr.html</code> (ouvert dans un navigateur, rien ne quitte l'ordinateur).</p>
+
+<!-- ============================================================ -->
+<h2 id="page">6. La page web</h2>
+<p>En haut, des pastilles résument l'état ; dessous, quatre onglets. Le gros bouton rouge <span class="ui">STOP</span> reste toujours visible (en bas, ou à droite sur un téléphone en paysage).</p>
+<h3>Pastilles d'état</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Pastille</th><th>Signification</th></tr></thead>
+  <tbody>
+    <tr><td><span class="ui">Tapis</span> / <span class="ui">Tapis…</span> / <span class="ui">Tapis absent</span></td><td>Tapis prêt / connexion en cours / non trouvé</td></tr>
+    <tr><td><span class="ui">Montre</span> / <span class="ui">Montre absente</span></td><td>Capteur de foulée relié à la montre, ou non</td></tr>
+    <tr><td><span class="ui">♥ 142</span> / <span class="ui">Pas de FC</span></td><td>Fréquence cardiaque reçue de la montre, ou aucune mesure récente</td></tr>
+    <tr><td><span class="ui">Relais</span> / <span class="ui">Relais absent</span></td><td>Le relais transmet les étapes, ou ne répond plus à la carte principale</td></tr>
+    <tr><td><span class="ui">Commande</span> / <span class="ui">Suspendu</span></td><td>Le boîtier peut commander la bande / il vous a laissé la main (geste à la console, clé…)</td></tr>
+    <tr><td><span class="ui">max 6.0</span></td><td>Vitesse maximale en vigueur</td></tr>
+    <tr><td><span class="ui">Carte principale injoignable</span></td><td>Le relais ne parle plus à la carte principale : vérifiez le fil et l'alimentation. Arrêtez la bande avec la console ou la clé.</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Onglet Course</h3>
+<p>Le tableau de bord : <span class="ui">Vitesse de la bande</span> en grand (avec l'allure, la consigne et la cadence), <span class="ui">Fréquence cardiaque</span> (et la cible), <span class="ui">Distance</span>, la carte <span class="ui">En cours</span> (palier ou étape, temps restant, barre de progression, motif d'une suspension) et le bouton <span class="ui">Reprendre</span> quand la commande est suspendue. Deux graphiques suivent la vitesse (bande et consigne en pointillés) et la fréquence cardiaque.</p>
+<p>Avant chaque hausse de 0,5 km/h ou plus, et avant chaque départ, la page passe en <strong>orange</strong> avec un compte à rebours « Accélération dans 5… », la vitesse visée, des bips et une vibration. Touchez la page une fois après l'avoir ouverte pour autoriser les bips.</p>
+
+<h3>Onglet Séances</h3>
+<p><span class="ui">Suivre la montre</span> / <span class="ui">Ne plus suivre</span> : voir <a href="#montre">Suivre la montre</a>. La carte <span class="ui">Séance sans la montre</span> : voir <a href="#seances">Séances sans la montre</a>.</p>
+
+<h3>Onglet Réglages</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Carte</th><th>Réglage</th><th>Rôle</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="5">Vitesse et cardio</td><td><span class="ui">Vitesse maximale (km/h)</span></td><td>Plafond absolu de vitesse (6 km/h au départ), gardé en mémoire.</td></tr>
+    <tr><td><span class="ui">Étape sans cible (km/h)</span></td><td>Vitesse d'une étape de la montre sans cible, et départ d'une course libre (4 km/h au départ).</td></tr>
+    <tr><td><span class="ui">Cible FC : vitesse min</span> / <span class="ui">max</span></td><td>Bornes de vitesse quand une étape de la montre vise une fréquence cardiaque.</td></tr>
+    <tr><td><span class="ui">Démarrer avec le chrono de la montre, sans passer par cette page</span></td><td>Arme le suivi de la montre automatiquement, et le réarme après chaque course.</td></tr>
+    <tr><td><span class="ui">Enregistrer</span></td><td>Applique et mémorise les réglages ci-dessus.</td></tr>
+    <tr><td>Code d'accès</td><td colspan="2">Voir <a href="#code">Code d'accès</a>.</td></tr>
+    <tr><td>Wi-Fi de la maison</td><td colspan="2">Réseau, mot de passe, <span class="ui">Configurer par Bluetooth…</span>, mot de passe du point d'accès : voir <a href="#connexion">Se connecter</a>.</td></tr>
+    <tr><td>Entretien</td><td colspan="2">Versions des deux cartes, <span class="ui">Vérifier sur GitHub</span>, <span class="ui">Installer</span>, installation d'un fichier téléchargé : voir <a href="#mises-a-jour">Mises à jour</a>.</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Onglet Journal</h3>
+<p>Les événements récents avec l'heure depuis le démarrage : connexions, consignes envoyées, suspensions et leur motif, alertes, mises à jour. Joignez-le à tout signalement de problème.</p>
+
+<!-- ============================================================ -->
+<h2 id="seances">7. Séances sans la montre</h2>
+<p>Onglet <span class="ui">Séances</span> → <span class="ui">Séance sans la montre</span>. Écrivez une étape par ligne (ou séparez-les par <code>;</code>) : <strong>la durée, puis la cible</strong>. La durée totale s'affiche sous le champ. Puis <span class="ui">Démarrer la séance</span> : 5 s d'alerte, puis la bande part.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Écriture</th><th>Sens</th></tr></thead>
+  <tbody>
+    <tr><td><code>30</code>, <code>10:00</code>, <code>1:05:00</code></td><td>Durée : secondes, minutes:secondes ou heures:minutes:secondes</td></tr>
+    <tr><td><code>10:00 10.3</code> (ou <code>10,3</code>)</td><td>10 minutes à 10,3 km/h</td></tr>
+    <tr><td><code>15:00 5:50</code></td><td>15 minutes à l'allure de 5:50 par km (≈ 10,3 km/h)</td></tr>
+    <tr><td><code>38:00 fc 135 9.5 8 11.5</code></td><td>38 minutes en tenant 135 bpm : départ à 9,5 km/h, vitesse entre 8 et 11,5 km/h (les quatre nombres sont obligatoires)</td></tr>
+    <tr><td><code># commentaire</code></td><td>Ligne ignorée</td></tr>
+  </tbody>
+</table></div>
+<p>Exemple : <code>10:00 5:50</code>, <code>15:00 12.6</code>, <code>38:00 fc 135 9.5 8 11.5</code> (une par ligne). 40 étapes au plus.</p>
+<div class="callout warn"><p><strong>La vitesse maximale s'applique toujours.</strong> Avec le réglage de départ (6 km/h), une étape à 12 km/h sera limitée à 6 km/h : relevez la <span class="ui">Vitesse maximale</span> dans les réglages si besoin.</p></div>
+
+<h3>Préréglages</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Bouton</th><th>Contenu</th></tr></thead>
+  <tbody>
+    <tr><td><span class="ui">Test court</span></td><td>30 s à 3 km/h, 30 s à 4,5 km/h, 30 s à 3 km/h : pour vérifier que tout répond.</td></tr>
+    <tr><td><span class="ui">Seuil</span></td><td>10 min à 5:50 /km, 15 min à 4:45 /km, 10 min à 5:50 /km.</td></tr>
+    <tr><td><span class="ui">Base</span></td><td>38 min à 135 bpm, départ 9,5 km/h, entre 8 et 11,5 km/h.</td></tr>
+    <tr><td><span class="ui">Test FC</span></td><td>10 min à 100 bpm, départ 4 km/h, entre 3 et 6 km/h.</td></tr>
+    <tr><td><span class="ui">Test répétitions</span></td><td>1 min à 4 km/h, 4 × 45 s à 7 km/h avec 1 min à 4 km/h entre deux, 1 min de retour au calme.</td></tr>
+    <tr><td><span class="ui">Anaérobie</span></td><td>10 min à 9,2 km/h, 10 × 45 s à 16,5 km/h avec 1:15 à 9,2 km/h entre deux, 10 min de retour au calme.</td></tr>
+  </tbody>
+</table></div>
+<p>Le <span class="ui">Générateur de répétitions</span> écrit une séance de fractionné : <span class="ui">Échauffement</span> (durée et vitesse), nombre de <span class="ui">Répétitions</span> (durée et vitesse), <span class="ui">Récupération</span> (durée et vitesse, aussi utilisée pour le retour au calme) et <span class="ui">Retour au calme</span> (durée). <span class="ui">Générer</span> remplit le champ, que vous pouvez encore modifier.</p>
+
+<h3>Déroulement</h3>
+<ul>
+  <li>Le temps du palier s'arrête pendant une suspension (geste à la console, clé, liaison perdue).</li>
+  <li><span class="ui">Reprendre</span> relance la séance après 5 s d'alerte.</li>
+  <li>Les hausses vers le palier suivant sont anticipées (voir <a href="#anticipation">Anticipation</a>).</li>
+  <li>Dans un palier « fc », les bornes sont celles de la ligne, pas celles des réglages de la page.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="montre">8. Suivre la montre</h2>
+<p>Le tapis suit l'entraînement lancé dans l'activité « Tapis de course » de la montre, grâce au champ de données <span class="ui">Etape tapis</span> placé sur un écran de l'activité.</p>
+<h3>Armement et départ</h3>
+<ul>
+  <li>Armez le suivi avec <span class="ui">Suivre la montre</span>, ou cochez une fois <span class="ui">Démarrer avec le chrono de la montre, sans passer par cette page</span> : le suivi s'arme alors tout seul, et se réarme après chaque course.</li>
+  <li>Attendez que le champ <span class="ui">Etape tapis</span> affiche <strong>« connecte »</strong> : il lui faut une quinzaine de secondes (environ 14 s mesurées) après l'ouverture de l'activité ou le chargement de l'entraînement pour trouver le relais et s'y connecter.</li>
+  <li>Lancez le chrono de la montre <strong>après</strong> l'armement : 5 s d'alerte, puis la bande part. Le boîtier doit d'abord avoir vu le chrono arrêté : un chrono qui tournait déjà, ou lancé avant que le champ soit connecté, ne lance rien. Dans ce cas, mettez le chrono en pause une dizaine de secondes, puis relancez-le.</li>
+</ul>
+<h3>Cibles des étapes</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Cible de l'étape (Garmin Connect)</th><th>Ce que fait la bande</th></tr></thead>
+  <tbody>
+    <tr><td>Allure ou vitesse</td><td>Milieu de la plage (ex. 5:30–6:00 /km → ≈ 10,5 km/h).</td></tr>
+    <tr><td>Fréquence cardiaque (valeurs ou zone)</td><td>Régulation sur le milieu de la plage, entre les bornes <span class="ui">Cible FC : vitesse min</span> / <span class="ui">max</span>. Une zone est convertie avec les zones de FC de la montre.</td></tr>
+    <tr><td>Aucune cible</td><td>Vitesse gardée. Pour la 1<sup>re</sup> étape : vitesse <span class="ui">Étape sans cible</span>.</td></tr>
+    <tr><td>Cadence, puissance</td><td>Ignorées : vitesse gardée.</td></tr>
+  </tbody>
+</table></div>
+<h3>Pendant la course</h3>
+<ul>
+  <li><strong>Chrono en pause</strong> sur la montre : la bande se met en pause. Chrono relancé : 5 s d'alerte, puis reprise.</li>
+  <li><strong>Fin de l'entraînement</strong> ou chrono remis à zéro : la bande s'arrête.</li>
+  <li><strong>Course libre</strong> (chrono sans entraînement) : la bande part à la vitesse <span class="ui">Étape sans cible</span>, puis la console règle tout ; le boîtier ne gère plus que la pause et l'arrêt.</li>
+  <li><strong>Étapes perdues</strong> plus de 15 s (champ de données fermé, montre trop loin) : la page affiche « ÉTAPES PERDUES », la vitesse est gardée, et le suivi reprend tout seul quand les étapes reviennent.</li>
+  <li><strong>Après une suspension</strong> (geste à la console) : bouton <span class="ui">Reprendre</span>, pause puis reprise du chrono sur la montre, ou démarrage à la console.</li>
+</ul>
+<p>Le champ de données affiche l'état de sa liaison avec le boîtier (« ESP32 : connecte »), l'étape en cours convertie (« 1: 9.5-10.0 km/h », « FC 130-140 » ou « sans cible ») et le nombre d'envois. Il envoie l'étape à chaque changement et toutes les 5 s.</p>
+<p class="mute small">Pause automatique de la montre quand la bande s'arrête (Auto Pause en activité Tapis) : pas encore vérifiée.</p>
+
+<!-- ============================================================ -->
+<h2 id="anticipation">9. Anticipation des hausses</h2>
+<p>La bande met du temps à accélérer (environ 0,45 km/h par seconde). Pour qu'elle soit à la bonne vitesse au début de l'étape suivante, la hausse part <strong>en avance</strong> : 2 s plus 1 s par tranche de 0,45 km/h d'écart, au plus la moitié de l'étape en cours. L'alerte de 5 s passe avant cet envoi, en entier.</p>
+<ul>
+  <li>Étape au temps : le temps restant suit le chrono (figé en pause).</li>
+  <li>Étape à la distance : le temps restant est estimé avec la distance de la bande.</li>
+  <li>Étape terminée par le bouton Lap : pas d'anticipation possible.</li>
+  <li>Les baisses partent au changement d'étape.</li>
+</ul>
+<p>Exemple : de 8 à 12 km/h, l'écart de 4 km/h donne environ 2 + 9 = 11 s d'avance, précédées de 5 s d'alerte.</p>
+
+<!-- ============================================================ -->
+<h2 id="regulation">10. Régulation cardio</h2>
+<p>Quand l'étape vise une fréquence cardiaque :</p>
+<ol>
+  <li>la vitesse de départ est tenue <strong>90 s</strong> (le cœur met du temps à réagir) ;</li>
+  <li>ensuite, toutes les <strong>30 s</strong>, la FC moyenne de la période est comparée à la cible :
+    <ul>
+      <li>écart de 3 bpm ou moins : rien ne change ;</li>
+      <li>sinon : 0,1 km/h par tranche de 3 bpm d'écart, au plus 0,4 km/h par correction (sous le seuil d'alerte de 0,5 km/h) ;</li>
+    </ul></li>
+  <li>les bornes min et max ne sont jamais dépassées.</li>
+</ol>
+<p>Si la FC est absente, à 0, incohérente ou vieille de plus de 5 s, la vitesse ne bouge plus. Il faut donc activer la <strong>diffusion de la FC</strong> dans l'activité « Tapis de course » de la montre.</p>
+<p class="mute">Sur l'essai de référence (« Base », 38 min à 135 bpm), la FC moyenne est restée à 137 bpm (entre 132 et 142), sans aller-retour de vitesse.</p>
+
+<!-- ============================================================ -->
+<h2 id="parcours">11. Parcours et inclinaison</h2>
+<p>Le tapis peut suivre le relief d'un parcours réel : chargez son fichier <strong>GPX</strong> ou <strong>TCX</strong> dans l'onglet <span class="ui">Séances</span>, carte <span class="ui">Parcours (inclinaison)</span>. La page affiche le profil (distance, dénivelé, pentes), puis <span class="ui">Envoyer au tapis</span> le garde dans le boîtier, même après un redémarrage.</p>
+<ul>
+  <li><strong>Même fichier pour la montre</strong> : importez ce GPX dans Garmin Connect et envoyez le parcours à la montre. La position sur le profil vient de la distance de la bande, celle que reçoit aussi la montre par le capteur de foulée : la montre et le tapis restent au même endroit du parcours.</li>
+  <li>La position repart du <span class="ui">Départ au km</span> (0 par défaut) à chaque départ de séance ou du chrono de la montre. <span class="ui">Recaler la position…</span> la corrige en cours de route.</li>
+  <li><span class="ui">Intensité</span> : 100 % = pentes réelles, 50 % = moitié. <span class="ui">Inclinaison max</span> : 6 % par défaut, jamais plus que le tapis.</li>
+  <li>L'inclinaison change un peu avant la pente (le plateau met quelques secondes à monter), au plus toutes les 5 s, par pas d'au moins 0,5 %. Les descentes restent à plat si le tapis ne descend pas sous 0 %.</li>
+  <li>Changer l'inclinaison à la console suspend le suivi de l'inclinaison (la vitesse n'est pas concernée) : <span class="ui">Reprendre</span> le relance. Couper le suivi, retirer le parcours ou arriver au bout ramène le tapis à plat.</li>
+</ul>
+<div class="callout warn"><p>L'inclinaison ne change que bande en marche. Elle n'est pas annoncée 5 s à l'avance comme les hausses de vitesse : gardez la clé de sécurité accrochée.</p></div>
+<h2 id="footpod">12. Capteur de foulée</h2>
+<ul>
+  <li><strong>Vitesse</strong> : estimation de la vitesse réelle de la bande (le tapis n'envoie que sa consigne ; la bande la rejoint à environ 0,45 km/h par seconde). L'allure reste juste pendant les changements.</li>
+  <li><strong>Distance</strong> : calculée par le boîtier à partir de cette vitesse (celle du tapis, par tranches de 100 m, est trop grossière).</li>
+  <li><strong>Cadence</strong> : estimée, 66 + 9,5 × km/h pas par minute (≈ 104 à 4 km/h, 180 à 12 km/h).</li>
+  <li>Tapis muet depuis 2 s : vitesse 0.</li>
+  <li>Une mesure par seconde, envoyée dès la connexion de la montre.</li>
+</ul>
+<p>Appairage : <span class="ui">Paramètres</span> → <span class="ui">Capteurs et accessoires</span> → <span class="ui">Ajouter</span> → <span class="ui">Foulée</span> → <span class="ui">Trotalink</span>. Liaison chiffrée et mémorisée : la montre se reconnecte seule après un redémarrage du boîtier.</p>
+
+<!-- ============================================================ -->
+<h2 id="voyants">13. Voyants et boutons</h2>
+<p>Chaque carte a un voyant rouge (alimentation) et un voyant bleu (état).</p>
+<h3>Carte principale</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Voyant bleu</th><th>Signification</th></tr></thead>
+  <tbody>
+    <tr><td><span class="led off"></span>Éteint</td><td>Tapis non trouvé</td></tr>
+    <tr><td><span class="led blink1"></span>1 éclat par seconde</td><td>Tapis connecté</td></tr>
+    <tr><td><span class="led"></span>Fixe</td><td>La carte commande la bande</td></tr>
+    <tr><td><span class="led blink10"></span>Très rapide (10 fois par seconde)</td><td>Alerte avant accélération ou départ, ou mise à jour en cours</td></tr>
+  </tbody>
+</table></div>
+<h3>Relais</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Voyant bleu</th><th>Signification</th></tr></thead>
+  <tbody>
+    <tr><td><span class="led flash"></span>Bref éclat</td><td>Une étape reçue de la montre</td></tr>
+    <tr><td><span class="led blink2"></span>2 fois par seconde</td><td>Configuration du Wi-Fi par Bluetooth</td></tr>
+    <tr><td><span class="led blink10"></span>Très rapide</td><td>Mise à jour en cours</td></tr>
+    <tr><td><span class="led"></span>Fixe 3 s</td><td>Code d'accès effacé, mot de passe d'origine du point d'accès rétabli</td></tr>
+  </tbody>
+</table></div>
+<h3>Boutons BOOT</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Bouton</th><th>Action</th></tr></thead>
+  <tbody>
+    <tr><td>BOOT de la carte principale</td><td><strong>STOP</strong> : arrête la bande.</td></tr>
+    <tr><td>BOOT du relais, appui court (moins de 2 s)</td><td>Configuration du Wi-Fi de la maison par Bluetooth (5 min).</td></tr>
+    <tr><td>BOOT du relais, tenu 10 s</td><td>Efface le code d'accès et rétablit le mot de passe d'origine du point d'accès.</td></tr>
+  </tbody>
+</table></div>
+<p class="mute small">Le bouton RST d'une carte la redémarre : la bande garde alors sa vitesse. Pour arrêter, utilisez BOOT de la carte principale, la console ou la clé.</p>
+
+<!-- ============================================================ -->
+<h2 id="mises-a-jour">14. Mises à jour</h2>
+<p>Un seul fichier, <code>trotalink-vX.Y.Z.bin</code>, met à jour les deux cartes. Chacune n'est réinstallée que si sa version change. Bande arrêtée et aucune séance en cours, sinon la mise à jour est refusée.</p>
+<ul>
+  <li><strong>Depuis GitHub</strong> (Wi-Fi de la maison nécessaire) : <span class="ui">Réglages</span> → <span class="ui">Entretien</span> → <span class="ui">Vérifier sur GitHub</span>, puis <span class="ui">Installer</span> si une nouvelle version est proposée.</li>
+  <li><strong>Depuis un fichier</strong> (fonctionne aussi sur le point d'accès) : téléchargez <code>trotalink-…bin</code> depuis la page <a href="telechargement.html">Téléchargement</a>, puis <span class="ui">Réglages</span> → <span class="ui">Entretien</span> → <span class="ui">Installer un fichier téléchargé</span> → choisissez le fichier → <span class="ui">Mettre à jour</span>. Ne fermez pas la page pendant l'envoi.</li>
+</ul>
+<p>Le relais installe sa partie, puis transmet celle de la carte principale par le fil (voyants bleus rapides, environ 2 min). <strong>Ne coupez pas l'alimentation.</strong> Une nouvelle version n'est gardée qu'après 30 s de bon fonctionnement ; sinon la carte revient d'elle-même à la version précédente.</p>
+<p>La <a href="telechargement.html#premiere-installation">première installation</a> se fait par USB.</p>
+
+<!-- ============================================================ -->
+<h2 id="depannage">15. Dépannage</h2>
+
+<details><summary>Le tapis bipe en boucle, ou la pastille reste sur « Tapis absent »</summary>
+<p>Le boîtier est trop loin : rapprochez-le de la console (à quelques mètres la connexion échoue, contre le tapis elle tient). Fermez l'app Domyos, Kinomap ou toute app connectée au tapis : il n'accepte qu'une connexion. Vérifiez que le tapis est allumé.</p></details>
+
+<details><summary>La montre ne trouve pas « Trotalink »</summary>
+<p>Vérifiez que le boîtier est alimenté (voyant rouge). Cherchez bien un capteur de type <span class="ui">Foulée</span>. Si le capteur avait déjà été ajouté, supprimez-le de la montre puis ajoutez-le de nouveau.</p></details>
+
+<details><summary>L'allure de la montre est fausse ou absente</summary>
+<p>Utilisez l'activité « Tapis de course » et vérifiez que le capteur de foulée Trotalink y est connecté (pastille <span class="ui">Montre</span> verte sur la page).</p></details>
+
+<details><summary>« Pas de FC » sur la page</summary>
+<p>Activez la <span class="ui">Diffusion de la FC</span> dans les paramètres de l'activité « Tapis de course ». Hors activité, la diffusion s'arrête seule après 3 min environ. Sans FC, les étapes à cible cardio gardent leur vitesse. Une ceinture cardio Bluetooth n'est pas encore prise en charge.</p></details>
+
+<details><summary>Le champ « Etape tapis » affiche « recherche » ou « appairage refuse »</summary>
+<p>Le relais doit être alimenté et ne pas être en configuration Bluetooth (voyant à 2 clignotements par seconde). Acceptez la demande « connexion ouverte » (✓) de la montre. Rapprochez la montre du boîtier.</p></details>
+
+<details><summary>« ÉTAPES PERDUES » ou « relais absent »</summary>
+<p>Le champ de données n'est plus affiché ou la montre est trop loin du boîtier. La vitesse est gardée et le suivi reprend tout seul. Pour « relais absent » : vérifiez les quatre fils entre les cartes.</p></details>
+
+<details><summary>La page ne s'ouvre pas</summary>
+<p>Sur le point d'accès, ouvrez <code>http://192.168.4.1</code> et acceptez de rester sur un réseau sans Internet. Sur le Wi-Fi de la maison, essayez l'adresse IP à la place de <code>trotalink.local</code>. Si le Wi-Fi de la maison est perdu plus de 20 s, le point d'accès « Trotalink » se rallume. Le boîtier ne voit pas les réseaux 5 GHz.</p></details>
+
+<details><summary>« Carte principale injoignable »</summary>
+<p>Le relais ne parle plus à la carte principale : vérifiez le fil entre les cartes et l'alimentation. En attendant, arrêtez la bande avec la console ou la clé.</p></details>
+
+<details><summary>La bande ne suit plus (« Suspendu »)</summary>
+<p>Un geste à la console, la clé ou une consigne non appliquée a suspendu la commande : c'est voulu. Le motif s'affiche dans la carte <span class="ui">En cours</span> et dans le <span class="ui">Journal</span>. Pour reprendre : <span class="ui">Reprendre</span>, pause puis reprise sur la montre, ou démarrage à la console.</p></details>
+
+<details><summary>La vitesse plafonne</summary>
+<p>La <span class="ui">Vitesse maximale</span> des réglages limite tout (6 km/h au départ). Relevez-la selon votre niveau.</p></details>
+
+<details><summary>Une accélération attendue n'arrive pas</summary>
+<p>En séance cardio, la vitesse ne change que toutes les 30 s, après 90 s de départ, et seulement si la FC est fraîche. Une étape terminée par Lap n'est pas anticipée.</p></details>
+
+<details><summary>Code ou mot de passe du point d'accès oublié</summary>
+<p>Tenez le bouton BOOT du relais 10 s (voir <a href="#code-oublie">Code d'accès</a>).</p></details>
+
+<details><summary>Mise à jour refusée</summary>
+<p>Arrêtez la bande et la séance en cours. Depuis GitHub, le Wi-Fi de la maison est nécessaire ; sinon, installez le fichier téléchargé. Vérifiez que vous avez choisi <code>trotalink-…bin</code> et non un fichier <code>-usb.bin</code>.</p></details>
+
+<details><summary>Le boîtier s'est éteint pendant la course</summary>
+<p>La bande garde sa dernière vitesse : arrêtez-la avec la console ou la clé. Au redémarrage, le boîtier ne renvoie aucune consigne de lui-même.</p></details>
+
+<!-- ============================================================ -->
+<h2 id="console">16. Console série</h2>
+<p>Pour les curieux et les essais : branchez la carte principale à un ordinateur par USB et ouvrez un terminal série à 115 200 bauds (par exemple <code>pio device monitor -p COMx -b 115200</code>).</p>
+<div class="callout warn"><p><strong>Attention :</strong> certains logiciels redémarrent la carte en ouvrant le port. Un redémarrage laisse la bande tourner à sa dernière vitesse.</p></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Commande</th><th>Effet</th></tr></thead>
+  <tbody>
+    <tr><td><code>etat</code></td><td>Affiche l'état</td></tr>
+    <tr><td><code>stop</code></td><td>Arrête la bande</td></tr>
+    <tr><td><code>armer</code></td><td>Prend le contrôle du tapis en commande manuelle</td></tr>
+    <tr><td><code>demarrer</code></td><td>Démarre la bande (après <code>armer</code>) : elle part à 1 km/h</td></tr>
+    <tr><td><code>vitesse 3</code></td><td>Consigne de vitesse en km/h (après <code>armer</code>, plafonnée)</td></tr>
+    <tr><td><code>limite 6</code></td><td>Vitesse maximale en km/h (mémorisée)</td></tr>
+    <tr><td><code>reprendre</code></td><td>Reprend après une suspension</td></tr>
+    <tr><td><code>suivre</code> / <code>nonsuivre</code></td><td>Arme ou désarme le suivi de la montre</td></tr>
+    <tr><td><code>seance 30 3;30 4.5;30 3</code></td><td>Lance une séance (même écriture que la page)</td></tr>
+    <tr><td><code>journal</code></td><td>Affiche le journal</td></tr>
+    <tr><td><code>wifi</code> / <code>wifi_oublie</code></td><td>État du Wi-Fi / oublie le Wi-Fi de la maison (transmis au relais)</td></tr>
+    <tr><td><code>code_efface</code></td><td>Efface le code d'accès (transmis au relais)</td></tr>
+    <tr><td><code>coupe</code></td><td>Essai : coupe la liaison avec le tapis</td></tr>
+  </tbody>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="technique">17. Caractéristiques techniques</h2>
+<div class="table-wrap"><table>
+  <tbody>
+    <tr><th>Cartes</th><td>2 × ESP32-C3 Super Mini (4 Mo, USB-C), ESP-IDF, NimBLE</td></tr>
+    <tr><th>Tapis</th><td>Bluetooth FTMS (service 0x1826) : Treadmill Data 4 fois par seconde, Control Point, Status. Plage lue sur le T900D : 1,0 à 18,0 km/h par pas de 0,1.</td></tr>
+    <tr><th>Montre — foulée</th><td>Running Speed and Cadence (0x1814) + Device Information + Battery, nom « Trotalink », appairage chiffré, annonce toutes les 100 ms</td></tr>
+    <tr><th>Montre — FC</th><td>Heart Rate (0x180D) lue sur la liaison ouverte par la montre</td></tr>
+    <tr><th>Montre — étapes</th><td>Champ de données Connect IQ → relais, message de 20 octets (version 3, CRC-8) à chaque changement et toutes les 5 s</td></tr>
+    <tr><th>Liaison entre cartes</th><td>UART 460 800 bauds 8N1 sur GPIO0/GPIO1, trames <code>A5 5A type len données CRC-16</code></td></tr>
+    <tr><th>Wi-Fi</th><td>Point d'accès WPA2 « Trotalink » (192.168.4.1, portail captif, 4 appareils) et Wi-Fi de la maison 2,4 GHz (mDNS <code>trotalink.local</code>)</td></tr>
+    <tr><th>Page</th><td>HTTP local, en-tête anti-falsification, code d'accès ; aucune ressource externe</td></tr>
+    <tr><th>Voyant / bouton</th><td>Voyant bleu GPIO8 ; bouton BOOT GPIO9</td></tr>
+    <tr><th>Mises à jour</th><td>Deux emplacements (ota_0, ota_1), validation après 30 s, retour arrière automatique</td></tr>
+  </tbody>
+</table></div>
+<p>Pour les détails (formats des messages, architecture, tests), voir les sources et le fichier <code>CLAUDE.md</code> du dépôt.</p>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p>Trotalink est un logiciel libre distribué sous licence <a href="https://www.gnu.org/licenses/agpl-3.0.fr.html">GNU AGPL-3.0 ou ultérieure</a>, <strong>sans aucune garantie</strong>. Usage à vos risques : gardez toujours la clé de sécurité du tapis accrochée. Trotalink n'est pas un appareil médical.</p>
+  <p>Garmin, Connect IQ et Epix sont des marques de Garmin Ltd. ; Decathlon et Domyos sont des marques de Decathlon SE ; Bluetooth est une marque de Bluetooth SIG, Inc. Ces noms indiquent seulement la compatibilité : Trotalink n'est ni affilié à, ni approuvé par ces sociétés.</p>
+</div></footer>
+</body>
+</html>

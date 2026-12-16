@@ -1,0 +1,7 @@
+<resources>
+    <settings>
+        <setting propertyKey="@Properties.watchCode" title="@Strings.WatchCodeTitle" prompt="@Strings.WatchCodePrompt">
+            <settingConfig type="alphaNumeric" required="false"/>
+        </setting>
+    </settings>
+</resources>

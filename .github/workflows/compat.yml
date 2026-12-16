@@ -1,0 +1,38 @@
+# Après une fusion qui touche les fiches d'essai : régénère docs/compat-essais.js pour la page
+# Compatibilité (tools/build_compat.py). Un commit poussé avec GITHUB_TOKEN ne relance pas
+# d'action : pas de boucle.
+name: Compatibilité (fiches d'essai)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/essais/tapis/**"
+      - "docs/essais/montres/**"
+      - "tools/build_compat.py"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: compat-essais
+  cancel-in-progress: false
+
+jobs:
+  agregation:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: python3 tools/build_compat.py --tester
+      - run: python3 tools/essai_rapport.py tester
+      - run: python3 tools/build_compat.py
+      - name: Commit
+        run: |
+          git add docs/compat-essais.js
+          if git diff --cached --quiet; then echo "Rien à changer."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Compatibilité : fiches d'essai agrégées"
+          git push

@@ -1,0 +1,19 @@
+{
+  "schema": "trotalink-essai/1",
+  "date": "2026-12-15",
+  "etat": "complet",
+  "trotalink": {
+    "principale": "575752c",
+    "relais": "575752c"
+  },
+  "tapis": null,
+  "montre": null,
+  "tests": [
+    {
+      "id": "svc",
+      "statut": "ok",
+      "source": "mesure"
+    }
+  ],
+  "commentaire": "Essai d'exemple : allure un peu lente au départ."
+}

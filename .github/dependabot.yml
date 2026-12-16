@@ -1,0 +1,12 @@
+# Mises à jour des actions GitHub de la CI, une fois par mois, regroupées en une seule demande de
+# fusion, vérifiée par la CI comme toute autre modification. (PlatformIO et ESP-IDF ne sont pas pris
+# en charge par Dependabot : leurs versions se suivent à la main dans platformio.ini.)
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

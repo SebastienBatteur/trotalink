@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!-- Test de relay/src/web/tlauth.js (connexion par défi-réponse de la page) : ouvrir ce fichier
+     dans un navigateur. Mêmes vecteurs que test/test_sha256 (test_page_auth), calculés par Python. -->
+<html lang="fr"><head><meta charset="utf-8"><title>Test tlauth.js</title></head>
+<body><pre id="out">…</pre>
+<script src="../relay/src/web/tlauth.js"></script>
+<script>
+const enc=s=>new TextEncoder().encode(s), seq=a=>new Uint8Array(16).map((_,i)=>a+i);
+const ch={code:1,iter:2000,salt:TLA.hex(seq(0)),nonce:TLA.hex(seq(16)),nsalt:TLA.hex(seq(32))};
+const K=TLA.devKey(TLA.login(ch,'tapis42').h,ch.nonce,'0102030405060708');
+const cases=[
+  ['sha256 abc',TLA.hex(TLA.sha256(enc('abc'))),'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'],
+  ['sha256 vide',TLA.hex(TLA.sha256(enc(''))),'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'],
+  ['sha256 2 blocs',TLA.hex(TLA.sha256(enc('abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq'))),'248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1'],
+  ['hmac rfc4231 cas 2',TLA.hex(TLA.hmac(enc('Jefe'),enc('what do ya want for nothing?'))),'5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843'],
+  ['hmac cle longue',TLA.hex(TLA.hmac(new Uint8Array(131).fill(0xaa),enc('Test Using Larger Than Block-Size Key - Hash Key First'))),'60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54'],
+  ['H',TLA.hex(TLA.derive(seq(0),'tapis42',2000)),'de9840fd7f220936aca576aca549d0fcb03535d06a245bf8ded246bdfda22a82'],
+  ['connexion',TLA.login(ch,'tapis42').f.resp,'8a4e0408f0d82bb274dadf4f5f57d336debfb20f3f9cd55cf1aa82b4826cc619'],
+  ['changement enc',TLA.change(ch,'tapis42','nouveau-code').f.enc,'7787de1dc93e6a1c78b8a5c44966be1382daec0ea95a533486b2d9312566171d'],
+  ['changement mac',TLA.change(ch,'tapis42','nouveau-code').f.mac,'5bfab29bcec2faed6c70c46bb2a1ac5a2491c9fe1a1ad1ed302447f2800239a1'],
+  ['premier code',TLA.change(Object.assign({},ch,{code:0}),'','nouveau-code').f.hn,'b98b313239b48b295d561c1645d102b2fc184366018df778941f14dec8104841'],
+  // Appareil et commandes signées (test_page_requests) : appareil 0102030405060708.
+  ['cle appareil',K,'aa435dd5072899f8845919229ead5cc9082c3e2106ab542f802d1df64a0f9a24'],
+  ['empreinte corps',TLA.bodyHash('limit=600&open=400'),'ebf974f109e6cca5c0a4921d4ebc9ae43fda8a82f2e8f1e41d11770af1597528'],
+  ['corps vide','-',TLA.bodyHash('')],
+  ['signature POST',TLA.reqMac(K,'POST','/api/settings','1765900000123',TLA.bodyHash('limit=600&open=400')),'09573bb93b99c5f9690d0fb1dc06edce6cae2c62ce46f9c54713cbc9640a33e0'],
+  ['signature GET',TLA.reqMac(K,'GET','/api/follow?on=1','42','-'),'87ed4ffa73bc6b1b74de80882286c77a3c7a0196b4c3af6e90f86a7d588a9214'],
+  ['champ chiffre',TLA.seal(K,'1765900000123','pass','mot-de-passe-wifi-tres-long-de-plus-de-32-octets'),'40cb950f5c489ea502cebf6f10eb5a83816da8902161394e52f78e791e987249a6a125a483a333f4b9eaf157ff4e18f7'],
+];
+const bad=cases.filter(c=>c[1]!==c[2]);
+document.getElementById('out').textContent=cases.map(c=>(c[1]===c[2]?'OK     ':'ECHEC  ')+c[0]+(c[1]===c[2]?'':'\n       '+c[1])).join('\n')+
+  '\n\n'+(bad.length?bad.length+' ECHEC(S)':'TOUT OK');
+document.title=bad.length?'ECHEC':'TOUT OK';
+</script></body></html>

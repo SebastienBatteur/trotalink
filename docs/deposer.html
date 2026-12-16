@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Déposer un essai — Trotalink</title>
+<meta name="description" content="Vérifier le rapport d'essai produit par le boîtier Trotalink et le déposer sur GitHub pour la page Compatibilité.">
+<meta name="theme-color" content="#0f766e">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M5 23h22M8 23c2-9 14-9 16 0' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f766e"/><path d="M5 23h22M8 23c2-9 14-9 16 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="16" cy="11" r="2.2" fill="#fff"/></svg>Trotalink</a>
+  <nav class="site-nav" aria-label="Navigation principale">
+    <a href="index.html">Accueil</a>
+    <a href="guide.html">Guide</a>
+    <a href="manuel.html">Manuel</a>
+    <a href="compatibilite.html">Compatibilité</a>
+    <a href="telechargement.html">Téléchargement</a>
+  </nav>
+</div></header>
+
+<main id="contenu" class="wrap depot">
+
+<h1>Déposer un essai</h1>
+<p class="lead">L'assistant « Essai du matériel » du boîtier produit un rapport (fichier <code>essai-….json</code>). Cette page le vérifie, montre ce qui sera publié, puis ouvre le formulaire GitHub qui l'ajoute à la page <a href="compatibilite.html">Compatibilité</a>.</p>
+
+<div class="callout warn">
+  <p><strong>Tout ce que vous déposez devient public</strong>, dans le domaine public (CC0 1.0). Le rapport ne contient ni adresse Bluetooth, ni numéro de série, ni code d'accès : le boîtier remplace votre tapis et votre montre par des identifiants qu'on ne peut pas remonter. Relisez le commentaire : pas de nom, d'adresse ni de mot de passe.</p>
+</div>
+
+<h2 id="rapport-titre">1. Le rapport</h2>
+<p>Collez le rapport ci-dessous, ou glissez le fichier dans la zone, ou choisissez-le.</p>
+<label class="ui" for="rapport">Rapport JSON</label>
+<textarea id="rapport" spellcheck="false" placeholder='{ "schema": "trotalink-essai/1", … }'></textarea>
+<div class="actions">
+  <button class="btn" id="verifier" type="button">Vérifier</button>
+  <label class="btn sec" for="fichier">Choisir un fichier</label>
+  <input type="file" id="fichier" accept=".json,application/json" hidden>
+</div>
+<div id="resultat" aria-live="polite"></div>
+
+<div id="apercu" hidden>
+  <h2>2. Ce qui sera publié</h2>
+  <p>Le rapport est séparé en deux fiches : une pour le tapis, une pour la montre. Une fiche par machine et par version de firmware : un nouvel essai de la même machine s'ajoute à sa fiche ; après une mise à jour du firmware, une nouvelle fiche commence.</p>
+  <div class="grid two" id="fiches"></div>
+
+  <h2>3. Envoyer</h2>
+  <p>Le bouton ouvre le formulaire « Essai du matériel » de GitHub, rapport déjà rempli (il faut un compte GitHub). Cochez les deux cases, puis <span class="ui">Submit new issue</span>. Une action vérifie à nouveau le rapport et répond dans l'issue. Un mainteneur le relit, puis l'accepte : l'action prépare alors la pull request qui l'ajoute à la page Compatibilité. Si vous modifiez l'issue après l'acceptation, il faudra une nouvelle relecture.</p>
+  <div class="actions">
+    <a class="btn" id="envoyer" href="#" target="_blank" rel="noopener noreferrer" hidden>Envoyer sur GitHub</a>
+    <button class="btn sec" id="copier" type="button">Copier le rapport</button>
+  </div>
+  <p class="mute small" id="envoi-note"></p>
+</div>
+
+<div id="tests" hidden>
+  <h2>Test de la vérification</h2>
+  <p class="counts" id="tests-resume"></p>
+  <div class="table-wrap"><table id="tests-table"></table></div>
+</div>
+
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p>Trotalink est un logiciel libre distribué sous licence <a href="https://www.gnu.org/licenses/agpl-3.0.fr.html">GNU AGPL-3.0 ou ultérieure</a>, <strong>sans aucune garantie</strong>. Usage à vos risques : gardez toujours la clé de sécurité du tapis accrochée. Trotalink n'est pas un appareil médical. Les rapports d'essai sont dans le domaine public (<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.fr">CC0 1.0</a>).</p>
+  <p>Garmin, Connect IQ et les noms de modèles sont des marques de Garmin Ltd. ; Decathlon et Domyos sont des marques de Decathlon SE ; Bluetooth est une marque de Bluetooth SIG, Inc. Ces noms indiquent seulement la compatibilité : Trotalink n'est ni affilié à, ni approuvé par ces sociétés.</p>
+</div></footer>
+
+<script src="compat-montres.js"></script>
+<script src="compat-data.js"></script>
+<script src="essai-verif.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var LIMITE_URL = 7000;   // au-delà, le rapport passe par le presse-papiers
+  var schema = null, texteValide = null, valide = null;
+
+  // Dépôt GitHub déduit de l'adresse GitHub Pages (https://PROPRIETAIRE.github.io/DEPOT/).
+  var depot = null, m = location.hostname.toLowerCase().match(/^([a-z0-9-]+)\.github\.io$/);
+  if (m) {
+    var first = location.pathname.split('/').filter(Boolean)[0] || '';
+    var repo = (!first || /\.html?$/i.test(first)) ? m[1] + '.github.io' : decodeURIComponent(first);
+    depot = 'https://github.com/' + encodeURIComponent(m[1]) + '/' + encodeURIComponent(repo);
+  }
+
+  // Noms lisibles des tests (fonctions de compat-data.js + détails du scénario).
+  var NOMS = { 'setspd-console': 'Vitesse affichée par la console', 'stop-page': 'STOP de la page', allure: 'Allure affichée par la montre',
+    cadence: 'Cadence affichée par la montre', distance: 'Distance de la montre' };
+  var C = window.TL_COMPAT || {};
+  (C.tapisFonctions || []).concat(C.montreFonctions || []).forEach(function (f) { if (!NOMS[f.id]) NOMS[f.id] = f.nom; });
+  var BADGE = { ok: ['badge', 'Confirmé'], ko: ['badge bad', 'Infirmé'], tbc: ['badge warn', 'À confirmer'], nt: ['badge soft', 'Non testable'] };
+  var SOURCE = { mesure: 'mesuré par le boîtier', utilisateur: 'vu par l\'utilisateur', 'non-fait': 'non fait' };
+
+  function nomMontre(ciq) {
+    var d = ((window.TL_MONTRES || {}).devices || []).filter(function (x) { return x.id === ciq; })[0];
+    return d ? d.name : ciq;
+  }
+  function ficheHtml(titre, f) {
+    var id = f.identite, lignes = [];
+    if (titre === 'Tapis') {
+      lignes.push(['Modèle', [id.fabricant, id.modele].filter(Boolean).join(' ') || 'inconnu'], ['Firmware', id.firmware || 'inconnu (une mise à jour ne pourra pas être reconnue)']);
+      if (id.vitesse) lignes.push(['Vitesse', id.vitesse.min + ' à ' + id.vitesse.max + ' km/h, pas ' + id.vitesse.pas]);
+      if (id.inclinaison) lignes.push(['Inclinaison', id.inclinaison.min + ' à ' + id.inclinaison.max + ' %, pas ' + id.inclinaison.pas]);
+    } else {
+      lignes.push(['Modèle', id.ciq ? nomMontre(id.ciq) + ' (' + id.ciq + ')' : (id.saisi || id.piece || 'inconnu')],
+        ['Numéro de pièce', id.piece || '—'], ['Firmware', id.firmware || 'inconnu']);
+    }
+    lignes.push(['Identifiant de la machine', id.id || 'aucun (pas de champ « Etape tapis »)']);
+    var tests = f.essai.tests.map(function (t) {
+      var b = BADGE[t.statut], av = t.attendu || t.lu ? 'attendu ' + (t.attendu || '—') + ', lu ' + (t.lu || '—') : '';
+      return '<tr><td>' + esc(NOMS[t.id] || t.id) + '<span class="small mute">' + esc(SOURCE[t.source]) + (t.detail ? ' — ' + esc(t.detail) : '') + '</span></td>' +
+        '<td class="c"><span class="' + b[0] + '">' + b[1] + '</span>' + (av ? '<span class="small mute">' + esc(av) + '</span>' : '') + '</td></tr>';
+    }).join('');
+    return '<div class="card fiche"><h3>' + titre + '</h3><p class="cle">' + esc(f.cle) + '</p>' +
+      '<div class="table-wrap"><table><tbody>' + lignes.map(function (l) { return '<tr><th>' + esc(l[0]) + '</th><td>' + esc(l[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      (tests ? '<div class="table-wrap"><table><thead><tr><th>Test</th><th class="c">Résultat</th></tr></thead><tbody>' + tests + '</tbody></table></div>'
+             : '<p class="mute small">Aucun test de ce côté.</p>') + '</div>';
+  }
+
+  function titreIssue(r) {
+    var t = r.tapis ? [r.tapis.fabricant, r.tapis.modele].filter(Boolean).join(' ') || 'tapis inconnu' : 'sans tapis';
+    var w = r.montre ? r.montre.ciq || r.montre.saisi || r.montre.piece || 'montre inconnue' : 'sans montre';
+    return 'Essai : ' + t + ' + ' + w;
+  }
+
+  function verifier() {
+    valide = texteValide = null;
+    $('apercu').hidden = true;
+    var texte = $('rapport').value.trim();
+    if (!texte) { $('resultat').innerHTML = ''; return; }
+    if (!schema) { $('resultat').innerHTML = '<div class="callout danger"><p><strong>Schéma introuvable.</strong> Ouvrez cette page depuis le site (pas depuis un fichier local).</p></div>'; return; }
+    var res = TLEssai.verifier(texte, schema);
+    if (!res.rapport) {
+      $('resultat').innerHTML = '<div class="callout danger"><p><strong>Rapport refusé.</strong> Corrigez ces points (ou relancez l\'assistant du boîtier) :</p><ul>' +
+        res.erreurs.slice(0, 50).map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></div>';
+      return;
+    }
+    valide = res.rapport; texteValide = texte;
+    var r = valide, f = TLEssai.fiches(r, schema);
+    $('resultat').innerHTML = '<div class="callout"><p><strong>Rapport valide.</strong> Essai du ' + esc(r.date) + ', ' +
+      esc({ complet: 'complet', partiel: 'partiel (étapes sautées)', interrompu: 'interrompu' }[r.etat]) + ', ' + r.tests.length + ' test(s).' +
+      (r.commentaire ? ' Commentaire : « ' + esc(r.commentaire) + ' »' : '') + '</p></div>';
+    $('fiches').innerHTML = (f.tapis ? ficheHtml('Tapis', f.tapis) : '') + (f.montre ? ficheHtml('Montre', f.montre) : '');
+    $('apercu').hidden = false;
+    var base = depot ? depot + '/issues/new?template=essai.yml&labels=essai&title=' + encodeURIComponent(titreIssue(r)) : null;
+    var complet = base ? base + '&rapport=' + encodeURIComponent(texte) : null;
+    if (!base) {
+      $('envoyer').hidden = true;
+      $('envoi-note').textContent = 'Le bouton d\'envoi s\'affiche quand cette page est ouverte depuis GitHub Pages. Vous pouvez copier le rapport et ouvrir une issue « Essai du matériel » sur le dépôt.';
+    } else if (complet.length <= LIMITE_URL) {
+      $('envoyer').href = complet; $('envoyer').hidden = false;
+      $('envoi-note').textContent = 'Le rapport est transmis dans l\'adresse du formulaire.';
+    } else {
+      $('envoyer').href = base; $('envoyer').hidden = false;
+      $('envoi-note').textContent = 'Rapport trop long pour l\'adresse : il sera copié dans le presse-papiers ; collez-le dans le champ « Rapport » du formulaire.';
+    }
+  }
+
+  function copier() {
+    if (!texteValide) return Promise.resolve(false);
+    return navigator.clipboard.writeText(texteValide).then(function () { return true; }, function () { return false; });
+  }
+  $('verifier').onclick = verifier;
+  $('copier').onclick = function () {
+    copier().then(function (ok) { $('envoi-note').textContent = ok ? 'Rapport copié dans le presse-papiers.' : 'Copie impossible : sélectionnez le texte du rapport et copiez-le.'; });
+  };
+  $('envoyer').onclick = function () {
+    if ($('envoyer').href.indexOf('&rapport=') < 0) copier();
+  };
+  function lireFichier(f) {
+    if (!f) return;
+    if (f.size > 64 * 1024) { $('resultat').innerHTML = '<div class="callout danger"><p><strong>Fichier trop gros</strong> pour un rapport d\'essai.</p></div>'; return; }
+    f.text().then(function (t) { $('rapport').value = t; verifier(); });
+  }
+  $('fichier').onchange = function () { lireFichier(this.files[0]); this.value = ''; };
+  var zone = $('rapport');
+  zone.addEventListener('dragover', function (e) { e.preventDefault(); zone.classList.add('survol'); });
+  zone.addEventListener('dragleave', function () { zone.classList.remove('survol'); });
+  zone.addEventListener('drop', function (e) { e.preventDefault(); zone.classList.remove('survol'); lireFichier(e.dataTransfer.files[0]); });
+
+  // Rapport transmis par la page du boîtier dans l'adresse : #rapport=<JSON encodé> (jamais envoyé au serveur).
+  function depuisAdresse() {
+    var h = location.hash.match(/^#rapport=(.+)$/);
+    if (!h) return;
+    try { $('rapport').value = decodeURIComponent(h[1]); } catch (e) { return; }
+    history.replaceState(null, '', location.pathname + location.search);
+    verifier();
+  }
+
+  // deposer.html?test : vérifie les exemples de docs/essais/exemples/ (les mêmes que tools/essai_rapport.py tester).
+  function tests() {
+    $('tests').hidden = false;
+    var lignes = [], echecs = 0, rep = schema['x-repartition'], ids = schema.properties.tests.items.properties.id['enum'];
+    if (rep.tapis.concat(rep.montre).sort().join() !== ids.slice().sort().join()) { echecs++; lignes.push(['schéma', false, 'x-repartition et la liste des ids diffèrent']); }
+    return fetch('essais/exemples/index.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (idx) {
+      return Promise.all(idx.exemples.map(function (e) {
+        return fetch('essais/exemples/' + encodeURIComponent(e.fichier), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+          var res = TLEssai.verifier(t, schema), bon = !!res.rapport === e.valide, msg = res.erreurs.join(' ; ');
+          if (bon && !e.valide && e.erreur) bon = res.erreurs.some(function (x) { return x.indexOf(e.erreur) >= 0; });
+          if (bon && e.valide) {
+            var f = TLEssai.fiches(res.rapport, schema), cles = {};
+            Object.keys(f).forEach(function (k) { cles[k] = f[k].cle; });
+            bon = JSON.stringify(cles, Object.keys(cles).sort()) === JSON.stringify(e.cles, Object.keys(e.cles || {}).sort());
+            msg = Object.keys(cles).map(function (k) { return k + ' = ' + cles[k]; }).join(' ; ');
+          }
+          return [e.fichier, bon, msg];
+        });
+      }));
+    }).then(function (res) {
+      lignes = lignes.concat(res);
+      echecs += res.filter(function (l) { return !l[1]; }).length;
+      $('tests-resume').textContent = lignes.length + ' cas, ' + echecs + ' échec(s).';
+      $('tests-resume').dataset.echecs = echecs;
+      $('tests-table').innerHTML = '<thead><tr><th>Cas</th><th class="c">Résultat</th><th>Détail</th></tr></thead><tbody>' + lignes.map(function (l) {
+        return '<tr><td><code>' + esc(l[0]) + '</code></td><td class="c"><span class="' + (l[1] ? 'badge' : 'badge bad') + '">' + (l[1] ? 'ok' : 'échec') + '</span></td><td class="small">' + esc(l[2]) + '</td></tr>';
+      }).join('') + '</tbody>';
+    });
+  }
+
+  fetch('essais/schema.json').then(function (r) { return r.json(); }).then(function (s) {
+    schema = s;
+    if (/[?&]test\b/.test(location.search)) tests();
+    depuisAdresse();
+    if ($('rapport').value.trim()) verifier();
+  }, function () { schema = null; });
+  window.addEventListener('hashchange', depuisAdresse);
+})();
+</script>
+</body>
+</html>

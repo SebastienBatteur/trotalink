@@ -1,0 +1,165 @@
+# Tests PC, compilation des deux cartes et, sur un tag vX.Y.Z, signature puis création de la release.
+#
+# Clé de signature : secret TROTALINK_SIGNING_KEY de l'ENVIRONNEMENT « release » (pas un secret du
+# dépôt), lu seulement par le job « signature », sur un tag. Réglages de l'environnement
+# (Settings → Environments → release) : « Required reviewers » (vous), « Deployment branches and
+# tags » limité aux tags v*. La compilation ne voit jamais la clé : une modification du code ou
+# d'un outil de compilation ne peut pas la lire.
+# Actions fixées par empreinte de commit (un tag peut être déplacé) ; Dependabot les met à jour.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests PC (composants purs)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.platformio
+          key: pio-native-${{ hashFiles('platformio.ini') }}
+      - run: pip install platformio
+      - run: pio test -e native
+
+  essais:
+    name: Rapports d'essai (schéma, fiches, agrégation)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: python3 tools/essai_rapport.py tester
+      - run: python3 tools/build_compat.py --tester
+
+  firmware:
+    name: Firmware (carte principale + relais, non signé)
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0          # git describe donne la version des images
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.platformio
+          key: pio-esp-${{ hashFiles('platformio.ini', 'relay/platformio.ini') }}
+      - run: pip install platformio esptool
+      - name: Configuration Wi-Fi du relais
+        run: |
+          # relay/src/wifi_config.h n'est pas dans git. Les versions publiées prennent le modèle :
+          # mot de passe d'origine public (« changez-moi »), que la page demande de changer.
+          cp relay/src/wifi_config.example.h relay/src/wifi_config.h
+      - name: Depot des mises a jour GitHub
+        run: echo "#define TL_GITHUB_REPO \"${{ github.repository }}\"" > relay/src/release_config.h
+      - name: Compilation de la carte principale
+        run: pio run -e c3mini
+      - name: Compilation du relais
+        run: pio run -d relay -e c3mini
+      - name: Images non signees
+        # Remplies pour la signature (--secure-pad-v2) mais non signées : le job « signature »
+        # les signe sur un tag. Ailleurs, elles servent aux essais par USB.
+        run: |
+          VER=$(git describe --tags --always --dirty)
+          mkdir -p images/principale images/relais
+          for f in bootloader.bin partitions.bin ota_data_initial.bin firmware.bin; do
+            cp .pio/build/c3mini/$f images/principale/
+            cp relay/.pio/build/c3mini/$f images/relais/
+          done
+          echo "$VER" > images/version.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: images
+          path: images/
+
+  signature:
+    name: Signature (tag, environnement protégé)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: firmware
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: pip install esptool
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: images
+          path: images
+      - name: Signer les images
+        env:
+          KEY: ${{ secrets.TROTALINK_SIGNING_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::secret TROTALINK_SIGNING_KEY absent de l'environnement release"
+            exit 1
+          fi
+          umask 077
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/k.pem"
+          for b in principale relais; do
+            python3 -m espsecure sign-data --version 2 --keyfile "$RUNNER_TEMP/k.pem" \
+              -o images/$b/signe.bin images/$b/firmware.bin
+            mv images/$b/signe.bin images/$b/firmware.bin
+          done
+          rm -f "$RUNNER_TEMP/k.pem"
+      - name: Paquets
+        run: |
+          VER=$(cat images/version.txt)
+          B=images/principale
+          R=images/relais
+          mkdir -p out
+          # Mise à jour par la page ou depuis GitHub : un seul fichier pour les deux cartes, signé,
+          # vérifié avec la clé publique du projet (keys/trotalink_signing_pub.pem).
+          PUB=""
+          if [ -f keys/trotalink_signing_pub.pem ]; then PUB="--cle keys/trotalink_signing_pub.pem"; fi
+          python3 tools/make_bundle.py $PUB $R/firmware.bin $B/firmware.bin out/trotalink-$VER.bin
+          # Première installation par USB (adresse 0x0, avec bootloader et partitions).
+          python3 -m esptool --chip esp32c3 merge-bin -o out/principale-$VER-usb.bin --flash-mode dio --flash-size 4MB \
+            0x0 $B/bootloader.bin 0x8000 $B/partitions.bin 0xf000 $B/ota_data_initial.bin 0x20000 $B/firmware.bin
+          python3 -m esptool --chip esp32c3 merge-bin -o out/relais-$VER-usb.bin --flash-mode dio --flash-size 4MB \
+            0x0 $R/bootloader.bin 0x8000 $R/partitions.bin 0xf000 $R/ota_data_initial.bin 0x20000 $R/firmware.bin
+          (cd out && sha256sum *.bin > SHA256SUMS.txt)
+          ls -l out
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: firmware
+          path: out/
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: signature
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: firmware
+          path: out
+      - name: Notes de version
+        run: python3 tools/release_notes.py "${GITHUB_REF_NAME}" out > notes.md
+      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        with:
+          name: Trotalink ${{ github.ref_name }}
+          body_path: notes.md
+          files: out/*
+          prerelease: ${{ contains(github.ref_name, '-') }}

@@ -1,0 +1,313 @@
+#include "watchfollow.h"
+#include <string.h>
+
+void wf_init(watchfollow_t *w, const wf_settings_t *cfg)
+{
+    memset(w, 0, sizeof(*w));
+    w->cfg = *cfg;
+}
+
+void wf_set_settings(watchfollow_t *w, const wf_settings_t *cfg) { w->cfg = *cfg; }
+
+void wf_arm(watchfollow_t *w, uint32_t now)
+{
+    (void)now;
+    w->state = WF_ARMED;
+    // Il faut voir le chrono arrêté avant qu'un départ compte : sans message (champ pas encore
+    // connecté, code montre refusé) ou avec des messages perdus, on ne sait pas s'il tournait déjà.
+    w->need_timer_off = !w->have_msg || w->lost || ws_timer_running(w->msg.timer);
+    w->free_run = false;
+    w->hold_cs = 0;
+    w->current_cs = 0;
+}
+
+void wf_disarm(watchfollow_t *w)
+{
+    hrreg_stop(&w->hr);
+    w->state = WF_DISARMED;
+}
+
+static void start_hr(watchfollow_t *w, uint32_t now, uint16_t start_cs)
+{
+    hrreg_params_t p;
+    p.target_bpm = ws_hr_mid(&w->msg.cur);
+    p.min_cs = w->cfg.hr_min_cs;
+    p.max_cs = w->cfg.hr_max_cs;
+    p.start_cs = start_cs ? start_cs : w->cfg.open_cs;
+    hrreg_start(&w->hr, &p, now);
+}
+
+static void new_step(watchfollow_t *w, float dist, uint32_t now)
+{
+    w->step_id++;
+    w->step_elapsed_ms = 0;
+    w->step_dist_start_m = dist;
+    w->hr_step = w->msg.workout_active && w->msg.cur.type == WS_T_HR && w->msg.cur.lo > 0;
+    if (w->hr_step) {
+        start_hr(w, now, w->current_cs);
+    } else {
+        hrreg_stop(&w->hr);
+    }
+}
+
+static void finish(watchfollow_t *w, wf_out_t *out, bool stop_belt)
+{
+    if (stop_belt) out->cmd_stop = true;
+    hrreg_stop(&w->hr);
+    w->state = WF_DONE;
+}
+
+void wf_on_msg(watchfollow_t *w, const ws_msg_t *m, float dist, uint32_t now, wf_out_t *out)
+{
+    memset(out, 0, sizeof(*out));
+    bool first = !w->have_msg;
+    ws_msg_t prev = w->msg;
+    w->msg = *m;
+    w->have_msg = true;
+    w->last_msg_ms = now;
+    w->lost = false;
+    w->msgs++;
+
+    if (first || m->index != prev.index || m->workout_active != prev.workout_active ||
+        m->cur.type != prev.cur.type || m->cur.lo != prev.cur.lo || m->cur.hi != prev.cur.hi) {
+        // nouvelle étape (ou cible modifiée)
+        bool same_index = !first && m->index == prev.index && m->workout_active == prev.workout_active;
+        if (same_index) {
+            if (m->cur.type == WS_T_HR && w->hr_step) w->hr.p.target_bpm = ws_hr_mid(&m->cur);
+            else new_step(w, dist, now);
+        } else {
+            new_step(w, dist, now);
+        }
+    }
+
+    bool on = ws_timer_running(m->timer);
+    bool off = m->timer == WS_TIMER_OFF;
+    bool workout_ended = !first && prev.workout_active && !m->workout_active;
+
+    switch (w->state) {
+    case WF_ARMED:
+        if (w->need_timer_off) {
+            if (!on) w->need_timer_off = false;
+        } else if (on) {
+            w->free_run = !m->workout_active;
+            w->state = WF_STARTING;
+            w->phase_start_ms = now;
+        }
+        break;
+    case WF_STARTING:
+        if (!on) w->state = WF_ARMED;       // bande pas encore partie : on attend à nouveau
+        break;
+    case WF_RESUMING:
+        if (off) finish(w, out, true);
+        else if (!on) w->state = WF_PAUSED;
+        break;
+    case WF_RUNNING:
+    case WF_FREE:
+        if (off || (workout_ended && w->state == WF_RUNNING)) {
+            finish(w, out, true);
+        } else if (!on) {
+            out->cmd_pause = true;
+            w->state = WF_PAUSED;
+        }
+        break;
+    case WF_PAUSED:
+        if (off) finish(w, out, true);
+        else if (on) {
+            w->state = WF_RESUMING;
+            w->phase_start_ms = now;
+        }
+        break;
+    case WF_SUSPENDED:
+        if (off) finish(w, out, false);
+        else if (!on) w->paused_seen = true;
+        else if (w->paused_seen) {
+            w->state = WF_RESUMING;
+            w->phase_start_ms = now;
+        }
+        break;
+    default:
+        break;
+    }
+
+    if (w->state == WF_DONE && w->cfg.auto_rearm) {
+        w->state = WF_ARMED;
+        w->need_timer_off = on;
+    }
+}
+
+void wf_on_console(watchfollow_t *w, safety_event_t ev, uint16_t belt_cs, uint32_t now)
+{
+    if (w->state == WF_FREE) return;   // course libre : la console a la main
+    switch (ev) {
+    case SEV_CONSOLE_SPEED:
+    case SEV_CONSOLE_STOP:
+    case SEV_CONSOLE_PAUSE:
+    case SEV_SAFETY_KEY:
+    case SEV_CONTROL_LOST:
+        if (w->state == WF_STARTING || w->state == WF_RUNNING || w->state == WF_PAUSED ||
+            w->state == WF_RESUMING) {
+            w->state = WF_SUSPENDED;
+            w->paused_seen = false;
+            w->phase_start_ms = now;
+        }
+        break;
+    case SEV_CONSOLE_START:
+        // démarrage à la console = action explicite : on reprend le suivi depuis la vitesse
+        // de la bande ; toute hausse sera annoncée par le pacer.
+        if (w->state == WF_SUSPENDED && w->have_msg && ws_timer_running(w->msg.timer)) {
+            if (w->hr_step) hrreg_shift(&w->hr, now - w->phase_start_ms);
+            w->state = w->free_run ? WF_FREE : WF_RUNNING;
+            pacer_reset(&w->pacer, belt_cs);
+            w->current_cs = belt_cs;
+        }
+        break;
+    default:
+        break;
+    }
+}
+
+void wf_resume_user(watchfollow_t *w, uint32_t now)
+{
+    if (w->state != WF_SUSPENDED) return;
+    if (w->have_msg && ws_timer_running(w->msg.timer)) {
+        w->state = WF_RESUMING;
+        w->phase_start_ms = now;
+    } else {
+        w->state = WF_PAUSED;   // reprendra quand le chrono repartira
+    }
+}
+
+void wf_on_link_lost(watchfollow_t *w, uint32_t now)
+{
+    if (wf_controls_belt(w) && w->state != WF_FREE) {
+        w->state = WF_SUSPENDED;
+        w->paused_seen = false;
+        w->phase_start_ms = now;
+    } else if (w->state == WF_FREE) {
+        w->state = WF_SUSPENDED;
+    }
+}
+
+void wf_on_hr(watchfollow_t *w, uint8_t bpm, uint32_t now)
+{
+    if (w->state == WF_RUNNING && w->hr_step) hrreg_on_hr(&w->hr, bpm, now);
+}
+
+static uint16_t cur_desired(watchfollow_t *w, const safety_t *s, uint32_t now)
+{
+    uint16_t v = 0;
+    if (w->msg.workout_active) {
+        if (w->msg.cur.type == WS_T_SPEED && ws_speed_mid(&w->msg.cur) > 0) {
+            v = safety_clamp_speed(s, ws_speed_mid(&w->msg.cur));
+        } else if (w->hr_step && w->hr.active) {
+            v = safety_clamp_speed(s, hrreg_tick(&w->hr, now));
+        }
+    }
+    if (v == 0) v = w->hold_cs ? w->hold_cs : safety_clamp_speed(s, w->cfg.open_cs);
+    w->hold_cs = v;
+    return v;
+}
+
+static void remaining(const watchfollow_t *w, float dist, uint16_t belt_cs, pacer_in_t *in)
+{
+    const ws_step_t *c = &w->msg.cur;
+    if (c->dur_type == WS_D_TIME && c->dur > 0) {
+        uint32_t tot = (uint32_t)c->dur * 1000u;
+        in->remaining_known = true;
+        in->step_total_ms = tot;
+        in->remaining_ms = w->step_elapsed_ms >= tot ? 0 : tot - w->step_elapsed_ms;
+    } else if (c->dur_type == WS_D_DISTANCE && c->dur > 0 && belt_cs >= 100) {
+        float done = dist - w->step_dist_start_m;
+        float left = (float)c->dur - done;
+        if (left < 0) left = 0;
+        in->remaining_known = true;
+        in->remaining_ms = (uint32_t)(left * 360000.0f / belt_cs);
+        in->step_total_ms = (uint32_t)((float)c->dur * 360000.0f / belt_cs);
+    }
+}
+
+void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, uint32_t now, wf_out_t *out)
+{
+    memset(out, 0, sizeof(*out));
+    uint32_t dt = now - w->last_tick_ms;
+    w->last_tick_ms = now;
+    if (w->have_msg && (now - w->last_msg_ms) > WF_LOST_MS) w->lost = true;
+    // Le chrono de l'étape tourne sur la montre dès son lancement, y compris pendant les 5 s
+    // d'alerte avant le départ ou la reprise : sinon l'anticipation arrive 5 s trop tard
+    // (vu sur le T900D le 2026-12-16 : hausse 4 s avant la fin de l'étape au lieu de 9).
+    if (w->have_msg && ws_timer_running(w->msg.timer) && !w->lost &&
+        (w->state == WF_RUNNING || w->state == WF_STARTING || w->state == WF_RESUMING))
+        w->step_elapsed_ms += dt;
+
+    switch (w->state) {
+    case WF_STARTING:
+    case WF_RESUMING: {
+        uint16_t target = w->free_run ? safety_clamp_speed(s, w->cfg.open_cs) : cur_desired(w, s, now);
+        uint32_t el = now - w->phase_start_ms;
+        if (el >= SAFETY_WARN_MS) {
+            out->cmd_start = true;
+            // course libre en reprise : la bande repart à la vitesse réglée à la console
+            out->cmd_speed = !(w->free_run && w->state == WF_RESUMING);
+            out->speed_cs = target;
+            w->current_cs = target;
+            pacer_reset(&w->pacer, target);
+            if (w->hr_step) start_hr(w, now, target);
+            w->state = w->free_run ? WF_FREE : WF_RUNNING;
+        } else {
+            out->warning = true;
+            out->warning_left_ms = SAFETY_WARN_MS - el;
+            out->warning_cs = target;
+        }
+        return;
+    }
+    case WF_RUNNING:
+        break;
+    default:
+        return;
+    }
+
+    if (w->lost) return;   // étapes perdues : vitesse gardée
+
+    pacer_in_t in;
+    memset(&in, 0, sizeof in);
+    in.step_id = w->step_id;
+    in.desired_cs = cur_desired(w, s, now);
+    if (w->msg.workout_active && w->msg.next_valid && w->msg.next.type == WS_T_SPEED &&
+        ws_speed_mid(&w->msg.next) > 0) {
+        in.next_valid = true;
+        in.next_cs = safety_clamp_speed(s, ws_speed_mid(&w->msg.next));
+        remaining(w, dist, belt_cs, &in);
+    }
+    pacer_out_t po;
+    pacer_tick(&w->pacer, &in, now, &po);
+    if (po.send) {
+        out->cmd_speed = true;
+        out->speed_cs = po.send_cs;
+        w->current_cs = po.send_cs;
+    }
+    out->warning = po.warning;
+    out->warning_left_ms = po.warning_left_ms;
+    out->warning_cs = po.warning_cs;
+}
+
+bool wf_controls_belt(const watchfollow_t *w)
+{
+    return w->state == WF_STARTING || w->state == WF_RUNNING || w->state == WF_FREE ||
+           w->state == WF_PAUSED || w->state == WF_RESUMING;
+}
+
+const char *wf_state_name(wf_state_t s)
+{
+    switch (s) {
+    case WF_DISARMED: return "desarme";
+    case WF_ARMED: return "arme";
+    case WF_STARTING: return "depart";
+    case WF_RUNNING: return "suit la montre";
+    case WF_FREE: return "course libre";
+    case WF_PAUSED: return "pause montre";
+    case WF_RESUMING: return "reprise";
+    case WF_SUSPENDED: return "suspendu";
+    case WF_DONE: return "termine";
+    default: return "?";
+    }
+}

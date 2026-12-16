@@ -1,0 +1,263 @@
+#include <string.h>
+#include <unity.h>
+#include "watchfollow.h"
+
+void setUp(void) {}
+void tearDown(void) {}
+
+static safety_t s;
+static watchfollow_t w;
+static wf_out_t o;
+static uint32_t t;
+
+static ws_msg_t msg(uint8_t timer, bool active, uint8_t idx, uint8_t type, uint16_t lo, uint16_t hi, uint16_t dur)
+{
+    ws_msg_t m;
+    memset(&m, 0, sizeof m);
+    m.timer = timer;
+    m.workout_active = active;
+    m.index = idx;
+    m.cur.type = type;
+    m.cur.dur_type = dur ? WS_D_TIME : WS_D_OPEN;
+    m.cur.lo = lo;
+    m.cur.hi = hi;
+    m.cur.dur = dur;
+    return m;
+}
+
+static void setup(bool auto_rearm)
+{
+    safety_init(&s, 1200);
+    safety_set_range(&s, 100, 1800, 10);
+    safety_resume(&s);
+    wf_settings_t cfg = {400, 300, 1100, auto_rearm};
+    wf_init(&w, &cfg);
+    t = 0;
+}
+
+// Fait tourner jusqu'à `until`, retient le dernier envoi.
+static void run(uint32_t until, bool *started, uint16_t *last_speed)
+{
+    for (; t < until; t += 100) {
+        wf_tick(&w, &s, 0, 0, t, &o);
+        if (o.cmd_start && started) *started = true;
+        if (o.cmd_speed && last_speed) *last_speed = o.speed_cs;
+    }
+}
+
+static void test_start_on_timer(void)
+{
+    setup(false);
+    ws_msg_t m = msg(WS_TIMER_OFF, true, 0, WS_T_SPEED, 1000, 1091, 60);
+    wf_on_msg(&w, &m, 0, t, &o);
+    wf_arm(&w, t);
+    TEST_ASSERT_EQUAL(WF_ARMED, w.state);
+    bool started = false;
+    uint16_t sp = 0;
+    run(10000, &started, &sp);
+    TEST_ASSERT_FALSE(started);                // chrono pas lancé
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_EQUAL(WF_STARTING, w.state);
+    run(14900, &started, &sp);
+    TEST_ASSERT_FALSE(started);
+    TEST_ASSERT_TRUE(o.warning);
+    run(15100, &started, &sp);
+    TEST_ASSERT_TRUE(started);
+    TEST_ASSERT_EQUAL_UINT16(1050, sp);        // milieu 10,00–10,91, arrondi au pas
+    TEST_ASSERT_EQUAL(WF_RUNNING, w.state);
+}
+
+// Armé avant tout message (champ pas encore connecté, code montre refusé) : un 1er message
+// avec le chrono déjà lancé ne fait pas partir la bande ; il faut l'arrêt puis la relance.
+static void test_first_msg_timer_running_needs_restart(void)
+{
+    setup(false);
+    wf_arm(&w, t);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 0, WS_T_SPEED, 1000, 1091, 60);
+    wf_on_msg(&w, &m, 0, t, &o);
+    bool started = false;
+    run(10000, &started, NULL);
+    TEST_ASSERT_FALSE(started);
+    TEST_ASSERT_EQUAL(WF_ARMED, w.state);
+    m.timer = WS_TIMER_STOPPED;
+    wf_on_msg(&w, &m, 0, t, &o);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_EQUAL(WF_STARTING, w.state);
+}
+
+static void test_timer_already_running_needs_restart(void)
+{
+    setup(false);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 0, WS_T_SPEED, 500, 500, 60);
+    wf_on_msg(&w, &m, 0, t, &o);
+    wf_arm(&w, t);
+    bool started = false;
+    run(20000, &started, NULL);
+    TEST_ASSERT_FALSE(started);
+    m.timer = WS_TIMER_STOPPED;
+    wf_on_msg(&w, &m, 0, t, &o);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    run(26000, &started, NULL);
+    TEST_ASSERT_TRUE(started);
+}
+
+static void start_running(uint16_t lo)
+{
+    ws_msg_t m = msg(WS_TIMER_OFF, true, 0, WS_T_SPEED, lo, lo, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    wf_arm(&w, t);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    run(t + 5200, NULL, NULL);
+    TEST_ASSERT_EQUAL(WF_RUNNING, w.state);
+}
+
+// 3 → 6 km/h après 180 s : le temps de l'étape compte dès le lancement du chrono, alerte de
+// départ comprise. Avance = 2 s + 3 / 0,45 ≈ 8,7 s : envoi vers 171 s après le lancement.
+static void test_anticipation_counts_start_warning(void)
+{
+    setup(false);
+    ws_msg_t m = msg(WS_TIMER_OFF, true, 0, WS_T_SPEED, 300, 300, 180);
+    m.next_valid = true;
+    m.next.type = WS_T_SPEED;
+    m.next.lo = m.next.hi = 600;
+    m.next.dur_type = WS_D_TIME;
+    m.next.dur = 180;
+    wf_on_msg(&w, &m, 0, t, &o);
+    wf_arm(&w, t);
+    m.timer = WS_TIMER_ON;
+    t = 1000;
+    uint32_t t0 = t;
+    wf_on_msg(&w, &m, 0, t, &o);
+    uint32_t sent_at = 0;
+    for (; t < t0 + 180000; t += 100) {
+        if ((t - t0) % 5000 == 0) wf_on_msg(&w, &m, 0, t, &o);   // le champ envoie toutes les 5 s
+        wf_tick(&w, &s, 0, 300, t, &o);
+        if (o.cmd_speed && o.speed_cs == 600 && !sent_at) sent_at = t - t0;
+    }
+    TEST_ASSERT_TRUE(sent_at > 0);
+    TEST_ASSERT_UINT32_WITHIN(1500, 171300, sent_at);
+}
+
+static void test_pause_resume_end(void)
+{
+    setup(false);
+    start_running(500);
+    ws_msg_t m = w.msg;
+    m.timer = WS_TIMER_STOPPED;               // pause sur la montre = « arrêté »
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_TRUE(o.cmd_pause);
+    TEST_ASSERT_EQUAL(WF_PAUSED, w.state);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_EQUAL(WF_RESUMING, w.state);
+    bool started = false;
+    run(t + 5200, &started, NULL);
+    TEST_ASSERT_TRUE(started);
+    m.workout_active = false;                  // fin de l'entraînement
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_TRUE(o.cmd_stop);
+    TEST_ASSERT_EQUAL(WF_DONE, w.state);
+}
+
+static void test_auto_rearm(void)
+{
+    setup(true);
+    start_running(500);
+    ws_msg_t m = w.msg;
+    m.workout_active = false;
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_TRUE(o.cmd_stop);
+    TEST_ASSERT_EQUAL(WF_ARMED, w.state);
+    TEST_ASSERT_TRUE(w.need_timer_off);        // chrono toujours en marche : pas de relance
+}
+
+static void test_step_changes_and_hr(void)
+{
+    setup(false);
+    start_running(500);
+    uint16_t sp = 0;
+    ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_SPEED, 450, 450, 60);
+    wf_on_msg(&w, &m, 0, t, &o);
+    run(t + 300, NULL, &sp);
+    TEST_ASSERT_EQUAL_UINT16(450, sp);          // baisse immédiate
+    m = msg(WS_TIMER_ON, true, 2, WS_T_HR, 120, 130, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_TRUE(w.hr_step);
+    TEST_ASSERT_EQUAL_UINT8(125, w.hr.p.target_bpm);
+    sp = 0;
+    run(t + 5000, NULL, &sp);
+    TEST_ASSERT_EQUAL_UINT16(0, sp);            // maintien : rien d'envoyé
+    m = msg(WS_TIMER_ON, true, 3, WS_T_NONE, 0, 0, 0);
+    wf_on_msg(&w, &m, 0, t, &o);
+    run(t + 3000, NULL, &sp);
+    TEST_ASSERT_EQUAL_UINT16(0, sp);            // sans cible : vitesse gardée
+}
+
+static void test_console_suspends_and_lost(void)
+{
+    setup(false);
+    start_running(500);
+    wf_on_console(&w, SEV_CONSOLE_SPEED, 510, t);
+    TEST_ASSERT_EQUAL(WF_SUSPENDED, w.state);
+    uint16_t sp = 0;
+    ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_SPEED, 700, 700, 60);
+    wf_on_msg(&w, &m, 0, t, &o);
+    run(t + 10000, NULL, &sp);
+    TEST_ASSERT_EQUAL_UINT16(0, sp);            // suspendu : rien
+    wf_on_console(&w, SEV_CONSOLE_START, 100, t);
+    TEST_ASSERT_EQUAL(WF_RUNNING, w.state);
+    bool warned = false;
+    for (uint32_t end = t + 6000; t < end; t += 100) {
+        wf_tick(&w, &s, 0, 0, t, &o);
+        if (o.warning) warned = true;
+        if (o.cmd_speed) sp = o.speed_cs;
+    }
+    TEST_ASSERT_TRUE(warned);                   // hausse 1 -> 7 annoncée
+    TEST_ASSERT_EQUAL_UINT16(700, sp);
+    // plus de message pendant 16 s : vitesse gardée
+    m = msg(WS_TIMER_ON, true, 2, WS_T_SPEED, 300, 300, 60);
+    wf_on_msg(&w, &m, 0, t, &o);
+    uint32_t last = t;
+    sp = 0;
+    run(t + 200, NULL, &sp);
+    TEST_ASSERT_EQUAL_UINT16(300, sp);
+    run(last + 16000, NULL, NULL);
+    TEST_ASSERT_TRUE(w.lost);
+}
+
+static void test_free_run(void)
+{
+    setup(false);
+    ws_msg_t m = msg(WS_TIMER_OFF, false, 0, 0, 0, 0, 0);
+    wf_on_msg(&w, &m, 0, t, &o);
+    wf_arm(&w, t);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    uint16_t sp = 0;
+    bool started = false;
+    run(t + 5200, &started, &sp);
+    TEST_ASSERT_TRUE(started);
+    TEST_ASSERT_EQUAL_UINT16(400, sp);
+    TEST_ASSERT_EQUAL(WF_FREE, w.state);
+    wf_on_console(&w, SEV_CONSOLE_SPEED, 800, t);
+    TEST_ASSERT_EQUAL(WF_FREE, w.state);        // la console a la main
+}
+
+int main(void)
+{
+    UNITY_BEGIN();
+    RUN_TEST(test_start_on_timer);
+    RUN_TEST(test_timer_already_running_needs_restart);
+    RUN_TEST(test_first_msg_timer_running_needs_restart);
+    RUN_TEST(test_anticipation_counts_start_warning);
+    RUN_TEST(test_pause_resume_end);
+    RUN_TEST(test_auto_rearm);
+    RUN_TEST(test_step_changes_and_hr);
+    RUN_TEST(test_console_suspends_and_lost);
+    RUN_TEST(test_free_run);
+    return UNITY_END();
+}

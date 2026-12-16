@@ -1,0 +1,84 @@
+// Suivi de l'entraînement lancé sur la montre (messages d'étape reçus du relais).
+// Voir CLAUDE.md, « Suivi de la montre ».
+#pragma once
+#include <stdbool.h>
+#include <stdint.h>
+#include "hrreg.h"
+#include "pacer.h"
+#include "safety.h"
+#include "watchstep.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define WF_LOST_MS 15000
+
+typedef enum {
+    WF_DISARMED = 0,
+    WF_ARMED,        // attend que le chrono de la montre soit lancé
+    WF_STARTING,     // alerte avant le départ
+    WF_RUNNING,      // suit les étapes
+    WF_FREE,         // course libre : la console règle tout
+    WF_PAUSED,       // chrono arrêté sur la montre : bande en pause
+    WF_RESUMING,     // alerte avant la reprise
+    WF_SUSPENDED,    // geste à la console
+    WF_DONE,
+} wf_state_t;
+
+typedef struct {
+    uint16_t open_cs;     // vitesse « étape ouverte » / course libre
+    uint16_t hr_min_cs;   // bornes de la régulation FC
+    uint16_t hr_max_cs;
+    bool auto_rearm;      // démarrage par la montre : réarmement après chaque course
+} wf_settings_t;
+
+typedef struct {
+    bool cmd_start, cmd_stop, cmd_pause, cmd_speed;
+    uint16_t speed_cs;
+    bool warning;
+    uint32_t warning_left_ms;
+    uint16_t warning_cs;
+} wf_out_t;
+
+typedef struct {
+    wf_settings_t cfg;
+    wf_state_t state;
+    bool have_msg;
+    ws_msg_t msg;
+    uint32_t last_msg_ms;
+    bool lost;
+    bool need_timer_off;      // le chrono tournait déjà à l'armement
+    bool paused_seen;         // en suspension : pause vue sur la montre
+    bool free_run;
+    uint32_t phase_start_ms;
+    uint32_t last_tick_ms;
+    uint32_t step_id;
+    uint32_t step_elapsed_ms;
+    float step_dist_start_m;
+    uint16_t hold_cs;         // consigne gardée pour une étape sans cible
+    bool hr_step;
+    pacer_t pacer;
+    hrreg_t hr;
+    uint16_t current_cs;
+    uint32_t msgs;
+} watchfollow_t;
+
+void wf_init(watchfollow_t *w, const wf_settings_t *cfg);
+void wf_set_settings(watchfollow_t *w, const wf_settings_t *cfg);
+void wf_arm(watchfollow_t *w, uint32_t now);
+void wf_disarm(watchfollow_t *w);
+void wf_on_msg(watchfollow_t *w, const ws_msg_t *m, float belt_dist_m, uint32_t now, wf_out_t *out);
+void wf_on_console(watchfollow_t *w, safety_event_t ev, uint16_t belt_reported_cs, uint32_t now);
+void wf_resume_user(watchfollow_t *w, uint32_t now);
+void wf_on_hr(watchfollow_t *w, uint8_t bpm, uint32_t now);
+void wf_tick(watchfollow_t *w, const safety_t *s, float belt_dist_m, uint16_t belt_speed_cs,
+             uint32_t now, wf_out_t *out);
+// Liaison tapis perdue : suspension.
+void wf_on_link_lost(watchfollow_t *w, uint32_t now);
+bool wf_controls_belt(const watchfollow_t *w);
+const char *wf_state_name(wf_state_t s);
+
+#ifdef __cplusplus
+}
+#endif
