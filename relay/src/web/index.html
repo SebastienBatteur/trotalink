@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111827">
+<meta name="theme-color" content="#0f172a">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -13,15 +13,15 @@
 <meta name="apple-mobile-web-app-title" content="Tapis">
 <title>Trotalink</title>
 <style>
-:root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--ok:#15803d;--warn:#c2410c;--bad:#dc2626;--acc:#2563eb;--hr:#e11d48;--soft:#eef2ff;--stopw:0px;--stoph:76px}
-@media (prefers-color-scheme:dark){:root{--bg:#0b0f17;--card:#151b26;--ink:#f3f4f6;--mute:#9ca3af;--line:#263041;--soft:#1e2738}}
+:root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mute:#475569;--line:#e2e8f0;--ok:#15803d;--warn:#c2410c;--bad:#dc2626;--acc:#2563eb;--hr:#e11d48;--soft:#eff6ff;--stopw:0px;--stoph:76px}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1120;--card:#111a2e;--ink:#e2e8f0;--mute:#94a3b8;--line:#233150;--soft:#17223a}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
 body{padding:env(safe-area-inset-top) calc(var(--stopw) + env(safe-area-inset-right)) calc(var(--stoph) + 20px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
 header{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 10px 0}
 .dots{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
 .dot{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
-.dot i{width:9px;height:9px;border-radius:50%;background:#9ca3af;display:inline-block}
+.dot i{width:9px;height:9px;border-radius:50%;background:#94a3b8;display:inline-block}
 .dot.ok i{background:var(--ok)}.dot.bad i{background:var(--bad)}.dot.warn i{background:var(--warn)}
 nav{display:flex;gap:4px;margin:8px 0 0;overflow-x:auto}
 nav button{flex:1;min-width:80px;background:transparent;color:var(--mute);border-radius:10px 10px 0 0;padding:10px 6px;font-weight:600;border-bottom:3px solid transparent}
@@ -423,7 +423,7 @@ function draw(id,series,colors,lo,hi){
     hist.forEach(p=>{if(p[i]>0){on?x.lineTo(X(p[0]),Y(p[i])):x.moveTo(X(p[0]),Y(p[i]));on=true}else on=false});x.stroke()});
   x.setLineDash([]);
 }
-function charts(){if(view!='run')return;draw('cv',[1,2],['#2563eb','#9ca3af'],300,1000);draw('ch',[3],['#e11d48'],90,150);if(CRS)drawProf('cp',CRS,S&&S.crs?S.crs.pos:-1)}
+function charts(){if(view!='run')return;draw('cv',[1,2],['#2563eb','#94a3b8'],300,1000);draw('ch',[3],['#e11d48'],90,150);if(CRS)drawProf('cp',CRS,S&&S.crs?S.crs.pos:-1)}
 
 // ---------- parcours : GPX / TCX → pentes lissées (un tronçon tous les « step » m) ----------
 let CRS=null,CNEW=null,crsKey='';   // CRS : profil du boîtier ; CNEW : fichier choisi, pas encore envoyé

@@ -193,7 +193,19 @@ class StepFieldView extends WatchUi.DataField {
         var f = Graphics.FONT_XTINY;
         var lh = dc.getFontHeight(f);
         var y = (h - 3 * lh) / 2;
-        dc.drawText(w / 2, y, f, "ESP32 : " + _link.state, Graphics.TEXT_JUSTIFY_CENTER);
+        // Charte Trotalink : bleu de l'icône une fois connecté, orange (point de l'icône) en cas
+        // d'erreur, couleur du texte sinon. Teintes plus claires sur fond noir.
+        var st = _link.state;
+        var dark = (bg == Graphics.COLOR_BLACK);
+        var c = fg;
+        if (st.find("connecte") == 0) {
+            c = dark ? 0x60A5FA : 0x2563EB;
+        } else if (st.find("refuse") != null || st.find("faux") != null || st.find("ecriture") == 0) {
+            c = dark ? 0xFB923C : 0xC2410C;
+        }
+        dc.setColor(c, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(w / 2, y, f, "ESP32 : " + st, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
         dc.drawText(w / 2, y + lh, f, _line2, Graphics.TEXT_JUSTIFY_CENTER);
         dc.drawText(w / 2, y + 2 * lh, f, "envois " + _link.sent, Graphics.TEXT_JUSTIFY_CENTER);
     }

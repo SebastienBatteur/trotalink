@@ -436,6 +436,17 @@ Vitesse envoyée = estimation de la bande (rampe 0,45 km/h/s vers la consigne lu
 intégrée sur cette estimation. Cadence estimée : 66 + 9,5 × km/h pas/min (≈ 104 à 4 km/h,
 180 à 12), envoyée par jambe. Tapis muet depuis 2 s → vitesse 0.
 
+## Charte graphique (2026-12-16)
+
+Une seule icône (`relay/src/web/icon.svg`, reprise par `docs/` et, en 60 × 60, par le champ montre :
+`garmin/stepfield/resources/launcher_icon.png`) : carré dégradé #3b82f6 → #1e3a8a, tapis blanc,
+ondes, point orange #fb923c. Accent bleu #2563eb (sombre : #60a5fa sur le site), gris « slate »
+(clair : fond #f1f5f9 / #f8fafc, texte #0f172a, secondaire #475569, filets #e2e8f0 ; sombre : fond
+#0b1120, cartes #111a2e, texte #e2e8f0, secondaire #94a3b8, filets #233150), barre du navigateur
+#2563eb (site) / #0f172a (page du boîtier). Orange pour les alertes, rouge pour STOP et erreurs.
+Polices système. Champ montre : texte de la couleur de la montre, 1re ligne bleue une fois connecté,
+orange en cas d'erreur.
+
 ## Réglages et accès
 
 - Wi-Fi : point d'accès « Trotalink », WPA2, http://192.168.4.1. Mot de passe dans
