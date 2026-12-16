@@ -14,7 +14,7 @@
 #define HEAD (DESC_OFF + sizeof(esp_app_desc_t))   // début d'image lu avant de décider
 
 static volatile bool s_busy;
-static char s_status[64] = "";
+static char s_status[128] = "";
 
 bool bundle_busy(void) { return s_busy; }
 
@@ -75,7 +75,8 @@ static const char *part(bundle_read_fn rd, void *ctx, dest_t dest, uint32_t size
         app_event("Mise a jour : %s %s", what, d->version);
         if (dest == DEST_RELAY) {
             *ph = esp_ota_get_next_update_partition(NULL);
-            if (!*ph || esp_ota_begin(*ph, size, h) != ESP_OK) return "effacement de la flash du relais impossible";
+            // Effacement au fil de l'écriture : un effacement de 1,6 Mo d'un coup bloquait la réception ~3 s.
+            if (!*ph || esp_ota_begin(*ph, OTA_WITH_SEQUENTIAL_WRITES, h) != ESP_OK) return "effacement de la flash du relais impossible";
             if (esp_ota_write(*h, buf, HEAD) != ESP_OK) return "ecriture flash du relais";
         } else {
             status("%s : effacement…", what, 0);
@@ -131,7 +132,7 @@ const char *bundle_install(bundle_read_fn rd, void *ctx, bool *restart)
     char r[160];
     status("%s", "verification", 0);
     if (!read_exact(rd, ctx, hdr, sizeof hdr) || memcmp(hdr, BUNDLE_MAGIC, 8)) {
-        err = "ce fichier n'est pas un paquet Trotalink (trotalink-….bin)";
+        err = "ce fichier n'est pas un paquet Trotalink (trotalink-vX.Y.Z.bin)";
     } else if (!mainlink_call("/api/can_update", "", r, sizeof r, 3000)) {
         err = "carte principale injoignable";
     } else if (!strstr(r, "\"ok\":true")) {

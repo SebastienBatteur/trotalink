@@ -129,10 +129,68 @@ static void check(void)
     if (s_avail) app_event("Nouvelle version sur GitHub : %s (installee : %s)", tag, cur);
 }
 
+// Lecture du paquet avec reprise : si le flux s'interrompt (coupure, pause pendant l'écriture en
+// flash), la connexion est rouverte sur l'adresse finale avec « Range: bytes=<reçu>- » (GitHub et
+// son CDN l'acceptent), 5 fois au plus. Échec v0.1.2 → v0.1.3 : « reception interrompue » 2,7 s
+// après le début de l'effacement de la flash du relais.
+typedef struct {
+    esp_http_client_handle_t h;
+    char *url;          // adresse finale (après les redirections)
+    uint32_t got;       // octets déjà rendus
+    uint32_t total;     // taille annoncée (Content-Length de la 1re réponse), 0 si inconnue
+    int retries;
+    int last_err;       // dernier code de lecture <= 0, pour le message d'échec
+    int last_status;
+} dl_t;
+
+static esp_http_client_handle_t dl_client(const char *url)
+{
+    esp_http_client_config_t hc = {
+        .url = url,
+        .crt_bundle_attach = esp_crt_bundle_attach,
+        .timeout_ms = 20000,
+        .buffer_size = 4096,
+        .buffer_size_tx = 1536,   // l'adresse de redirection de GitHub fait ~920 caractères
+        .disable_auto_redirect = true,
+    };
+    esp_http_client_handle_t h = esp_http_client_init(&hc);
+    if (h) esp_http_client_set_header(h, "User-Agent", "Trotalink");
+    return h;
+}
+
+static bool dl_resume(dl_t *d)
+{
+    esp_http_client_cleanup(d->h);
+    d->h = dl_client(d->url);
+    if (!d->h) return false;
+    char range[40];
+    snprintf(range, sizeof range, "bytes=%lu-", (unsigned long)d->got);
+    esp_http_client_set_header(d->h, "Range", range);
+    if (esp_http_client_open(d->h, 0) != ESP_OK) return false;
+    esp_http_client_fetch_headers(d->h);
+    d->last_status = esp_http_client_get_status_code(d->h);
+    return d->last_status == 206;
+}
+
 static int http_read(void *ctx, uint8_t *buf, int max)
 {
-    int n = esp_http_client_read((esp_http_client_handle_t)ctx, (char *)buf, max);
-    return n;   // 0 : fin, < 0 : erreur
+    dl_t *d = ctx;
+    for (;;) {
+        int n = esp_http_client_read(d->h, (char *)buf, max);
+        if (n > 0) {
+            d->got += (uint32_t)n;
+            d->retries = 0;
+            return n;
+        }
+        d->last_err = n;
+        if (d->total && d->got >= d->total) return 0;   // fin normale
+        if (++d->retries > 5) return -1;
+        app_event("Telechargement interrompu a %lu octets (code %d) : reprise", (unsigned long)d->got, n);
+        vTaskDelay(pdMS_TO_TICKS(1000));
+        if (!dl_resume(d)) {
+            if (d->retries >= 5) return -1;
+        }
+    }
 }
 
 // Télécharge le paquet de la release et l'installe au fil de l'eau (rien n'est stocké en entier).
@@ -148,37 +206,50 @@ static void install(void)
     snprintf(url, sizeof url, "https://github.com/" TL_GITHUB_REPO "/releases/download/%s/trotalink-%s.bin", tag, tag);
     app_event("Installation de %s depuis GitHub", tag);
     set_state("telechargement...");
-    esp_http_client_config_t hc = {
-        .url = url,
-        .crt_bundle_attach = esp_crt_bundle_attach,
-        .timeout_ms = 20000,
-        .buffer_size = 4096,
-        .buffer_size_tx = 1024,   // l'adresse de redirection de GitHub est longue
-        .max_redirection_count = 5,
-    };
-    esp_http_client_handle_t h = esp_http_client_init(&hc);
-    esp_http_client_set_header(h, "User-Agent", "Trotalink");
+    dl_t d = {0};
     const char *err = NULL;
     bool restart = false;
-    // Suit les redirections (github.com -> objects.githubusercontent.com) avant de lire le corps.
+    // Suit les redirections (github.com -> release-assets.githubusercontent.com) à la main : chaque
+    // adresse a son propre client, rien ne reste du corps de la réponse précédente.
+    d.url = strdup(url);
     for (int i = 0; i < 6 && !err; i++) {
-        if (esp_http_client_open(h, 0) != ESP_OK) {
+        d.h = dl_client(d.url);
+        if (!d.h || esp_http_client_open(d.h, 0) != ESP_OK) {
             err = "GitHub injoignable";
             break;
         }
-        esp_http_client_fetch_headers(h);
-        int st = esp_http_client_get_status_code(h);
+        int64_t len = esp_http_client_fetch_headers(d.h);
+        int st = esp_http_client_get_status_code(d.h);
+        d.last_status = st;
         if (st == 301 || st == 302 || st == 303 || st == 307 || st == 308) {
-            esp_http_client_set_redirection(h);
-            esp_http_client_close(h);
+            esp_http_client_set_redirection(d.h);   // adresse suivante dans le client
+            char *next = malloc(1280);
+            if (!next || esp_http_client_get_url(d.h, next, 1280) != ESP_OK) {
+                free(next);
+                err = "redirection GitHub illisible";
+                break;
+            }
+            free(d.url);
+            d.url = next;
+            esp_http_client_cleanup(d.h);
+            d.h = NULL;
             continue;
         }
         if (st != 200) err = "fichier absent de la release";
+        else d.total = len > 0 ? (uint32_t)len : 0;
         break;
     }
-    if (!err) err = bundle_install(http_read, h, &restart);
-    esp_http_client_cleanup(h);
+    if (!err && !d.h) err = "trop de redirections";
+    if (!err) err = bundle_install(http_read, &d, &restart);
+    if (d.h) esp_http_client_cleanup(d.h);
+    free(d.url);
     if (err) {
+        static char why[96];
+        if (!strncmp(err, "reception", 9) || !strncmp(err, "ce fichier", 10)) {
+            snprintf(why, sizeof why, "%.40s (%lu/%lu octets, code %d, HTTP %d)", err, (unsigned long)d.got,
+                     (unsigned long)d.total, d.last_err, d.last_status);
+            err = why;
+        }
         set_state(err);
         app_event("Mise a jour GitHub echouee : %s", err);
         return;
