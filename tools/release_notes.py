@@ -8,7 +8,7 @@ import sys
 
 
 def git(*args):
-    return subprocess.run(["git", *args], capture_output=True, text=True).stdout.strip()
+    return subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8").stdout.strip()
 
 
 def main():
@@ -58,8 +58,11 @@ def main():
     print("2. Page → **Réglages → Entretien** : **Installer** (depuis GitHub, Wi-Fi de la maison) ou choisir `trotalink-…bin` → **Mettre à jour**.")
     print("3. Le relais installe sa partie puis transmet celle de la carte principale par le fil (voyants bleus rapides, "
           "1 à 2 min) ; chaque carte n'est réinstallée que si sa version change. Ne pas couper l'alimentation.\n")
-    print("Le champ de données Connect IQ (`StepField.prg`) n'est pas inclus : il se compile avec le SDK "
-          "Connect IQ et votre clé de développeur (voir le manuel).")
+    # Le champ est compilé hors CI (SDK Connect IQ et clé de développeur sur le PC du mainteneur),
+    # puis ajouté à la release : voir CLAUDE.md, « Champ de données dans les releases ».
+    print(f"Champ de données Connect IQ « Etape tapis » pour l'**Epix Pro (Gen 2) 47 mm** : "
+          f"`trotalink-champ-{tag}-epix2pro47mm.prg`, à copier dans `GARMIN\\APPS` (ajouté à la release "
+          f"après sa création ; autres montres : compiler depuis `garmin/stepfield/`, voir le site, page Téléchargement).")
 
 
 if __name__ == "__main__":

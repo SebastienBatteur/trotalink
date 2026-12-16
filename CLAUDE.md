@@ -555,6 +555,12 @@ cd garmin\stepfield
 & "$sdk\bin\monkeydo.bat" bin\test.prg epix2pro47mm /t
 ```
 
+**Champ de données dans les releases** (hors CI : le SDK Connect IQ est derrière un compte Garmin et
+la clé de développeur reste sur le PC) : après le job `release` d'un tag, compiler le champ depuis ce
+tag, puis `gh release upload vX.Y.Z trotalink-champ-vX.Y.Z-epix2pro47mm.prg` et remplacer
+`SHA256SUMS.txt` (`--clobber`) par la version qui contient aussi son empreinte. Les notes de version
+(`tools/release_notes.py`) l'annoncent déjà ; la page Téléchargement le reconnaît (`.prg`).
+
 ## Validation à refaire (code régénéré)
 
 Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**. Constats :

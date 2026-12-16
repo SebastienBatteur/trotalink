@@ -77,7 +77,17 @@
 <div class="callout"><p>Mot de passe d'origine du point d'accès « Trotalink » (versions publiées) : <code>changez-moi</code>. Il est le même pour tous les boîtiers : la page l'affiche en orange tant qu'il n'a pas été changé. Changez-le dès la première connexion : <span class="ui">Réglages</span> → <span class="ui">Wi-Fi de la maison</span> → <span class="ui">Mot de passe du point d'accès « Trotalink »</span>, puis refaites l'étiquette QR avec <code>tools/qr.html</code>.</p></div>
 
 <h2 id="champ-de-donnees">Champ de données de la montre</h2>
-<p>Le champ <span class="ui">Etape tapis</span> transmet les étapes de l'entraînement au boîtier. Il n'est pas encore publié sur le Connect IQ Store et n'est pas inclus dans les releases : il se compile depuis les sources (dossier <code>garmin/stepfield/</code> du dépôt).</p>
+<p>Le champ <span class="ui">Etape tapis</span> transmet les étapes de l'entraînement au boîtier. Il n'est pas encore publié sur le Connect IQ Store.</p>
+<h3>Fichier prêt à installer</h3>
+<p>Chaque release contient le champ compilé pour l'<strong>Epix Pro (Gen 2) 47 mm</strong> : <code>trotalink-champ-vX.Y.Z-epix2pro47mm.prg</code> (empreinte dans <code>SHA256SUMS.txt</code>). Il ne fonctionne que sur ce modèle de montre.</p>
+<ol>
+  <li>Téléchargez le fichier <code>.prg</code> depuis la dernière release (tableau ci-dessus).</li>
+  <li>Branchez la montre à l'ordinateur par USB et copiez-le dans <code>GARMIN\APPS</code> (le nom du fichier importe peu ; remplacez l'ancien s'il y en a un).</li>
+  <li>Pour garder un journal sur la montre (facultatif, utile en cas de problème) : créez le fichier vide <code>GARMIN\APPS\LOGS\STEPFIELD.TXT</code>. La montre n'y écrit que si ce fichier existe.</li>
+  <li>Débranchez la montre, puis ajoutez le champ à un écran de l'activité « Tapis de course » (voir le <a href="guide.html#champ">guide</a>).</li>
+</ol>
+<h3>Autre montre : compiler depuis les sources</h3>
+<p>Pour un autre modèle, compilez le champ depuis le dossier <code>garmin/stepfield/</code> du dépôt (le modèle doit être déclaré dans <code>manifest.xml</code>).</p>
 <ol>
   <li>Installez le <strong>SDK Connect IQ</strong> de Garmin (SDK Manager, compte Garmin requis) et le modèle de montre <code>epix2pro47mm</code>.</li>
   <li>Créez une <strong>clé de développeur</strong> (par exemple avec l'extension Monkey C de Visual Studio Code : « Generate a Developer Key »). Gardez-la pour vous : elle ne doit pas être publiée.</li>
@@ -118,6 +128,7 @@
     if (n === 'sha256sums.txt') return ['Empreintes SHA-256 des fichiers', ''];
     if (n.indexOf('principale-') === 0) return ['Première installation de la carte principale par USB (adresse 0x0)', 'USB'];
     if (n.indexOf('relais-') === 0) return ['Première installation du relais par USB (adresse 0x0)', 'USB'];
+    if (/\.prg$/.test(n)) return ['Champ de données « Etape tapis » pour la montre (à copier dans GARMIN\\APPS)', 'Montre'];
     if (/\.bin$/.test(n)) return ['Mise à jour par la page (Réglages → Entretien) : un seul fichier pour les deux cartes', 'Mise à jour'];
     return ['Autre fichier', ''];
   }
