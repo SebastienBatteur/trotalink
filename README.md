@@ -12,6 +12,8 @@ Documentation complète (site du projet, dossier [`docs/`](docs/)) :
 [Accueil](docs/index.html) · [Guide de démarrage](docs/guide.html) ·
 [Manuel](docs/manuel.html) · [Téléchargement](docs/telechargement.html)
 
+**Soutenir le projet** (facultatif) : [GitHub Sponsors](https://github.com/sponsors/SebastienBatteur).
+
 > [!WARNING]
 > **Un tapis de course peut blesser.** Trotalink commande la vitesse de la bande : une erreur
 > de logiciel, de câblage ou de réglage peut provoquer une accélération ou un départ inattendu.
@@ -136,6 +138,12 @@ compatibilité : **Trotalink n'est ni affilié à, ni approuvé par ces sociét�
 Trotalink est un projet personnel partagé tel quel : **pas de support garanti ni de délai**. Les
 issues et demandes de fusion sont traitées bénévolement, quand le temps le permet. Auteurs et
 contributeurs : [AUTHORS](AUTHORS) et [CLA-signataires.md](CLA-signataires.md).
+
+## Soutenir Trotalink
+
+Trotalink est et restera **entièrement gratuit**, sans fonction réservée. Un don est **facultatif**
+et ne débloque rien : il aide à couvrir le temps de développement, d'essais sur le matériel et de
+maintenance. [Devenir sponsor sur GitHub](https://github.com/sponsors/SebastienBatteur).
 
 ## Participer
 

@@ -264,6 +264,17 @@ button.btn { font: inherit; font-weight: 650; cursor: pointer; }
 .fiche .cle { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
 
 /* ---- Pied de page ---- */
+/* Bouton « Soutenir » (GitHub Sponsors, facultatif) : cœur orange de l'icône, discret. */
+.sponsor { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; }
+.sponsor svg { color: #f97316; flex: none; }
+.sponsor:hover { border-color: #fb923c; background: var(--warn-bg); }
+.sponsor-card { display: flex; gap: 16px 24px; align-items: center; flex-wrap: wrap; margin: 28px 0 8px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.sponsor-card > div { flex: 1 1 320px; }
+.sponsor-card h2 { margin: 0 0 6px; font-size: 20px; display: flex; align-items: center; gap: 8px; }
+.sponsor-card h2 svg { color: #f97316; }
+.sponsor-card p { margin: 0; }
+.sponsor-card .sponsor { padding: 10px 18px; font-size: 15px; }
+@media (max-width: 760px) { .site-header .wrap { position: relative; } .site-header .sponsor { position: absolute; top: 9px; right: 16px; padding: 4px 10px; } }
 .site-footer { border-top: 1px solid var(--line); background: var(--surface); color: var(--mute); font-size: 14px; }
 .site-footer .wrap { padding-top: 20px; padding-bottom: 28px; }
 .site-footer p { margin: 0 0 8px; }
