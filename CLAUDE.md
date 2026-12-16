@@ -640,7 +640,12 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
    (« signature invalide ») puis accepté ; le motif est maintenant détaillé (empreinte, mémoire, RSA).
    Pas reproduit le 2026-12-16 : 4 paquets signés envoyés de suite par la page en alternant deux
    versions (les deux images transférées et vérifiées à chaque fois), 4 acceptés.
-   Pas fait : clé de secours seule, job `signature` de la CI.
+   Pas fait : clé de secours seule. Job `signature` de la CI **fait le 2026-12-16** : dépôt public
+   SebastienBatteur/trotalink (un commit initial, historique local dans `archive-historique`),
+   release v0.1.0 signée après approbation de l'environnement `release` (blocs vérifiés avec
+   `keys/trotalink_signing_pub.pem`), paquet installé par la page (les deux cartes en v0.1.0,
+   validées). Reste : mise à jour depuis GitHub, à la prochaine version (les images locales n'ont pas
+   `TL_GITHUB_REPO`).
 14. Sauvegarde / restauration (2026-12-16) : faite (voir Réglages et accès).
 
 ## À faire
