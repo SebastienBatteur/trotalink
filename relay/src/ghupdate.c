@@ -14,6 +14,8 @@
 #include "freertos/task.h"
 #include "freertos/timers.h"
 #include "net.h"
+#include "nvs.h"
+#include "esp_heap_caps.h"
 
 // Dépôt GitHub : écrit par la CI dans src/release_config.h (non versionné). Sans lui, la
 // fonction est désactivée (compilation locale).
@@ -222,7 +224,12 @@ static void install(void)
     snprintf(url, sizeof url, "https://github.com/" TL_GITHUB_REPO "/releases/download/%s/trotalink-%s.bin", tag, tag);
     app_event("Installation de %s depuis GitHub", tag);
     set_state("telechargement...");
-    dl_t d = {0};
+    // Mémoire pour le TLS : arrêt du Bluetooth (voir relay_ble_stop) ; redémarrage dans tous les cas.
+    unsigned free0 = (unsigned)esp_get_free_heap_size();
+    relay_ble_stop();
+    vTaskDelay(pdMS_TO_TICKS(500));
+    app_event("Bluetooth arrete pour la mise a jour : %u -> %u octets libres (plus grand bloc %u)", free0,
+              (unsigned)esp_get_free_heap_size(), (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));    dl_t d = {0};
     const char *err = NULL;
     bool restart = false;
     // Suit les redirections (github.com -> release-assets.githubusercontent.com) à la main : chaque
@@ -286,7 +293,15 @@ static void install(void)
         }
         set_state(err);
         app_event("Mise a jour GitHub echouee : %s", err);
-        return;
+        // Le Bluetooth est arrêté : redémarrage, la cause est gardée en NVS et redite au démarrage.
+        nvs_handle_t nh;
+        if (nvs_open("ghu", NVS_READWRITE, &nh) == ESP_OK) {
+            nvs_set_str(nh, "err", err);
+            nvs_commit(nh);
+            nvs_close(nh);
+        }
+        vTaskDelay(pdMS_TO_TICKS(3000));
+        esp_restart();
     }
     set_state(restart ? "installee, redemarrage" : "installee");
     if (restart) {
@@ -343,7 +358,20 @@ static void timer_cb(TimerHandle_t t)
 
 void ghu_start(void)
 {
-    TimerHandle_t t = xTimerCreate("github", pdMS_TO_TICKS(10000), pdTRUE, NULL, timer_cb);
+    nvs_handle_t nh;
+    if (nvs_open("ghu", NVS_READWRITE, &nh) == ESP_OK) {
+        char m[96];
+        size_t n = sizeof m;
+        if (nvs_get_str(nh, "err", m, &n) == ESP_OK) {
+            char s[64];
+            snprintf(s, sizeof s, "echec : %.50s", m);
+            set_state(s);
+            app_event("Mise a jour GitHub echouee avant le redemarrage : %s", m);
+            nvs_erase_key(nh, "err");
+            nvs_commit(nh);
+        }
+        nvs_close(nh);
+    }    TimerHandle_t t = xTimerCreate("github", pdMS_TO_TICKS(10000), pdTRUE, NULL, timer_cb);
     if (t) xTimerStart(t, 0);
 }
 

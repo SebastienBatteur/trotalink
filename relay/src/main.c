@@ -255,6 +255,17 @@ static void ble_start(void)
     nimble_port_freertos_init(host_task);
 }
 
+// Mise à jour depuis GitHub : le TLS reçoit des blocs de 16 Ko, à allouer d'un seul tenant à chaque
+// bloc ; avec le Bluetooth en marche il ne restait que ~30 Ko libres et seul le 1er bloc de chaque
+// connexion passait (v0.1.6 → v0.1.7). Le Bluetooth (service « étape ») est arrêté pour libérer sa
+// mémoire ; le relais redémarre ensuite dans tous les cas.
+static volatile bool s_ble_stopped;
+void relay_ble_stop(void)
+{
+    if (s_ble_stopped) return;
+    s_ble_stopped = true;
+    if (nimble_port_stop() == 0) nimble_port_deinit();
+}
 // ---------- voyant et bouton ----------
 // Voyant bleu (GPIO8, allumé à l'état bas) : éclat de 150 ms à chaque étape reçue de la montre,
 // clignotement 10 Hz pendant une mise à jour, éteint sinon.

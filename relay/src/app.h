@@ -31,3 +31,5 @@ int history_get(uint32_t from, hist_point_t *out, int max, uint32_t *next);
 bool relay_watch_authed(void);
 void relay_watch_reauth(void);   // code montre changé : réauthentification
 extern volatile bool g_ble_connected;
+// Arrête le Bluetooth pour libérer sa mémoire (mise à jour GitHub, suivie d'un redémarrage).
+void relay_ble_stop(void);
