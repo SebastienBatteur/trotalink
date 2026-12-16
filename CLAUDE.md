@@ -668,7 +668,11 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
    validées). Vérification GitHub (2026-12-16) : en v0.1.0/v0.1.1 le relais restait sur « verification... »
    (24 Ko + arbre cJSON refusés, état jamais mis à jour) ; corrigé en v0.1.2 (seul `tag_name` lu dans
    4 Ko, cause et mémoire libre affichées), installée par la page : « a jour (dernière : v0.1.2) ».
-   Reste : installation depuis GitHub, à la v0.1.3 (les images locales n'ont pas `TL_GITHUB_REPO`).
+   Installation depuis GitHub v0.1.2 → v0.1.3 échouée (« reception interrompue » pendant l'effacement
+   de 1,6 Mo de la flash du relais, puis début de fichier illisible) ; corrigé en v0.1.4 (reprise par
+   Range, effacement progressif `OTA_WITH_SEQUENTIAL_WRITES`, redirections suivies à la main, échec
+   détaillé), installée par la page. Essai GitHub v0.1.4 → v0.1.5 (les images locales n'ont pas
+   `TL_GITHUB_REPO`).
 14. Sauvegarde / restauration (2026-12-16) : faite (voir Réglages et accès).
 
 ## À faire
