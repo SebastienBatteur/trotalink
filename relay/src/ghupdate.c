@@ -3,7 +3,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include "app.h"
-#include "cJSON.h"
 #include "esp_app_desc.h"
 #include "esp_crt_bundle.h"
 #include "esp_http_client.h"
@@ -86,28 +85,48 @@ static void check(void)
         return;
     }
     set_state("verification...");
-    const int max = 24 * 1024;
+    // Seul « tag_name » est lu : il est dans les 2 premiers Ko de la réponse (une dizaine de Ko
+    // avec la liste des fichiers). 4 Ko suffisent, sans cJSON : l'ancienne version prenait 24 Ko
+    // plus l'arbre JSON, refusés quand le TLS occupe déjà le tas, et restait sur « verification... ».
+    const int max = 4096;
     char *buf = malloc(max);
-    if (!buf) return;
+    if (!buf) {
+        char m[64];
+        snprintf(m, sizeof m, "memoire insuffisante (%u octets libres)", (unsigned)esp_get_free_heap_size());
+        set_state(m);
+        app_event("Verification GitHub : %s", m);
+        return;
+    }
     int len = 0;
     esp_err_t e = http_get("https://api.github.com/repos/" TL_GITHUB_REPO "/releases/latest", buf, max, &len);
-    cJSON *j = e == ESP_OK ? cJSON_Parse(buf) : NULL;
+    char tag[32] = "";
+    const char *p = e == ESP_OK ? strstr(buf, "\"tag_name\"") : NULL;
+    if (p && (p = strchr(p + 10, '"')) != NULL) {
+        p++;
+        size_t n = 0;
+        while (p[n] && p[n] != '"' && n < sizeof tag - 1) n++;
+        if (p[n] == '"') {
+            memcpy(tag, p, n);
+            tag[n] = 0;
+        }
+    }
     free(buf);
-    const cJSON *tag = j ? cJSON_GetObjectItem(j, "tag_name") : NULL;
-    if (!cJSON_IsString(tag)) {
-        set_state("GitHub injoignable");
-        cJSON_Delete(j);
+    if (!tag[0]) {
+        char m[64];
+        snprintf(m, sizeof m, "GitHub injoignable (%s, %u octets libres)", e == ESP_OK ? "reponse illisible" : esp_err_to_name(e),
+                 (unsigned)esp_get_free_heap_size());
+        set_state(m);
+        app_event("Verification GitHub : %s", m);
         return;
     }
     const char *cur = esp_app_get_description()->version;
-    long vl = ver_num(tag->valuestring), vc = ver_num(cur);
+    long vl = ver_num(tag), vc = ver_num(cur);
     app_lock();
-    snprintf(s_latest, sizeof s_latest, "%s", tag->valuestring);
+    snprintf(s_latest, sizeof s_latest, "%s", tag);
     s_avail = vl > 0 && (vc == 0 || vl > vc);
     snprintf(s_state, sizeof s_state, "%s", s_avail ? "nouvelle version disponible" : "a jour");
     app_unlock();
-    if (s_avail) app_event("Nouvelle version sur GitHub : %s (installee : %s)", tag->valuestring, cur);
-    cJSON_Delete(j);
+    if (s_avail) app_event("Nouvelle version sur GitHub : %s (installee : %s)", tag, cur);
 }
 
 static int http_read(void *ctx, uint8_t *buf, int max)

@@ -569,7 +569,11 @@ cd garmin\stepfield
 **Champ de données dans les releases** (hors CI : le SDK Connect IQ est derrière un compte Garmin et
 la clé de développeur reste sur le PC) : après le job `release` d'un tag, compiler le champ depuis ce
 tag, puis `gh release upload vX.Y.Z trotalink-champ-vX.Y.Z-epix2pro47mm.prg` et remplacer
-`SHA256SUMS.txt` (`--clobber`) par la version qui contient aussi son empreinte. Les notes de version
+`SHA256SUMS.txt` (`--clobber`) par la version qui contient aussi son empreinte. Depuis v0.1.1 :
+`tools\champ_montres.ps1 -Version vX.Y.Z` compile le champ pour toutes les montres Connect IQ API 5.2
+ou plus du SDK (62 modèles, copie temporaire du manifeste ; compteurs et GPS exclus) et produit le
+`.prg` Epix Pro et `trotalink-champ-vX.Y.Z-toutes-montres.zip` (un `.prg` par modèle + `LISEZMOI.txt`)
+dans `garmin\stepfield\bin\release` ; seule l'Epix Pro 47 mm est essayée. Les notes de version
 (`tools/release_notes.py`) l'annoncent déjà ; la page Téléchargement le reconnaît (`.prg`).
 
 ## Validation à refaire (code régénéré)

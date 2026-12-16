@@ -79,14 +79,14 @@
 <h2 id="champ-de-donnees">Champ de données de la montre</h2>
 <p>Le champ <span class="ui">Etape tapis</span> transmet les étapes de l'entraînement au boîtier. Il n'est pas encore publié sur le Connect IQ Store.</p>
 <h3>Fichier prêt à installer</h3>
-<p>Chaque release contient le champ compilé pour l'<strong>Epix Pro (Gen 2) 47 mm</strong> : <code>trotalink-champ-vX.Y.Z-epix2pro47mm.prg</code> (empreinte dans <code>SHA256SUMS.txt</code>). Il ne fonctionne que sur ce modèle de montre.</p>
+<p>Chaque release contient le champ compilé pour l'<strong>Epix Pro (Gen 2) 47 mm</strong>, le modèle essayé : <code>trotalink-champ-vX.Y.Z-epix2pro47mm.prg</code>. Pour les autres montres Garmin récentes (Connect IQ 5.2 ou plus : Fenix 7, 8 et 9, Epix 2, Forerunner 165 à 970, Venu 3 et 4, Vivoactive 5 et 6, Instinct 3, Enduro 3, MARQ…), le fichier <code>trotalink-champ-vX.Y.Z-toutes-montres.zip</code> contient un <code>.prg</code> par modèle (nom Connect IQ du modèle, liste dans <code>LISEZMOI.txt</code>). Ces modèles sont seulement compilés, pas encore essayés : <a href="compatibilite.html">dites-nous</a> si le vôtre fonctionne. Empreintes dans <code>SHA256SUMS.txt</code>.</p>
 <ol>
-  <li>Téléchargez le fichier <code>.prg</code> depuis la dernière release (tableau ci-dessus).</li>
+  <li>Téléchargez le fichier <code>.prg</code> de votre montre depuis la dernière release (tableau ci-dessus ; dans le zip pour les autres modèles).</li>
   <li>Branchez la montre à l'ordinateur par USB et copiez-le dans <code>GARMIN\APPS</code> (le nom du fichier importe peu ; remplacez l'ancien s'il y en a un).</li>
   <li>Pour garder un journal sur la montre (facultatif, utile en cas de problème) : créez le fichier vide <code>GARMIN\APPS\LOGS\STEPFIELD.TXT</code>. La montre n'y écrit que si ce fichier existe.</li>
   <li>Débranchez la montre, puis ajoutez le champ à un écran de l'activité « Tapis de course » (voir le <a href="guide.html#champ">guide</a>).</li>
 </ol>
-<h3>Autre montre : compiler depuis les sources</h3>
+<h3>Compiler depuis les sources</h3>
 <p>Pour un autre modèle, compilez le champ depuis le dossier <code>garmin/stepfield/</code> du dépôt (le modèle doit être déclaré dans <code>manifest.xml</code>).</p>
 <ol>
   <li>Installez le <strong>SDK Connect IQ</strong> de Garmin (SDK Manager, compte Garmin requis) et le modèle de montre <code>epix2pro47mm</code>.</li>
@@ -128,6 +128,7 @@
     if (n === 'sha256sums.txt') return ['Empreintes SHA-256 des fichiers', ''];
     if (n.indexOf('principale-') === 0) return ['Première installation de la carte principale par USB (adresse 0x0)', 'USB'];
     if (n.indexOf('relais-') === 0) return ['Première installation du relais par USB (adresse 0x0)', 'USB'];
+    if (/\.zip$/.test(n)) return ['Champ de données « Etape tapis » pour 62 modèles de montre (un .prg par modèle, non essayés)', 'Montre'];
     if (/\.prg$/.test(n)) return ['Champ de données « Etape tapis » pour la montre (à copier dans GARMIN\\APPS)', 'Montre'];
     if (/\.bin$/.test(n)) return ['Mise à jour par la page (Réglages → Entretien) : un seul fichier pour les deux cartes', 'Mise à jour'];
     return ['Autre fichier', ''];
