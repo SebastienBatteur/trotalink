@@ -204,7 +204,7 @@ class StepFieldView extends WatchUi.DataField {
             c = dark ? 0xFB923C : 0xC2410C;
         }
         dc.setColor(c, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, y, f, "ESP32 : " + st, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(w / 2, y, f, st, Graphics.TEXT_JUSTIFY_CENTER);
         dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
         dc.drawText(w / 2, y + lh, f, _line2, Graphics.TEXT_JUSTIFY_CENTER);
         dc.drawText(w / 2, y + 2 * lh, f, "envois " + _link.sent, Graphics.TEXT_JUSTIFY_CENTER);
