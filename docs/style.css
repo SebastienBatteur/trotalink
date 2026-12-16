@@ -80,7 +80,7 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .site-header .wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 750; font-size: 18px; color: var(--ink); text-decoration: none; margin-right: auto; }
-.brand svg { width: 30px; height: 30px; flex: none; }
+.brand img { width: 30px; height: 30px; flex: none; }
 .site-nav { display: flex; gap: 2px; overflow-x: auto; max-width: 100%; }
 .site-nav a {
   padding: 8px 10px; border-radius: 10px; color: var(--mute); text-decoration: none;
