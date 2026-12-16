@@ -673,8 +673,11 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
    Range, effacement progressif `OTA_WITH_SEQUENTIAL_WRITES`, redirections suivies à la main, échec
    détaillé), installée par la page. v0.1.4 → v0.1.5 : « GitHub injoignable » ; `esp_http_client_get_url()`
    perd la partie « ?… » de l'adresse redirigée (signature du serveur des fichiers) : adresse lue dans
-   l'en-tête Location (v0.1.6, installée par la page), échec détaillé par étape. Essai GitHub
-   v0.1.6 → v0.1.7 (les images locales n'ont pas `TL_GITHUB_REPO`).
+   l'en-tête Location (v0.1.6, installée par la page), échec détaillé par étape. v0.1.6 → v0.1.7 :
+   ~15 Ko par connexion (le TLS alloue 16 Ko d'un tenant par enregistrement, ~30 Ko libres avec le
+   Bluetooth) ; v0.1.8 arrête le Bluetooth du relais avant le téléchargement (mémoire notée au journal)
+   et redémarre aussi après un échec (cause gardée en NVS). Essai GitHub v0.1.8 → v0.1.9 (les images
+   locales n'ont pas `TL_GITHUB_REPO`).
 14. Sauvegarde / restauration (2026-12-16) : faite (voir Réglages et accès).
 
 ## À faire
