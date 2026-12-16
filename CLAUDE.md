@@ -676,8 +676,9 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
    l'en-tête Location (v0.1.6, installée par la page), échec détaillé par étape. v0.1.6 → v0.1.7 :
    ~15 Ko par connexion (le TLS alloue 16 Ko d'un tenant par enregistrement, ~30 Ko libres avec le
    Bluetooth) ; v0.1.8 arrête le Bluetooth du relais avant le téléchargement (mémoire notée au journal)
-   et redémarre aussi après un échec (cause gardée en NVS). Essai GitHub v0.1.8 → v0.1.9 (les images
-   locales n'ont pas `TL_GITHUB_REPO`).
+   et redémarre aussi après un échec (cause gardée en NVS). **Installation depuis GitHub réussie le
+   2026-12-16** : v0.1.8 → v0.1.9 par « Installer v0.1.9 » (les deux cartes, validées). Les images
+   locales n'ont pas `TL_GITHUB_REPO` : ce chemin ne se teste qu'avec des images de la CI.
 14. Sauvegarde / restauration (2026-12-16) : faite (voir Réglages et accès).
 
 ## À faire
