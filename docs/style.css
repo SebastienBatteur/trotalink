@@ -17,7 +17,7 @@
   --bad-line: #fca5a5;
   --info-bg: #eff6ff;
   --info-line: #93c5fd;
-  --led-blue: #2563eb;
+  --led-blue: #3b82f6;
   --led-red: #dc2626;
   --code-bg: #f1f5f9;
   --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 16px rgba(15, 23, 42, .06);
@@ -208,11 +208,13 @@ figcaption { color: var(--mute); font-size: 14px; margin-top: 6px; text-align: c
 .led.red { background: var(--led-red); box-shadow: 0 0 6px var(--led-red); }
 .led.blink1 { animation: blink1 1s steps(1) infinite; }
 .led.blink2 { animation: blink 500ms steps(1) infinite; }
-.led.blink10 { animation: blink 100ms steps(1) infinite; }
+/* « Très rapide » (10 Hz sur la carte) est montré à 3 Hz : un clignotement plus rapide est pénible à
+   regarder et à éviter pour les personnes sensibles (WCAG 2.3.1). Éteint = voyant pâle, sans halo. */
+.led.blink10 { animation: blink 333ms steps(1) infinite; }
 .led.flash { animation: flash 2s steps(1) infinite; }
-@keyframes blink { 50% { opacity: .12; box-shadow: none; } }
-@keyframes blink1 { 0% { opacity: 1; } 15% { opacity: .12; box-shadow: none; } }
-@keyframes flash { 0% { opacity: 1; } 8% { opacity: .12; box-shadow: none; } }
+@keyframes blink { 50% { opacity: .25; box-shadow: none; } }
+@keyframes blink1 { 0% { opacity: 1; } 15% { opacity: .25; box-shadow: none; } }
+@keyframes flash { 0% { opacity: 1; } 8% { opacity: .25; box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) { .led { animation: none !important; } }
 
 /* ---- Sommaire ---- */
