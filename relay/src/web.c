@@ -671,10 +671,10 @@ static esp_err_t h_restore(httpd_req_t *r)
                             "reconnectez-vous a Trotalink avec ce mot de passe, puis relancez la restauration\"}");
     }
     // Réglages : transmis tels quels à la carte principale (mêmes champs que /api/settings).
-    static const char *const keys[] = {"limit", "open", "hrmin", "hrmax", "wstart"};
+    static const char *const keys[] = {"limit", "open", "hrmin", "hrmax", "wstart", "learn"};
     char set[160] = "", v[16];
     size_t k = 0;
-    for (int i = 0; i < 5; i++)
+    for (size_t i = 0; i < sizeof keys / sizeof keys[0]; i++)
         if (form_get(body, keys[i], v, sizeof v) && v[0])
             k += (size_t)snprintf(set + k, sizeof set - k, "%s%s=%s", k ? "&" : "", keys[i], v);
     char res[200], msg[160] = "configuration restauree";
