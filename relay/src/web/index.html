@@ -277,6 +277,14 @@ canvas{width:100%;height:150px;display:block}
 
 <script src="/tlauth.js"></script>
 <script>
+// Une seule adresse : le code d'accès est gardé par le navigateur pour chaque adresse (192.168.4.1,
+// IP de la maison, trotalink.local). Ouverte par une adresse IP, la page passe sur trotalink.local
+// si ce nom répond depuis cet appareil (image de test, 2,5 s) ; sinon elle reste où elle est.
+(function(){const h=location.hostname;if(!/^[\d.]+$|^tapisbridge/i.test(h))return;
+  try{if(sessionStorage.getItem('tl_noloc'))return}catch(e){}
+  const i=new Image(),no=()=>{try{sessionStorage.setItem('tl_noloc','1')}catch(e){}},t=setTimeout(()=>{i.onload=i.onerror=null;no()},2500);
+  i.onload=()=>{clearTimeout(t);location.replace('http://trotalink.local'+location.pathname+location.search)};
+  i.onerror=()=>{clearTimeout(t);no()};i.src='http://trotalink.local/icon.svg?'+Date.now()})();
 const $=id=>document.getElementById(id);
 const kmh=cs=>(cs/100).toFixed(1);
 const pace=cs=>{if(cs<50)return'–';const s=Math.round(360000/cs);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' /km'};
@@ -670,8 +678,13 @@ $('scan').onclick=async()=>{$('scan').disabled=true;$('msg').textContent='recher
   j.filter(n=>!seen[n[0]]&&(seen[n[0]]=1)).forEach(n=>{const b=document.createElement('button');b.className='sec';
     b.textContent=n[0]+' ('+n[1]+' dBm)';b.onclick=()=>{$('ssid').value=n[0];box.innerHTML='';$('wpass').focus()};box.appendChild(b)});
   toast(j.length?j.length+' réseaux trouvés : touchez le vôtre':'Aucun réseau trouvé',!!j.length)};
-$('wsave').onclick=async()=>{const ssid=$('ssid').value,pass=$('wpass').value;const j=await api('/api/wifi',c=>sec(c,{ssid},{pass}));
-  if(j.ok)$('wpass').value=''};
+// Le boîtier n'a qu'une radio : en rejoignant le Wi-Fi de la maison, son point d'accès passe sur le
+// canal de la box (coupure de quelques secondes), puis s'éteint une minute après le départ du dernier
+// appareil. On prévient avant, et on donne la nouvelle adresse.
+$('wsave').onclick=async()=>{const ssid=$('ssid').value,pass=$('wpass').value;
+  const n=S&&S.net||{};if(ssid&&!(n.sta&&n.home===ssid)&&!confirm('Le boîtier va rejoindre « '+ssid+' ». Si cet appareil est sur le point d\'accès Trotalink, celui-ci peut couper quelques secondes, puis il s\'éteindra une minute après le départ de ce téléphone. Ensuite : rejoignez « '+ssid+' » et ouvrez http://trotalink.local. Continuer ?'))return;
+  const j=await api('/api/wifi',c=>sec(c,{ssid},{pass}));
+  if(j.ok){$('wpass').value='';if(ssid)toast('Connexion à « '+ssid+' » en cours : la page sera ensuite à http://trotalink.local',true)}};
 $('wforget').onclick=async()=>{if(confirm('Oublier le Wi-Fi de la maison ?')){const j=await api('/api/wifi',c=>sec(c,{ssid:''},{pass:''}));if(j.ok)$('ssid').value=''}};
 $('apsave').onclick=async()=>{const pass=$('appass').value;const j=await api('/api/appass',c=>sec(c,{},{pass}));
   if(j.ok){$('appass').value='';alert('Mot de passe changé : reconnectez vos appareils au point d\'accès avec le nouveau.')}};

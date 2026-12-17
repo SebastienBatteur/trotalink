@@ -268,7 +268,7 @@ static esp_err_t h_index(httpd_req_t *r)
     // d'accès et les clés de session restent dans la page). Scripts et styles de la page en ligne.
     httpd_resp_set_hdr(r, "Content-Security-Policy",
                        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-                       "img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; "
+                       "img-src 'self' data: blob: http://trotalink.local; connect-src 'self'; object-src 'none'; base-uri 'none'; "
                        "form-action 'self'; frame-ancestors 'none'");
     httpd_resp_set_hdr(r, "Cache-Control", "no-cache");
     httpd_resp_set_type(r, "text/html; charset=utf-8");
