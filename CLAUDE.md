@@ -305,7 +305,7 @@ Un octet abîmé ne fait perdre qu'une trame.
 | 0x20 OTA_BEGIN | l'une → l'autre | taille u32 (le récepteur refuse si la bande tourne : statut 6) |
 | 0x21 OTA_DATA | | offset u32 + ≤ 240 octets |
 | 0x22 OTA_END | | — (le récepteur vérifie, puis redémarre sur la nouvelle image) |
-| 0x2F OTA_ACK | récepteur → émetteur | statut u8 (0 OK), offset u32 |
+| 0x2F OTA_ACK | récepteur → émetteur | statut u8 (0 OK), offset u32, puis la raison d'un refus en texte (≤ 95 car. ; signature, version, bande en marche…), affichée par la page et la console |
 | 0x30 MSG | les deux | message long découpé : genre, id, n° de part, b0 dernière part, puis ≤ 246 octets |
 
 Messages longs (`link_msg_*`) : 1 STATE (JSON de l'état, principale → relais, 2/s), 2 EVENT (ligne
@@ -497,6 +497,14 @@ orange en cas d'erreur.
   `Referrer-Policy: no-referrer`) et politique de contenu de la page (`'self'` seulement, scripts et
   styles en ligne permis). `CONFIG_HTTPD_MAX_REQ_HDR_LEN=2048` pour les en-têtes signés.
   Étiquette QR (point d'accès + configuration Bluetooth) : `tools/qr.html`, dans le navigateur.
+- **Une seule adresse** (2026-12-17) : le code d'accès est gardé par adresse (192.168.4.1, IP maison et
+  trotalink.local ont chacune leur stockage). Ouverte par une adresse IP, la page charge
+  `http://trotalink.local/icon.svg` (2,5 s au plus, permis par sa politique de contenu) et passe sur
+  `trotalink.local` si le nom répond (mDNS du relais sur le point d'accès et le Wi-Fi maison, DNS du
+  portail captif) ; sinon elle reste sur l'IP pour la session. Le portail captif redirige toujours vers
+  192.168.4.1 (sûr), la page bascule ensuite. Avant de rejoindre un Wi-Fi maison, la page prévient
+  (coupure du point d'accès au changement de canal, extinction 1 min après le départ du dernier
+  appareil, nouvelle adresse).
 - Partitions : `partitions.csv` (nvs, otadata, phy, ota_0, ota_1) identique pour les deux cartes.
 - Remise à zéro complète (avant de donner ou jeter un boîtier) : page (Entretien, taper EFFACER,
   `/api/factory`) ou console `usine` de la carte principale. Efface toute la NVS des deux cartes
@@ -547,6 +555,10 @@ confiance. Un `sdkconfig.c3mini` qui contient encore `CONFIG_SECURE_SIGNED_ON_UP
 (ou d'avant un changement de `sdkconfig.defaults`) le masque : le supprimer (racine et `relay/`),
 `signer.py` le signale. Paquet pour la mise à jour par la page :
 `python tools\make_bundle.py relay\.pio\build\c3mini\firmware.bin .pio\build\c3mini\firmware.bin trotalink-dev.bin`
+Version de l'image : `tools/git_version.py` (« git describe »). Dans un dépôt ou worktree dont le
+propriétaire Windows diffère, git refuse tout (« dubious ownership ») : le script autorise ce dépôt
+seul (`GIT_CONFIG_PARAMETERS`, pour lui et la configuration CMake, rien d'écrit dans la configuration
+de git).
 (vérifie le nom de projet, `trotalink_relay` puis `trotalink_main`, pour éviter d'inverser les deux).
 
 Console série de la carte principale : `etat`, `stop`, `armer`, `demarrer`, `vitesse 3`,
@@ -684,15 +696,12 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
 ## À faire
 
 - Code montre : l'app Garmin Connect n'affiche pas les paramètres d'un champ installé à la main
-  (`.prg` dans `GARMIN\APPS`, hors Connect IQ Store) : saisie du code sur la montre (menu du champ)
-  ou fichier de paramètres à copier. En attendant, pas de code montre.
-- Raison exacte d'un refus d'image par la carte principale jusqu'à la page (aujourd'hui un code
-  d'erreur générique par l'UART ; la console de la carte principale la donne).
-- Une seule adresse pour la page (`trotalink.local` aussi sur le point d'accès) : sinon le code est
-  redemandé à chaque adresse. Prévenir avant l'extinction du point d'accès quand le Wi-Fi maison se
-  connecte (la page perd la réponse).
-- `git describe` échoue dans un worktree au propriétaire différent (« dubious ownership ») : l'image
-  s'annonce alors « 1 » ; compiler avec `GIT_CONFIG_PARAMETERS="'safe.directory=*'"`.
+  (`.prg` dans `GARMIN\APPS`). Choix du 2026-12-17 : **publication sur le Connect IQ Store**
+  (préparée : `garmin/stepfield/STORE.md`, paquet `.iq` par `tools\champ_montres.ps1 -Store`) ; dépôt
+  à faire avec le compte développeur Garmin, d'abord en app bêta.
+- À vérifier sur le matériel (2026-12-17) : raison d'un refus d'image affichée par la page, bascule
+  de la page sur `trotalink.local` (point d'accès et Wi-Fi maison, iPhone et PC), avertissement avant
+  la connexion au Wi-Fi maison.
 
 - Ceinture cardio Bluetooth (quand la montre ne diffuse pas la FC).
 - Profils par montre (vitesse de départ apprise par utilisateur pour une FC donnée).

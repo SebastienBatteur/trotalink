@@ -4,15 +4,18 @@
 # et fait le zip de la release. Le manifeste du projet n'est pas modifié : la compilation se fait
 # dans une copie temporaire qui déclare tous les modèles.
 #
-#   powershell -File tools\champ_montres.ps1 -Version v0.1.1 [-Sortie dossier]
+#   powershell -File tools\champ_montres.ps1 -Version v0.1.1 [-Sortie dossier] [-Store]
 #
 # Produit trotalink-champ-<version>-epix2pro47mm.prg (montre essayée) et
 # trotalink-champ-<version>-toutes-montres.zip (un .prg par modèle + LISEZMOI.txt).
+# -Store : produit aussi trotalink-champ-<version>.iq, le paquet à déposer sur le Connect IQ Store
+# (tous les modèles, sans informations de débogage ; voir docs/store-connect-iq.md).
 param(
   [Parameter(Mandatory = $true)][string]$Version,
   [string]$Sortie = "$PSScriptRoot\..\garmin\stepfield\bin\release",
   [string]$ApiMin = "5.2.0",
-  [string]$Essayees = "epix2pro47mm"
+  [string]$Essayees = "epix2pro47mm",
+  [switch]$Store
 )
 $ErrorActionPreference = "Stop"
 $racine = (Resolve-Path "$PSScriptRoot\..").Path
@@ -74,6 +77,13 @@ Compress-Archive -Path "$prg\*" -DestinationPath $zip
 foreach ($e in $Essayees -split ',') {
   if (Test-Path "$prg\$e.prg") { Copy-Item "$prg\$e.prg" (Join-Path $Sortie "trotalink-champ-$Version-$e.prg") -Force }
 }
+if ($Store) {
+  # Paquet du Store : un seul fichier pour tous les modèles du manifeste, signé par la clé de
+  # développeur (la même pour toutes les versions : le Store refuse une mise à jour signée autrement).
+  $iq = Join-Path $Sortie "trotalink-champ-$Version.iq"
+  $o = & "$sdk\bin\monkeyc.bat" -e -r -f "$tmp\monkey.jungle" -o $iq -y $cle 2>&1 | Out-String
+  if ($o -notmatch 'BUILD SUCCESSFUL') { Write-Host $o; throw "paquet du Store non produit" }
+}
 Remove-Item -Recurse -Force $tmp
-Get-ChildItem $Sortie -Filter "trotalink-champ-$Version-*" | ForEach-Object { "{0}  {1:N0} octets" -f $_.Name, $_.Length }
+Get-ChildItem $Sortie -Filter "trotalink-champ-$Version*" | ForEach-Object { "{0}  {1:N0} octets" -f $_.Name, $_.Length }
 if ($echecs) { Write-Host "Non compilés : $($echecs -join ', ')" }
