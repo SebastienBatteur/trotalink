@@ -14,6 +14,40 @@ Import("env")  # noqa: F821 (fourni par PlatformIO)
 
 proj = env.subst("$PROJECT_DIR")  # noqa: F821
 build = env.subst("$BUILD_DIR")  # noqa: F821
+
+
+def trust_this_repo(start):
+    """Dépôt dont le propriétaire Windows diffère (worktree créé par un autre compte, disque copié) :
+    git refuse alors tout (« dubious ownership ») et l'image s'annonçait « 1 ». On autorise ce dépôt
+    seulement (pas « * ») pour ce processus et ses enfants, dont la configuration CMake d'ESP-IDF
+    qui relance « git describe » pour PROJECT_VER. Rien n'est écrit dans la configuration de git."""
+    d = os.path.abspath(start)
+    while True:
+        dotgit = os.path.join(d, ".git")
+        if os.path.exists(dotgit):
+            break
+        parent = os.path.dirname(d)
+        if parent == d:
+            return
+        d = parent
+    dirs = [d]
+    if os.path.isfile(dotgit):   # worktree : « gitdir: <dépôt>/.git/worktrees/<nom> »
+        try:
+            line = open(dotgit, encoding="utf-8").read().strip()
+            if line.startswith("gitdir:"):
+                g = os.path.normpath(os.path.join(d, line[7:].strip()))
+                dirs.append(g)
+                common = os.path.normpath(os.path.join(g, "..", ".."))   # <dépôt>/.git
+                dirs += [common, os.path.dirname(common)]
+        except OSError:
+            pass
+    entries = " ".join("'safe.directory=%s'" % p.replace("\\", "/") for p in dirs)
+    old = os.environ.get("GIT_CONFIG_PARAMETERS", "")
+    if "safe.directory=" not in old:
+        os.environ["GIT_CONFIG_PARAMETERS"] = (old + " " + entries).strip()
+
+
+trust_this_repo(proj)
 try:
     ver = subprocess.run(["git", "describe", "--always", "--tags", "--dirty"], cwd=proj,
                          capture_output=True, text=True, timeout=10).stdout.strip()
