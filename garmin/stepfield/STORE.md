@@ -64,6 +64,8 @@ de vitesse 5 s à l'avance et cesse de commander le tapis dès un geste sur la c
 
 Essayé sur Epix Pro (Gen 2) 47 mm ; les autres modèles sont compilés mais pas encore essayés.
 
+Projet libre et indépendant, non affilié à Garmin, Decathlon ou Domyos.
+
 ### Description (English)
 
 Data field for the Trotalink box: your treadmill follows the workout started on your watch.
@@ -83,6 +85,8 @@ Safety: always keep the treadmill safety key clipped on. The box announces every
 ahead and stops controlling the treadmill as soon as you touch its console.
 
 Tested on Epix Pro (Gen 2) 47 mm; other models are built but not yet tested.
+
+Independent open-source project, not affiliated with Garmin, Decathlon or Domyos.
 
 ### Autorisations demandées (à justifier si Garmin le demande)
 
