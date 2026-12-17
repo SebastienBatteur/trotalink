@@ -394,7 +394,7 @@ function render(s){
     dot(s.hr.fresh?'♥ '+s.hr.bpm:'Pas de FC',s.hr.fresh?'ok':'')+
     dot(s.relay.present?'Relais':'Relais absent',s.relay.present?'ok':'warn')+
     dot(s.susp?'Suspendu':'Commande',s.susp?'warn':'ok')+
-    dot('max '+kmh(s.tm.max),'');
+    (s.prof&&s.prof.pn?dot(s.prof.pn+' · max '+kmh(s.tm.max),'','Profil actif : '+s.prof.pn+' (dernière montre identifiée).'+(s.prof.plim?' Limite personnelle : '+kmh(s.prof.plim)+' km/h.':'')+' Vitesse maximale appliquée : '+kmh(s.tm.max)+' km/h. Il reste actif jusqu\'à ce qu\'une autre montre se connecte ; réglages : Réglages → Montres et profils.'):dot('max '+kmh(s.tm.max),''));
   $('v').textContent=kmh(s.tm.belt);$('pace').textContent=pace(s.tm.belt)+' · consigne '+kmh(s.cmd)+' · cadence '+(s.cad||'–');
   $('hr').textContent=s.hr.fresh?s.hr.bpm:'–';
   $('dist').textContent=(s.tm.dist/1000).toFixed(2);

@@ -442,7 +442,8 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   Le démarrage par la montre reste un réglage du boîtier.
 - Profil actif : celui de la dernière montre identifiée (gardé quand le champ se déconnecte) ; réglages
   du boîtier avant toute identification. Activation : limite, réglages du suivi et vitesses apprises
-  appliqués (`apply_profile`).
+  appliqués (`apply_profile`). Affiché dans la barre d'état de l'onglet Course (`prof.pn`, `prof.plim` :
+  « Anne · max 10,0 »), car il vaut aussi pour une séance web lancée ensuite par une autre personne.
 - Montre suivie (page, `op=lock`) : vide = la première connectée ; sinon étapes d'un champ non identifié
   ou d'une autre montre ignorées (étapes perdues pour le suivi) et `champ_refuse` au relais. Refusé
   pendant que la bande suit une autre montre. Pas de choix automatique (essayé puis retiré le 2026-12-17 :
