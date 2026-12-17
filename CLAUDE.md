@@ -299,7 +299,7 @@ Un octet abîmé ne fait perdre qu'une trame.
 | Type | Sens | Contenu |
 |---|---|---|
 | 0x01 STEP | relais → principale | message d'étape (20 octets) |
-| 0x02 HELLO | relais → principale, 1/s | version u16, état BLE u8, messages reçus u16, empreinte 8 octets (13 octets) |
+| 0x02 HELLO | relais → principale, 1/s | version u16, état BLE u8, messages reçus u16, empreinte 8 octets, n° de connexion du champ u8 (14 octets ; une nouvelle connexion efface l'identification de la montre) |
 | 0x03 IDENT | relais → principale, 1/10 s | message d'identification de la montre (20 octets), tant qu'elle est connectée |
 | 0x10 PING | principale → relais, 1/s | empreinte 8 octets + version texte (valide une nouvelle image du relais) |
 | 0x20 OTA_BEGIN | l'une → l'autre | taille u32 (le récepteur refuse si la bande tourne : statut 6) |
@@ -312,7 +312,10 @@ Messages longs (`link_msg_*`) : 1 STATE (JSON de l'état, principale → relais,
 du journal), 3 HIST (point d'historique, 9 octets), 4 HIST_RESET, 5 CALL (action de la page :
 chemin\0corps, relais → principale), 6 RESULT (`{"ok":..,"msg":..}`), 7 CMD / 8 CMD_RESULT
 (commandes de console de la carte principale exécutées par le relais : `code_efface`, `wifi`…),
-9 ESSAI (résultats de l'essai du matériel, principale → relais, à chaque changement et toutes les 10 s).
+9 ESSAI (résultats de l'essai du matériel, principale → relais, à chaque changement et toutes les 10 s),
+10 PROF (profils par montre en JSON, principale → relais, à chaque changement et toutes les 10 s, servis par
+`GET /api/profiles`). Commande 7 `champ_refuse` (principale → relais, sans attente) : le relais déconnecte
+le champ et refuse son adresse 60 s.
 
 Paquet de mise à jour `trotalink-vX.Y.Z.bin` (`tools/make_bundle.py`) : « TLBUNDL1 », taille
 du relais u32, taille de la carte principale u32, puis les deux images. Le relais le lit au fil
@@ -429,6 +432,28 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   retiré en montée → retour à 0 %. Fin du parcours → 0 %. Refus 0x03 par le tapis (non supporté /
   paramètre) → plus d'essai jusqu'à la reconnexion.
 - **À VÉRIFIER** sur le T900D : inclinaison commandable, plage, pas, vitesse du plateau, écho 0x06.
+
+### Profils par montre (`components/profiles`, 2026-12-17)
+
+- Clé : identifiant salé de la montre venu du champ (`m-…`, source 1 ; pas l'adresse Bluetooth). Profil
+  créé seul à la 1re identification (« Montre B4313 », réglages du boîtier), 4 au plus (le moins
+  récemment utilisé laisse sa place), NVS `prof` (`tab`, `lock`). Contenu : nom, limite personnelle
+  (`prof_limit` : jamais au-dessus de la limite du boîtier), étape ouverte, FC min/max, vitesses apprises.
+  Le démarrage par la montre reste un réglage du boîtier.
+- Profil actif : celui de la dernière montre identifiée (gardé quand le champ se déconnecte) ; réglages
+  du boîtier avant toute identification. Activation : limite, réglages du suivi et vitesses apprises
+  appliqués (`apply_profile`).
+- Montre suivie (page, `op=lock`) : vide = la première connectée ; sinon étapes d'un champ non identifié
+  ou d'une autre montre ignorées (étapes perdues pour le suivi) et `champ_refuse` au relais. Refusé
+  pendant que la bande suit une autre montre.
+- Vitesse de départ apprise (`hrreg` : `hrl_*`, `hrreg_learnable`) : étape FC d'au moins 5 min finie
+  (changement d'étape ou fin) avec la dernière période dans la zone morte → vitesse retenue (6 FC par
+  profil, même FC à ±2 bpm : moyenne 3/4–1/4). Nouvelle étape FC : vitesse apprise (interpolation sur
+  30 bpm au plus, sinon la plus proche à 10 bpm corrigée de 0,1 km/h par 3 bpm) au lieu de la vitesse du
+  moment ; pas au départ ni à la reprise. Hausse ≥ 0,5 km/h : alerte de 5 s (`pacer`). Seulement le
+  suivi de la montre (pas les séances web) et avec un profil actif.
+- Page : `GET /api/profiles`, `POST /api/profile` (`op=edit|unlearn|del|lock`, code d'accès), carte
+  « Montres et profils ». Pas dans la sauvegarde de configuration (à ajouter).
 
 ### Footpod
 
@@ -704,7 +729,9 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
   la connexion au Wi-Fi maison.
 
 - Ceinture cardio Bluetooth (quand la montre ne diffuse pas la FC).
-- Profils par montre (vitesse de départ apprise par utilisateur pour une FC donnée).
+- Profils par montre (2026-12-17, code non essayé) : à vérifier sur le matériel avec une puis deux
+  montres (création, activation, limite, vitesse apprise après une étape FC de 5 min, montre suivie et
+  refus du champ d'une autre montre) ; ajouter les profils à la sauvegarde de configuration.
 - Chiffrer la liaison champ de données ↔ relais (elle est authentifiée par le code montre, pas
   chiffrée ; Connect IQ ne permet pas l'appairage chiffré).
 - Portage sur le Waveshare S3 avec écran.

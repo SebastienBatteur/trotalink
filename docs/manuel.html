@@ -130,7 +130,8 @@
   <li>Sur le Wi-Fi de la maison : <code>http://trotalink.local</code>, ou l'adresse IP affichée dans <span class="ui">Réglages</span> → <span class="ui">Wi-Fi de la maison</span> (utile si votre téléphone ne connaît pas les adresses <code>.local</code>).</li>
   <li>Sur le point d'accès : <code>http://192.168.4.1</code>.</li>
 </ul>
-<p>Une fois connecté au Wi-Fi de la maison, le point d'accès s'éteint au bout d'une minute si personne ne l'utilise ; il se rallume si le Wi-Fi de la maison est perdu plus de 20 s. Pour ouvrir la page comme une app, ajoutez-la à l'écran d'accueil du téléphone.</p>
+<p><strong>Une seule adresse</strong> : le navigateur garde le code d'accès séparément pour chaque adresse. Ouverte par une adresse IP (<code>192.168.4.1</code> ou celle de la maison), la page passe donc toute seule sur <code>http://trotalink.local</code> quand ce nom répond depuis votre appareil ; sinon elle reste sur l'adresse IP. Le code n'est ainsi demandé qu'une fois par appareil.</p>
+<p>Une fois connecté au Wi-Fi de la maison, le point d'accès s'éteint au bout d'une minute si personne ne l'utilise ; il se rallume si le Wi-Fi de la maison est perdu plus de 20 s. Avant de rejoindre le Wi-Fi de la maison, la page vous prévient : le point d'accès peut couper quelques secondes (le boîtier passe sur le canal de votre box) ; rejoignez ensuite votre Wi-Fi et ouvrez <code>http://trotalink.local</code>. Pour ouvrir la page comme une app, ajoutez-la à l'écran d'accueil du téléphone.</p>
 
 <!-- ============================================================ -->
 <h2 id="code">5. Code d'accès</h2>
@@ -147,8 +148,8 @@
 <h3 id="code-montre">Code montre (liaison champ de données → relais)</h3>
 <p>Sans code montre, tout appareil Bluetooth à portée peut envoyer des étapes au relais (elles restent soumises à la vitesse maximale et à l'alerte de 5 s). Avec un code, le relais envoie un défi aléatoire à chaque connexion ; le champ « Etape tapis » répond avec un calcul HMAC-SHA-256 du code, sans jamais l'envoyer. Les étapes d'un champ non autorisé sont refusées et le journal l'indique.</p>
 <ul>
-  <li>Page : <span class="ui">Réglages</span> → <span class="ui">Montre (champ « Etape tapis »)</span> → <span class="ui">Code montre</span> (6 à 32 caractères, sans espace ni accent ; 8 ou plus conseillés) → <span class="ui">Enregistrer</span>. <span class="ui">Supprimer</span> rouvre la liaison.</li>
-  <li>Montre : app Garmin Connect → <span class="ui">Appareil</span> → <span class="ui">Activités et applications</span> → <span class="ui">Etape tapis</span> → <span class="ui">Paramètres</span> → <span class="ui">Code montre</span> : le même code.</li>
+  <li>Page : <span class="ui">Réglages</span> → <span class="ui">Montre (champ « Etape tapis »)</span> → <span class="ui">Code montre</span> (8 à 32 caractères, sans espace ni accent) → <span class="ui">Enregistrer</span>. <span class="ui">Supprimer</span> rouvre la liaison.</li>
+  <li>Montre : le champ doit venir du <strong>Connect IQ Store</strong> (publication en préparation), car l'app Garmin Connect n'affiche pas les paramètres d'un champ copié à la main dans <code>GARMIN\APPS</code>. Ensuite : app Garmin Connect → <span class="ui">Appareil</span> → <span class="ui">Activités et applications</span> → <span class="ui">Etape tapis</span> → <span class="ui">Paramètres</span> → <span class="ui">Code montre</span> : le même code.</li>
   <li>Le champ affiche « connecte (code) » quand c'est bon, « code montre faux » ou « code montre ? » sinon. La carte <span class="ui">Montre</span> de la page dit si le champ connecté est autorisé.</li>
 </ul>
 <h3 id="mot-de-passe-ap">Mot de passe du point d'accès</h3>
@@ -182,11 +183,13 @@
 <div class="table-wrap"><table>
   <thead><tr><th>Carte</th><th>Réglage</th><th>Rôle</th></tr></thead>
   <tbody>
-    <tr><td rowspan="5">Vitesse et cardio</td><td><span class="ui">Vitesse maximale (km/h)</span></td><td>Plafond absolu de vitesse (6 km/h au départ), gardé en mémoire.</td></tr>
-    <tr><td><span class="ui">Étape sans cible (km/h)</span></td><td>Vitesse d'une étape de la montre sans cible, et départ d'une course libre (4 km/h au départ).</td></tr>
-    <tr><td><span class="ui">Cible FC : vitesse min</span> / <span class="ui">max</span></td><td>Bornes de vitesse quand une étape de la montre vise une fréquence cardiaque.</td></tr>
+    <tr><td rowspan="5">Vitesse et cardio</td><td><span class="ui">Vitesse maximale (km/h)</span></td><td>Plafond absolu de vitesse (6 km/h au départ), gardé en mémoire, pour toutes les montres.</td></tr>
+    <tr><td><span class="ui">Étape sans cible (km/h)</span></td><td>Vitesse d'une étape de la montre sans cible, et départ d'une course libre (4 km/h au départ). Sert aux montres sans profil et de valeur de départ d'un nouveau profil.</td></tr>
+    <tr><td><span class="ui">Cible FC : vitesse min</span> / <span class="ui">max</span></td><td>Bornes de vitesse quand une étape de la montre vise une fréquence cardiaque (montre sans profil, nouveau profil).</td></tr>
     <tr><td><span class="ui">Démarrer avec le chrono de la montre, sans passer par cette page</span></td><td>Arme le suivi de la montre automatiquement, et le réarme après chaque course.</td></tr>
     <tr><td><span class="ui">Enregistrer</span></td><td>Applique et mémorise les réglages ci-dessus.</td></tr>
+    <tr><td rowspan="2">Montres et profils</td><td><span class="ui">Montre suivie</span></td><td>« La première montre connectée », ou une montre précise : le champ d'une autre montre est alors déconnecté et ses étapes ignorées. Voir <a href="#profils">Plusieurs montres</a>.</td></tr>
+    <tr><td>Un bloc par profil</td><td>Nom, limite personnelle, étape sans cible, bornes FC, vitesses apprises ; <span class="ui">Enregistrer</span>, <span class="ui">Oublier les vitesses apprises</span>, <span class="ui">Supprimer</span>.</td></tr>
     <tr><td>Code d'accès</td><td colspan="2">Voir <a href="#code">Code d'accès</a>.</td></tr>
     <tr><td>Wi-Fi de la maison</td><td colspan="2">Réseau, mot de passe, <span class="ui">Configurer par Bluetooth…</span>, mot de passe du point d'accès : voir <a href="#connexion">Se connecter</a>.</td></tr>
     <tr><td>Entretien</td><td colspan="2">Versions des deux cartes, <span class="ui">Vérifier sur GitHub</span>, <span class="ui">Installer</span>, installation d'un fichier téléchargé : voir <a href="#mises-a-jour">Mises à jour</a>.</td></tr>
@@ -262,7 +265,16 @@
   <li><strong>Après une suspension</strong> (geste à la console) : bouton <span class="ui">Reprendre</span>, pause puis reprise du chrono sur la montre, ou démarrage à la console.</li>
 </ul>
 <p>Le champ de données affiche l'état de sa liaison avec le boîtier (« connecte »), l'étape en cours convertie (« 1: 9.5-10.0 km/h », « FC 130-140 » ou « sans cible ») et le nombre d'envois. Il envoie l'étape à chaque changement et toutes les 5 s.</p>
-<p class="mute small">Pause automatique de la montre quand la bande s'arrête (Auto Pause en activité Tapis) : pas encore vérifiée.</p>
+<p class="mute small">Pause automatique de la montre quand la bande s'arrête : vérifiée sur l'Epix Pro (Auto Pause « Si arrêté » dans l'activité Tapis de course).</p>
+
+<h3 id="profils">Plusieurs montres (profils)</h3>
+<p>Chaque montre dont le champ <span class="ui">Etape tapis</span> se connecte reçoit son <strong>profil</strong>. Elle est reconnue par un identifiant haché sur la montre puis salé par le boîtier : rien ne permet de retrouver la montre. Le profil est créé tout seul à la première connexion, avec les réglages du boîtier, et nommé d'après le modèle (« Montre B4313 ») : renommez-le et ajustez-le dans <span class="ui">Réglages</span> → <span class="ui">Montres et profils</span>. Quatre profils au plus : le moins récemment utilisé laisse sa place.</p>
+<ul>
+  <li><strong>Contenu d'un profil</strong> : nom, limite personnelle (jamais au-dessus de la vitesse maximale du boîtier ; vide = celle du boîtier), vitesse <span class="ui">Étape sans cible</span>, bornes FC et <a href="#regulation">vitesses apprises</a>. Le démarrage avec le chrono de la montre reste un réglage du boîtier.</li>
+  <li><strong>Profil actif</strong> : celui de la dernière montre identifiée, jusqu'à ce qu'une autre se connecte. Avant toute identification, les réglages du boîtier s'appliquent.</li>
+  <li><strong>Montre suivie</strong> : le relais n'accepte qu'un champ à la fois, en principe le premier qui se connecte. Si deux montres sont à portée, choisissez la bonne dans <span class="ui">Montre suivie</span> : le champ d'une autre montre est déconnecté et refusé une minute, et ses étapes sont ignorées. Ce choix est refusé pendant que la bande suit une autre montre.</li>
+  <li>Le capteur de foulée (allure et distance) reste disponible pour toutes les montres appairées (3 au plus).</li>
+</ul>
 
 <!-- ============================================================ -->
 <h2 id="anticipation">9. Anticipation des hausses</h2>
@@ -287,6 +299,7 @@
     </ul></li>
   <li>les bornes min et max ne sont jamais dépassées.</li>
 </ol>
+<p><strong>Vitesse de départ apprise</strong> (suivi de la montre, avec un <a href="#profils">profil</a>) : à la fin d'une étape à cible FC d'au moins 5 min où la FC est restée dans la cible (écart de 3 bpm ou moins sur la dernière période), le boîtier retient la vitesse du moment pour cette FC. L'étape FC suivante part de la vitesse apprise au lieu de la vitesse du moment : interpolée entre deux FC retenues, ou tirée de la plus proche à 10 bpm au plus (0,1 km/h par 3 bpm d'écart). Une hausse de 0,5 km/h ou plus garde son alerte de 5 s, et les bornes et la limite s'appliquent toujours. Six FC retenues par profil ; <span class="ui">Oublier les vitesses apprises</span> les efface.</p>
 <p>Si la FC est absente, à 0, incohérente ou vieille de plus de 5 s, la vitesse ne bouge plus. Il faut donc activer la <strong>diffusion de la FC</strong> dans l'activité « Tapis de course » de la montre.</p>
 <p class="mute">Sur l'essai de référence (« Base », 38 min à 135 bpm), la FC moyenne est restée à 137 bpm (entre 132 et 142), sans aller-retour de vitesse.</p>
 
@@ -352,6 +365,7 @@
   <li><strong>Depuis GitHub</strong> (Wi-Fi de la maison nécessaire) : <span class="ui">Réglages</span> → <span class="ui">Entretien</span> → <span class="ui">Vérifier sur GitHub</span>, puis <span class="ui">Installer</span> si une nouvelle version est proposée.</li>
   <li><strong>Depuis un fichier</strong> (fonctionne aussi sur le point d'accès) : téléchargez <code>trotalink-…bin</code> depuis la page <a href="telechargement.html">Téléchargement</a>, puis <span class="ui">Réglages</span> → <span class="ui">Entretien</span> → <span class="ui">Installer un fichier téléchargé</span> → choisissez le fichier → <span class="ui">Mettre à jour</span>. Ne fermez pas la page pendant l'envoi.</li>
 </ul>
+<p>En cas de refus, la page donne la raison exacte, y compris celle de la carte principale (signature, version plus ancienne, bande en marche…).</p>
 <p>Le relais installe sa partie, puis transmet celle de la carte principale par le fil (voyants bleus rapides, environ 2 min). <strong>Ne coupez pas l'alimentation.</strong> Une nouvelle version n'est gardée qu'après 30 s de bon fonctionnement ; sinon la carte revient d'elle-même à la version précédente.</p>
 <p>La <a href="telechargement.html#premiere-installation">première installation</a> se fait par USB.</p>
 
