@@ -153,29 +153,3 @@ uint16_t prof_limit(uint16_t box_limit_cs, const profile_t *p)
     if (p && p->limit_cs && p->limit_cs < box_limit_cs) return p->limit_cs;
     return box_limit_cs;
 }
-
-
-bool prof_auto_tick(prof_auto_t *a, const prof_auto_in_t *in, int *avg)
-{
-    if (!in->armed || !in->field) {
-        a->on = false;
-        return false;
-    }
-    if (!a->on || in->seq != a->seq) {   // nouvelle connexion (ou nouvel armement) : on recommence
-        a->on = true;
-        a->done = false;
-        a->seq = in->seq;
-        a->since = in->now;
-        a->sum = 0;
-        a->n = 0;
-    }
-    if (in->rssi < 0) {
-        a->sum += in->rssi;
-        a->n++;
-    }
-    if (a->done || in->now - a->since < PROF_AUTO_LOOK_MS || a->n < 5) return false;
-    int m = (int)(a->sum / (int32_t)a->n);
-    *avg = m;
-    a->done = true;
-    return m < PROF_AUTO_FAR_DBM || (in->stale_timer && m < PROF_AUTO_NEAR_DBM);
-}

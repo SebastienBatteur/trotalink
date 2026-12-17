@@ -299,7 +299,7 @@ Un octet abîmé ne fait perdre qu'une trame.
 | Type | Sens | Contenu |
 |---|---|---|
 | 0x01 STEP | relais → principale | message d'étape (20 octets) |
-| 0x02 HELLO | relais → principale, 1/s | version u16, état BLE u8, messages reçus u16, empreinte 8 octets, n° de connexion du champ u8, signal du champ s8 dBm (15 octets ; une nouvelle connexion efface l'identification de la montre) |
+| 0x02 HELLO | relais → principale, 1/s | version u16, état BLE u8, messages reçus u16, empreinte 8 octets, n° de connexion du champ u8 (14 octets ; une nouvelle connexion efface l'identification de la montre) |
 | 0x03 IDENT | relais → principale, 1/10 s | message d'identification de la montre (20 octets), tant qu'elle est connectée |
 | 0x10 PING | principale → relais, 1/s | empreinte 8 octets + version texte (valide une nouvelle image du relais) |
 | 0x20 OTA_BEGIN | l'une → l'autre | taille u32 (le récepteur refuse si la bande tourne : statut 6) |
@@ -445,11 +445,8 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   appliqués (`apply_profile`).
 - Montre suivie (page, `op=lock`) : vide = la première connectée ; sinon étapes d'un champ non identifié
   ou d'une autre montre ignorées (étapes perdues pour le suivi) et `champ_refuse` au relais. Refusé
-  pendant que la bande suit une autre montre. Option « Automatique » (`lock` = « auto » en NVS,
-  `prof_auto_tick`) : le relais garde un seul champ connecté (choix de l'utilisateur, pas de connexions
-  multiples) ; suivi armé et bande arrêtée seulement, après 10 s de connexion, champ libéré
-  (`champ_refuse`) si signal moyen < −75 dBm, ou chrono lancé avant l'armement et signal < −65 dBm ; une
-  fois par connexion ; seuils à confirmer sur le matériel.
+  pendant que la bande suit une autre montre. Pas de choix automatique (essayé puis retiré le 2026-12-17 :
+  cas rare, seuils de signal incertains, difficile à expliquer).
 - Cohérence FC (alerte seulement) : bande ≥ 6 km/h depuis 3 min et FC < 75 bpm → journal (FC d'une autre
   montre ?), une fois par course.
 - Vitesse de départ apprise (`hrreg` : `hrl_*`, `hrreg_learnable`) : étape FC d'au moins 5 min finie
@@ -457,9 +454,12 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   profil, même FC à ±2 bpm : moyenne 3/4–1/4). Nouvelle étape FC : vitesse apprise (interpolation sur
   30 bpm au plus, sinon la plus proche à 10 bpm corrigée de 0,1 km/h par 3 bpm) au lieu de la vitesse du
   moment ; pas au départ ni à la reprise. Hausse ≥ 0,5 km/h : alerte de 5 s (`pacer`). Seulement le
-  suivi de la montre (pas les séances web) et avec un profil actif.
+  suivi de la montre (pas les séances web) et avec un profil actif. Réglage du boîtier `learn` (NVS `tapis`,
+  coché par défaut, dans la sauvegarde) : décoché, ni lecture ni enregistrement (`wf_settings_t.no_learn`).
+  Étape partie d'une vitesse apprise : état `prof.lrn` / `prof.lcs`, affiché dans « En cours ».
 - Page : `GET /api/profiles`, `POST /api/profile` (`op=edit|unlearn|del|lock`, code d'accès), carte
-  « Montres et profils ». Pas dans la sauvegarde de configuration (à ajouter).
+  « Montres et profils » : une ligne et « Modifier » tant qu'il n'y a qu'un profil ; « Montre suivie »
+  visible dès 2 profils ou une montre choisie. Pas dans la sauvegarde de configuration (à ajouter).
 
 ### Footpod
 
@@ -545,7 +545,7 @@ orange en cas d'erreur.
   chiffrée (choix, voir `SECURITY.md`). Après une remise à zéro, le relais passe d'abord 3 min en
   configuration Bluetooth : ni page ni point d'accès pendant ce temps.
 - **Sauvegarde / restauration** (2026-12-16, Entretien) : fichier `trotalink-config-AAAA-MM-JJ.json`,
-  format `trotalink-config/1` : réglages (`limit`, `open`, `hrmin`, `hrmax`, `wstart`), parcours,
+  format `trotalink-config/1` : réglages (`limit`, `open`, `hrmin`, `hrmax`, `wstart`, `learn`), parcours,
   Wi-Fi maison (nom + mot de passe), mot de passe du point d'accès, code montre, sel et clé H du code
   d'accès. Chiffré **dans la page** par une phrase de passe (8 caractères au moins, jamais envoyée) :
   clé = `derive(sel 16 octets, phrase, 20000)`, kc = HMAC(clé, "TLBAKENC"), km = HMAC(clé, "TLBAKMAC"),

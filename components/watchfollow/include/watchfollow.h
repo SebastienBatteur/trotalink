@@ -31,6 +31,7 @@ typedef struct {
     uint16_t hr_min_cs;   // bornes de la régulation FC
     uint16_t hr_max_cs;
     bool auto_rearm;      // démarrage par la montre : réarmement après chaque course
+    bool no_learn;        // vitesse de départ apprise coupée (ni lecture ni enregistrement)
 } wf_settings_t;
 
 typedef struct {
@@ -66,6 +67,8 @@ typedef struct {
     bool learn_dirty;         // une vitesse vient d'être retenue : à garder dans le profil
     uint8_t learned_bpm;      // dernière vitesse retenue (journal)
     uint16_t learned_cs;
+    uint8_t lrn_bpm;          // étape FC en cours partie d'une vitesse apprise (page) : FC visée…
+    uint16_t lrn_cs;          // …et vitesse de départ ; 0 sinon
 } watchfollow_t;
 
 void wf_init(watchfollow_t *w, const wf_settings_t *cfg);

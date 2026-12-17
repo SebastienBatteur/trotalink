@@ -26,6 +26,7 @@ typedef struct {
     bool watch_start;         // démarrage par la montre (armement automatique)
     uint16_t open_cs;         // vitesse « étape ouverte » / course libre
     uint16_t hr_min_cs, hr_max_cs;  // bornes FC du suivi montre
+    bool learn;               // vitesse de départ apprise (profils), activée par défaut
 } settings_t;
 
 typedef struct {
@@ -69,9 +70,6 @@ typedef struct {
     bool w_foreign;                // le champ connecté n'est pas celui de la montre suivie
     uint16_t prof_rev;             // change à chaque modification (renvoi au relais)
     uint8_t relay_conn_seq;        // n° de connexion du champ au relais (HELLO), 0 : inconnu
-    bool prof_auto;                // montre suivie « Automatique » (prof_lock vide)
-    prof_auto_t pauto;             // état de la règle automatique
-    int8_t field_rssi;             // signal du champ connecté au relais (dBm, 0 : inconnu)
     // FC
     uint8_t hr_bpm;
     uint32_t hr_last_ms;
@@ -114,9 +112,8 @@ size_t app_log_json(char *out, size_t n);   // 40 derniers événements, pour la
 void settings_load(settings_t *s);
 void settings_save(const settings_t *s);
 // Profils par montre et montre suivie, en NVS (espace « prof »).
-// lock vide et *autosel : montre suivie « Automatique ».
-void profiles_load(profiles_t *t, char lock[PROF_ID_LEN], bool *autosel);
-void profiles_save(const profiles_t *t, const char *lock, bool autosel);
+void profiles_load(profiles_t *t, char lock[PROF_ID_LEN]);
+void profiles_save(const profiles_t *t, const char *lock);
 
 // Sel du boîtier (16 octets, tiré au premier démarrage, gardé en NVS, jamais publié).
 void ident_salt(uint8_t salt[16]);

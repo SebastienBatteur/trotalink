@@ -96,7 +96,7 @@ static wf_settings_t wf_cfg(void)
 {
     const profile_t *p = active_prof();
     wf_settings_t c = {p ? p->open_cs : g_app.settings.open_cs, p ? p->hr_min_cs : g_app.settings.hr_min_cs,
-                       p ? p->hr_max_cs : g_app.settings.hr_max_cs, g_app.settings.watch_start};
+                       p ? p->hr_max_cs : g_app.settings.hr_max_cs, g_app.settings.watch_start, !g_app.settings.learn};
     return c;
 }
 
@@ -119,9 +119,8 @@ static void save_profiles(void)
     app_lock();
     t = g_app.profiles;
     memcpy(lock, g_app.prof_lock, sizeof lock);
-    bool autosel = g_app.prof_auto;
     app_unlock();
-    profiles_save(&t, lock, autosel);
+    profiles_save(&t, lock);
 }
 
 void control_init(void)
@@ -129,7 +128,7 @@ void control_init(void)
     s_lock = xSemaphoreCreateRecursiveMutex();
     memset(&g_app, 0, sizeof g_app);
     settings_load(&g_app.settings);
-    profiles_load(&g_app.profiles, g_app.prof_lock, &g_app.prof_auto);
+    profiles_load(&g_app.profiles, g_app.prof_lock);
     g_app.prof_active = -1;   // réglages du boîtier jusqu'à l'identification d'une montre
     course_store_load(&g_app.course);
     safety_init(&g_app.safety, g_app.settings.user_limit_cs);
@@ -254,7 +253,7 @@ static void watch_make_id(void)
 
 // Champ d'une autre montre que celle imposée par la page : le relais le déconnecte et le refuse 60 s
 // (message sans attente de réponse : on est dans la tâche de réception de l'UART).
-static void watch_auto_tick(uint32_t now);   // plus bas, avec les profils
+static void hr_check_tick(uint32_t now);   // plus bas, avec les profils
 
 static void refuse_field(void)
 {
@@ -305,10 +304,9 @@ void control_on_watch_ident(const ws_ident_t *m)
     if (created || activated) save_profiles();
 }
 
-void control_on_relay_field(bool connected, uint8_t seq, int8_t rssi)
+void control_on_relay_field(bool connected, uint8_t seq)
 {
     app_lock();
-    g_app.field_rssi = connected ? rssi : 0;
     // Nouvelle connexion du champ (ou champ parti) : l'identification d'avant ne vaut plus, jusqu'au
     // prochain message 'I' (le champ l'envoie juste après l'authentification).
     bool reset = (seq && g_app.relay_conn_seq && seq != g_app.relay_conn_seq) || !connected;
@@ -987,7 +985,7 @@ static void task(void *arg)
             if (!es_active(e)) essai_leave(now);   // les résultats restent pour la page
         }
 
-        watch_auto_tick(now);
+        hr_check_tick(now);
 
         // Actions venues d'autres tâches (fin d'entraînement, pause montre).
         stop |= s_pending.stop;
@@ -1084,40 +1082,26 @@ void control_start_task(void)
     xTaskCreate(task, "control", 6144, NULL, 6, NULL);
 }
 
-// ---------- montre suivie « Automatique » et cohérence de la FC (sous verrou, 1 fois par seconde) ----------
+// ---------- cohérence de la FC (alerte seulement, sous verrou, 1 fois par seconde) ----------
 
 #define HR_ODD_SPEED_CS 600    // bande à 6 km/h ou plus…
 #define HR_ODD_BPM      75     // …depuis 3 min, et FC encore au repos : elle vient sans doute d'une autre montre
 #define HR_ODD_MS       180000
 
-static void watch_auto_tick(uint32_t now)
+static void hr_check_tick(uint32_t now)
 {
     static uint32_t last, fast_since;
-    static bool hr_warned;
+    static bool warned;
     if (now - last < 1000) return;
     last = now;
-    // Choix au départ seulement (suivi armé, bande pas encore partie) ; jamais pendant la course.
-    if (g_app.prof_auto) {
-        const watchfollow_t *w = &g_app.wf;
-        prof_auto_in_t in = {g_app.mode == MODE_WATCH && w->state == WF_ARMED, g_app.relay_ble != 0,
-                             g_app.relay_conn_seq, g_app.field_rssi,
-                             w->need_timer_off && w->have_msg && ws_timer_running(w->msg.timer), now};
-        int avg = 0;
-        if (prof_auto_tick(&g_app.pauto, &in, &avg)) {
-            app_event("Montre suivie auto : champ libere (signal %d dBm%s), place a une autre montre", avg,
-                      in.stale_timer ? ", chrono lance avant l'armement" : "");
-            refuse_field();
-        }
-    }
-    // Alerte seulement : la FC ne suit pas la bande (diffusion d'une autre montre ?).
     bool running = (g_app.mode == MODE_WATCH && g_app.wf.state == WF_RUNNING) ||
                    (g_app.mode == MODE_WORKOUT && g_app.runner.state == RS_RUNNING);
     bool fast = running && fp_speed_cs(&g_app.fp) >= HR_ODD_SPEED_CS;
-    if (!running) hr_warned = false;
+    if (!running) warned = false;
     if (!fast) fast_since = now;
     bool fresh = now - g_app.hr_last_ms < 5000 && g_app.hr_bpm > 0;
-    if (fast && fresh && g_app.hr_bpm < HR_ODD_BPM && now - fast_since > HR_ODD_MS && !hr_warned) {
-        hr_warned = true;
+    if (fast && fresh && g_app.hr_bpm < HR_ODD_BPM && now - fast_since > HR_ODD_MS && !warned) {
+        warned = true;
         app_event("FC incoherente : %u bpm apres 3 min a %u.%u km/h ; la FC vient-elle d'une autre montre ?",
                   g_app.hr_bpm, fp_speed_cs(&g_app.fp) / 100, (fp_speed_cs(&g_app.fp) % 100) / 10);
     }
@@ -1190,22 +1174,12 @@ bool control_profile_lock(const char *id, char *msg, int n)
 {
     bool ok = false, refuse = false;
     app_lock();
-    if (id[0] && strcmp(id, "auto") != 0 && prof_find(&g_app.profiles, id) < 0) {
+    if (id[0] && prof_find(&g_app.profiles, id) < 0) {
         snprintf(msg, n, "profil inconnu");
-    } else if (id[0] && strcmp(id, "auto") != 0 && wf_controls_belt(&g_app.wf) && g_app.mode == MODE_WATCH &&
-               strcmp(g_app.w_id, id) != 0) {
+    } else if (id[0] && wf_controls_belt(&g_app.wf) && g_app.mode == MODE_WATCH && strcmp(g_app.w_id, id) != 0) {
         snprintf(msg, n, "refuse : la bande suit une autre montre (arretez d'abord)");
-    } else if (!strcmp(id, "auto")) {
-        g_app.prof_lock[0] = 0;
-        g_app.prof_auto = true;
-        g_app.w_foreign = false;
-        g_app.pauto.on = false;
-        g_app.prof_rev++;
-        snprintf(msg, n, "montre suivie : automatique");
-        ok = true;
     } else {
         snprintf(g_app.prof_lock, sizeof g_app.prof_lock, "%s", id);
-        g_app.prof_auto = false;
         g_app.w_foreign = id[0] && g_app.w_id_src == 1 && strcmp(g_app.w_id, id) != 0;
         refuse = g_app.w_foreign;
         g_app.prof_rev++;
@@ -1231,7 +1205,7 @@ bool control_profile(const char *body, char *msg, int n)
     char op[10] = "", id[PROF_ID_LEN + 2] = "";
     kv_get(body, "op", op, sizeof op);
     kv_get(body, "id", id, sizeof id);
-    if (id[0] && !prof_is_watch_id(id) && !(!strcmp(op, "lock") && !strcmp(id, "auto"))) {
+    if (id[0] && !prof_is_watch_id(id)) {
         snprintf(msg, n, "profil inconnu");
         return false;
     }
@@ -1259,10 +1233,9 @@ int control_profiles_json(char *b, size_t bn, uint16_t *rev)
     app_lock();
     const profiles_t *t = &g_app.profiles;
     *rev = g_app.prof_rev;
-    int k = snprintf(b, bn, "{\"rev\":%u,\"act\":\"%s\",\"lock\":\"%s\",\"cur\":\"%s\",\"fgn\":%d,\"box\":%u,\"rssi\":%d,\"l\":[",
-                     g_app.prof_rev, g_app.prof_active >= 0 ? t->p[g_app.prof_active].id : "",
-                     g_app.prof_auto ? "auto" : g_app.prof_lock, g_app.w_id_src == 1 ? g_app.w_id : "", g_app.w_foreign,
-                     g_app.settings.user_limit_cs, g_app.field_rssi);
+    int k = snprintf(b, bn, "{\"rev\":%u,\"act\":\"%s\",\"lock\":\"%s\",\"cur\":\"%s\",\"fgn\":%d,\"box\":%u,\"l\":[",
+                     g_app.prof_rev, g_app.prof_active >= 0 ? t->p[g_app.prof_active].id : "", g_app.prof_lock,
+                     g_app.w_id_src == 1 ? g_app.w_id : "", g_app.w_foreign, g_app.settings.user_limit_cs);
     for (int i = 0; i < t->n && k > 0 && (size_t)k < bn - 200; i++) {
         const profile_t *p = &t->p[i];
         k += snprintf(b + k, bn - (size_t)k, "%s{\"id\":\"%s\",\"n\":\"%s\",\"lim\":%u,\"o\":%u,\"a\":%u,\"b\":%u,\"k\":[",

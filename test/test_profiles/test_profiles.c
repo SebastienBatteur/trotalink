@@ -196,59 +196,6 @@ static void test_learnable_only_when_stable(void)
     TEST_ASSERT_FALSE(hrreg_learnable(&r, t, &bpm, &cs));
 }
 
-// ---------- montre suivie « Automatique » ----------
-
-static bool auto_run(prof_auto_t *a, int8_t rssi, bool stale, uint8_t seq, uint32_t *t, uint32_t until, int *avg)
-{
-    bool r = false;
-    for (; *t < until; *t += 1000) {
-        prof_auto_in_t in = {true, true, seq, rssi, stale, *t};
-        if (prof_auto_tick(a, &in, avg)) r = true;
-    }
-    return r;
-}
-
-static void test_auto_far_watch_released_once(void)
-{
-    prof_auto_t a = {0};
-    uint32_t t = 0;
-    int avg = 0;
-    TEST_ASSERT_FALSE(auto_run(&a, -82, false, 1, &t, 9000, &avg));   // pas encore 10 s
-    TEST_ASSERT_TRUE(auto_run(&a, -82, false, 1, &t, 12000, &avg));
-    TEST_ASSERT_EQUAL(-82, avg);
-    TEST_ASSERT_FALSE(auto_run(&a, -82, false, 1, &t, 40000, &avg));  // une fois par connexion
-    TEST_ASSERT_TRUE(auto_run(&a, -82, false, 2, &t, 52000, &avg));   // nouvelle connexion
-}
-
-static void test_auto_near_watch_kept(void)
-{
-    prof_auto_t a = {0};
-    uint32_t t = 0;
-    int avg = 0;
-    TEST_ASSERT_FALSE(auto_run(&a, -58, true, 1, &t, 60000, &avg));   // au poignet, même chrono déjà lancé
-    prof_auto_t b = {0};
-    t = 0;
-    TEST_ASSERT_FALSE(auto_run(&b, -70, false, 1, &t, 60000, &avg));  // à mi-distance, chrono arrêté : gardée
-    prof_auto_t c = {0};
-    t = 0;
-    TEST_ASSERT_TRUE(auto_run(&c, -70, true, 1, &t, 60000, &avg));    // mi-distance et chrono d'avant : libérée
-}
-
-static void test_auto_only_when_armed(void)
-{
-    prof_auto_t a = {0};
-    int avg = 0;
-    for (uint32_t t = 0; t < 60000; t += 1000) {
-        prof_auto_in_t in = {false, true, 1, -90, true, t};   // bande en marche (suivi pas « armé ») : jamais
-        TEST_ASSERT_FALSE(prof_auto_tick(&a, &in, &avg));
-    }
-    prof_auto_t b = {0};
-    for (uint32_t t = 0; t < 60000; t += 1000) {
-        prof_auto_in_t in = {true, true, 1, 0, false, t};      // signal inconnu (ancien relais) : rien
-        TEST_ASSERT_FALSE(prof_auto_tick(&b, &in, &avg));
-    }
-}
-
 int main(void)
 {
     UNITY_BEGIN();
@@ -263,8 +210,5 @@ int main(void)
     RUN_TEST(test_learn_lookup);
     RUN_TEST(test_learn_average_and_full);
     RUN_TEST(test_learnable_only_when_stable);
-    RUN_TEST(test_auto_far_watch_released_once);
-    RUN_TEST(test_auto_near_watch_kept);
-    RUN_TEST(test_auto_only_when_armed);
     return UNITY_END();
 }

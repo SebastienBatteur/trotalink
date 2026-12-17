@@ -42,8 +42,10 @@ static void start_hr(watchfollow_t *w, uint32_t now, uint16_t start_cs, bool use
     p.target_bpm = ws_hr_mid(&w->msg.cur);
     p.min_cs = w->cfg.hr_min_cs;
     p.max_cs = w->cfg.hr_max_cs;
-    uint16_t l = use_learn ? hrl_lookup(&w->learn, p.target_bpm) : 0;
+    uint16_t l = use_learn && !w->cfg.no_learn ? hrl_lookup(&w->learn, p.target_bpm) : 0;
     p.start_cs = l ? l : start_cs ? start_cs : w->cfg.open_cs;
+    w->lrn_bpm = l ? p.target_bpm : 0;
+    w->lrn_cs = l;
     hrreg_start(&w->hr, &p, now);
 }
 
@@ -52,7 +54,7 @@ static void learn_end(watchfollow_t *w, uint32_t now)
 {
     uint8_t bpm;
     uint16_t cs;
-    if (w->hr_step && hrreg_learnable(&w->hr, now, &bpm, &cs)) {
+    if (w->hr_step && !w->cfg.no_learn && hrreg_learnable(&w->hr, now, &bpm, &cs)) {
         hrl_record(&w->learn, bpm, cs);
         w->learn_dirty = true;
         w->learned_bpm = bpm;
@@ -71,6 +73,8 @@ static void new_step(watchfollow_t *w, float dist, uint32_t now)
         start_hr(w, now, w->current_cs, true);
     } else {
         hrreg_stop(&w->hr);
+        w->lrn_bpm = 0;
+        w->lrn_cs = 0;
     }
 }
 

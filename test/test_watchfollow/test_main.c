@@ -238,6 +238,32 @@ static void test_learned_start_and_record(void)
     TEST_ASSERT_EQUAL_UINT16(800, hrl_lookup(&w.learn, 125));
 }
 
+// Case « Vitesse de départ apprise » décochée : ni lecture ni enregistrement.
+static void test_learn_switched_off(void)
+{
+    setup(false);
+    wf_settings_t c = w.cfg;
+    c.no_learn = true;
+    wf_set_settings(&w, &c);
+    hrlearn_t l;
+    hrl_clear(&l);
+    hrl_record(&l, 125, 800);
+    wf_set_learn(&w, &l);
+    start_running(500);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_HR, 120, 130, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_EQUAL_UINT16(500, w.hr.speed_cs);
+    TEST_ASSERT_EQUAL_UINT8(0, w.lrn_bpm);
+    for (uint32_t e = t + 360000; t < e; t += 100) {
+        if (t % 1000 == 0) wf_on_hr(&w, 126, t);
+        if (t % 5000 == 0) wf_on_msg(&w, &m, 0, t, &o);
+        wf_tick(&w, &s, 0, 500, t, &o);
+    }
+    m = msg(WS_TIMER_ON, true, 2, WS_T_SPEED, 600, 600, 60);
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_FALSE(w.learn_dirty);
+}
+
 // Sans vitesse apprise, l'étape FC part de la vitesse du moment (comportement d'avant).
 static void test_no_learn_keeps_current(void)
 {
@@ -312,5 +338,6 @@ int main(void)
     RUN_TEST(test_free_run);
     RUN_TEST(test_learned_start_and_record);
     RUN_TEST(test_no_learn_keeps_current);
+    RUN_TEST(test_learn_switched_off);
     return UNITY_END();
 }

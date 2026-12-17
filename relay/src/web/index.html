@@ -167,14 +167,18 @@ canvas{width:100%;height:150px;display:block}
         <div class="row"><label>Cible FC : vitesse min <input type="number" step="0.1" id="hrmin" inputmode="decimal"></label>
           <label>max <input type="number" step="0.1" id="hrmax" inputmode="decimal"></label></div>
         <label class="chk"><input type="checkbox" id="wstart"> Démarrer avec le chrono de la montre, sans passer par cette page</label>
+          <label class="chk"><input type="checkbox" id="learn"> Vitesse de départ apprise (étapes à cible FC de la montre)</label>
         <div class="row"><button id="save">Enregistrer</button></div>
         <p class="mute">Vitesse maximale : plafond pour tout le monde. Les autres valeurs servent aux montres sans profil et aux nouveaux profils.</p>
       </div>
       <div class="card"><h2>Montres et profils</h2>
         <p class="mute" id="pinfo">Aucun profil pour l'instant.</p>
-        <div class="row"><label>Montre suivie <select id="plock"></select></label></div>
+        <div class="row"><button class="sec" id="pmore">Modifier</button></div>
+        <div id="pdet" hidden>
+        <div class="row" id="plockrow"><label>Montre suivie <select id="plock"></select></label></div>
         <div id="plist"></div>
-        <p class="mute">Un profil est créé à la première connexion du champ « Etape tapis » d'une montre (4 au plus ; le moins récent laisse sa place). Il remplace les réglages ci-dessus pour cette montre. Montre suivie « Automatique » : au départ (suivi armé, bande arrêtée), un champ au signal faible, ou dont le chrono tournait déjà avant l'armement sans être tout près, est libéré pour laisser une autre montre se connecter. Limite personnelle : vide = vitesse maximale du boîtier, jamais au-dessus. Vitesses apprises : retenues à la fin d'une étape à cible FC d'au moins 5 min où la FC est restée dans la cible, puis utilisées comme vitesse de départ des étapes FC suivantes (toujours avec l'alerte de 5 s avant une hausse).</p>
+        <p class="mute">Chaque montre reçoit un profil à la première connexion de son champ « Etape tapis » (4 au plus). Il remplace les réglages ci-dessus pour cette montre. Limite personnelle : vide = vitesse maximale du boîtier, jamais au-dessus. Montre suivie : utile seulement si plusieurs montres sont à portée.</p>
+        </div>
       </div>
       <div class="card"><h2>Code d'accès</h2>
         <p class="mute" id="codeinfo"></p>
@@ -402,6 +406,7 @@ function render(s){
   else if(s.mode=='montre'){now='Montre : '+s.wf.state;info=wfText(s.wf);$('time').textContent='';}
   else $('time').textContent='';
   if(s.susp&&s.mode!='aucun')info=(info?info+' · ':'')+'commande suspendue : '+s.reason;
+  if(s.prof&&s.prof.lrn)info+=(info?' · ':'')+'Départ appris pour '+s.prof.lrn+' bpm : '+kmh(s.prof.lcs)+' km/h';
   $('now').textContent=now;$('nowinfo').textContent=info;$('prog').style.width=Math.round(p*100)+'%';
   $('hrinfo').textContent=s.wf.hrt?'cible '+s.wf.hrt:(s.run.hrt&&s.mode=='seance'?'cible '+s.run.hrt:'');
   $('resume').style.display=(s.run.state=='suspendue'||s.wf.state=='suspendu'||(s.crs&&s.crs.susp))?'':'none';
@@ -415,7 +420,7 @@ function render(s){
   essaiRender(s);
   const a=document.activeElement;
   // Réglages en cours de modification : pas écrasés (Safari ne donne pas le focus à une case à cocher).
-  if((!a||a.tagName!='INPUT')&&Date.now()-setEdit>60000){$('limit').value=kmh(s.set.limit);$('open').value=kmh(s.set.open);$('hrmin').value=kmh(s.set.hrmin);$('hrmax').value=kmh(s.set.hrmax);$('wstart').checked=!!s.set.wstart;
+  if((!a||a.tagName!='INPUT')&&Date.now()-setEdit>60000){$('limit').value=kmh(s.set.limit);$('open').value=kmh(s.set.open);$('hrmin').value=kmh(s.set.hrmin);$('hrmax').value=kmh(s.set.hrmax);$('wstart').checked=!!s.set.wstart;$('learn').checked=s.set.learn!==0;
     if(!$('ssid').value&&n.home)$('ssid').value=n.home}
 }
 function tgt(t,lo,hi){if(t==1)return kmh(lo)+'–'+kmh(hi)+' km/h';if(t==2)return'FC '+lo+'–'+hi;return'sans cible'}
@@ -668,18 +673,22 @@ $('es-gh').onclick=()=>{const R=esReport();if(!R||!S.gh||!S.gh.repo)return;const
   window.open('https://'+o.toLowerCase()+'.github.io/'+n+'/deposer.html#rapport='+encodeURIComponent(JSON.stringify(R)),'_blank','noopener')};
 
 const cs=id=>Math.round(parseFloat(String($(id).value).replace(',','.'))*100);
-['limit','open','hrmin','hrmax','wstart'].forEach(i=>{$(i).addEventListener('input',()=>setEdit=Date.now());$(i).addEventListener('change',()=>setEdit=Date.now())});
-$('save').onclick=async()=>{const j=await api('/api/settings',form({limit:cs('limit'),open:cs('open'),hrmin:cs('hrmin'),hrmax:cs('hrmax'),wstart:$('wstart').checked?1:0}));
+['limit','open','hrmin','hrmax','wstart','learn'].forEach(i=>{$(i).addEventListener('input',()=>setEdit=Date.now());$(i).addEventListener('change',()=>setEdit=Date.now())});
+$('save').onclick=async()=>{const j=await api('/api/settings',form({limit:cs('limit'),open:cs('open'),hrmin:cs('hrmin'),hrmax:cs('hrmax'),wstart:$('wstart').checked?1:0,learn:$('learn').checked?1:0}));
   if(j.ok){setEdit=0;toast(j.msg||'Réglages enregistrés',true)}else if(!j.auth)alert('Réglages refusés : '+(j.msg||'pas de réponse'))};
 // ---------- profils par montre ----------
 let PR=null,prRev=-1;
 async function pollProf(){if(S&&S.prof)prRev=S.prof.rev;try{const r=await fetch('/api/profiles',{cache:'no-store'});PR=await r.json();renderProf()}catch(e){}}
 function profEditing(){const a=document.activeElement;return a&&$('plist').contains(a)&&a.tagName=='INPUT'}
 function el(tag,props,kids){const e=document.createElement(tag);Object.assign(e,props||{});(kids||[]).forEach(k=>e.append(k));return e}
+let profOpen=false;$('pmore').onclick=()=>{profOpen=!profOpen;renderProf()};
 function renderProf(){if(!PR||!PR.l)return;const L=PR.l,act=L.find(p=>p.id===PR.act),cur=L.find(p=>p.id===PR.cur);
   $('pinfo').textContent=(cur?'Montre connectée : '+cur.n+'.':act?'Dernière montre identifiée : '+act.n+'.':'Aucune montre identifiée : réglages du boîtier.')
-    +(PR.rssi?' Signal du champ : '+PR.rssi+' dBm.':'')+(PR.fgn?' Ce n\'est pas la montre suivie : ses étapes sont ignorées.':'')+(L.length?'':' Aucun profil pour l\'instant.');
-  const sel=$('plock');if(document.activeElement!==sel){sel.replaceChildren(el('option',{value:'',textContent:'La première montre connectée'}),el('option',{value:'auto',textContent:'Automatique (la plus proche, au départ)'}),...L.map(p=>el('option',{value:p.id,textContent:p.n})));sel.value=PR.lock||''}
+    +(PR.fgn?' Ce n\'est pas la montre suivie : ses étapes sont ignorées.':'')+(L.length?'':' Aucun profil pour l\'instant.');
+  // Une seule montre : une ligne et « Modifier » ; plusieurs : la montre suivie reste visible.
+  const many=L.length>1||!!PR.lock;$('pmore').hidden=!L.length;$('pmore').textContent=profOpen?'Fermer':'Modifier';
+  $('pdet').hidden=!(profOpen||many);$('plockrow').hidden=!many;$('plist').hidden=!profOpen;
+  const sel=$('plock');if(document.activeElement!==sel){sel.replaceChildren(el('option',{value:'',textContent:'La première montre connectée'}),...L.map(p=>el('option',{value:p.id,textContent:p.n})));sel.value=PR.lock||''}
   if(profEditing())return;
   $('plist').replaceChildren(...L.map(p=>{const num=(v,lab)=>el('label',{},[lab+' ',el('input',{type:'number',step:'0.1',inputMode:'decimal',value:v?kmh(v):'',className:'pv'})]);
     const lim=num(p.lim,'Limite personnelle (km/h)'),op=num(p.o,'Étape sans cible'),a=num(p.a,'Cible FC : vitesse min'),b=num(p.b,'max');
@@ -691,7 +700,7 @@ function renderProf(){if(!PR||!PR.l)return;const L=PR.l,act=L.find(p=>p.id===PR.
     const del=el('button',{className:'sec',textContent:'Supprimer',onclick:async()=>{if(confirm('Supprimer le profil « '+p.n+' » ? Il sera recréé avec les réglages du boîtier à la prochaine connexion de cette montre.')){await api('/api/profile',form({op:'del',id:p.id}));pollProf()}}});
     return el('div',{className:'prof'},[el('h3',{},[p.n+' ',el('small',{textContent:p.id===PR.act?'actif':''})]),
       el('div',{className:'row'},[el('label',{},['Nom ',nm])]),el('div',{className:'row'},[lim,op]),el('div',{className:'row'},[a,b]),
-      el('p',{className:'mute',textContent:learnt}),el('div',{className:'row'},[save,unl,del])])}))}
+      el('p',{className:'mute',textContent:learnt+(S&&S.set&&S.set.learn===0?' (vitesse apprise coupée dans Vitesse et cardio)':'')}),el('div',{className:'row'},[save,unl,del])])}))}
 $('plock').onchange=async()=>{const j=await api('/api/profile',form({op:'lock',id:$('plock').value}));if(!j.ok&&!j.auth)alert(j.msg||'Refusé');pollProf()};
 $('csave').onclick=async()=>{const nw=$('cnew').value;if(nw!=$('cnew2').value){alert('Les deux codes ne sont pas identiques');return}
   // Le relais ne voit jamais le code : la page vérifie la longueur.
@@ -751,7 +760,7 @@ $('bkexp').onclick=async()=>{
   const j=await api('/api/backup',undefined,'GET');if(!j.ok||!DEV)return;
   const un=f=>unseal(DEV.k,j.c,f,j['x_'+f]);
   let course='';try{course=await(await fetch('/api/course',{cache:'no-store'})).text()}catch(e){}
-  const st=S.set||{},cfg={set:{limit:st.limit,open:st.open,hrmin:st.hrmin,hrmax:st.hrmax,wstart:st.wstart?1:0},course,
+  const st=S.set||{},cfg={set:{limit:st.limit,open:st.open,hrmin:st.hrmin,hrmax:st.hrmax,wstart:st.wstart?1:0,learn:st.learn===0?0:1},course,
     ssid:j.ssid||'',wpass:un('wpass'),appass:un('appass'),wcode:un('wcode'),asalt:un('asalt'),ahash:un('ahash')};
   toast('Chiffrement…',true);await pause();
   const salt=crypto.getRandomValues(new Uint8Array(16)),{kc,km}=bkKeys(salt,p,BK_ITER),ct=bkStream(kc,u8(JSON.stringify(cfg)));
@@ -775,7 +784,7 @@ $('bkimp').onclick=async()=>{const f=$('bkfile').files[0];if(!f){toast('Choisiss
     :'Restaurer la sauvegarde du '+(file.date||'').slice(0,10)+' ? Réglages, parcours, Wi-Fi, point d\'accès, code montre et code d\'accès seront remplacés.'))return;
   if(!ap&&cfg.course)await api('/api/course',cfg.course);   // avant le code d'accès : la clé de l'appareil est encore valable
   const st=cfg.set||{};
-  const j=await api('/api/restore',c=>sec(c,{limit:st.limit,open:st.open,hrmin:st.hrmin,hrmax:st.hrmax,wstart:st.wstart?1:0,ssid:cfg.ssid||''},
+  const j=await api('/api/restore',c=>sec(c,{limit:st.limit,open:st.open,hrmin:st.hrmin,hrmax:st.hrmax,wstart:st.wstart?1:0,learn:st.learn===0?0:1,ssid:cfg.ssid||''},
     {appass:cfg.appass||'',wpass:cfg.wpass||'',wcode:cfg.wcode||'',asalt:cfg.asalt||'',ahash:cfg.ahash||''}));
   if(!j.ok){if(!j.auth&&!j.apdef)alert('Restauration refusée : '+(j.msg||'pas de réponse'));return}
   if(j.again){alert('Étape 1 faite : '+j.msg);return}

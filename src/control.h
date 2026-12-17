@@ -25,7 +25,7 @@ void control_on_cp_response(uint8_t op, uint8_t result);
 void control_on_watch_ident(const ws_ident_t *m);
 void control_on_watch_addr(const uint8_t addr[6]);
 // HELLO du relais : champ connecté, n° de sa connexion (0 : ancien relais, inconnu).
-void control_on_relay_field(bool connected, uint8_t seq, int8_t rssi);   // rssi : dBm du champ, 0 inconnu
+void control_on_relay_field(bool connected, uint8_t seq);
 void control_on_tm_addr(const uint8_t addr[6]);
 // Device Information du tapis : idx = DIS_* ; idx < 0 : lecture finie (ou service absent).
 void control_on_dis(int idx, const char *s);
@@ -55,5 +55,5 @@ bool control_profile_edit(const char *id, const char *name, uint16_t limit_cs, u
                           uint16_t hr_max_cs, char *msg, int n);
 bool control_profile_unlearn(const char *id, char *msg, int n);
 bool control_profile_delete(const char *id, char *msg, int n);
-bool control_profile_lock(const char *id, char *msg, int n);   // id vide : la première connectée ; « auto »
+bool control_profile_lock(const char *id, char *msg, int n);   // id vide : la première montre connectée
 int control_profiles_json(char *b, size_t bn, uint16_t *rev);
