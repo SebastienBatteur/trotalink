@@ -193,7 +193,7 @@
     <tr><td><span class="ui">Modifier</span> : un bloc par profil</td><td>Avec une seule montre, la carte tient en une ligne ; <span class="ui">Modifier</span> ouvre le profil. Nom, limite personnelle, étape sans cible, bornes FC, vitesses apprises ; <span class="ui">Enregistrer</span>, <span class="ui">Oublier les vitesses apprises</span>, <span class="ui">Supprimer</span>.</td></tr>
     <tr><td>Code d'accès</td><td colspan="2">Voir <a href="#code">Code d'accès</a>.</td></tr>
     <tr><td>Wi-Fi de la maison</td><td colspan="2">Réseau, mot de passe, <span class="ui">Configurer par Bluetooth…</span>, mot de passe du point d'accès : voir <a href="#connexion">Se connecter</a>.</td></tr>
-    <tr><td>Entretien</td><td colspan="2">Versions des deux cartes, <span class="ui">Vérifier sur GitHub</span>, <span class="ui">Installer</span>, installation d'un fichier téléchargé : voir <a href="#mises-a-jour">Mises à jour</a>.</td></tr>
+    <tr><td>Entretien</td><td colspan="2">Versions des deux cartes, <span class="ui">Vérifier sur GitHub</span>, <span class="ui">Installer</span>, installation d'un fichier téléchargé : voir <a href="#mises-a-jour">Mises à jour</a>. <span class="ui">Sauvegarder dans un fichier…</span> / <span class="ui">Restaurer</span> : voir <a href="#sauvegarde">Sauvegarde</a>.</td></tr>
   </tbody>
 </table></div>
 
@@ -370,6 +370,10 @@
 <p>En cas de refus, la page donne la raison exacte, y compris celle de la carte principale (signature, version plus ancienne, bande en marche…).</p>
 <p>Le relais installe sa partie, puis transmet celle de la carte principale par le fil (voyants bleus rapides, environ 2 min). <strong>Ne coupez pas l'alimentation.</strong> Une nouvelle version n'est gardée qu'après 30 s de bon fonctionnement ; sinon la carte revient d'elle-même à la version précédente.</p>
 <p>La <a href="telechargement.html#premiere-installation">première installation</a> se fait par USB.</p>
+
+<h3 id="sauvegarde">Sauvegarde de la configuration</h3>
+<p><span class="ui">Réglages</span> → <span class="ui">Entretien</span> → <span class="ui">Sauvegarder dans un fichier…</span> (code d'accès obligatoire) : un fichier <code>trotalink-config-AAAA-MM-JJ.json</code>, chiffré dans la page par une phrase de passe de 8 caractères au moins, qui ne quitte jamais votre appareil. Il contient les réglages, le parcours, les <a href="#profils">profils des montres</a> (avec leurs vitesses apprises), le Wi-Fi de la maison, le mot de passe du point d'accès, le code montre et le code d'accès. Il ne contient pas l'appairage de la montre (à refaire après une remise à zéro).</p>
+<p><span class="ui">Restaurer</span> remet tout cela, par exemple après une remise à zéro ou sur un nouveau boîtier ; bande arrêtée. Sur un boîtier au mot de passe d'origine, cela se fait en deux étapes : le mot de passe du point d'accès d'abord, puis, une fois reconnecté, le reste. Les profils restaurés remplacent ceux du boîtier, et chaque montre retrouve le sien.</p>
 
 <!-- ============================================================ -->
 <h2 id="depannage">15. Dépannage</h2>

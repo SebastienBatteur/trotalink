@@ -196,6 +196,21 @@ static void test_learnable_only_when_stable(void)
     TEST_ASSERT_FALSE(hrreg_learnable(&r, t, &bpm, &cs));
 }
 
+static void test_hrl_parse(void)
+{
+    hrlearn_t l;
+    TEST_ASSERT_TRUE(hrl_parse(&l, "125:800,135:980"));
+    TEST_ASSERT_EQUAL(2, l.n);
+    TEST_ASSERT_EQUAL_UINT16(980, hrl_lookup(&l, 135));
+    TEST_ASSERT_TRUE(hrl_parse(&l, ""));
+    TEST_ASSERT_EQUAL(0, l.n);
+    TEST_ASSERT_FALSE(hrl_parse(&l, "135:980,125:800"));   // pas croissantes
+    TEST_ASSERT_EQUAL(0, l.n);
+    TEST_ASSERT_FALSE(hrl_parse(&l, "125:80"));            // vitesse hors limites
+    TEST_ASSERT_TRUE(hrl_parse(&l, "125:800,"));           // virgule finale tolérée
+    TEST_ASSERT_FALSE(hrl_parse(&l, "125;800"));            // séparateur inconnu
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -210,5 +225,6 @@ int main(void)
     RUN_TEST(test_learn_lookup);
     RUN_TEST(test_learn_average_and_full);
     RUN_TEST(test_learnable_only_when_stable);
+    RUN_TEST(test_hrl_parse);
     return UNITY_END();
 }

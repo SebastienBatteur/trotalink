@@ -1200,11 +1200,108 @@ static uint16_t kv_num(const char *body, const char *key, uint16_t def)
 
 // Page : op=edit|unlearn|del|lock, id=m-…, puis pour edit : name, lim (0 : limite du boîtier),
 // open, hrmin, hrmax en centièmes de km/h.
+// Restauration : profil recréé ou remplacé tel qu'il était dans la sauvegarde (vitesses apprises comprises).
+static bool control_profile_put(const char *id, const char *name, uint16_t limit_cs, uint16_t open_cs,
+                                uint16_t hr_min_cs, uint16_t hr_max_cs, const char *learn, char *msg, int n)
+{
+    profile_t v = {0};
+    if (!prof_set_values(&v, limit_cs, open_cs, hr_min_cs, hr_max_cs) || !prof_set_name(&v, name) ||
+        !hrl_parse(&v.learn, learn)) {
+        snprintf(msg, n, "profil illisible");
+        return false;
+    }
+    app_lock();
+    char act[PROF_ID_LEN] = "";
+    if (g_app.prof_active >= 0 && g_app.prof_active < g_app.profiles.n)
+        memcpy(act, g_app.profiles.p[g_app.prof_active].id, sizeof act);
+    prof_defaults_t d = {open_cs, hr_min_cs, hr_max_cs};
+    bool created = false;
+    char evicted[PROF_NAME_MAX + 1] = "";
+    int i = prof_use(&g_app.profiles, id, v.name, &d, &created, evicted);
+    bool ok = i >= 0;
+    if (ok) {
+        profile_t *p = &g_app.profiles.p[i];
+        prof_set_values(p, limit_cs, open_cs, hr_min_cs, hr_max_cs);
+        prof_set_name(p, v.name);
+        p->learn = v.learn;
+        g_app.prof_active = act[0] ? prof_find(&g_app.profiles, act) : -1;
+        if (i == g_app.prof_active) apply_profile();
+        else g_app.prof_rev++;
+        snprintf(msg, n, "profil restaure");
+    } else {
+        snprintf(msg, n, "profil non restaure");
+    }
+    app_unlock();
+    if (ok) save_profiles();
+    return ok;
+}
+
+static int hexval(char c)
+{
+    return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
+}
+
+// Sel d'identification : lu pour la sauvegarde (msg = 32 chiffres hexa), remis à la restauration.
+// Un sel différent rend les profils présents inutilisables (identifiants calculés avec l'ancien) :
+// ils sont effacés, ceux de la sauvegarde suivent.
+static bool control_profile_salt(const char *set, char *msg, int n)
+{
+    uint8_t s[16];
+    if (!set[0]) {
+        ident_salt(s);
+        int k = 0;
+        for (int i = 0; i < 16 && k + 2 < n; i++) k += snprintf(msg + k, (size_t)(n - k), "%02x", s[i]);
+        return true;
+    }
+    for (int i = 0; i < 16; i++) {
+        int h = hexval(set[2 * i]), l = h < 0 ? -1 : hexval(set[2 * i + 1]);
+        if (h < 0 || l < 0) {
+            snprintf(msg, n, "sel illisible");
+            return false;
+        }
+        s[i] = (uint8_t)(h << 4 | l);
+    }
+    if (set[32]) {
+        snprintf(msg, n, "sel illisible");
+        return false;
+    }
+    uint8_t cur[16];
+    ident_salt(cur);
+    if (!memcmp(cur, s, 16)) {
+        snprintf(msg, n, "sel identique");
+        return true;
+    }
+    app_lock();
+    bool busy = wf_controls_belt(&g_app.wf) && g_app.mode == MODE_WATCH;
+    app_unlock();
+    if (busy || !ident_set_salt(s)) {
+        snprintf(msg, n, busy ? "refuse : la bande suit une montre" : "sel non enregistre");
+        return false;
+    }
+    app_lock();
+    prof_init(&g_app.profiles);
+    g_app.prof_active = -1;
+    g_app.prof_lock[0] = 0;
+    watch_make_id();   // identifiant recalculé avec le sel restauré (profil retrouvé au prochain IDENT, 10 s)
+    g_app.w_foreign = false;
+    apply_profile();
+    app_unlock();
+    save_profiles();
+    app_event("Sel d'identification restaure : profils remplaces par ceux de la sauvegarde");
+    snprintf(msg, n, "sel restaure");
+    return true;
+}
+
 bool control_profile(const char *body, char *msg, int n)
 {
     char op[10] = "", id[PROF_ID_LEN + 2] = "";
     kv_get(body, "op", op, sizeof op);
     kv_get(body, "id", id, sizeof id);
+    if (!strcmp(op, "salt")) {
+        char set[40] = "";
+        kv_get(body, "set", set, sizeof set);
+        return control_profile_salt(set, msg, n);
+    }
     if (id[0] && !prof_is_watch_id(id)) {
         snprintf(msg, n, "profil inconnu");
         return false;
@@ -1216,6 +1313,13 @@ bool control_profile(const char *body, char *msg, int n)
     }
     if (!strcmp(op, "unlearn")) return control_profile_unlearn(id, msg, n);
     if (!strcmp(op, "del")) return control_profile_delete(id, msg, n);
+    if (!strcmp(op, "put")) {
+        char name[3 * PROF_NAME_MAX + 1] = "", learn[64] = "";
+        kv_get(body, "name", name, sizeof name);
+        kv_get(body, "k", learn, sizeof learn);
+        return control_profile_put(id, name, kv_num(body, "lim", 0), kv_num(body, "open", 0), kv_num(body, "hrmin", 0),
+                                   kv_num(body, "hrmax", 0), learn, msg, n);
+    }
     if (!strcmp(op, "edit")) {
         char name[3 * PROF_NAME_MAX + 1] = "";
         kv_get(body, "name", name, sizeof name);

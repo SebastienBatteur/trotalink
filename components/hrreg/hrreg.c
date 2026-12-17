@@ -177,3 +177,27 @@ bool hrreg_learnable(const hrreg_t *r, uint32_t now, uint8_t *bpm, uint16_t *cs)
     *cs = r->speed_cs;
     return true;
 }
+
+bool hrl_parse(hrlearn_t *l, const char *s)
+{
+    hrl_clear(l);
+    if (!s) return false;
+    while (*s) {
+        unsigned bpm = 0, cs = 0;
+        int nb = 0, nc = 0;
+        while (*s >= '0' && *s <= '9' && nb < 4) bpm = bpm * 10 + (unsigned)(*s++ - '0'), nb++;
+        if (*s++ != ':') goto bad;
+        while (*s >= '0' && *s <= '9' && nc < 5) cs = cs * 10 + (unsigned)(*s++ - '0'), nc++;
+        if (!nb || !nc || bpm < 40 || bpm > 230 || cs < 100 || cs > 2500 || l->n >= HRL_N) goto bad;
+        if (l->n && bpm <= l->bpm[l->n - 1]) goto bad;   // croissantes, comme la table
+        l->bpm[l->n] = (uint8_t)bpm;
+        l->cs[l->n] = (uint16_t)cs;
+        l->n++;
+        if (*s == ',') s++;
+        else if (*s) goto bad;
+    }
+    if (hrl_valid(l)) return true;
+bad:
+    hrl_clear(l);
+    return false;
+}

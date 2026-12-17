@@ -44,27 +44,42 @@ void settings_save(const settings_t *s)
 // ---------- sel d'identification (spécification d'essai, § 5.1) ----------
 // Tiré une fois, gardé par les mises à jour ; effacé seulement par un effacement complet de la flash.
 
+static uint8_t s_salt[16];
+static bool s_salt_known;
+
 void ident_salt(uint8_t salt[16])
 {
-    static uint8_t s[16];
-    static bool known;
-    if (!known) {
+    uint8_t *s = s_salt;
+    if (!s_salt_known) {
         nvs_handle_t h;
-        size_t n = sizeof s;
+        size_t sz = sizeof s_salt;
         if (nvs_open("ident", NVS_READWRITE, &h) == ESP_OK) {
-            if (nvs_get_blob(h, "salt", s, &n) != ESP_OK || n != sizeof s) {
-                esp_fill_random(s, sizeof s);
-                nvs_set_blob(h, "salt", s, sizeof s);
+            if (nvs_get_blob(h, "salt", s, &sz) != ESP_OK || sz != sizeof s_salt) {
+                esp_fill_random(s, sizeof s_salt);
+                nvs_set_blob(h, "salt", s, sizeof s_salt);
                 nvs_commit(h);
             }
             nvs_close(h);
-            known = true;
         } else {
-            esp_fill_random(s, sizeof s);   // NVS absente : identifiant valable jusqu'au redémarrage
-            known = true;
+            esp_fill_random(s, sizeof s_salt);   // NVS absente : identifiant valable jusqu'au redémarrage
         }
+        s_salt_known = true;
     }
-    memcpy(salt, s, sizeof s);
+    memcpy(salt, s, sizeof s_salt);
+}
+
+// Restauration d'une sauvegarde : le sel revient, pour que les montres retrouvent leurs profils.
+bool ident_set_salt(const uint8_t salt[16])
+{
+    nvs_handle_t h;
+    if (nvs_open("ident", NVS_READWRITE, &h) != ESP_OK) return false;
+    bool ok = nvs_set_blob(h, "salt", salt, 16) == ESP_OK && nvs_commit(h) == ESP_OK;
+    nvs_close(h);
+    if (ok) {
+        memcpy(s_salt, salt, 16);
+        s_salt_known = true;
+    }
+    return ok;
 }
 
 // ---------- parcours ----------

@@ -444,6 +444,11 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   du boîtier avant toute identification. Activation : limite, réglages du suivi et vitesses apprises
   appliqués (`apply_profile`). Affiché dans la barre d'état de l'onglet Course (`prof.pn`, `prof.plim` :
   « Anne · max 10,0 »), car il vaut aussi pour une séance web lancée ensuite par une autre personne.
+- Sauvegarde (2026-12-17) : `prof` = sel d'identification (`op=salt` → 32 hexa dans `msg`, code d'accès) +
+  profils de `/api/profiles` (sans la montre suivie). Restauration, avant `/api/restore` (clé de l'appareil
+  encore valable) : `op=salt&set=` (sel différent → profils du boîtier effacés, identifiant recalculé,
+  refusé si la bande suit une montre), puis un `op=put` par profil (`k` = « bpm:cs,… », `hrl_parse`).
+  Le sel remis change aussi l'identifiant `t-` du tapis (rapports d'essai).
 - Montre suivie (page, `op=lock`) : vide = la première connectée ; sinon étapes d'un champ non identifié
   ou d'une autre montre ignorées (étapes perdues pour le suivi) et `champ_refuse` au relais. Refusé
   pendant que la bande suit une autre montre. Pas de choix automatique (essayé puis retiré le 2026-12-17 :
@@ -460,7 +465,7 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   Étape partie d'une vitesse apprise : état `prof.lrn` / `prof.lcs`, affiché dans « En cours ».
 - Page : `GET /api/profiles`, `POST /api/profile` (`op=edit|unlearn|del|lock`, code d'accès), carte
   « Montres et profils » : une ligne et « Modifier » tant qu'il n'y a qu'un profil ; « Montre suivie »
-  visible dès 2 profils ou une montre choisie. Pas dans la sauvegarde de configuration (à ajouter).
+  visible dès 2 profils ou une montre choisie.
 
 ### Footpod
 
@@ -548,7 +553,7 @@ orange en cas d'erreur.
 - **Sauvegarde / restauration** (2026-12-16, Entretien) : fichier `trotalink-config-AAAA-MM-JJ.json`,
   format `trotalink-config/1` : réglages (`limit`, `open`, `hrmin`, `hrmax`, `wstart`, `learn`), parcours,
   Wi-Fi maison (nom + mot de passe), mot de passe du point d'accès, code montre, sel et clé H du code
-  d'accès. Chiffré **dans la page** par une phrase de passe (8 caractères au moins, jamais envoyée) :
+  d'accès, profils des montres et sel d'identification (`prof`, depuis le 2026-12-17). Chiffré **dans la page** par une phrase de passe (8 caractères au moins, jamais envoyée) :
   clé = `derive(sel 16 octets, phrase, 20000)`, kc = HMAC(clé, "TLBAKENC"), km = HMAC(clé, "TLBAKMAC"),
   flot HMAC(kc, "TLBAK1\n" n° de bloc), `mac` = HMAC(km, chiffré). `GET /api/backup` (code obligatoire :
   `G_NEED_CODE`) rend les secrets chiffrés par la clé de l'appareil (`x_<champ>`, flot TLENC1, compteur
@@ -738,7 +743,7 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
 - Ceinture cardio Bluetooth (quand la montre ne diffuse pas la FC).
 - Profils par montre (2026-12-17, code non essayé) : à vérifier sur le matériel avec une puis deux
   montres (création, activation, limite, vitesse apprise après une étape FC de 5 min, montre suivie et
-  refus du champ d'une autre montre) ; ajouter les profils à la sauvegarde de configuration.
+  refus du champ d'une autre montre, sauvegarde et restauration des profils).
 - Chiffrer la liaison champ de données ↔ relais (elle est authentifiée par le code montre, pas
   chiffrée ; Connect IQ ne permet pas l'appairage chiffré).
 - Portage sur le Waveshare S3 avec écran.

@@ -67,6 +67,9 @@ void hrl_clear(hrlearn_t *l);
 bool hrl_valid(const hrlearn_t *l);                     // relu de la flash : cohérent ?
 void hrl_record(hrlearn_t *l, uint8_t bpm, uint16_t cs);
 uint16_t hrl_lookup(const hrlearn_t *l, uint8_t bpm);   // 0 : rien d'appris près de cette FC
+// Restauration : table relue d'un texte « 125:800,135:980 » (bpm:centièmes de km/h). false si illisible
+// ou incohérent (la table est alors vide).
+bool hrl_parse(hrlearn_t *l, const char *s);
 // Régulation en cours apprenable maintenant ? (durée, dernière moyenne dans la zone morte)
 bool hrreg_learnable(const hrreg_t *r, uint32_t now, uint8_t *bpm, uint16_t *cs);
 

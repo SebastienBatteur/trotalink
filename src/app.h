@@ -117,6 +117,7 @@ void profiles_save(const profiles_t *t, const char *lock);
 
 // Sel du boîtier (16 octets, tiré au premier démarrage, gardé en NVS, jamais publié).
 void ident_salt(uint8_t salt[16]);
+bool ident_set_salt(const uint8_t salt[16]);
 
 // Parcours en NVS (profil, réglages) : relu au démarrage.
 void course_store_load(course_t *c);
