@@ -197,6 +197,57 @@ static void test_step_changes_and_hr(void)
     TEST_ASSERT_EQUAL_UINT16(0, sp);            // sans cible : vitesse gardée
 }
 
+// Profil : vitesse apprise pour 125 bpm (8 km/h) utilisée au départ de l'étape FC, avec l'alerte de
+// 5 s (hausse de 3 km/h) ; FC tenue 6 min puis changement d'étape : vitesse retenue.
+static void test_learned_start_and_record(void)
+{
+    setup(false);
+    hrlearn_t l;
+    hrl_clear(&l);
+    hrl_record(&l, 125, 800);
+    wf_set_learn(&w, &l);
+    start_running(500);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_HR, 120, 130, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_EQUAL_UINT16(800, w.hr.speed_cs);
+    bool warned = false;
+    uint16_t sp = 0;
+    uint32_t t0 = t, sent_at = 0;
+    for (; t < t0 + 8000; t += 100) {
+        wf_tick(&w, &s, 0, 500, t, &o);
+        if (o.warning) warned = true;
+        if (o.cmd_speed && !sent_at) {
+            sp = o.speed_cs;
+            sent_at = t - t0;
+        }
+    }
+    TEST_ASSERT_TRUE(warned);
+    TEST_ASSERT_EQUAL_UINT16(800, sp);
+    TEST_ASSERT_TRUE(sent_at >= 5000);
+    TEST_ASSERT_FALSE(w.learn_dirty);
+    // FC dans la zone morte pendant 6 min
+    for (uint32_t e = t + 360000; t < e; t += 100) {
+        if (t % 1000 == 0) wf_on_hr(&w, 126, t);
+        if (t % 5000 == 0) wf_on_msg(&w, &m, 0, t, &o);
+        wf_tick(&w, &s, 0, 800, t, &o);
+    }
+    m = msg(WS_TIMER_ON, true, 2, WS_T_SPEED, 600, 600, 60);
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_TRUE(w.learn_dirty);
+    TEST_ASSERT_EQUAL_UINT8(125, w.learned_bpm);
+    TEST_ASSERT_EQUAL_UINT16(800, hrl_lookup(&w.learn, 125));
+}
+
+// Sans vitesse apprise, l'étape FC part de la vitesse du moment (comportement d'avant).
+static void test_no_learn_keeps_current(void)
+{
+    setup(false);
+    start_running(500);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_HR, 120, 130, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_EQUAL_UINT16(500, w.hr.speed_cs);
+}
+
 static void test_console_suspends_and_lost(void)
 {
     setup(false);
@@ -259,5 +310,7 @@ int main(void)
     RUN_TEST(test_step_changes_and_hr);
     RUN_TEST(test_console_suspends_and_lost);
     RUN_TEST(test_free_run);
+    RUN_TEST(test_learned_start_and_record);
+    RUN_TEST(test_no_learn_keeps_current);
     return UNITY_END();
 }

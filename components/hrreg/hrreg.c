@@ -83,3 +83,97 @@ uint16_t hrreg_tick(hrreg_t *r, uint32_t now)
     r->speed_cs = (uint16_t)v;
     return r->speed_cs;
 }
+
+
+// ---------- vitesse de départ apprise ----------
+
+static uint16_t round10(int v)
+{
+    if (v < 0) v = 0;
+    return (uint16_t)((v + 5) / 10 * 10);
+}
+
+void hrl_clear(hrlearn_t *l) { memset(l, 0, sizeof *l); }
+
+bool hrl_valid(const hrlearn_t *l)
+{
+    if (l->n > HRL_N) return false;
+    for (int i = 0; i < l->n; i++) {
+        if (!hrreg_valid_bpm(l->bpm[i]) || l->cs[i] < 100 || l->cs[i] > 2500) return false;
+        if (i && l->bpm[i] <= l->bpm[i - 1]) return false;
+    }
+    return true;
+}
+
+void hrl_record(hrlearn_t *l, uint8_t bpm, uint16_t cs)
+{
+    if (!hrreg_valid_bpm(bpm) || cs < 100 || cs > 2500) return;
+    cs = round10(cs);
+    int near = -1, dmin = 1000;
+    for (int i = 0; i < l->n; i++) {
+        int d = l->bpm[i] > bpm ? l->bpm[i] - bpm : bpm - l->bpm[i];
+        if (d < dmin) {
+            dmin = d;
+            near = i;
+        }
+    }
+    if (near >= 0 && dmin <= HRL_SAME_BPM) {
+        l->cs[near] = round10((3 * (int)l->cs[near] + (int)cs) / 4);
+        return;
+    }
+    if (l->n == HRL_N) {   // plein : la FC retenue la plus proche est remplacée
+        for (int i = near; i + 1 < l->n; i++) {
+            l->bpm[i] = l->bpm[i + 1];
+            l->cs[i] = l->cs[i + 1];
+        }
+        l->n--;
+    }
+    int k = l->n;
+    while (k > 0 && l->bpm[k - 1] > bpm) {
+        l->bpm[k] = l->bpm[k - 1];
+        l->cs[k] = l->cs[k - 1];
+        k--;
+    }
+    l->bpm[k] = bpm;
+    l->cs[k] = cs;
+    l->n++;
+}
+
+uint16_t hrl_lookup(const hrlearn_t *l, uint8_t bpm)
+{
+    int lo = -1, hi = -1;
+    for (int i = 0; i < l->n; i++) {
+        if (l->bpm[i] <= bpm) lo = i;
+        if (l->bpm[i] >= bpm && hi < 0) hi = i;
+    }
+    if (lo >= 0 && hi >= 0) {
+        if (lo == hi) return l->cs[lo];
+        int span = l->bpm[hi] - l->bpm[lo];
+        if (span <= HRL_SPAN_BPM) {
+            int v = l->cs[lo] + ((int)l->cs[hi] - (int)l->cs[lo]) * (bpm - l->bpm[lo]) / span;
+            return round10(v);
+        }
+    }
+    // Plus proche à HRL_NEAR_BPM au plus, corrigée comme hrreg : 0,1 km/h par 3 bpm d'écart.
+    int best = -1, dmin = HRL_NEAR_BPM + 1;
+    for (int i = 0; i < l->n; i++) {
+        int d = l->bpm[i] > bpm ? l->bpm[i] - bpm : bpm - l->bpm[i];
+        if (d < dmin) {
+            dmin = d;
+            best = i;
+        }
+    }
+    if (best < 0) return 0;
+    int v = (int)l->cs[best] + ((int)bpm - (int)l->bpm[best]) * HR_STEP_CS / HR_BPM_PER_STEP;
+    return v < 100 ? 0 : round10(v);
+}
+
+bool hrreg_learnable(const hrreg_t *r, uint32_t now, uint8_t *bpm, uint16_t *cs)
+{
+    if (!r->active || r->last_avg == 0 || (int32_t)(now - r->start_ms) < HRL_MIN_MS) return false;
+    int err = (int)r->last_avg - (int)r->p.target_bpm;
+    if (err < -HR_DEADBAND_BPM || err > HR_DEADBAND_BPM || r->last_change_steps != 0) return false;
+    *bpm = r->p.target_bpm;
+    *cs = r->speed_cs;
+    return true;
+}

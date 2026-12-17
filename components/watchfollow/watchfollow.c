@@ -27,31 +27,56 @@ void wf_disarm(watchfollow_t *w)
     w->state = WF_DISARMED;
 }
 
-static void start_hr(watchfollow_t *w, uint32_t now, uint16_t start_cs)
+void wf_set_learn(watchfollow_t *w, const hrlearn_t *l)
+{
+    if (l) w->learn = *l;
+    else hrl_clear(&w->learn);
+    w->learn_dirty = false;
+}
+
+// use_learn : nouvelle étape FC, la vitesse apprise pour cette FC (profil de la montre) remplace la
+// vitesse du moment. Pas au départ ni à la reprise : la vitesse est déjà celle de l'étape.
+static void start_hr(watchfollow_t *w, uint32_t now, uint16_t start_cs, bool use_learn)
 {
     hrreg_params_t p;
     p.target_bpm = ws_hr_mid(&w->msg.cur);
     p.min_cs = w->cfg.hr_min_cs;
     p.max_cs = w->cfg.hr_max_cs;
-    p.start_cs = start_cs ? start_cs : w->cfg.open_cs;
+    uint16_t l = use_learn ? hrl_lookup(&w->learn, p.target_bpm) : 0;
+    p.start_cs = l ? l : start_cs ? start_cs : w->cfg.open_cs;
     hrreg_start(&w->hr, &p, now);
+}
+
+// Fin d'une étape FC (ou de l'entraînement) : vitesse retenue si la FC était tenue (hrreg_learnable).
+static void learn_end(watchfollow_t *w, uint32_t now)
+{
+    uint8_t bpm;
+    uint16_t cs;
+    if (w->hr_step && hrreg_learnable(&w->hr, now, &bpm, &cs)) {
+        hrl_record(&w->learn, bpm, cs);
+        w->learn_dirty = true;
+        w->learned_bpm = bpm;
+        w->learned_cs = cs;
+    }
 }
 
 static void new_step(watchfollow_t *w, float dist, uint32_t now)
 {
+    learn_end(w, now);
     w->step_id++;
     w->step_elapsed_ms = 0;
     w->step_dist_start_m = dist;
     w->hr_step = w->msg.workout_active && w->msg.cur.type == WS_T_HR && w->msg.cur.lo > 0;
     if (w->hr_step) {
-        start_hr(w, now, w->current_cs);
+        start_hr(w, now, w->current_cs, true);
     } else {
         hrreg_stop(&w->hr);
     }
 }
 
-static void finish(watchfollow_t *w, wf_out_t *out, bool stop_belt)
+static void finish(watchfollow_t *w, wf_out_t *out, bool stop_belt, uint32_t now)
 {
+    learn_end(w, now);
     if (stop_belt) out->cmd_stop = true;
     hrreg_stop(&w->hr);
     w->state = WF_DONE;
@@ -98,27 +123,27 @@ void wf_on_msg(watchfollow_t *w, const ws_msg_t *m, float dist, uint32_t now, wf
         if (!on) w->state = WF_ARMED;       // bande pas encore partie : on attend à nouveau
         break;
     case WF_RESUMING:
-        if (off) finish(w, out, true);
+        if (off) finish(w, out, true, now);
         else if (!on) w->state = WF_PAUSED;
         break;
     case WF_RUNNING:
     case WF_FREE:
         if (off || (workout_ended && w->state == WF_RUNNING)) {
-            finish(w, out, true);
+            finish(w, out, true, now);
         } else if (!on) {
             out->cmd_pause = true;
             w->state = WF_PAUSED;
         }
         break;
     case WF_PAUSED:
-        if (off) finish(w, out, true);
+        if (off) finish(w, out, true, now);
         else if (on) {
             w->state = WF_RESUMING;
             w->phase_start_ms = now;
         }
         break;
     case WF_SUSPENDED:
-        if (off) finish(w, out, false);
+        if (off) finish(w, out, false, now);
         else if (!on) w->paused_seen = true;
         else if (w->paused_seen) {
             w->state = WF_RESUMING;
@@ -251,7 +276,7 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
             out->speed_cs = target;
             w->current_cs = target;
             pacer_reset(&w->pacer, target);
-            if (w->hr_step) start_hr(w, now, target);
+            if (w->hr_step) start_hr(w, now, target, false);
             w->state = w->free_run ? WF_FREE : WF_RUNNING;
         } else {
             out->warning = true;

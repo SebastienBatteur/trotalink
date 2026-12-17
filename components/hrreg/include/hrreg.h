@@ -46,6 +46,30 @@ void hrreg_on_hr(hrreg_t *r, uint8_t bpm, uint32_t now);
 uint16_t hrreg_tick(hrreg_t *r, uint32_t now);
 bool hrreg_hr_fresh(const hrreg_t *r, uint32_t now);
 
+// ---------- vitesse de départ apprise (profil d'une montre) ----------
+// Fin d'une étape à cible FC tenue au moins HRL_MIN_MS, dont la dernière période est restée dans
+// la zone morte : la vitesse du moment est retenue pour cette FC. Au départ d'une étape FC suivante,
+// la vitesse apprise remplace la vitesse du moment (bornée ensuite par FC min/max et la limite ;
+// une hausse de 0,5 km/h ou plus garde son alerte de 5 s).
+#define HRL_N       6        // FC retenues par profil
+#define HRL_MIN_MS  300000   // étape FC d'au moins 5 min (maintien compris)
+#define HRL_SAME_BPM 2       // même FC : moyenne glissante (3/4 ancienne, 1/4 nouvelle)
+#define HRL_SPAN_BPM 30      // interpolation entre deux FC retenues distantes d'au plus 30 bpm
+#define HRL_NEAR_BPM 10      // sinon, FC retenue la plus proche à 10 bpm au plus, corrigée de la pente de hrreg
+
+typedef struct {
+    uint8_t n;
+    uint8_t bpm[HRL_N];      // croissantes
+    uint16_t cs[HRL_N];
+} hrlearn_t;
+
+void hrl_clear(hrlearn_t *l);
+bool hrl_valid(const hrlearn_t *l);                     // relu de la flash : cohérent ?
+void hrl_record(hrlearn_t *l, uint8_t bpm, uint16_t cs);
+uint16_t hrl_lookup(const hrlearn_t *l, uint8_t bpm);   // 0 : rien d'appris près de cette FC
+// Régulation en cours apprenable maintenant ? (durée, dernière moyenne dans la zone morte)
+bool hrreg_learnable(const hrreg_t *r, uint32_t now, uint8_t *bpm, uint16_t *cs);
+
 #ifdef __cplusplus
 }
 #endif

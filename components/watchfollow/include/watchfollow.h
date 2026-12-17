@@ -62,10 +62,16 @@ typedef struct {
     hrreg_t hr;
     uint16_t current_cs;
     uint32_t msgs;
+    hrlearn_t learn;          // vitesses de départ apprises (profil de la montre active)
+    bool learn_dirty;         // une vitesse vient d'être retenue : à garder dans le profil
+    uint8_t learned_bpm;      // dernière vitesse retenue (journal)
+    uint16_t learned_cs;
 } watchfollow_t;
 
 void wf_init(watchfollow_t *w, const wf_settings_t *cfg);
 void wf_set_settings(watchfollow_t *w, const wf_settings_t *cfg);
+// Vitesses apprises du profil actif (NULL : aucune). Remet learn_dirty à false.
+void wf_set_learn(watchfollow_t *w, const hrlearn_t *l);
 void wf_arm(watchfollow_t *w, uint32_t now);
 void wf_disarm(watchfollow_t *w);
 void wf_on_msg(watchfollow_t *w, const ws_msg_t *m, float belt_dist_m, uint32_t now, wf_out_t *out);
