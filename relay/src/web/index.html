@@ -174,7 +174,7 @@ canvas{width:100%;height:150px;display:block}
         <p class="mute" id="pinfo">Aucun profil pour l'instant.</p>
         <div class="row"><label>Montre suivie <select id="plock"></select></label></div>
         <div id="plist"></div>
-        <p class="mute">Un profil est créé à la première connexion du champ « Etape tapis » d'une montre (4 au plus ; le moins récent laisse sa place). Il remplace les réglages ci-dessus pour cette montre. Limite personnelle : vide = vitesse maximale du boîtier, jamais au-dessus. Vitesses apprises : retenues à la fin d'une étape à cible FC d'au moins 5 min où la FC est restée dans la cible, puis utilisées comme vitesse de départ des étapes FC suivantes (toujours avec l'alerte de 5 s avant une hausse).</p>
+        <p class="mute">Un profil est créé à la première connexion du champ « Etape tapis » d'une montre (4 au plus ; le moins récent laisse sa place). Il remplace les réglages ci-dessus pour cette montre. Montre suivie « Automatique » : au départ (suivi armé, bande arrêtée), un champ au signal faible, ou dont le chrono tournait déjà avant l'armement sans être tout près, est libéré pour laisser une autre montre se connecter. Limite personnelle : vide = vitesse maximale du boîtier, jamais au-dessus. Vitesses apprises : retenues à la fin d'une étape à cible FC d'au moins 5 min où la FC est restée dans la cible, puis utilisées comme vitesse de départ des étapes FC suivantes (toujours avec l'alerte de 5 s avant une hausse).</p>
       </div>
       <div class="card"><h2>Code d'accès</h2>
         <p class="mute" id="codeinfo"></p>
@@ -678,8 +678,8 @@ function profEditing(){const a=document.activeElement;return a&&$('plist').conta
 function el(tag,props,kids){const e=document.createElement(tag);Object.assign(e,props||{});(kids||[]).forEach(k=>e.append(k));return e}
 function renderProf(){if(!PR||!PR.l)return;const L=PR.l,act=L.find(p=>p.id===PR.act),cur=L.find(p=>p.id===PR.cur);
   $('pinfo').textContent=(cur?'Montre connectée : '+cur.n+'.':act?'Dernière montre identifiée : '+act.n+'.':'Aucune montre identifiée : réglages du boîtier.')
-    +(PR.fgn?' Ce n\'est pas la montre suivie : ses étapes sont ignorées.':'')+(L.length?'':' Aucun profil pour l\'instant.');
-  const sel=$('plock');if(document.activeElement!==sel){sel.replaceChildren(el('option',{value:'',textContent:'La première montre connectée'}),...L.map(p=>el('option',{value:p.id,textContent:p.n})));sel.value=PR.lock||''}
+    +(PR.rssi?' Signal du champ : '+PR.rssi+' dBm.':'')+(PR.fgn?' Ce n\'est pas la montre suivie : ses étapes sont ignorées.':'')+(L.length?'':' Aucun profil pour l\'instant.');
+  const sel=$('plock');if(document.activeElement!==sel){sel.replaceChildren(el('option',{value:'',textContent:'La première montre connectée'}),el('option',{value:'auto',textContent:'Automatique (la plus proche, au départ)'}),...L.map(p=>el('option',{value:p.id,textContent:p.n})));sel.value=PR.lock||''}
   if(profEditing())return;
   $('plist').replaceChildren(...L.map(p=>{const num=(v,lab)=>el('label',{},[lab+' ',el('input',{type:'number',step:'0.1',inputMode:'decimal',value:v?kmh(v):'',className:'pv'})]);
     const lim=num(p.lim,'Limite personnelle (km/h)'),op=num(p.o,'Étape sans cible'),a=num(p.a,'Cible FC : vitesse min'),b=num(p.b,'max');

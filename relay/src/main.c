@@ -246,6 +246,13 @@ static int gap_cb(struct ble_gap_event *ev, void *arg)
     }
 }
 
+int8_t relay_field_rssi(void)
+{
+    int8_t r = 0;
+    if (!s_connected || s_conn == 0xFFFF || ble_gap_conn_rssi(s_conn, &r) != 0 || r >= 0 || r == 127) return 0;
+    return r;
+}
+
 void relay_field_refuse(void)
 {
     if (!s_connected || s_conn == 0xFFFF) return;

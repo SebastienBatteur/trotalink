@@ -58,6 +58,39 @@ bool prof_set_name(profile_t *p, const char *name);
 uint16_t prof_limit(uint16_t box_limit_cs, const profile_t *p);
 bool prof_is_watch_id(const char *id);
 
+// ---------- montre suivie « Automatique » (2026-12-17) ----------
+// Le relais n'accepte qu'un champ à la fois. Suivi armé et bande arrêtée, le champ connecté est
+// libéré (refusé 60 s par le relais) pour laisser la place à une autre montre quand, après
+// PROF_AUTO_LOOK_MS de connexion sans départ :
+//  - son signal moyen est sous PROF_AUTO_FAR_DBM (montre loin de la console) ;
+//  - ou son chrono tournait déjà avant l'armement (activité d'une autre personne) et son signal
+//    n'est pas celui d'une montre au poignet sur le tapis (sous PROF_AUTO_NEAR_DBM).
+// Une fois par connexion ; jamais pendant que la bande suit la montre.
+#define PROF_AUTO_LOOK_MS  10000
+#define PROF_AUTO_FAR_DBM  (-75)
+#define PROF_AUTO_NEAR_DBM (-65)
+
+typedef struct {
+    bool armed;            // suivi armé, bande pas encore partie
+    bool field;            // champ connecté au relais
+    uint8_t seq;           // n° de sa connexion
+    int8_t rssi;           // dBm, 0 : inconnu
+    bool stale_timer;      // son chrono tournait déjà à l'armement
+    uint32_t now;
+} prof_auto_in_t;
+
+typedef struct {
+    uint8_t seq;
+    bool on;
+    bool done;             // décision prise pour cette connexion
+    uint32_t since;
+    int32_t sum;
+    uint16_t n;
+} prof_auto_t;
+
+// true : libérer maintenant le champ connecté. *avg : signal moyen retenu (journal).
+bool prof_auto_tick(prof_auto_t *a, const prof_auto_in_t *in, int *avg);
+
 #ifdef __cplusplus
 }
 #endif

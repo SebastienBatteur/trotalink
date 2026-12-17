@@ -272,10 +272,12 @@ static void tick(uint32_t now)
         uint16_t rx = s_rx_count;
         // HELLO : version, état BLE, étapes reçues, empreinte (8 octets) de cette image.
         // Octet 13 : n° de la connexion du champ (une nouvelle connexion efface l'identification).
-        uint8_t h[14] = {RELAY_VERSION & 0xFF, RELAY_VERSION >> 8, g_ble_connected ? 1 : 0, (uint8_t)rx,
+        // Octet 14 : force du signal du champ (dBm, 0 : inconnue), pour le choix automatique de la montre.
+        uint8_t h[15] = {RELAY_VERSION & 0xFF, RELAY_VERSION >> 8, g_ble_connected ? 1 : 0, (uint8_t)rx,
                          (uint8_t)(rx >> 8)};
         memcpy(h + 5, esp_app_get_description()->app_elf_sha256, 8);
         h[13] = g_ble_conn_seq;
+        h[14] = (uint8_t)relay_field_rssi();
         uartlink_send(LINK_HELLO, h, sizeof h);
         static uint8_t k;
         if (s_ident_ok && ++k % 10 == 0) uartlink_send(LINK_IDENT, s_ident, sizeof s_ident);

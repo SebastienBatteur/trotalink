@@ -299,7 +299,7 @@ Un octet abîmé ne fait perdre qu'une trame.
 | Type | Sens | Contenu |
 |---|---|---|
 | 0x01 STEP | relais → principale | message d'étape (20 octets) |
-| 0x02 HELLO | relais → principale, 1/s | version u16, état BLE u8, messages reçus u16, empreinte 8 octets, n° de connexion du champ u8 (14 octets ; une nouvelle connexion efface l'identification de la montre) |
+| 0x02 HELLO | relais → principale, 1/s | version u16, état BLE u8, messages reçus u16, empreinte 8 octets, n° de connexion du champ u8, signal du champ s8 dBm (15 octets ; une nouvelle connexion efface l'identification de la montre) |
 | 0x03 IDENT | relais → principale, 1/10 s | message d'identification de la montre (20 octets), tant qu'elle est connectée |
 | 0x10 PING | principale → relais, 1/s | empreinte 8 octets + version texte (valide une nouvelle image du relais) |
 | 0x20 OTA_BEGIN | l'une → l'autre | taille u32 (le récepteur refuse si la bande tourne : statut 6) |
@@ -445,7 +445,13 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   appliqués (`apply_profile`).
 - Montre suivie (page, `op=lock`) : vide = la première connectée ; sinon étapes d'un champ non identifié
   ou d'une autre montre ignorées (étapes perdues pour le suivi) et `champ_refuse` au relais. Refusé
-  pendant que la bande suit une autre montre.
+  pendant que la bande suit une autre montre. Option « Automatique » (`lock` = « auto » en NVS,
+  `prof_auto_tick`) : le relais garde un seul champ connecté (choix de l'utilisateur, pas de connexions
+  multiples) ; suivi armé et bande arrêtée seulement, après 10 s de connexion, champ libéré
+  (`champ_refuse`) si signal moyen < −75 dBm, ou chrono lancé avant l'armement et signal < −65 dBm ; une
+  fois par connexion ; seuils à confirmer sur le matériel.
+- Cohérence FC (alerte seulement) : bande ≥ 6 km/h depuis 3 min et FC < 75 bpm → journal (FC d'une autre
+  montre ?), une fois par course.
 - Vitesse de départ apprise (`hrreg` : `hrl_*`, `hrreg_learnable`) : étape FC d'au moins 5 min finie
   (changement d'étape ou fin) avec la dernière période dans la zone morte → vitesse retenue (6 FC par
   profil, même FC à ±2 bpm : moyenne 3/4–1/4). Nouvelle étape FC : vitesse apprise (interpolation sur

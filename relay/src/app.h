@@ -35,4 +35,5 @@ extern volatile bool g_ble_connected;
 void relay_ble_stop(void);
 // Déconnecte le champ connecté et refuse sa reconnexion 60 s (montre non suivie).
 void relay_field_refuse(void);
+int8_t relay_field_rssi(void);   // dBm du champ connecté, 0 : aucun ou inconnu
 extern volatile uint8_t g_ble_conn_seq;

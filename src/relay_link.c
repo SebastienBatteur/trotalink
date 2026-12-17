@@ -48,7 +48,7 @@ static void on_frame(const link_parser_t *p)
             if (!was) app_event("Relais present (version %u.%u)", p->buf[1], p->buf[0]);
             // Octet 13 (relais du 2026-12-17) : n° de la connexion du champ, pour oublier
             // l'identification d'une montre partie même si une autre arrive entre deux HELLO.
-            control_on_relay_field(p->buf[2] != 0, p->len >= 14 ? p->buf[13] : 0);
+            control_on_relay_field(p->buf[2] != 0, p->len >= 14 ? p->buf[13] : 0, p->len >= 15 ? (int8_t)p->buf[14] : 0);
         }
         break;
     default:

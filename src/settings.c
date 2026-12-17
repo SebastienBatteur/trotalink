@@ -119,26 +119,31 @@ void course_store_save_params(const crs_params_t *par)
 
 #define NS_PROF "prof"
 
-void profiles_load(profiles_t *t, char lock[PROF_ID_LEN])
+void profiles_load(profiles_t *t, char lock[PROF_ID_LEN], bool *autosel)
 {
     prof_init(t);
     lock[0] = 0;
+    *autosel = false;
     nvs_handle_t h;
     if (nvs_open(NS_PROF, NVS_READONLY, &h) != ESP_OK) return;
     static profiles_t r;   // ~330 octets : hors pile
     size_t n = sizeof r;
     if (nvs_get_blob(h, "tab", &r, &n) == ESP_OK && n == sizeof r && prof_valid(&r)) *t = r;
     n = PROF_ID_LEN;
-    if (nvs_get_str(h, "lock", lock, &n) != ESP_OK || !prof_is_watch_id(lock)) lock[0] = 0;
+    if (nvs_get_str(h, "lock", lock, &n) != ESP_OK || !prof_is_watch_id(lock)) {
+        *autosel = n == 5 && !strcmp(lock, "auto");
+        lock[0] = 0;
+    }
     nvs_close(h);
 }
 
-void profiles_save(const profiles_t *t, const char *lock)
+void profiles_save(const profiles_t *t, const char *lock, bool autosel)
 {
     nvs_handle_t h;
     if (nvs_open(NS_PROF, NVS_READWRITE, &h) != ESP_OK) return;
     nvs_set_blob(h, "tab", t, sizeof *t);
-    if (lock && lock[0]) nvs_set_str(h, "lock", lock);
+    if (autosel) nvs_set_str(h, "lock", "auto");
+    else if (lock && lock[0]) nvs_set_str(h, "lock", lock);
     else nvs_erase_key(h, "lock");
     nvs_commit(h);
     nvs_close(h);
