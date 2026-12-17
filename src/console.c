@@ -80,6 +80,13 @@ static void rota_fail(const char *why)
     printf("ROTA ERREUR %s\n", why);
     app_event("Mise a jour du relais (PC) echouee : %s", why);
 }
+// Échec côté relais : sa raison (signature, version, mise à jour en cours…), ou « pas de reponse ».
+static void rota_fail_ota(const char *what)
+{
+    char e[160];
+    snprintf(e, sizeof e, "%s : %s", what, uartlink_ota_error());
+    rota_fail(e);
+}
 
 static int hexval(char c)
 {
@@ -109,7 +116,7 @@ static void rota_cmd(char *line)
         s_rota_done = 0;
         s_rota = true;
         if (!uartlink_ota_begin(s_rota_size)) {
-            rota_fail("relais absent ou sans reponse");
+            rota_fail_ota("le relais refuse la mise a jour");
             return;
         }
         printf("ROTA OK 0\n");
@@ -136,7 +143,7 @@ static void rota_cmd(char *line)
             return;
         }
         if (s_rota_done + n > s_rota_size || !uartlink_ota_write(buf, n)) {
-            rota_fail("transfert vers le relais interrompu");
+            rota_fail_ota("transfert vers le relais interrompu");
             return;
         }
         s_rota_done += (uint32_t)n;
@@ -147,7 +154,7 @@ static void rota_cmd(char *line)
             return;
         }
         if (!uartlink_ota_end()) {
-            rota_fail("le relais refuse l'image (non signee, cle inconnue, plus ancienne ou abimee)");
+            rota_fail_ota("le relais refuse l'image");
             return;
         }
         s_rota = false;

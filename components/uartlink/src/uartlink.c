@@ -1,4 +1,5 @@
 #include "uartlink.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "driver/uart.h"
@@ -29,6 +30,7 @@ static volatile bool s_sending;
 typedef struct {
     uint8_t status;
     uint32_t offset;
+    char why[UARTLINK_WHY_MAX];   // raison d'un refus, envoyée après le statut (vide sur une ancienne carte)
 } ack_t;
 
 static uint32_t now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
@@ -92,12 +94,18 @@ static volatile bool s_ota_on;
 bool uartlink_ota_receiving(void) { return s_ota_on; }
 bool uartlink_ota_sending(void) { return s_sending; }
 
-static void ack(uint8_t status, uint32_t off)
+// Accusé : statut u8, offset u32, puis (refus) la raison en texte, sans 0 final. Une ancienne carte
+// ne lit que les 5 premiers octets.
+static void ack_why(uint8_t status, uint32_t off, const char *why)
 {
-    uint8_t p[5] = {status};
+    uint8_t p[5 + UARTLINK_WHY_MAX] = {status};
     wr32(p + 1, off);
-    uartlink_send(LINK_OTA_ACK, p, 5);
+    size_t n = why ? strnlen(why, UARTLINK_WHY_MAX - 1) : 0;
+    if (n) memcpy(p + 5, why, n);
+    uartlink_send(LINK_OTA_ACK, p, 5 + n);
 }
+
+static void ack(uint8_t status, uint32_t off) { ack_why(status, off, NULL); }
 
 // Statuts : 0 OK, 1 début impossible, 2 pas de mise à jour en cours, 3 écriture, 4 décalage,
 // 5 image refusée, 6 mise à jour refusée maintenant (bande en marche…).
@@ -111,15 +119,17 @@ static void ota_frame(const link_parser_t *p)
             esp_ota_abort(s_ota);
             s_ota_on = false;
         }
-        if (s_cb.ota_allow && !s_cb.ota_allow()) {
-            ack(6, 0);
+        const char *busy = s_cb.ota_allow ? s_cb.ota_allow() : NULL;
+        if (busy) {
+            ack_why(6, 0, busy);
             break;
         }
         s_ota_part = esp_ota_get_next_update_partition(NULL);
         uint32_t size = rd32(p->buf);
         ESP_LOGI(TAG, "mise a jour recue : %lu octets", (unsigned long)size);
-        if (!s_ota_part || esp_ota_begin(s_ota_part, size, &s_ota) != ESP_OK) {
-            ack(1, 0);
+        esp_err_t be = s_ota_part ? esp_ota_begin(s_ota_part, size, &s_ota) : ESP_ERR_NOT_FOUND;
+        if (be != ESP_OK) {
+            ack_why(1, 0, esp_err_to_name(be));
             break;
         }
         s_ota_on = true;
@@ -134,8 +144,9 @@ static void ota_frame(const link_parser_t *p)
         }
         uint32_t off = rd32(p->buf), n = p->len - 4u;
         if (off == s_ota_off) {
-            if (esp_ota_write(s_ota, p->buf + 4, n) != ESP_OK) {
-                ack(3, s_ota_off);
+            esp_err_t we = esp_ota_write(s_ota, p->buf + 4, n);
+            if (we != ESP_OK) {
+                ack_why(3, s_ota_off, esp_err_to_name(we));
                 break;
             }
             s_ota_off += n;
@@ -158,7 +169,7 @@ static void ota_frame(const link_parser_t *p)
         if (!why && esp_ota_set_boot_partition(s_ota_part) != ESP_OK) why = "partition de demarrage";
         if (why) {
             ESP_LOGW(TAG, "image refusee : %s", why);
-            ack(5, s_ota_off);
+            ack_why(5, s_ota_off, why);
             break;
         }
         ack(0, s_ota_off);
@@ -188,7 +199,10 @@ static void rx_task(void *arg)
                 if (link_msg_feed(&m, p.buf, p.len) && s_cb.on_msg) s_cb.on_msg(m.kind, m.id, m.buf, m.len);
             } else if (p.type == LINK_OTA_ACK) {
                 if (p.len >= 5) {
-                    ack_t a = {p.buf[0], rd32(p.buf + 1)};
+                    ack_t a = {.status = p.buf[0], .offset = rd32(p.buf + 1)};
+                    size_t w = p.len - 5u < UARTLINK_WHY_MAX - 1 ? p.len - 5u : UARTLINK_WHY_MAX - 1;
+                    memcpy(a.why, p.buf + 5, w);
+                    a.why[w] = 0;
                     xQueueSend(s_ack_q, &a, 0);
                 }
             } else if (p.type >= LINK_OTA_BEGIN && p.type <= LINK_OTA_END) {
@@ -233,6 +247,21 @@ void uartlink_start(const uartlink_cb_t *cb, size_t msg_cap)
 
 static uint32_t s_out_off;
 static uint8_t s_last_status;
+static char s_last_why[UARTLINK_WHY_MAX];
+static bool s_last_answered;   // l'autre carte a répondu au moins une fois depuis le début
+
+const char *uartlink_ota_error(void)
+{
+    static char e[UARTLINK_WHY_MAX + 48];
+    if (!s_last_answered) return "pas de reponse";
+    if (s_last_status == 0) return "pas d'accuse dans le delai";
+    static const char *const names[] = {"", "debut impossible", "pas de mise a jour en cours", "ecriture flash",
+                                        "decalage", "image refusee", "refusee maintenant (bande en marche ?)"};
+    const char *n = s_last_status < sizeof names / sizeof names[0] ? names[s_last_status] : "erreur";
+    if (s_last_why[0]) snprintf(e, sizeof e, "%s : %s", n, s_last_why);
+    else snprintf(e, sizeof e, "%s (code %u)", n, s_last_status);
+    return e;
+}
 
 static bool wait_ack(uint32_t offset, int timeout_ms)
 {
@@ -241,9 +270,11 @@ static bool wait_ack(uint32_t offset, int timeout_ms)
     for (;;) {
         int32_t left = (int32_t)(until - xTaskGetTickCount());
         if (left <= 0 || xQueueReceive(s_ack_q, &a, (TickType_t)left) != pdTRUE) return false;
+        s_last_answered = true;
         s_last_status = a.status;
         if (a.status != 0) {
-            ESP_LOGW(TAG, "erreur de mise a jour %u a %lu", a.status, (unsigned long)a.offset);
+            memcpy(s_last_why, a.why, sizeof s_last_why);
+            ESP_LOGW(TAG, "erreur de mise a jour %u a %lu : %s", a.status, (unsigned long)a.offset, a.why);
             return false;
         }
         if (a.offset == offset) return true;
@@ -256,6 +287,8 @@ bool uartlink_ota_begin(uint32_t size)
     s_sending = true;
     s_out_off = 0;
     s_last_status = 0;
+    s_last_why[0] = 0;
+    s_last_answered = false;
     uint8_t p[4];
     wr32(p, size);
     uartlink_send(LINK_OTA_BEGIN, p, 4);

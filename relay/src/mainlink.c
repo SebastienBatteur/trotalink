@@ -265,7 +265,7 @@ static void tick(uint32_t now)
 }
 
 // Le relais n'est mis à jour par la carte principale (outil PC) que si elle le demande : toujours permis.
-static bool ota_allow(void) { return !bundle_busy(); }
+static const char *ota_allow(void) { return bundle_busy() ? "le relais installe deja un paquet" : NULL; }
 
 void mainlink_start(void)
 {

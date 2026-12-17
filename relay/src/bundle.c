@@ -14,7 +14,7 @@
 #define HEAD (DESC_OFF + sizeof(esp_app_desc_t))   // début d'image lu avant de décider
 
 static volatile bool s_busy;
-static char s_status[128] = "";
+static char s_status[192] = "";
 
 bool bundle_busy(void) { return s_busy; }
 
@@ -50,6 +50,14 @@ static bool read_exact(bundle_read_fn rd, void *ctx, uint8_t *b, size_t n)
 
 typedef enum { DEST_RELAY, DEST_MAIN } dest_t;
 
+// Échec vers la carte principale : la raison qu'elle a donnée (signature, version, bande en marche…).
+static const char *main_err(const char *what)
+{
+    static char e[160];
+    snprintf(e, sizeof e, "%s : %s", what, uartlink_ota_error());
+    return e;
+}
+
 // Une image du paquet : vérifiée, puis écrite (relais) ou transmise (carte principale), ou
 // seulement lue si elle est identique à celle qui tourne. *written : une nouvelle image est prête.
 static const char *part(bundle_read_fn rd, void *ctx, dest_t dest, uint32_t size, bool *written,
@@ -80,8 +88,8 @@ static const char *part(bundle_read_fn rd, void *ctx, dest_t dest, uint32_t size
             if (esp_ota_write(*h, buf, HEAD) != ESP_OK) return "ecriture flash du relais";
         } else {
             status("%s : effacement…", what, 0);
-            if (!uartlink_ota_begin(size)) return "la carte principale refuse (bande en marche ?) ou ne repond pas";
-            if (!uartlink_ota_write(buf, HEAD)) return "transfert vers la carte principale interrompu";
+            if (!uartlink_ota_begin(size)) return main_err("la carte principale refuse la mise a jour");
+            if (!uartlink_ota_write(buf, HEAD)) return main_err("transfert vers la carte principale interrompu");
         }
     }
     uint32_t done = HEAD;
@@ -91,7 +99,7 @@ static const char *part(bundle_read_fn rd, void *ctx, dest_t dest, uint32_t size
         if (!read_exact(rd, ctx, buf, n)) return "reception interrompue";
         if (!same) {
             if (dest == DEST_RELAY ? esp_ota_write(*h, buf, n) != ESP_OK : !uartlink_ota_write(buf, n))
-                return dest == DEST_RELAY ? "ecriture flash du relais" : "transfert vers la carte principale interrompu";
+                return dest == DEST_RELAY ? "ecriture flash du relais" : main_err("transfert vers la carte principale interrompu");
         }
         done += (uint32_t)n;
         unsigned pct = (unsigned)(100ull * done / size);
@@ -112,7 +120,7 @@ static const char *part(bundle_read_fn rd, void *ctx, dest_t dest, uint32_t size
                 return why;
             }
         } else if (!uartlink_ota_end()) {
-            return "la carte principale refuse l'image : non signee, cle inconnue, plus ancienne ou abimee";
+            return main_err("la carte principale refuse l'image");
         }
         *written = true;
     }

@@ -81,13 +81,13 @@ static void tick(uint32_t now)
     remote_tick(now);
 }
 
-static bool ota_allow(void)
+static const char *ota_allow(void)
 {
-    char why[48];
+    static char why[48];
     bool ok = control_can_update(why, sizeof why);
     if (!ok) app_event("Mise a jour refusee : %s", why);
     else app_event("Mise a jour de la carte principale par le relais");
-    return ok;
+    return ok ? NULL : why;
 }
 
 void relay_link_start(void)
