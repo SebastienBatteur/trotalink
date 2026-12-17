@@ -17,6 +17,8 @@ size_t mainlink_state(char *out, size_t n, uint32_t max_age_ms);
 bool mainlink_main_image(uint8_t sha8[8], char *ver, size_t vn);
 // Derniers résultats de l'essai du matériel (JSON de la carte principale) ; 0 s'il n'y en a pas.
 size_t mainlink_essai(char *out, size_t n);
+// Profils par montre (JSON de la carte principale) ; 0 s'il n'y en a pas encore.
+size_t mainlink_profiles(char *out, size_t n);
 // Action de la page exécutée par la carte principale ; réponse JSON dans out. false sans réponse.
 bool mainlink_call(const char *path, const char *body, char *out, size_t n, uint32_t timeout_ms);
 // Remise à zéro complète du relais : efface toute sa NVS (code d'accès et jetons, Wi-Fi maison,

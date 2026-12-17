@@ -81,11 +81,46 @@ size_t app_log_json(char *out, size_t n)
     return k;
 }
 
+// ---------- profils par montre ----------
+// Le profil de la montre identifiée par son champ remplace les réglages du suivi du boîtier
+// (étape ouverte, bornes FC, vitesses apprises) et peut abaisser la limite (jamais la relever).
+// Le démarrage par la montre reste un réglage du boîtier (armement avant toute identification).
+
+static const profile_t *active_prof(void)
+{
+    int i = g_app.prof_active;
+    return i >= 0 && i < g_app.profiles.n ? &g_app.profiles.p[i] : NULL;
+}
+
 static wf_settings_t wf_cfg(void)
 {
-    wf_settings_t c = {g_app.settings.open_cs, g_app.settings.hr_min_cs, g_app.settings.hr_max_cs,
-                       g_app.settings.watch_start};
+    const profile_t *p = active_prof();
+    wf_settings_t c = {p ? p->open_cs : g_app.settings.open_cs, p ? p->hr_min_cs : g_app.settings.hr_min_cs,
+                       p ? p->hr_max_cs : g_app.settings.hr_max_cs, g_app.settings.watch_start};
     return c;
+}
+
+// Sous verrou : limite effective, réglages du suivi et vitesses apprises du profil actif.
+static void apply_profile(void)
+{
+    const profile_t *p = active_prof();
+    safety_set_user_limit(&g_app.safety, prof_limit(g_app.settings.user_limit_cs, p));
+    wf_settings_t c = wf_cfg();
+    wf_set_settings(&g_app.wf, &c);
+    wf_set_learn(&g_app.wf, p ? &p->learn : NULL);
+    g_app.prof_rev++;
+}
+
+// Hors verrou : copie de la table puis écriture en flash.
+static void save_profiles(void)
+{
+    static profiles_t t;
+    char lock[PROF_ID_LEN];
+    app_lock();
+    t = g_app.profiles;
+    memcpy(lock, g_app.prof_lock, sizeof lock);
+    app_unlock();
+    profiles_save(&t, lock);
 }
 
 void control_init(void)
@@ -93,6 +128,8 @@ void control_init(void)
     s_lock = xSemaphoreCreateRecursiveMutex();
     memset(&g_app, 0, sizeof g_app);
     settings_load(&g_app.settings);
+    profiles_load(&g_app.profiles, g_app.prof_lock);
+    g_app.prof_active = -1;   // réglages du boîtier jusqu'à l'identification d'une montre
     course_store_load(&g_app.course);
     safety_init(&g_app.safety, g_app.settings.user_limit_cs);
     fp_init(&g_app.fp);
@@ -214,20 +251,70 @@ static void watch_make_id(void)
     memset(salt, 0, sizeof salt);
 }
 
+// Champ d'une autre montre que celle imposée par la page : le relais le déconnecte et le refuse 60 s
+// (message sans attente de réponse : on est dans la tâche de réception de l'UART).
+static void refuse_field(void)
+{
+    static const char cmd[] = "champ_refuse";
+    uartlink_send_msg(MSG_CMD, 0, cmd, sizeof cmd - 1);
+}
+
 void control_on_watch_ident(const ws_ident_t *m)
 {
+    char part[13], fw[8];
+    ws_ident_part(m, part);
+    ws_ident_fw(m, fw);
     app_lock();
     bool same = g_app.w_ident_ok && !memcmp(&g_app.w_ident, m, sizeof *m);
     g_app.w_ident = *m;
     g_app.w_ident_ok = true;
     watch_make_id();
-    app_unlock();
-    if (!same) {
-        char p[13], fw[8];
-        ws_ident_part(m, p);
-        ws_ident_fw(m, fw);
-        app_event("Montre identifiee par le champ : %s, firmware %s", p[0] ? p : "piece inconnue", fw[0] ? fw : "inconnu");
+    // Profil de cette montre (identifiant du champ seulement : l'adresse Bluetooth ne suit pas le champ).
+    bool foreign = false, created = false, activated = false;
+    char name[PROF_NAME_MAX + 1] = "", evicted[PROF_NAME_MAX + 1] = "";
+    if (g_app.w_id_src == 1) {
+        foreign = g_app.prof_lock[0] && strcmp(g_app.w_id, g_app.prof_lock) != 0;
+        g_app.w_foreign = foreign;
+        if (!foreign) {
+            char def[PROF_NAME_MAX + 1];
+            snprintf(def, sizeof def, part[0] ? "Montre %s" : "Montre", part);
+            prof_defaults_t d = {g_app.settings.open_cs, g_app.settings.hr_min_cs, g_app.settings.hr_max_cs};
+            int i = prof_use(&g_app.profiles, g_app.w_id, def, &d, &created, evicted);
+            if (i >= 0 && (created || i != g_app.prof_active)) {
+                g_app.prof_active = (int8_t)i;
+                activated = true;
+                apply_profile();
+            }
+            if (i >= 0) memcpy(name, g_app.profiles.p[i].name, sizeof name);
+        }
     }
+    uint16_t lim = safety_effective_max(&g_app.safety);
+    app_unlock();
+    if (!same)
+        app_event("Montre identifiee par le champ : %s, firmware %s", part[0] ? part : "piece inconnue", fw[0] ? fw : "inconnu");
+    if (foreign) {
+        if (!same) app_event("Montre non suivie (une autre est choisie dans la page) : champ deconnecte");
+        refuse_field();
+    }
+    if (evicted[0]) app_event("Profil '%s' oublie (%d profils au plus)", evicted, PROF_MAX);
+    if (created) app_event("Nouveau profil '%s' (reglages du boitier, a ajuster dans la page)", name);
+    if (activated) app_event("Profil '%s' actif (limite %u.%02u km/h)", name, lim / 100, lim % 100);
+    if (created || activated) save_profiles();
+}
+
+void control_on_relay_field(bool connected, uint8_t seq)
+{
+    app_lock();
+    // Nouvelle connexion du champ (ou champ parti) : l'identification d'avant ne vaut plus, jusqu'au
+    // prochain message 'I' (le champ l'envoie juste après l'authentification).
+    bool reset = (seq && g_app.relay_conn_seq && seq != g_app.relay_conn_seq) || !connected;
+    if (seq) g_app.relay_conn_seq = seq;
+    if (reset && g_app.w_ident_ok) {
+        g_app.w_ident_ok = false;
+        g_app.w_foreign = false;
+        watch_make_id();
+    }
+    app_unlock();
 }
 
 void control_on_watch_addr(const uint8_t addr[6])
@@ -371,6 +458,16 @@ void control_on_step(const ws_msg_t *m)
     app_lock();
     g_app.step_msgs++;
     g_app.step_last_ms = now;
+    // Montre suivie imposée : étapes d'une autre montre, ou d'un champ pas encore identifié, ignorées
+    // (pour le suivi, ce sont des étapes perdues : vitesse gardée, reprise quand la bonne revient).
+    if (g_app.prof_lock[0] && (g_app.w_id_src != 1 || strcmp(g_app.w_id, g_app.prof_lock) != 0)) {
+        static uint32_t last_log;
+        bool log = now - last_log > 60000;
+        if (log) last_log = now;
+        app_unlock();
+        if (log) app_event("Etapes ignorees : ce n'est pas la montre suivie (ou pas encore identifiee)");
+        return;
+    }
     wf_out_t o;
     wf_state_t before = g_app.wf.state;
     bool step_change = !g_app.wf.have_msg || g_app.wf.msg.index != m->index ||
@@ -388,7 +485,26 @@ void control_on_step(const ws_msg_t *m)
         if (o.cmd_pause) s_pending.pause = true;
         if (before != g_app.wf.state) app_event("Montre : %s", wf_state_name(g_app.wf.state));
     }
+    // Vitesse retenue à la fin d'une étape FC : gardée dans le profil actif (rien sans profil).
+    bool learned = false;
+    char pname[PROF_NAME_MAX + 1] = "";
+    uint8_t lb = g_app.wf.learned_bpm;
+    uint16_t lc = g_app.wf.learned_cs;
+    if (g_app.wf.learn_dirty) {
+        g_app.wf.learn_dirty = false;
+        int i = g_app.prof_active;
+        if (i >= 0 && i < g_app.profiles.n) {
+            g_app.profiles.p[i].learn = g_app.wf.learn;
+            memcpy(pname, g_app.profiles.p[i].name, sizeof pname);
+            g_app.prof_rev++;
+            learned = true;
+        }
+    }
     app_unlock();
+    if (learned) {
+        app_event("Vitesse apprise : %u bpm a %u.%u km/h (profil '%s')", lb, lc / 100, (lc % 100) / 10, pname);
+        save_profiles();
+    }
 }
 
 // ---------- commandes utilisateur ----------
@@ -660,9 +776,7 @@ void control_set_settings(const void *p)
     const settings_t *s = p;
     app_lock();
     g_app.settings = *s;
-    safety_set_user_limit(&g_app.safety, s->user_limit_cs);
-    wf_settings_t c = wf_cfg();
-    wf_set_settings(&g_app.wf, &c);
+    apply_profile();
     if (s->watch_start && g_app.mode == MODE_IDLE) {
         g_app.mode = MODE_WATCH;
         wf_arm(&g_app.wf, app_now_ms());
@@ -962,4 +1076,146 @@ static void task(void *arg)
 void control_start_task(void)
 {
     xTaskCreate(task, "control", 6144, NULL, 6, NULL);
+}
+
+// ---------- profils : actions de la page ----------
+
+bool control_profile_edit(const char *id, const char *name, uint16_t limit_cs, uint16_t open_cs, uint16_t hr_min_cs,
+                          uint16_t hr_max_cs, char *msg, int n)
+{
+    app_lock();
+    int i = prof_find(&g_app.profiles, id);
+    bool ok = false;
+    if (i < 0) {
+        snprintf(msg, n, "profil inconnu");
+    } else {
+        profile_t p = g_app.profiles.p[i];
+        if (!prof_set_values(&p, limit_cs, open_cs, hr_min_cs, hr_max_cs)) {
+            snprintf(msg, n, "valeurs hors limites");
+        } else if (name && name[0] && !prof_set_name(&p, name)) {
+            snprintf(msg, n, "nom invalide");
+        } else {
+            g_app.profiles.p[i] = p;
+            if (i == g_app.prof_active) apply_profile();
+            else g_app.prof_rev++;
+            snprintf(msg, n, "profil enregistre");
+            ok = true;
+        }
+    }
+    app_unlock();
+    if (ok) save_profiles();
+    return ok;
+}
+
+bool control_profile_unlearn(const char *id, char *msg, int n)
+{
+    app_lock();
+    int i = prof_find(&g_app.profiles, id);
+    if (i >= 0) {
+        hrl_clear(&g_app.profiles.p[i].learn);
+        if (i == g_app.prof_active) apply_profile();
+        else g_app.prof_rev++;
+    }
+    app_unlock();
+    snprintf(msg, n, i >= 0 ? "vitesses apprises oubliees" : "profil inconnu");
+    if (i >= 0) save_profiles();
+    return i >= 0;
+}
+
+bool control_profile_delete(const char *id, char *msg, int n)
+{
+    app_lock();
+    int i = prof_find(&g_app.profiles, id);
+    if (i >= 0) {
+        if (!strcmp(g_app.prof_lock, id)) g_app.prof_lock[0] = 0;
+        prof_remove(&g_app.profiles, i);
+        if (g_app.prof_active == i) g_app.prof_active = -1;
+        else if (g_app.prof_active > i) g_app.prof_active--;
+        apply_profile();   // profil actif supprimé : réglages du boîtier
+    }
+    app_unlock();
+    snprintf(msg, n, i >= 0 ? "profil supprime (recree a la prochaine connexion de cette montre)" : "profil inconnu");
+    if (i >= 0) save_profiles();
+    return i >= 0;
+}
+
+// Montre suivie : id d'un profil, ou vide pour « la première connectée ». Refusé si la bande suit
+// déjà une autre montre (le suivi perdrait ses étapes en pleine course).
+bool control_profile_lock(const char *id, char *msg, int n)
+{
+    bool ok = false, refuse = false;
+    app_lock();
+    if (id[0] && prof_find(&g_app.profiles, id) < 0) {
+        snprintf(msg, n, "profil inconnu");
+    } else if (id[0] && wf_controls_belt(&g_app.wf) && g_app.mode == MODE_WATCH && strcmp(g_app.w_id, id) != 0) {
+        snprintf(msg, n, "refuse : la bande suit une autre montre (arretez d'abord)");
+    } else {
+        snprintf(g_app.prof_lock, sizeof g_app.prof_lock, "%s", id);
+        g_app.w_foreign = id[0] && g_app.w_id_src == 1 && strcmp(g_app.w_id, id) != 0;
+        refuse = g_app.w_foreign;
+        g_app.prof_rev++;
+        snprintf(msg, n, id[0] ? "montre suivie choisie" : "montre suivie : la premiere connectee");
+        ok = true;
+    }
+    app_unlock();
+    if (refuse) refuse_field();
+    if (ok) save_profiles();
+    return ok;
+}
+
+static uint16_t kv_num(const char *body, const char *key, uint16_t def)
+{
+    char v[8];
+    return kv_get(body, key, v, sizeof v) && v[0] ? (uint16_t)strtoul(v, NULL, 10) : def;
+}
+
+// Page : op=edit|unlearn|del|lock, id=m-…, puis pour edit : name, lim (0 : limite du boîtier),
+// open, hrmin, hrmax en centièmes de km/h.
+bool control_profile(const char *body, char *msg, int n)
+{
+    char op[10] = "", id[PROF_ID_LEN + 2] = "";
+    kv_get(body, "op", op, sizeof op);
+    kv_get(body, "id", id, sizeof id);
+    if (id[0] && !prof_is_watch_id(id)) {
+        snprintf(msg, n, "profil inconnu");
+        return false;
+    }
+    if (!strcmp(op, "lock")) return control_profile_lock(id, msg, n);
+    if (!id[0]) {
+        snprintf(msg, n, "profil inconnu");
+        return false;
+    }
+    if (!strcmp(op, "unlearn")) return control_profile_unlearn(id, msg, n);
+    if (!strcmp(op, "del")) return control_profile_delete(id, msg, n);
+    if (!strcmp(op, "edit")) {
+        char name[3 * PROF_NAME_MAX + 1] = "";
+        kv_get(body, "name", name, sizeof name);
+        return control_profile_edit(id, name, kv_num(body, "lim", 0), kv_num(body, "open", 0), kv_num(body, "hrmin", 0),
+                                    kv_num(body, "hrmax", 0), msg, n);
+    }
+    snprintf(msg, n, "action inconnue");
+    return false;
+}
+
+// Profils en JSON pour la page (servis par le relais) : jamais l'empreinte de la montre, seulement
+// l'identifiant salé, déjà dans le rapport d'essai.
+int control_profiles_json(char *b, size_t bn, uint16_t *rev)
+{
+    app_lock();
+    const profiles_t *t = &g_app.profiles;
+    *rev = g_app.prof_rev;
+    int k = snprintf(b, bn, "{\"rev\":%u,\"act\":\"%s\",\"lock\":\"%s\",\"cur\":\"%s\",\"fgn\":%d,\"box\":%u,\"l\":[",
+                     g_app.prof_rev, g_app.prof_active >= 0 ? t->p[g_app.prof_active].id : "", g_app.prof_lock,
+                     g_app.w_id_src == 1 ? g_app.w_id : "", g_app.w_foreign, g_app.settings.user_limit_cs);
+    for (int i = 0; i < t->n && k > 0 && (size_t)k < bn - 200; i++) {
+        const profile_t *p = &t->p[i];
+        k += snprintf(b + k, bn - (size_t)k, "%s{\"id\":\"%s\",\"n\":\"%s\",\"lim\":%u,\"o\":%u,\"a\":%u,\"b\":%u,\"k\":[",
+                      i ? "," : "", p->id, p->name, p->limit_cs, p->open_cs, p->hr_min_cs, p->hr_max_cs);
+        for (int j = 0; j < p->learn.n; j++)
+            k += snprintf(b + k, bn - (size_t)k, "%s[%u,%u]", j ? "," : "", p->learn.bpm[j], p->learn.cs[j]);
+        k += snprintf(b + k, bn - (size_t)k, "]}");
+    }
+    app_unlock();
+    if (k > 0 && (size_t)k < bn - 3) k += snprintf(b + k, bn - (size_t)k, "]}");
+    return k;
 }

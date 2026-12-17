@@ -447,6 +447,24 @@ static esp_err_t h_essai_get(httpd_req_t *r)
     return send_json(r, s_u.text);
 }
 
+// ---------- profils par montre ----------
+
+static esp_err_t h_profiles_get(httpd_req_t *r)
+{
+    if (!guard(r, G_READ)) return ESP_OK;
+    if (!mainlink_profiles(s_u.text, sizeof s_u.text)) snprintf(s_u.text, sizeof s_u.text, "{\"rev\":0,\"l\":[]}");
+    return send_json(r, s_u.text);
+}
+
+// op=edit|unlearn|del|lock : limite et montre suivie, donc code d'accès comme les réglages.
+static esp_err_t h_profile(httpd_req_t *r)
+{
+    if (!guard(r, G_AUTH)) return ESP_OK;
+    char body[300];
+    if (read_body(r, body, sizeof body) < 0) return send_result(r, false, "requete invalide");
+    return forward(r, "/api/profile", body);
+}
+
 // start, answer, skip, resume, abort, ping : la bande peut bouger, donc code d'accès (sauf sur le
 // point d'accès sans code). L'abandon passe aussi : le STOP de la page reste libre de toute façon.
 static esp_err_t h_essai(httpd_req_t *r)
@@ -792,7 +810,7 @@ void web_start(void)
     net_start();
     httpd_config_t c = HTTPD_DEFAULT_CONFIG();
     c.stack_size = 8192;
-    c.max_uri_handlers = 40;   // 38 utilisés
+    c.max_uri_handlers = 44;   // 40 utilisés
     c.max_open_sockets = 4;   // RAM : téléphone + tablette suffisent (LWIP_MAX_SOCKETS = 10, DNS compris)
     c.lru_purge_enable = true;
     c.recv_wait_timeout = 15;
@@ -835,6 +853,8 @@ void web_start(void)
         {.uri = "/api/restore", .method = HTTP_POST, .handler = h_restore},
         {.uri = "/api/course", .method = HTTP_POST, .handler = h_course},
         {.uri = "/api/course_set", .method = HTTP_POST, .handler = h_course_set},
+        {.uri = "/api/profiles", .method = HTTP_GET, .handler = h_profiles_get},
+        {.uri = "/api/profile", .method = HTTP_POST, .handler = h_profile},
         {.uri = "/api/essai", .method = HTTP_GET, .handler = h_essai_get},
         {.uri = "/api/essai", .method = HTTP_POST, .handler = h_essai},
     };

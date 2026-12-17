@@ -33,6 +33,7 @@ h2{font-size:13px;margin:0 0 10px;color:var(--mute);font-weight:700;text-transfo
 @keyframes upmove{0%{margin-left:-30%}100%{margin-left:100%}}
 .upbusy{width:30%!important;animation:upmove 1.2s linear infinite}
 .mute{color:var(--mute);font-size:14px}
+.prof{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.prof h3{margin:0 0 6px;font-size:16px}.prof h3 small{color:var(--acc);font-weight:600}
 button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;min-height:46px}
 button.sec{background:var(--soft);color:var(--ink)}
 button:disabled{opacity:.4}
@@ -167,6 +168,13 @@ canvas{width:100%;height:150px;display:block}
           <label>max <input type="number" step="0.1" id="hrmax" inputmode="decimal"></label></div>
         <label class="chk"><input type="checkbox" id="wstart"> Démarrer avec le chrono de la montre, sans passer par cette page</label>
         <div class="row"><button id="save">Enregistrer</button></div>
+        <p class="mute">Vitesse maximale : plafond pour tout le monde. Les autres valeurs servent aux montres sans profil et aux nouveaux profils.</p>
+      </div>
+      <div class="card"><h2>Montres et profils</h2>
+        <p class="mute" id="pinfo">Aucun profil pour l'instant.</p>
+        <div class="row"><label>Montre suivie <select id="plock"></select></label></div>
+        <div id="plist"></div>
+        <p class="mute">Un profil est créé à la première connexion du champ « Etape tapis » d'une montre (4 au plus ; le moins récent laisse sa place). Il remplace les réglages ci-dessus pour cette montre. Limite personnelle : vide = vitesse maximale du boîtier, jamais au-dessus. Vitesses apprises : retenues à la fin d'une étape à cible FC d'au moins 5 min où la FC est restée dans la cible, puis utilisées comme vitesse de départ des étapes FC suivantes (toujours avec l'alerte de 5 s avant une hausse).</p>
       </div>
       <div class="card"><h2>Code d'accès</h2>
         <p class="mute" id="codeinfo"></p>
@@ -181,7 +189,7 @@ canvas{width:100%;height:150px;display:block}
         <p class="mute" id="wcinfo"></p>
         <div class="row"><label>Code montre (8 à 32 caractères, sans espace ni accent ; de préférence en minuscules et chiffres) <input type="password" id="wcode" autocomplete="off"></label></div>
         <div class="row"><button id="wcsave">Enregistrer</button><button class="sec" id="wcdel">Supprimer</button></div>
-        <p class="mute">Saisissez le même code dans l'app Garmin Connect : Appareil → Activités et applications → Etape tapis → Paramètres → Code montre. Sans code, toute montre à portée peut envoyer des étapes au tapis.</p>
+        <p class="mute">Champ installé depuis le Connect IQ Store : saisissez le même code dans l'app Garmin Connect : Appareil → Activités et applications → Etape tapis → Paramètres → Code montre. Sans code, toute montre à portée peut envoyer des étapes au tapis.</p>
       </div>
     </div>
     <div>
@@ -496,7 +504,7 @@ $('con').onchange=()=>$('cset').onclick();
 $('cpos').onclick=async()=>{const v=prompt('Position actuelle sur le parcours (km) :',S&&S.crs?(S.crs.pos/1000).toFixed(2):'0');if(v===null)return;
   const k=parseFloat(v.replace(',','.'));if(isNaN(k)||k<0)return;await api('/api/course_set',form({pos:Math.round(k*100)}))};
 
-async function poll(){try{const r=await fetch('/api/state',{headers:DEV?{'X-Dev':DEV.id}:{}});render(await r.json())}catch(e){$('dots').innerHTML=dot('Carte injoignable','bad')}}
+async function poll(){try{const r=await fetch('/api/state',{headers:DEV?{'X-Dev':DEV.id}:{}});render(await r.json());if(S&&S.prof&&S.prof.rev!==prRev)pollProf()}catch(e){$('dots').innerHTML=dot('Carte injoignable','bad')}}
 async function pollHist(){try{const r=await fetch('/api/hist?from='+next);const j=await r.json();
   if(j.next<next||(j.p.length&&hist.length&&j.p[0][0]<hist[hist.length-1][0]))hist=[];
   hist=hist.concat(j.p);next=j.next;if(hist.length>2700)hist=hist.slice(-2700);charts()}catch(e){}}
@@ -663,6 +671,28 @@ const cs=id=>Math.round(parseFloat(String($(id).value).replace(',','.'))*100);
 ['limit','open','hrmin','hrmax','wstart'].forEach(i=>{$(i).addEventListener('input',()=>setEdit=Date.now());$(i).addEventListener('change',()=>setEdit=Date.now())});
 $('save').onclick=async()=>{const j=await api('/api/settings',form({limit:cs('limit'),open:cs('open'),hrmin:cs('hrmin'),hrmax:cs('hrmax'),wstart:$('wstart').checked?1:0}));
   if(j.ok){setEdit=0;toast(j.msg||'Réglages enregistrés',true)}else if(!j.auth)alert('Réglages refusés : '+(j.msg||'pas de réponse'))};
+// ---------- profils par montre ----------
+let PR=null,prRev=-1;
+async function pollProf(){if(S&&S.prof)prRev=S.prof.rev;try{const r=await fetch('/api/profiles',{cache:'no-store'});PR=await r.json();renderProf()}catch(e){}}
+function profEditing(){const a=document.activeElement;return a&&$('plist').contains(a)&&a.tagName=='INPUT'}
+function el(tag,props,kids){const e=document.createElement(tag);Object.assign(e,props||{});(kids||[]).forEach(k=>e.append(k));return e}
+function renderProf(){if(!PR||!PR.l)return;const L=PR.l,act=L.find(p=>p.id===PR.act),cur=L.find(p=>p.id===PR.cur);
+  $('pinfo').textContent=(cur?'Montre connectée : '+cur.n+'.':act?'Dernière montre identifiée : '+act.n+'.':'Aucune montre identifiée : réglages du boîtier.')
+    +(PR.fgn?' Ce n\'est pas la montre suivie : ses étapes sont ignorées.':'')+(L.length?'':' Aucun profil pour l\'instant.');
+  const sel=$('plock');if(document.activeElement!==sel){sel.replaceChildren(el('option',{value:'',textContent:'La première montre connectée'}),...L.map(p=>el('option',{value:p.id,textContent:p.n})));sel.value=PR.lock||''}
+  if(profEditing())return;
+  $('plist').replaceChildren(...L.map(p=>{const num=(v,lab)=>el('label',{},[lab+' ',el('input',{type:'number',step:'0.1',inputMode:'decimal',value:v?kmh(v):'',className:'pv'})]);
+    const lim=num(p.lim,'Limite personnelle (km/h)'),op=num(p.o,'Étape sans cible'),a=num(p.a,'Cible FC : vitesse min'),b=num(p.b,'max');
+    const nm=el('input',{value:p.n,maxLength:24});
+    const learnt=p.k.length?'Vitesses apprises : '+p.k.map(x=>x[0]+' bpm → '+kmh(x[1])+' km/h').join(' ; '):'Pas encore de vitesse apprise.';
+    const v=i=>{const s=String(i.querySelector('input').value).replace(',','.');return s?Math.round(parseFloat(s)*100):0};
+    const save=el('button',{textContent:'Enregistrer',onclick:async()=>{const j=await api('/api/profile',form({op:'edit',id:p.id,name:nm.value,lim:v(lim),open:v(op),hrmin:v(a),hrmax:v(b)}));if(j.ok)pollProf();else if(!j.auth)alert('Profil refusé : '+(j.msg||'pas de réponse'))}});
+    const unl=el('button',{className:'sec',textContent:'Oublier les vitesses apprises',onclick:async()=>{if(confirm('Oublier les vitesses apprises de « '+p.n+' » ?')){await api('/api/profile',form({op:'unlearn',id:p.id}));pollProf()}}});
+    const del=el('button',{className:'sec',textContent:'Supprimer',onclick:async()=>{if(confirm('Supprimer le profil « '+p.n+' » ? Il sera recréé avec les réglages du boîtier à la prochaine connexion de cette montre.')){await api('/api/profile',form({op:'del',id:p.id}));pollProf()}}});
+    return el('div',{className:'prof'},[el('h3',{},[p.n+' ',el('small',{textContent:p.id===PR.act?'actif':''})]),
+      el('div',{className:'row'},[el('label',{},['Nom ',nm])]),el('div',{className:'row'},[lim,op]),el('div',{className:'row'},[a,b]),
+      el('p',{className:'mute',textContent:learnt}),el('div',{className:'row'},[save,unl,del])])}))}
+$('plock').onchange=async()=>{const j=await api('/api/profile',form({op:'lock',id:$('plock').value}));if(!j.ok&&!j.auth)alert(j.msg||'Refusé');pollProf()};
 $('csave').onclick=async()=>{const nw=$('cnew').value;if(nw!=$('cnew2').value){alert('Les deux codes ne sont pas identiques');return}
   // Le relais ne voit jamais le code : la page vérifie la longueur.
   if(nw.length<8||nw.length>32){alert('Le code doit faire 8 à 32 caractères');return}

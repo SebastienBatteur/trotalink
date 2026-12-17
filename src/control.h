@@ -24,6 +24,8 @@ void control_on_cp_response(uint8_t op, uint8_t result);
 // ou statique de la montre sur la liaison footpod (NULL : adresse privée, inutilisable).
 void control_on_watch_ident(const ws_ident_t *m);
 void control_on_watch_addr(const uint8_t addr[6]);
+// HELLO du relais : champ connecté, n° de sa connexion (0 : ancien relais, inconnu).
+void control_on_relay_field(bool connected, uint8_t seq);
 void control_on_tm_addr(const uint8_t addr[6]);
 // Device Information du tapis : idx = DIS_* ; idx < 0 : lecture finie (ou service absent).
 void control_on_dis(int idx, const char *s);
@@ -47,3 +49,11 @@ bool control_factory_reset(const char *source, char *why, int why_len);
 // Parcours (inclinaison) : texte du profil (vide = retirer), réglages.
 bool control_course_load(const char *body, char *err, int err_len);
 void control_course_params(const crs_params_t *par, bool set_pos, uint32_t pos_m);
+// Profils par montre (page : /api/profile). Identifiants salés « m-… ».
+bool control_profile(const char *body, char *msg, int n);   // op=edit|unlearn|del|lock
+bool control_profile_edit(const char *id, const char *name, uint16_t limit_cs, uint16_t open_cs, uint16_t hr_min_cs,
+                          uint16_t hr_max_cs, char *msg, int n);
+bool control_profile_unlearn(const char *id, char *msg, int n);
+bool control_profile_delete(const char *id, char *msg, int n);
+bool control_profile_lock(const char *id, char *msg, int n);   // id vide : la première montre connectée
+int control_profiles_json(char *b, size_t bn, uint16_t *rev);

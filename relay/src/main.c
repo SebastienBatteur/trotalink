@@ -38,6 +38,14 @@ static const char *TAG = "relais";
 
 static uint8_t s_own_addr;
 volatile bool g_ble_connected;
+volatile uint8_t g_ble_conn_seq;   // n° de la connexion du champ (HELLO), jamais 0 une fois connecté
+
+// Montre non suivie (carte principale : « champ_refuse ») : son champ est déconnecté, et sa
+// reconnexion refusée pendant REFUSE_MS pour laisser la place à la montre choisie dans la page.
+#define REFUSE_MS 60000
+static ble_addr_t s_refused;
+static uint32_t s_refused_ms;
+static bool s_refused_on;
 #define s_connected g_ble_connected
 
 static uint32_t now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
@@ -201,7 +209,16 @@ static int gap_cb(struct ble_gap_event *ev, void *arg)
 {
     switch (ev->type) {
     case BLE_GAP_EVENT_CONNECT:
+        if (ev->connect.status == 0 && s_refused_on && app_now_ms() - s_refused_ms < REFUSE_MS) {
+            struct ble_gap_conn_desc d;
+            if (ble_gap_conn_find(ev->connect.conn_handle, &d) == 0 && !ble_addr_cmp(&d.peer_id_addr, &s_refused)) {
+                ESP_LOGI(TAG, "champ de la montre non suivie refuse");
+                ble_gap_terminate(ev->connect.conn_handle, BLE_ERR_REM_USER_CONN_TERM);
+                return 0;   // l'annonce reprend à la déconnexion
+            }
+        }
         if (ev->connect.status == 0) {
+            if (++g_ble_conn_seq == 0) g_ble_conn_seq = 1;
             esp_fill_random(s_nonce, sizeof s_nonce);
             s_authed = false;
             s_auth_fails = 0;
@@ -227,6 +244,19 @@ static int gap_cb(struct ble_gap_event *ev, void *arg)
     default:
         return 0;
     }
+}
+
+void relay_field_refuse(void)
+{
+    if (!s_connected || s_conn == 0xFFFF) return;
+    struct ble_gap_conn_desc d;
+    if (ble_gap_conn_find(s_conn, &d) == 0) {
+        s_refused = d.peer_id_addr;
+        s_refused_ms = app_now_ms();
+        s_refused_on = true;
+    }
+    ble_gap_terminate(s_conn, BLE_ERR_REM_USER_CONN_TERM);
+    app_event("Champ d'une montre non suivie deconnecte (refuse 60 s)");
 }
 
 static void on_sync(void)

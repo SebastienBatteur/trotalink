@@ -33,3 +33,6 @@ void relay_watch_reauth(void);   // code montre changé : réauthentification
 extern volatile bool g_ble_connected;
 // Arrête le Bluetooth pour libérer sa mémoire (mise à jour GitHub, suivie d'un redémarrage).
 void relay_ble_stop(void);
+// Déconnecte le champ connecté et refuse sa reconnexion 60 s (montre non suivie).
+void relay_field_refuse(void);
+extern volatile uint8_t g_ble_conn_seq;

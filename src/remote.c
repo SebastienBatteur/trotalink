@@ -61,7 +61,7 @@ static int state_json(char *b, size_t bn)
         "\"run\":{\"state\":\"%s\",\"idx\":%u,\"n\":%u,\"el\":%lu,\"total\":%lu,\"left\":%lu,\"kind\":%d,\"hrt\":%u,\"hravg\":%u},"
         "\"wf\":{\"state\":\"%s\",\"lost\":%d,\"have\":%d,\"active\":%d,\"timer\":%u,\"idx\":%u,\"type\":%u,\"lo\":%u,"
         "\"hi\":%u,\"dt\":%u,\"dur\":%u,\"nv\":%d,\"ntype\":%u,\"nlo\":%u,\"nhi\":%u,\"hrt\":%u},"
-        "\"set\":{\"limit\":%u,\"wstart\":%d,\"open\":%u,\"hrmin\":%u,\"hrmax\":%u},\"ota\":%d,"
+        "\"set\":{\"limit\":%u,\"wstart\":%d,\"open\":%u,\"hrmin\":%u,\"hrmax\":%u},\"prof\":{\"rev\":%u,\"act\":%d,\"fgn\":%d},\"ota\":%d,"
         "\"crs\":{\"ld\":%d,\"on\":%d,\"susp\":%d,\"done\":%d,\"n\":%u,\"step\":%u,\"pos\":%ld,\"tgt\":%d,"
         "\"sent\":%d,\"ok\":%d,\"rk\":%d,\"rmin\":%d,\"rmax\":%d,\"scale\":%u,\"max\":%d,\"start\":%lu},"
         "\"essai\":{\"st\":\"%s\",\"end\":\"%s\",\"why\":\"%s\",\"step\":%d,\"p\":%d,\"k\":%d,\"att\":%d,\"left\":%lu,"
@@ -83,7 +83,7 @@ static int state_json(char *b, size_t bn)
         w->msg.cur.type, w->msg.cur.lo, w->msg.cur.hi, w->msg.cur.dur_type, w->msg.cur.dur, w->msg.next_valid,
         w->msg.next.type, w->msg.next.lo, w->msg.next.hi, w->hr.active ? w->hr.p.target_bpm : 0,
         a->settings.user_limit_cs, a->settings.watch_start, a->settings.open_cs, a->settings.hr_min_cs,
-        a->settings.hr_max_cs, a->ota_busy,
+        a->settings.hr_max_cs, a->prof_rev, a->prof_active, a->w_foreign, a->ota_busy,
         a->course.loaded, a->course.par.enabled, a->course.suspended, a->course.done, a->course.p.n, a->course.p.step_m,
         (long)a->course.pos_m, a->course.want_dp, a->course.sent_valid ? a->course.sent_dp : -9999, a->incline_ok,
         a->irange_known, a->irange.min_dp, a->irange.max_dp, a->course.par.scale_pc, a->course.par.max_dp,
@@ -152,6 +152,24 @@ void remote_tick(uint32_t now)
     uint16_t rev = g_app.essai.rev;
     bool have = g_app.essai.state != ES_IDLE;
     app_unlock();
+    // Profils par montre : à chaque changement, et toutes les 10 s (relais redémarré).
+    static uint16_t prof_sent_rev;
+    static uint32_t prof_sent_ms;
+    static bool prof_sent;
+    app_lock();
+    uint16_t prev = g_app.prof_rev;
+    app_unlock();
+    if (!prof_sent || prev != prof_sent_rev || now - prof_sent_ms >= 10000) {
+        static char pb[1400];   // 4 profils de ~250 octets et l'en-tête
+        uint16_t r;
+        int k = control_profiles_json(pb, sizeof pb, &r);
+        if (k > 0 && k < (int)sizeof pb) {
+            uartlink_send_msg(MSG_PROF, 0, pb, (size_t)k);
+            prof_sent = true;
+            prof_sent_rev = r;
+            prof_sent_ms = now;
+        }
+    }
     if (have && (rev != sent_rev || now - sent_ms >= 10000)) {
         static char eb[3000];   // 32 résultats au plus (≈ 60 octets chacun) et l'en-tête
         int k = essai_json(eb, sizeof eb);
@@ -225,6 +243,10 @@ static void call(uint8_t id, const char *path, const char *body)
         bool on = body[0] != '0';
         bool ok = control_follow(on);
         result(id, ok, !ok ? "essai du materiel en cours" : on ? "suivi arme" : "suivi desarme");
+    } else if (!strcmp(path, "/api/profile")) {
+        char m[80];
+        bool ok = control_profile(body, m, sizeof m);
+        result(id, ok, m);
     } else if (!strcmp(path, "/api/essai")) {
         char m[80];
         bool ok = control_essai(body, m, sizeof m);

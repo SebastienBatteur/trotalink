@@ -24,6 +24,8 @@ static const char *TAG = "principale";
 
 static char s_state[2048];
 static size_t s_state_len;
+static char s_prof[1400];   // profils par montre (JSON de la carte principale)
+static size_t s_prof_len;
 static char s_essai[3000];   // derniers résultats de l'essai du matériel (gardés jusqu'au prochain essai)
 static size_t s_essai_len;
 static uint32_t s_state_ms;
@@ -71,6 +73,18 @@ size_t mainlink_state(char *out, size_t n, uint32_t max_age_ms)
     if (s_state_len && app_now_ms() - s_state_ms < max_age_ms && s_state_len < n) {
         memcpy(out, s_state, s_state_len + 1);
         k = s_state_len;
+    }
+    app_unlock();
+    return k;
+}
+
+size_t mainlink_profiles(char *out, size_t n)
+{
+    size_t k = 0;
+    app_lock();
+    if (s_prof_len && s_prof_len < n) {
+        memcpy(out, s_prof, s_prof_len + 1);
+        k = s_prof_len;
     }
     app_unlock();
     return k;
@@ -156,6 +170,9 @@ static void relay_cmd(uint8_t id, const char *cmd)
         snprintf(r, sizeof r, "Wi-Fi maison oublie");
     } else if (!strcmp(cmd, "wifi")) {
         net_status_json(r, sizeof r);
+    } else if (!strcmp(cmd, "champ_refuse")) {   // montre non suivie (profils)
+        relay_field_refuse();
+        snprintf(r, sizeof r, "champ deconnecte");
     } else {
         snprintf(r, sizeof r, "commande inconnue");
     }
@@ -177,6 +194,15 @@ static void on_msg(uint8_t kind, uint8_t id, const uint8_t *d, size_t n)
         break;
     case MSG_EVENT:
         app_event_text((const char *)d);
+        break;
+    case MSG_PROF:
+        if (n < sizeof s_prof) {
+            app_lock();
+            memcpy(s_prof, d, n);
+            s_prof[n] = 0;
+            s_prof_len = n;
+            app_unlock();
+        }
         break;
     case MSG_ESSAI:
         if (n < sizeof s_essai) {
@@ -245,9 +271,11 @@ static void tick(uint32_t now)
         last_hello = now;
         uint16_t rx = s_rx_count;
         // HELLO : version, état BLE, étapes reçues, empreinte (8 octets) de cette image.
-        uint8_t h[13] = {RELAY_VERSION & 0xFF, RELAY_VERSION >> 8, g_ble_connected ? 1 : 0, (uint8_t)rx,
+        // Octet 13 : n° de la connexion du champ (une nouvelle connexion efface l'identification).
+        uint8_t h[14] = {RELAY_VERSION & 0xFF, RELAY_VERSION >> 8, g_ble_connected ? 1 : 0, (uint8_t)rx,
                          (uint8_t)(rx >> 8)};
         memcpy(h + 5, esp_app_get_description()->app_elf_sha256, 8);
+        h[13] = g_ble_conn_seq;
         uartlink_send(LINK_HELLO, h, sizeof h);
         static uint8_t k;
         if (s_ident_ok && ++k % 10 == 0) uartlink_send(LINK_IDENT, s_ident, sizeof s_ident);
