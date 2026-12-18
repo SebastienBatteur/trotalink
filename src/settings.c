@@ -144,13 +144,13 @@ void profiles_load(profiles_t *t, char lock[PROF_ID_LEN])
     nvs_handle_t h;
     if (nvs_open(NS_PROF, NVS_READONLY, &h) != ESP_OK) return;
     static union {   // ~350 octets : hors pile
-        profiles_t v2;
-        profiles_v1_t v1;
+        profiles_t t;
+        profiles_v2_t v2;
     } r;
     size_t n = sizeof r;
-    if (nvs_get_blob(h, "tab", &r, &n) == ESP_OK && !(n == sizeof r.v1 && prof_from_v1(t, &r.v1, n)) &&
-        n == sizeof r.v2 && prof_valid(&r.v2))
-        *t = r.v2;
+    if (nvs_get_blob(h, "tab", &r, &n) == ESP_OK && !(n == sizeof r.v2 && prof_from_v2(t, &r.v2, n)) &&
+        n == sizeof r.t && prof_valid(&r.t))
+        *t = r.t;
     n = PROF_ID_LEN;
     if (nvs_get_str(h, "lock", lock, &n) != ESP_OK || !prof_is_watch_id(lock)) lock[0] = 0;
     nvs_close(h);

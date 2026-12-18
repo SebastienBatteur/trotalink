@@ -17,7 +17,7 @@ extern "C" {
 #define PROF_MAX      4
 #define PROF_ID_LEN   19      // « m- » + 16 hexa + 0 (même format que w_id)
 #define PROF_NAME_MAX 24      // octets UTF-8, 0 final non compris
-#define PROF_VERSION  2       // format de la table en flash (2 : confirmations des vitesses apprises)
+#define PROF_VERSION  1       // format de la table en flash
 
 typedef struct {
     char id[PROF_ID_LEN];
@@ -44,25 +44,26 @@ typedef struct {
         uint8_t n;
         uint8_t bpm[6];
         uint16_t cs[6];
+        uint8_t ok[6];
     } learn;
     uint32_t used;
-} profile_v1_t;
+} profile_v2_t;
 
 typedef struct {
     uint8_t version;
     uint8_t n;
     uint32_t clock;
-    profile_v1_t p[PROF_MAX];
-} profiles_v1_t;
+    profile_v2_t p[PROF_MAX];
+} profiles_v2_t;
 
 typedef struct {
     uint16_t open_cs, hr_min_cs, hr_max_cs;   // réglages du boîtier, valeurs d'un nouveau profil
 } prof_defaults_t;
 
 void prof_init(profiles_t *t);
-// Table écrite par une version d'avant les confirmations (format 1) : reprise telle quelle, vitesses
-// apprises « à confirmer ». false si ce n'est pas une table de ce format.
-bool prof_from_v1(profiles_t *t, const void *blob, size_t n);
+// Table écrite par la v0.1.9-35 (format 2, avec un compteur par vitesse apprise) : reprise sans lui.
+// false si ce n'est pas une table de ce format.
+bool prof_from_v2(profiles_t *t, const void *blob, size_t n);
 // Table relue de la flash : cohérente ? (sinon la carte repart d'une table vide)
 bool prof_valid(const profiles_t *t);
 int prof_find(const profiles_t *t, const char *id);   // -1 si absent

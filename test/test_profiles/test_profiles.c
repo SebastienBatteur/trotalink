@@ -197,12 +197,12 @@ static void test_learn_walk_apart(void)
     TEST_ASSERT_TRUE(hrl_valid(&l));
 }
 
-// Table écrite par la version d'avant : profil et vitesses gardés, « à confirmer ».
-static void test_from_v1(void)
+// Table écrite par la v0.1.9-35 (format 2) : profil et vitesses gardés, compteurs oubliés.
+static void test_from_v2(void)
 {
-    profiles_v1_t o;
+    profiles_v2_t o;
     memset(&o, 0, sizeof o);
-    o.version = 1;
+    o.version = 2;
     o.n = 1;
     o.clock = 7;
     strcpy(o.p[0].id, "m-0a");
@@ -217,9 +217,10 @@ static void test_from_v1(void)
     o.p[0].learn.cs[0] = 800;
     o.p[0].learn.bpm[1] = 135;
     o.p[0].learn.cs[1] = 1020;
+    o.p[0].learn.ok[1] = 2;
     profiles_t t;
-    TEST_ASSERT_TRUE(sizeof(profiles_t) != sizeof(profiles_v1_t));   // la taille distingue les formats
-    TEST_ASSERT_TRUE(prof_from_v1(&t, &o, sizeof o));
+    TEST_ASSERT_TRUE(sizeof(profiles_t) != sizeof(profiles_v2_t));   // la taille distingue les formats
+    TEST_ASSERT_TRUE(prof_from_v2(&t, &o, sizeof o));
     TEST_ASSERT_TRUE(prof_valid(&t));
     TEST_ASSERT_EQUAL(PROF_VERSION, t.version);
     TEST_ASSERT_EQUAL_STRING("Montre Seb", t.p[0].name);
@@ -227,34 +228,10 @@ static void test_from_v1(void)
     TEST_ASSERT_EQUAL(1800, t.p[0].hr_max_cs);
     TEST_ASSERT_EQUAL(7, t.p[0].used);
     TEST_ASSERT_EQUAL(1020, t.p[0].learn.cs[1]);
-    TEST_ASSERT_EQUAL(0, t.p[0].learn.ok[1]);
-    TEST_ASSERT_FALSE(prof_from_v1(&t, &o, sizeof o - 4));
-    o.version = 2;
-    TEST_ASSERT_FALSE(prof_from_v1(&t, &o, sizeof o));
-    TEST_ASSERT_EQUAL(24, sizeof(o.p[0].learn) + sizeof(o.p[0].used) + 0 * sizeof(o));   // disposition d'origine
-}
-
-static void test_confirm(void)
-{
-    hrlearn_t l;
-    hrl_clear(&l);
-    TEST_ASSERT_EQUAL(0, hrl_confirm(&l, 125, true));      // rien de mesuré : rien à confirmer
-    hrl_record(&l, 117, 800);
-    hrl_record(&l, 135, 1020);
-    TEST_ASSERT_EQUAL(1, hrl_confirm(&l, 134, true));
-    TEST_ASSERT_EQUAL(2, hrl_confirm(&l, 135, true));
-    TEST_ASSERT_EQUAL(3, hrl_confirm(&l, 135, true));
-    TEST_ASSERT_EQUAL(3, hrl_confirm(&l, 135, true));
-    TEST_ASSERT_EQUAL(0, hrl_confidence(&l, 125));
-    hrl_record(&l, 125, 900);                               // nouvelle mesure : les autres gardent les leurs
-    TEST_ASSERT_EQUAL(3, hrl_confidence(&l, 135));
-    TEST_ASSERT_EQUAL(0, hrl_confidence(&l, 125));
-    TEST_ASSERT_EQUAL(2, hrl_confirm(&l, 135, false));      // une mauvaise journée n'efface pas tout
-    TEST_ASSERT_TRUE(hrl_parse(&l, "117:800,135:1020:2"));
-    TEST_ASSERT_EQUAL(0, l.ok[0]);
-    TEST_ASSERT_EQUAL(2, l.ok[1]);
-    TEST_ASSERT_FALSE(hrl_parse(&l, "135:1020:4"));
-    TEST_ASSERT_FALSE(hrl_parse(&l, "135:1020:"));
+    TEST_ASSERT_EQUAL(117, t.p[0].learn.bpm[0]);
+    TEST_ASSERT_FALSE(prof_from_v2(&t, &o, sizeof o - 4));
+    o.version = 1;
+    TEST_ASSERT_FALSE(prof_from_v2(&t, &o, sizeof o));
 }
 
 // Attente avant hausse : pas de hausse avant 3 min, baisse possible dès 90 s.
@@ -369,6 +346,8 @@ static void test_hrl_parse(void)
     TEST_ASSERT_TRUE(hrl_parse(&l, "125:800,135:980"));
     TEST_ASSERT_EQUAL(2, l.n);
     TEST_ASSERT_EQUAL_UINT16(980, l.cs[1]);
+    TEST_ASSERT_TRUE(hrl_parse(&l, "117:800:0,135:1020:2"));   // sauvegarde de la v0.1.9-35
+    TEST_ASSERT_EQUAL(1020, l.cs[1]);
     TEST_ASSERT_TRUE(hrl_parse(&l, ""));
     TEST_ASSERT_EQUAL(0, l.n);
     TEST_ASSERT_FALSE(hrl_parse(&l, "135:980,125:800"));   // pas croissantes
@@ -394,8 +373,7 @@ int main(void)
     RUN_TEST(test_learn_follows_form);
     RUN_TEST(test_learn_walk_apart);
     RUN_TEST(test_steady_measure);
-    RUN_TEST(test_from_v1);
-    RUN_TEST(test_confirm);
+    RUN_TEST(test_from_v2);
     RUN_TEST(test_rise_hold);
     RUN_TEST(test_learn_average_and_full);
     RUN_TEST(test_learnable_only_when_stable);

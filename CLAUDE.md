@@ -468,21 +468,18 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   moment ; pas au départ ni à la reprise. Hausse ≥ 0,5 km/h : alerte de 5 s (`pacer`). Seulement le
   suivi de la montre (pas les séances web) et avec un profil actif. Réglage du boîtier `learn` (NVS `tapis`,
   coché par défaut, dans la sauvegarde) : décoché, ni lecture ni enregistrement (`wf_settings_t.no_learn`).
-  Étape partie d'une vitesse apprise : état `prof.lrn` / `prof.lcs` / `prof.lok`, affiché dans « En cours ».
-- Confirmation (2026-12-18, `hrl_confirm`, `hrreg_settled`) : étape FC ≥ 3 min 45 partie d'une vitesse apprise,
-  à plat, jugée à sa fin. Vitesse qui tient la cible = vitesse de la dernière minute − 0,1 km/h par bpm
-  d'écart ; à 0,5 km/h au plus du départ → +1 sur la mesure la plus proche (5 bpm ; créée sinon), 3 =
-  confirmée ; sinon −1 et la vitesse trouvée corrige la droite. Ni apprise ni jugée si la limite bloque la
-  vitesse voulue (`capped`). Partie d'une vitesse apprise, la régulation ne monte pas avant 3 min
-  (`HRL_RISE_MS`), 5 min si confirmée ; baisses dès 90 s ; séances web et étapes sans vitesse apprise
-  inchangées. Table NVS en format 2 (`ok[]`), reprise du format 1 (`prof_from_v1`) ; revenir à une version
-  d'avant fait perdre les profils. Sauvegarde : `bpm:cs:ok`, l'ancien `bpm:cs` reste lu. Journal : « Bon
-  depart », « Depart a revoir ». Simulation : 3 min évitent le dépassement quand la vitesse apprise est
-  juste. **Vérifié le 2026-12-18** (v0.1.9-35, 8 km/h 5 min puis 120–130 bpm 5 min) : profil en format 1
-  repris, mesure 110 bpm → 8,0, départ à 9,2 km/h sans aucune correction (FC moyenne par période 121 à 126,
-  pas de dépassement), « Bon depart » 1 sur 3, mesure 125 → 9,15 créée. Reste à voir : 3e confirmation,
-  départ à revoir. Dans une répétition, la montre change d'abord la cible puis l'index une seconde après
-  (deux changements d'étape de suite) : sans effet visible.
+  Étape partie d'une vitesse apprise : état `prof.lrn` / `prof.lcs`, affiché dans « En cours ».
+- Correction en fin d'étape et attente avant hausse (2026-12-18, `hrreg_settled`, `HRL_RISE_MS`) : étape FC
+  ≥ 3 min 45 partie d'une vitesse apprise, à plat → mesure à sa fin même hors zone morte : vitesse de la
+  dernière minute − 0,1 km/h par bpm d'écart à la cible. Rien n'est appris si la limite bloque la vitesse voulue
+  (`capped`). Partie d'une vitesse apprise, la régulation ne monte pas avant 3 min ; baisses dès 90 s ; séances
+  web et étapes sans vitesse apprise inchangées. **Vérifié le 2026-12-18** (v0.1.9-35, 8 km/h 5 min puis
+  120–130 bpm 5 min) : départ à 9,2 km/h sans aucune correction (FC moyenne par période 121 à 126, pas de
+  dépassement). Dans une répétition, la montre change d'abord la cible puis l'index une seconde après (deux
+  changements d'étape de suite) : sans effet visible.
+  Un compteur de confirmations (« 1 sur 3 », attente de 5 min une fois confirmée) a été essayé en v0.1.9-35 puis
+  retiré le même jour : il ne changeait pas la vitesse et 5 min n'apportaient rien (simulation). Reste de lui :
+  lecture de sa table NVS (format 2, `prof_from_v2`, réécrite en format 1) et de sa sauvegarde (`bpm:cs:n`).
 - Page : `GET /api/profiles`, `POST /api/profile` (`op=edit|unlearn|del|lock`, code d'accès), carte
   « Montres et profils » : une ligne et « Modifier » tant qu'il n'y a qu'un profil ; « Montre suivie »
   visible dès 2 profils ou une montre choisie.

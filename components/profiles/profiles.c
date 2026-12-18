@@ -52,15 +52,15 @@ bool prof_valid(const profiles_t *t)
     return true;
 }
 
-bool prof_from_v1(profiles_t *t, const void *blob, size_t n)
+bool prof_from_v2(profiles_t *t, const void *blob, size_t n)
 {
-    const profiles_v1_t *o = blob;
-    if (n != sizeof *o || o->version != 1 || o->n > PROF_MAX) return false;
+    const profiles_v2_t *o = blob;
+    if (n != sizeof *o || o->version != 2 || o->n > PROF_MAX) return false;
     prof_init(t);
     t->n = o->n;
     t->clock = o->clock;
     for (int i = 0; i < o->n; i++) {
-        const profile_v1_t *a = &o->p[i];
+        const profile_v2_t *a = &o->p[i];
         profile_t *b = &t->p[i];
         memcpy(b->id, a->id, sizeof b->id);
         memcpy(b->name, a->name, sizeof b->name);

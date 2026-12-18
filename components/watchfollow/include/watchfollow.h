@@ -74,11 +74,7 @@ typedef struct {
     uint16_t learned_cs;
     uint8_t lrn_bpm;          // étape FC en cours partie d'une vitesse apprise (page) : FC visée…
     uint16_t lrn_cs;          // …et vitesse de départ ; 0 sinon
-    uint8_t lrn_ok;           // confirmations de cette vitesse au départ de l'étape
-    bool capped;              // vitesse voulue par la FC bloquée par la limite : étape ni apprise ni jugée
-    uint8_t judged;           // étape finie partie d'une vitesse apprise (journal) : 1 bonne, 2 à revoir
-    uint8_t judged_bpm, judged_ok;
-    uint16_t judged_cs, judged_eq_cs;   // vitesse de départ, vitesse qui aurait tenu la cible
+    bool capped;              // vitesse voulue par la FC bloquée par la limite : rien n'est appris de cette étape
 } watchfollow_t;
 
 void wf_init(watchfollow_t *w, const wf_settings_t *cfg);

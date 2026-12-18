@@ -492,11 +492,7 @@ void control_on_step(const ws_msg_t *m)
     char pname[PROF_NAME_MAX + 1] = "";
     uint8_t lb = g_app.wf.learned_bpm;
     uint16_t lc = g_app.wf.learned_cs;
-    uint8_t judged = g_app.wf.judged, jb = g_app.wf.judged_bpm, jok = g_app.wf.judged_ok;
-    uint16_t jc = g_app.wf.judged_cs, je = g_app.wf.judged_eq_cs;
-    g_app.wf.judged = 0;
-    bool measured = g_app.wf.learn_dirty;
-    if (measured || judged) {
+    if (g_app.wf.learn_dirty) {
         g_app.wf.learn_dirty = false;
         int i = g_app.prof_active;
         if (i >= 0 && i < g_app.profiles.n) {
@@ -508,13 +504,7 @@ void control_on_step(const ws_msg_t *m)
     }
     app_unlock();
     if (learned) {
-        if (judged == 1)
-            app_event("Bon depart : %u bpm a %u.%u km/h (%s, %u sur %u)", jb, jc / 100, (jc % 100) / 10,
-                      jok >= HRL_OK_MAX ? "vitesse confirmee" : "a confirmer", jok, HRL_OK_MAX);
-        else if (judged == 2)
-            app_event("Depart a revoir : %u bpm, partie a %u.%u km/h, plutot %u.%u (%u sur %u)", jb, jc / 100,
-                      (jc % 100) / 10, je / 100, (je % 100) / 10, jok, HRL_OK_MAX);
-        if (measured) app_event("Mesure retenue : %u bpm a %u.%u km/h (profil '%s')", lb, lc / 100, (lc % 100) / 10, pname);
+        app_event("Mesure retenue : %u bpm a %u.%u km/h (profil '%s')", lb, lc / 100, (lc % 100) / 10, pname);
         save_profiles();
     }
 }
@@ -1356,7 +1346,7 @@ int control_profiles_json(char *b, size_t bn, uint16_t *rev)
         k += snprintf(b + k, bn - (size_t)k, "%s{\"id\":\"%s\",\"n\":\"%s\",\"lim\":%u,\"o\":%u,\"a\":%u,\"b\":%u,\"k\":[",
                       i ? "," : "", p->id, p->name, p->limit_cs, p->open_cs, p->hr_min_cs, p->hr_max_cs);
         for (int j = 0; j < p->learn.n; j++)
-            k += snprintf(b + k, bn - (size_t)k, "%s[%u,%u,%u]", j ? "," : "", p->learn.bpm[j], p->learn.cs[j], p->learn.ok[j]);
+            k += snprintf(b + k, bn - (size_t)k, "%s[%u,%u]", j ? "," : "", p->learn.bpm[j], p->learn.cs[j]);
         // Vitesses sur la droite, tous les 10 bpm (20 si la plage est large) : 8 au plus.
         k += snprintf(b + k, bn - (size_t)k, "],\"e\":[");
         if (p->learn.n) {

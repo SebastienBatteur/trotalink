@@ -68,8 +68,7 @@ static void start_hr(watchfollow_t *w, uint32_t now, uint16_t start_cs, uint16_t
     p.start_cs = l ? l : start_cs ? start_cs : w->cfg.open_cs;
     w->lrn_bpm = l ? p.target_bpm : 0;
     w->lrn_cs = l;
-    w->lrn_ok = l ? hrl_confidence(&w->learn, p.target_bpm) : 0;
-    p.rise_hold_ms = !l ? 0 : w->lrn_ok >= HRL_OK_MAX ? HRL_RISE_OK_MS : HRL_RISE_MS;
+    p.rise_hold_ms = l ? HRL_RISE_MS : 0;
     w->capped = false;
     hrreg_start(&w->hr, &p, now);
 }
@@ -80,25 +79,15 @@ static void learn_end(watchfollow_t *w, uint32_t now)
     uint8_t bpm;
     uint16_t cs;
     if (!w->hr_step || w->cfg.no_learn || w->flat_ms < WF_FLAT_MS || w->capped) return;
-    bool measured = hrreg_learnable(&w->hr, now, &bpm, &cs);
-    if (measured) record(w, bpm, cs);
-    uint16_t eq;
-    if (w->lrn_cs == 0 || !hrreg_settled(&w->hr, now, &eq)) return;
-    // Une vitesse de course reste une mesure de course (la marche a sa propre droite), et inversement.
-    if (w->lrn_cs >= HRL_RUN_CS && eq < HRL_RUN_CS) eq = HRL_RUN_CS;
-    if (w->lrn_cs < HRL_RUN_CS && eq >= HRL_RUN_CS) eq = HRL_RUN_CS - 1;
-    // Étape partie d'une vitesse apprise : bon départ → confirmation ; sinon la droite est corrigée.
-    int gap = (int)eq - (int)w->lrn_cs;
-    bool good = gap >= -HRL_OK_CS && gap <= HRL_OK_CS;
-    uint8_t target = w->hr.p.target_bpm;
-    uint16_t from = w->lrn_cs;
-    hrlearn_t near = w->learn;
-    if (!measured && (!good || (hrl_confirm(&near, target, true) == 0))) hrl_record(&w->learn, target, eq);
-    w->judged = good ? 1 : 2;
-    w->judged_bpm = target;
-    w->judged_cs = from;
-    w->judged_eq_cs = eq;
-    w->judged_ok = hrl_confirm(&w->learn, target, good);
+    if (hrreg_learnable(&w->hr, now, &bpm, &cs)) {
+        record(w, bpm, cs);
+    } else if (w->lrn_cs && hrreg_settled(&w->hr, now, &cs)) {
+        // Partie d'une vitesse apprise : la droite est corrigée même si la FC n'a pas fini dans la cible.
+        // Une vitesse de course reste une mesure de course (la marche a sa propre droite), et inversement.
+        if (w->lrn_cs >= HRL_RUN_CS && cs < HRL_RUN_CS) cs = HRL_RUN_CS;
+        if (w->lrn_cs < HRL_RUN_CS && cs >= HRL_RUN_CS) cs = HRL_RUN_CS - 1;
+        record(w, w->hr.p.target_bpm, cs);
+    }
 }
 
 static void new_step(watchfollow_t *w, float dist, uint32_t now)

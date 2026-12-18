@@ -359,8 +359,7 @@ static void test_speed_step_measured(void)
     TEST_ASSERT_FALSE(w.learn_dirty);
 }
 
-// Étapes FC répétées parties d'une vitesse apprise : confirmée au 3e bon départ, qui attend alors plus
-// longtemps avant une hausse ; un départ à revoir corrige la droite et retire une confirmation.
+// Étapes FC répétées parties d'une vitesse apprise : la droite se corrige à chaque fin d'étape.
 static uint8_t s_idx;
 
 static void hr_section(uint8_t bpm, uint32_t ms)
@@ -375,7 +374,7 @@ static void hr_section(uint8_t bpm, uint32_t ms)
     s_idx++;
     m = msg(WS_TIMER_ON, true, s_idx, WS_T_HR, 120, 130, 600);
     wf_on_msg(&w, &m, 0, t, &o);
-    w.judged = 0;
+    w.learn_dirty = false;
     for (uint32_t e = t + ms; t < e; t += 100) {
         if (t % 1000 == 0) wf_on_hr(&w, bpm, t);
         if (t % 5000 == 0) wf_on_msg(&w, &m, 0, t, &o);
@@ -386,7 +385,7 @@ static void hr_section(uint8_t bpm, uint32_t ms)
     wf_on_msg(&w, &m, 0, t, &o);
 }
 
-static void test_confirmed_after_three_starts(void)
+static void test_learned_start_corrected(void)
 {
     setup(false);
     hrlearn_t l;
@@ -395,25 +394,22 @@ static void test_confirmed_after_three_starts(void)
     wf_set_learn(&w, &l);
     s_idx = 0;
     start_running(600);
-    for (int i = 1; i <= 3; i++) {
-        hr_section(126, 240000);
-        TEST_ASSERT_EQUAL(1, w.judged);
-        TEST_ASSERT_EQUAL(i, w.judged_ok);
-        TEST_ASSERT_EQUAL_UINT16(900, w.judged_cs);
-    }
-    TEST_ASSERT_EQUAL(3, hrl_confidence(&w.learn, 125));
-    hr_section(126, 120000);                        // étape trop courte : ni bonne ni mauvaise
-    TEST_ASSERT_EQUAL(0, w.judged);
-    TEST_ASSERT_EQUAL_UINT32(HRL_RISE_OK_MS, w.hr.p.rise_hold_ms);
-    uint16_t before = hrl_lookup(&w.learn, 125);
-    hr_section(140, 240000);                        // FC bien trop haute : départ à revoir
-    TEST_ASSERT_EQUAL(2, w.judged);
-    TEST_ASSERT_EQUAL(2, w.judged_ok);
-    TEST_ASSERT_TRUE(hrl_lookup(&w.learn, 125) < before);
+    hr_section(126, 240000);                        // bon départ : la droite bouge à peine
+    TEST_ASSERT_TRUE(w.learn_dirty);
+    TEST_ASSERT_UINT16_WITHIN(10, 900, hrl_lookup(&w.learn, 125));
+    TEST_ASSERT_EQUAL_UINT32(HRL_RISE_MS, w.hr.p.rise_hold_ms);
+    hr_section(126, 120000);                        // étape trop courte : rien
+    TEST_ASSERT_FALSE(w.learn_dirty);
+    hr_section(140, 240000);                        // FC bien trop haute : la prochaine partira moins vite
+    uint16_t v1 = hrl_lookup(&w.learn, 125);
+    TEST_ASSERT_TRUE(v1 < 880);
+    hr_section(140, 240000);
+    uint16_t v2 = hrl_lookup(&w.learn, 125);
+    TEST_ASSERT_TRUE(v2 < v1 && v2 >= HRL_RUN_CS);
 }
 
-// Limite plus basse que la vitesse voulue par la FC : rien n'est appris ni jugé.
-static void test_capped_not_judged(void)
+// Limite plus basse que la vitesse voulue par la FC : rien n'est appris.
+static void test_capped_not_learned(void)
 {
     setup(false);
     safety_set_user_limit(&s, 800);
@@ -424,7 +420,6 @@ static void test_capped_not_judged(void)
     s_idx = 0;
     start_running(600);
     hr_section(125, 360000);
-    TEST_ASSERT_EQUAL(0, w.judged);
     TEST_ASSERT_FALSE(w.learn_dirty);
     TEST_ASSERT_EQUAL_UINT16(900, w.learn.cs[0]);
 }
@@ -532,8 +527,8 @@ int main(void)
     RUN_TEST(test_learn_switched_off);
     RUN_TEST(test_learned_hr_step_anticipated);
     RUN_TEST(test_speed_step_measured);
-    RUN_TEST(test_confirmed_after_three_starts);
-    RUN_TEST(test_capped_not_judged);
+    RUN_TEST(test_learned_start_corrected);
+    RUN_TEST(test_capped_not_learned);
     RUN_TEST(test_learned_hr_step_not_anticipated);
     return UNITY_END();
 }
