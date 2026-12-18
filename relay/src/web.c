@@ -849,7 +849,8 @@ void web_start(void)
         {.uri = "/api/ble_setup", .method = HTTP_POST, .handler = h_ble_setup},
         {.uri = "/api/watchcode", .method = HTTP_POST, .handler = h_watchcode},
         {.uri = "/api/course", .method = HTTP_GET, .handler = h_course_get},
-        {.uri = "/api/backup", .method = HTTP_GET, .handler = h_backup},
+        // Pas « /api/backup » : un filtre de sécurité (PC ou réseau) jette cette adresse sans réponse (vu le 2026-12-18).
+        {.uri = "/api/config_export", .method = HTTP_GET, .handler = h_backup},
         {.uri = "/api/restore", .method = HTTP_POST, .handler = h_restore},
         {.uri = "/api/course", .method = HTTP_POST, .handler = h_course},
         {.uri = "/api/course_set", .method = HTTP_POST, .handler = h_course_set},

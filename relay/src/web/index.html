@@ -347,7 +347,9 @@ async function raw(url,body,method,prog){method=method||'POST';try{const h={'X-T
   if(typeof body==='function')body=body(c);
   if(method=='GET')body=undefined;else if(body===undefined)body='';
   if(c){const bh=typeof body==='string'?TLA.bodyHash(body):'-';h['X-Ctr']=c;h['X-Body']=bh;h['X-Mac']=TLA.reqMac(DEV.k,method,url,c,bh)}
-  const j=prog?await xhr(url,method,body,h,prog):await(await fetch(url,{method,body,headers:h})).json();
+  // 25 s au plus : une requête perdue en route (filtre, Wi-Fi) ne laisse pas la page attendre sans fin.
+  const ab=new AbortController(),to=setTimeout(()=>ab.abort(),25000);let j;
+  try{j=prog?await xhr(url,method,body,h,prog):await(await fetch(url,{method,body,headers:h,signal:ab.signal})).json()}finally{clearTimeout(to)}
   if(j.ctr&&DEV){DEV.c=Number(j.ctr);store.set(DEV)}
   return j}catch(e){return{ok:false,msg:'pas de réponse'}}}
 async function api(url,body,method,prog){let j=await raw(url,body,method,prog);
@@ -786,7 +788,7 @@ $('bkexp').onclick=async()=>{$('bkout').hidden=true;
   if(prompt('Retapez la phrase de passe :')!==p){alert('Les deux phrases ne sont pas identiques.');return}
   await busy('bkexp','Préparation de la sauvegarde…',()=>bkMake(p))};
 async function bkMake(p){
-  const j=await api('/api/backup',undefined,'GET');if(!j.ok||!DEV)return;
+  const j=await api('/api/config_export',undefined,'GET');if(!j.ok||!DEV)return;
   const un=f=>unseal(DEV.k,j.c,f,j['x_'+f]);
   let course='';try{course=await(await fetch('/api/course',{cache:'no-store'})).text()}catch(e){}
   // Profils par montre et sel d'identification (sans lui, les montres ne retrouveraient pas leur profil).

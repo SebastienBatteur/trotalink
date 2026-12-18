@@ -572,7 +572,7 @@ orange en cas d'erreur.
   Wi-Fi maison (nom + mot de passe), mot de passe du point d'accès, code montre, sel et clé H du code
   d'accès, profils des montres et sel d'identification (`prof`, depuis le 2026-12-17). Chiffré **dans la page** par une phrase de passe (8 caractères au moins, jamais envoyée) :
   clé = `derive(sel 16 octets, phrase, 20000)`, kc = HMAC(clé, "TLBAKENC"), km = HMAC(clé, "TLBAKMAC"),
-  flot HMAC(kc, "TLBAK1\n" n° de bloc), `mac` = HMAC(km, chiffré). `GET /api/backup` (code obligatoire :
+  flot HMAC(kc, "TLBAK1\n" n° de bloc), `mac` = HMAC(km, chiffré). `GET /api/config_export` (pas `/api/backup` : demande jetée sans réponse entre le PC et le relais le 2026-12-18, alors que `/api/backup?a=1` passait ; filtre de sécurité probable) (code obligatoire :
   `G_NEED_CODE`) rend les secrets chiffrés par la clé de l'appareil (`x_<champ>`, flot TLENC1, compteur
   `c`). `POST /api/restore` (`G_RESTORE` : permis au mot de passe d'origine, sans code depuis le
   point d'accès seulement) : boîtier au mot de passe d'origine → 1re étape, seul le mot de passe du
