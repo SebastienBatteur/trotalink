@@ -1354,6 +1354,7 @@ static bool control_profile_salt(const char *set, char *msg, int n)
     prof_init(&g_app.profiles);
     g_app.prof_active = -1;
     g_app.prof_lock[0] = 0;
+    tm_make_id();      // identifiant du tapis (rapports d'essai) : même sel
     watch_make_id();   // identifiant recalculé avec le sel restauré (profil retrouvé au prochain IDENT, 10 s)
     g_app.w_foreign = false;
     apply_profile();
