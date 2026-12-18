@@ -28,6 +28,8 @@ header{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 10px 0}
 nav{display:flex;gap:4px;margin:8px 0 0;overflow-x:auto}
 nav button{flex:1;min-width:80px;background:transparent;color:var(--mute);border-radius:10px 10px 0 0;padding:10px 6px;font-weight:600;border-bottom:3px solid transparent}
 nav button.on{color:var(--acc);border-bottom-color:var(--acc);background:var(--card)}
+/* Téléphone : les cinq onglets tiennent dans la largeur (320 px compris). */
+@media (max-width:480px){nav{gap:2px}nav button{flex:1 1 auto;min-width:0;padding:10px 4px;font-size:clamp(13px,4vw,16px)}}
 main{padding:10px}
 section{display:none}section.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
@@ -45,9 +47,9 @@ button:disabled{opacity:.4}
 input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;min-height:44px}
 /* 16 px au moins : en dessous, Safari (iPhone) agrandit la page quand on touche le champ et la laisse agrandie. */
 input,textarea,select{font-size:16px}
-input[type=checkbox]{width:22px;min-height:22px}
+input[type=checkbox],input[type=radio]{width:22px;min-height:22px}
 label{display:block;color:var(--mute);font-size:13px}
-label.chk{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)}
+label.chk{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)}label.chk input{flex:none}
 .dash{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dash>*{min-width:0}
 .m{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .m small{color:var(--mute);font-size:13px;display:block}
