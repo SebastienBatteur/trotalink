@@ -162,14 +162,14 @@ canvas{width:100%;height:150px;display:block}
   <div class="cols">
     <div>
       <div class="card"><h2>Vitesse et cardio</h2>
-        <div class="row"><label>Vitesse maximale (km/h) <input type="number" step="0.1" id="limit" inputmode="decimal"></label>
+        <div class="row"><label>Vitesse maximale du boîtier (km/h) <input type="number" step="0.1" id="limit" inputmode="decimal"></label>
           <label>Étape sans cible (km/h) <input type="number" step="0.1" id="open" inputmode="decimal"></label></div>
-        <div class="row"><label>Cible FC : vitesse min <input type="number" step="0.1" id="hrmin" inputmode="decimal"></label>
-          <label>max <input type="number" step="0.1" id="hrmax" inputmode="decimal"></label></div>
+        <div class="row"><label>Cible FC : vitesse la plus basse (km/h) <input type="number" step="0.1" id="hrmin" inputmode="decimal"></label>
+          <label>Cible FC : vitesse la plus haute (km/h) <input type="number" step="0.1" id="hrmax" inputmode="decimal"></label></div>
         <label class="chk"><input type="checkbox" id="wstart"> Démarrer avec le chrono de la montre, sans passer par cette page</label>
           <label class="chk"><input type="checkbox" id="learn"> Vitesse de départ apprise (étapes à cible FC de la montre)</label>
         <div class="row"><button id="save">Enregistrer</button></div>
-        <p class="mute">Vitesse maximale : plafond pour tout le monde. Les autres valeurs servent aux montres sans profil et aux nouveaux profils.</p>
+        <p class="mute">Vitesse maximale du boîtier : jamais dépassée, quelle que soit la montre ou la séance. Étape sans cible : vitesse d'une étape de la montre sans allure ni FC. Cible FC : pendant une étape de la montre à cible de FC, la bande accélère ou ralentit selon ta FC, sans sortir de ces deux vitesses. Ces trois valeurs servent aux montres sans profil et aux nouveaux profils.</p>
       </div>
       <div class="card"><h2>Montres et profils</h2>
         <p class="mute" id="pinfo">Aucun profil pour l'instant.</p>
@@ -691,7 +691,7 @@ function renderProf(){if(!PR||!PR.l)return;const L=PR.l,act=L.find(p=>p.id===PR.
   const sel=$('plock');if(document.activeElement!==sel){sel.replaceChildren(el('option',{value:'',textContent:'La première montre connectée'}),...L.map(p=>el('option',{value:p.id,textContent:p.n})));sel.value=PR.lock||''}
   if(profEditing())return;
   $('plist').replaceChildren(...L.map(p=>{const num=(v,lab)=>el('label',{},[lab+' ',el('input',{type:'number',step:'0.1',inputMode:'decimal',value:v?kmh(v):'',className:'pv'})]);
-    const lim=num(p.lim,'Limite personnelle (km/h)'),op=num(p.o,'Étape sans cible'),a=num(p.a,'Cible FC : vitesse min'),b=num(p.b,'max');
+    const lim=num(p.lim,'Limite personnelle (km/h)'),op=num(p.o,'Étape sans cible (km/h)'),a=num(p.a,'Cible FC : vitesse la plus basse (km/h)'),b=num(p.b,'Cible FC : vitesse la plus haute (km/h)');
     const nm=el('input',{value:p.n,maxLength:24});
     const learnt=p.k.length?'Vitesses apprises : '+p.k.map(x=>x[0]+' bpm → '+kmh(x[1])+' km/h').join(' ; '):'Pas encore de vitesse apprise.';
     const v=i=>{const s=String(i.querySelector('input').value).replace(',','.');return s?Math.round(parseFloat(s)*100):0};
