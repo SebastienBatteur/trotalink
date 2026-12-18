@@ -846,6 +846,113 @@ static void test_lower_limit_applies_to_held_speed(void)
     }
 }
 
+// Hausse annoncée avec une FC récente, FC perdue pendant les 5 s d'alerte : rien n'est envoyé, ni pendant
+// l'étape FC, ni à l'étape sans cible qui suit. Elle repart, annoncée à nouveau, quand la FC revient.
+static void test_announced_rise_cancelled_without_hr(void)
+{
+    for (int k = 0; k < 2; k++) {
+        setup(false);
+        safety_set_user_limit(&s, 800);
+        hrlearn_t l;
+        hrl_clear(&l);
+        hrl_record(&l, 125, 900);
+        wf_set_learn(&w, &l);
+        start_running(800);
+        wf_on_hr(&w, 110, t);
+        ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_HR, 120, 130, 600);
+        wf_on_msg(&w, &m, 0, t, &o);
+        uint16_t sp = 0;
+        tick_for(10000, 110, &sp);
+        tick_for(3000, 0, &sp);                  // dernière FC il y a 3 s : encore récente
+        safety_set_user_limit(&s, 1200);
+        tick_for(1000, 0, &sp);
+        TEST_ASSERT_TRUE(o.warning);
+        TEST_ASSERT_EQUAL_UINT16(900, o.warning_cs);
+        if (k == 1) {
+            m = msg(WS_TIMER_ON, true, 2, WS_T_NONE, 0, 0, 0);
+            wf_on_msg(&w, &m, 0, t, &o);
+        }
+        tick_for(15000, 0, &sp);
+        TEST_ASSERT_FALSE(o.warning);
+        TEST_ASSERT_EQUAL_UINT16(0, sp);
+        if (k == 1) continue;
+        tick_for(4000, 110, &sp);
+        TEST_ASSERT_EQUAL_UINT16(0, sp);
+        tick_for(3000, 110, &sp);
+        TEST_ASSERT_EQUAL_UINT16(900, sp);
+    }
+}
+
+// Borne « FC max » abaissée pendant une étape FC : baisse tout de suite. Relevée, la bande ne remonte pas seule.
+static void test_hr_bounds_apply_to_running_step(void)
+{
+    setup(false);
+    start_running(1000);
+    wf_on_hr(&w, 125, t);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_HR, 120, 130, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    uint16_t sp = 0;
+    tick_for(40000, 125, &sp);
+    TEST_ASSERT_EQUAL_UINT16(0, sp);
+    wf_settings_t c = w.cfg;
+    c.hr_max_cs = 800;
+    wf_set_settings(&w, &c);
+    tick_for(200, 125, &sp);
+    TEST_ASSERT_EQUAL_UINT16(800, sp);
+    c.hr_max_cs = 1100;
+    wf_set_settings(&w, &c);
+    sp = 0;
+    tick_for(20000, 125, &sp);
+    TEST_ASSERT_EQUAL_UINT16(0, sp);
+    // Suspendu par un geste à la console : rien n'est envoyé.
+    wf_on_console(&w, SEV_CONSOLE_SPEED, 810, t);
+    c.hr_max_cs = 600;
+    wf_set_settings(&w, &c);
+    tick_for(2000, 125, &sp);
+    TEST_ASSERT_EQUAL_UINT16(0, sp);
+}
+
+// Même borne abaissée après l'envoi anticipé de la vitesse d'une étape FC.
+static void test_hr_bounds_apply_to_presend(void)
+{
+    uint32_t sent, warn;
+    uint16_t sp;
+    int after;
+    setup(false);
+    hrlearn_t l;
+    hrl_clear(&l);
+    hrl_record(&l, 135, 1020);
+    wf_set_learn(&w, &l);
+    start_running(600);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_SPEED, 600, 600, 60);
+    m.next_valid = true;
+    m.next.type = WS_T_HR;
+    m.next.lo = 130;
+    m.next.hi = 140;
+    wf_on_msg(&w, &m, 0, t, &o);
+    sent = warn = 0;
+    sp = 0;
+    after = 0;
+    for (uint32_t e = t + 59000; t < e && !sent; t += 100) {
+        if (t % 1000 == 0) wf_on_hr(&w, 110, t);
+        if (t % 5000 == 0) wf_on_msg(&w, &m, 0, t, &o);
+        wf_tick(&w, &s, 0, 600, t, &o);
+        if (o.warning) warn = t;
+        if (o.cmd_speed) sent = t, sp = o.speed_cs;
+    }
+    TEST_ASSERT_TRUE(warn && sent);
+    TEST_ASSERT_EQUAL_UINT16(1020, sp);
+    wf_settings_t c = w.cfg;
+    c.hr_max_cs = 800;
+    wf_set_settings(&w, &c);
+    for (uint32_t e = t + 1000; t < e; t += 100) {
+        wf_tick(&w, &s, 0, 1000, t, &o);
+        if (o.cmd_speed) after++, sp = o.speed_cs;
+    }
+    TEST_ASSERT_EQUAL_INT(1, after);
+    TEST_ASSERT_EQUAL_UINT16(800, sp);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -876,5 +983,8 @@ int main(void)
     RUN_TEST(test_learned_hr_step_not_anticipated);
     RUN_TEST(test_no_rise_without_hr_when_limit_raised);
     RUN_TEST(test_lower_limit_applies_to_held_speed);
+    RUN_TEST(test_announced_rise_cancelled_without_hr);
+    RUN_TEST(test_hr_bounds_apply_to_running_step);
+    RUN_TEST(test_hr_bounds_apply_to_presend);
     return UNITY_END();
 }

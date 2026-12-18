@@ -60,7 +60,8 @@ typedef struct {
     uint32_t step_id;
     uint32_t step_elapsed_ms;
     float step_dist_start_m;
-    uint16_t hold_cs;         // consigne gardée pour une étape sans cible
+    uint16_t hold_cs;         // dernière consigne envoyée (pas seulement annoncée), gardée sans cible ; 0 avant le départ
+    bool presend_hr;          // dernière hausse anticipée : vers une étape FC
     bool hr_step;
     pacer_t pacer;
     hrreg_t hr;

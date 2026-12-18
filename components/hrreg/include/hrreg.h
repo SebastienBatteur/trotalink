@@ -42,6 +42,8 @@ _Static_assert(HR_MAX_STEP_CS < 50, "une correction FC doit rester sous le seuil
 
 void hrreg_start(hrreg_t *r, const hrreg_params_t *p, uint32_t now);
 void hrreg_stop(hrreg_t *r);
+// Bornes changées en cours d'étape : consigne ramenée entre elles tout de suite, mesures recommencées si elle change.
+void hrreg_set_bounds(hrreg_t *r, uint16_t min_cs, uint16_t max_cs);
 // Pause (séance suspendue) : décale les échéances de la durée de la pause.
 void hrreg_shift(hrreg_t *r, uint32_t paused_ms);
 bool hrreg_valid_bpm(uint8_t bpm);

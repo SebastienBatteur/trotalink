@@ -22,6 +22,20 @@ void hrreg_start(hrreg_t *r, const hrreg_params_t *p, uint32_t now)
 
 void hrreg_stop(hrreg_t *r) { r->active = false; }
 
+void hrreg_set_bounds(hrreg_t *r, uint16_t min_cs, uint16_t max_cs)
+{
+    if (!r->active) return;
+    r->p.min_cs = min_cs;
+    r->p.max_cs = max_cs < min_cs ? min_cs : max_cs;
+    uint16_t v = clamp(r->speed_cs, r->p.min_cs, r->p.max_cs);
+    if (v == r->speed_cs) return;
+    r->speed_cs = v;
+    r->sum = 0;
+    r->n = 0;
+    r->last_avg = 0;
+    r->prev_avg = 0;
+}
+
 void hrreg_shift(hrreg_t *r, uint32_t d)
 {
     r->start_ms += d;

@@ -7,7 +7,14 @@ void wf_init(watchfollow_t *w, const wf_settings_t *cfg)
     w->cfg = *cfg;
 }
 
-void wf_set_settings(watchfollow_t *w, const wf_settings_t *cfg) { w->cfg = *cfg; }
+void wf_set_settings(watchfollow_t *w, const wf_settings_t *cfg)
+{
+    w->cfg = *cfg;
+    if (!w->hr_step || !w->hr.active) return;
+    // Étape FC en cours : nouvelles bornes tout de suite (baisse immédiate, hausse annoncée par le pacer).
+    hrreg_set_bounds(&w->hr, cfg->hr_min_cs, cfg->hr_max_cs);
+    if (w->lrn_wait) w->lrn_cs = w->hr.speed_cs;
+}
 
 void wf_arm(watchfollow_t *w, uint32_t now)
 {
@@ -307,15 +314,15 @@ static uint16_t cur_desired(watchfollow_t *w, const safety_t *s, uint32_t now)
                 v = safety_clamp_speed(s, w->current_cs ? w->current_cs : w->cfg.open_cs);
                 start_hr(w, now, 0, w->lrn_cs);
             }
-            // Sans FC récente, jamais au-dessus de la dernière vitesse demandée : la régulation peut viser plus
-            // haut si la limite la bloquait et vient d'être relevée. Y revenir (Start à la console) reste permis.
+            // Sans FC récente, jamais au-dessus de la dernière vitesse envoyée : la régulation peut viser plus haut
+            // si la limite la bloquait et vient d'être relevée. Revérifié pendant les 5 s d'alerte (une vitesse
+            // annoncée n'est pas envoyée). Y revenir (Start à la console) reste permis.
             uint16_t top = w->hold_cs > w->current_cs ? w->hold_cs : w->current_cs;
             if (w->state != WF_STARTING && !hr_fresh(w, now) && top && v > top) v = safety_clamp_speed(s, top);
         }
     }
-    // Sans cible : vitesse gardée, sauf si la limite a été abaissée depuis.
-    if (v == 0) v = safety_clamp_speed(s, w->hold_cs ? w->hold_cs : w->cfg.open_cs);
-    w->hold_cs = v;
+    // Sans cible : vitesse gardée, sauf si la limite a été abaissée depuis ; au départ, « étape ouverte ».
+    if (v == 0) v = safety_clamp_speed(s, w->hold_cs && w->state != WF_STARTING ? w->hold_cs : w->cfg.open_cs);
     return v;
 }
 
@@ -369,7 +376,7 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
             // course libre en reprise : la bande repart à la vitesse réglée à la console
             out->cmd_speed = !(w->free_run && w->state == WF_RESUMING);
             out->speed_cs = target;
-            w->current_cs = target;
+            w->current_cs = w->hold_cs = target;
             pacer_reset(&w->pacer, target);
             // Départ : la vitesse apprise de l'étape (lrn_cs) garde son attente avant hausse et sa correction en
             // fin d'étape. Reprise après une pause : vitesse du moment.
@@ -416,12 +423,19 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
             remaining(w, dist, belt_cs, &in);
         }
     }
+    // Hausse déjà envoyée vers une étape FC, borne « FC max » abaissée depuis : ramenée à cette borne.
+    if (w->pacer.presend_active && w->presend_hr) {
+        uint16_t top = safety_clamp_speed(s, w->cfg.hr_max_cs);
+        if (top < in.desired_cs) top = in.desired_cs;
+        if (top < in.max_cs) in.max_cs = top;
+    }
     pacer_out_t po;
     pacer_tick(&w->pacer, &in, now, &po);
     if (po.send) {
         out->cmd_speed = true;
         out->speed_cs = po.send_cs;
-        w->current_cs = po.send_cs;
+        w->current_cs = w->hold_cs = po.send_cs;
+        if (po.anticipated) w->presend_hr = w->msg.next.type == WS_T_HR;
     }
     out->warning = po.warning;
     out->warning_left_ms = po.warning_left_ms;
