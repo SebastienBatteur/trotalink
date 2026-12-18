@@ -39,6 +39,7 @@ h2{font-size:13px;margin:0 0 10px;color:var(--mute);font-weight:700;text-transfo
 button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;min-height:46px}
 button.sec{background:var(--soft);color:var(--ink)}
 button:disabled{opacity:.4}
+@keyframes pulse{50%{opacity:.45}}button.busy:disabled{opacity:1;animation:pulse 1s ease-in-out infinite}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .row>*{flex:1 1 auto;min-width:0}
 input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;min-height:44px}
@@ -772,11 +773,16 @@ function unseal(k,ctr,field,hx){const d=TLA.unhex(hx||''),kk=TLA.unhex(k);
 async function saltCall(o){const b=form(Object.assign({op:'salt'},o));let j=await raw('/api/profile',b);if(j.ctr)j=await raw('/api/profile',b);return j}
 const pause=()=>new Promise(r=>setTimeout(r,30));   // laisse s'afficher le bandeau avant le calcul
 let bkUrl='';
+// Travail long : le bouton le dit et clignote jusqu'à la fin, même en cas d'échec.
+async function busy(id,txt,fn){const b=$(id),t=b.textContent;b.disabled=true;b.classList.add('busy');b.textContent=txt;
+  try{await pause();await fn()}catch(e){alert('Échec : '+(e&&e.message||e))}finally{b.disabled=false;b.classList.remove('busy');b.textContent=t}}
 $('bkexp').onclick=async()=>{$('bkout').hidden=true;
   if(!S||!S.code){alert('Choisissez d\'abord un code d\'accès : la sauvegarde contient les mots de passe, elle n\'est possible qu\'avec un code.');return}
   const p=prompt('Phrase de passe pour chiffrer la sauvegarde (8 caractères au moins). Sans elle, le fichier sera illisible :');if(p==null)return;
   if(p.length<8){alert('La phrase de passe doit faire 8 caractères au moins.');return}
   if(prompt('Retapez la phrase de passe :')!==p){alert('Les deux phrases ne sont pas identiques.');return}
+  await busy('bkexp','Préparation de la sauvegarde…',()=>bkMake(p))};
+async function bkMake(p){
   const j=await api('/api/backup',undefined,'GET');if(!j.ok||!DEV)return;
   const un=f=>unseal(DEV.k,j.c,f,j['x_'+f]);
   let course='';try{course=await(await fetch('/api/course',{cache:'no-store'})).text()}catch(e){}
@@ -793,12 +799,14 @@ $('bkexp').onclick=async()=>{$('bkout').hidden=true;
   // un téléchargement lancé par la page. Le fichier reste disponible jusqu'à la sauvegarde suivante.
   if(bkUrl)URL.revokeObjectURL(bkUrl);bkUrl=URL.createObjectURL(new Blob([JSON.stringify(file,null,1)],{type:'application/json'}));
   $('bksave').onclick=()=>{const a=document.createElement('a');a.href=bkUrl;a.download='trotalink-config-'+file.date.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove()};
-  $('bkout').hidden=false;$('bksave').scrollIntoView({block:'center'});toast('Sauvegarde prête : appuyez sur « Enregistrer le fichier »',true)};
+  $('bkout').hidden=false;$('bksave').scrollIntoView({block:'center'});toast('Sauvegarde prête : appuyez sur « Enregistrer le fichier »',true)}
 $('bkimp').onclick=async()=>{const f=$('bkfile').files[0];if(!f){toast('Choisissez le fichier de sauvegarde',false);return}
   let file=null;try{file=JSON.parse(await f.text())}catch(e){}
   if(!file||file.format!='trotalink-config/1'){alert('Ce fichier n\'est pas une sauvegarde Trotalink.');return}
   if(S&&S.tm&&S.tm.belt>0){alert('Restauration impossible : la bande tourne. Arrêtez-la d\'abord.');return}
   const p=prompt('Phrase de passe de la sauvegarde :');if(p==null)return;
+  await busy('bkimp','Restauration…',()=>bkRestore(file,p))};
+async function bkRestore(file,p){
   toast('Déchiffrement…',true);await pause();
   const {kc,km}=bkKeys(TLA.unhex(file.salt),p,file.iter||BK_ITER),ct=TLA.unhex(file.ct);
   if(TLA.hex(TLA.hmac(km,ct))!==file.mac){alert('Phrase de passe fausse ou fichier abîmé : rien n\'a été changé.');return}
@@ -818,7 +826,7 @@ $('bkimp').onclick=async()=>{const f=$('bkfile').files[0];if(!f){toast('Choisiss
   if(j.again){alert('Étape 1 faite : '+j.msg);return}
   if(j.relogin){DEV=null;store.set(null)}
   alert('Configuration restaurée.'+(pfail?' Attention : '+pfail+' profil(s) de montre non restauré(s).':'')+(j.relogin?' Le code d\'accès est maintenant celui de la sauvegarde : il sera demandé à la prochaine commande.':'')
-    +(cfg.ssid?' Le boîtier se connecte au Wi-Fi « '+cfg.ssid+' » : la page sera alors à http://trotalink.local.':''))};
+    +(cfg.ssid?' Le boîtier se connecte au Wi-Fi « '+cfg.ssid+' » : la page sera alors à http://trotalink.local.':''))}
 $('factory').onclick=async()=>{if(prompt('Tout effacer sur les deux cartes ? Il faudra refaire l\'appairage de la montre et reconnecter le téléphone au point d\'accès (mot de passe d\'origine). Tapez EFFACER pour confirmer.')!=='EFFACER')return;
   const j=await api('/api/factory',form({confirm:'EFFACER'}));if(j.ok)alert('Remise à zéro : '+j.msg);else if(!j.auth)alert('Refusé : '+(j.msg||'pas de réponse'))};
 $('ghcheck').onclick=()=>api('/api/gh/check');
