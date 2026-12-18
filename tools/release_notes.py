@@ -31,7 +31,17 @@ def main():
             groups["Autres changements"].append(line)
 
     print(f"# Trotalink {tag}\n")
-    print(f"Changements depuis {prev}.\n" if prev else "Première version publiée.\n")
+    # Notes écrites à la main (docs/notes/vX.Y.Z.md) si elles existent, sinon liste des commits.
+    written = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "notes", tag + ".md")
+    if os.path.isfile(written):
+        with open(written, encoding="utf-8") as f:
+            print(f.read().strip() + "\n")
+        repo = os.environ.get("GITHUB_REPOSITORY")
+        if prev and repo:
+            print(f"Tous les changements : https://github.com/{repo}/compare/{prev}...{tag}\n")
+        groups = {}
+    else:
+        print(f"Changements depuis {prev}.\n" if prev else "Première version publiée.\n")
     for title, items in groups.items():
         if items:
             print(f"## {title}\n")

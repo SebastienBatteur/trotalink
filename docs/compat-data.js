@@ -180,8 +180,8 @@ montreFonctions: [
 // "api" n'est pas à remplir : il est calculé depuis le SDK.
 montres: {
   epix2pro47mm: {
-    notes: "Montre de référence. Essais du 2026-12-13 : footpod, FC et champ ; suivi complet et pause automatique restent à vérifier.",
-    statut: { footpod: "ok", hrbcast: "ok", field: "ok", follow: "tbc", autopause: "tbc" } }
+    notes: "Montre de référence. Essais du 2026-12-13 au 2026-12-18 : footpod, FC, champ et suivi complet d'un entraînement (allure, FC, pause au chrono). Pause automatique : fonctionne hors entraînement, ne s'est pas déclenchée pendant un entraînement structuré.",
+    statut: { footpod: "ok", hrbcast: "ok", field: "ok", follow: "ok", autopause: "tbc" } }
   // Ajoutez votre montre ici : identifiant: { notes: "...", statut: { footpod: "ok", ... } }
 },
 
