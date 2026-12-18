@@ -1299,6 +1299,19 @@ static int hexval(char c)
     return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
 }
 
+// Écriture dans cet ordre : table et montre suivie vidées, puis sel. Coupure entre les deux : des profils à
+// remettre, jamais une montre suivie calculée avec l'ancien sel (plus aucune montre ne passerait).
+static bool __attribute__((noinline)) store_new_salt(const uint8_t salt[16])
+{
+    profiles_t empty;
+    prof_init(&empty);
+    xSemaphoreTake(s_save_lock, portMAX_DELAY);
+    bool ok = profiles_save(&empty, "") && ident_set_salt(salt);
+    xSemaphoreGive(s_save_lock);
+    if (!ok) save_profiles();   // ancien sel gardé : les profils en mémoire sont remis en flash
+    return ok;
+}
+
 // Sel d'identification : lu pour la sauvegarde (msg = 32 chiffres hexa), remis à la restauration.
 // Un sel différent rend les profils présents inutilisables (identifiants calculés avec l'ancien) :
 // ils sont effacés, ceux de la sauvegarde suivent.
@@ -1332,7 +1345,7 @@ static bool control_profile_salt(const char *set, char *msg, int n)
     app_lock();
     bool busy = wf_controls_belt(&g_app.wf) && g_app.mode == MODE_WATCH;
     app_unlock();
-    if (busy || !ident_set_salt(s)) {
+    if (busy || !store_new_salt(s)) {
         snprintf(msg, n, busy ? "refuse : la bande suit une montre" : "sel non enregistre");
         return false;
     }
