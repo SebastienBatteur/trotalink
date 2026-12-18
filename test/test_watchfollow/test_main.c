@@ -953,6 +953,162 @@ static void test_hr_bounds_apply_to_presend(void)
     TEST_ASSERT_EQUAL_UINT16(800, sp);
 }
 
+// Comme tick_for, mais la montre n'envoie plus rien.
+static int silence(uint32_t ms, uint8_t bpm, uint16_t *sp)
+{
+    int sent = 0;
+    for (uint32_t e = t + ms; t < e; t += 100) {
+        if (bpm && t % 1000 == 0) wf_on_hr(&w, bpm, t);
+        wf_tick(&w, &s, 0, w.current_cs, t, &o);
+        if (o.cmd_speed) sent++, *sp = o.speed_cs;
+    }
+    return sent;
+}
+
+// « FC max » abaissée pendant que la montre n'envoie plus d'étapes : après une hausse anticipée (k = 0) et
+// pendant une étape FC (k = 1).
+static void test_hr_max_applies_when_lost(void)
+{
+    for (int k = 0; k < 2; k++) {
+        setup(false);
+        hrlearn_t l;
+        hrl_clear(&l);
+        hrl_record(&l, 135, 1020);
+        wf_set_learn(&w, &l);
+        start_running(600);
+        wf_on_hr(&w, 110, t);
+        ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_SPEED, 600, 600, 60);
+        m.next_valid = true;
+        m.next.type = WS_T_HR;
+        m.next.lo = 130;
+        m.next.hi = 140;
+        if (k == 1) m = msg(WS_TIMER_ON, true, 1, WS_T_HR, 130, 140, 600);
+        wf_on_msg(&w, &m, 0, t, &o);
+        uint16_t sp = 0;
+        for (uint32_t e = t + 59000; t < e && sp != 1020;) tick_for(100, 110, &sp);
+        TEST_ASSERT_EQUAL_UINT16(1020, sp);
+        TEST_ASSERT_EQUAL_INT(0, silence(16000, 110, &sp));
+        TEST_ASSERT_TRUE(w.lost);
+        wf_settings_t c = w.cfg;
+        c.hr_max_cs = 800;
+        wf_set_settings(&w, &c);
+        TEST_ASSERT_EQUAL_INT(1, silence(5000, 110, &sp));
+        TEST_ASSERT_EQUAL_UINT16(800, sp);
+        if (k == 1) continue;
+        c.hr_max_cs = 500;               // pas sous la vitesse de l'étape en cours
+        wf_set_settings(&w, &c);
+        TEST_ASSERT_EQUAL_INT(1, silence(5000, 110, &sp));
+        TEST_ASSERT_EQUAL_UINT16(600, sp);
+    }
+}
+
+// Alerte commencée juste avant que les étapes se perdent : à leur retour, 5 s complètes à nouveau.
+static void test_warning_restarts_after_lost(void)
+{
+    setup(false);
+    safety_set_user_limit(&s, 600);
+    start_running(600);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_SPEED, 1000, 1000, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    uint16_t sp = 0;
+    silence(13000, 0, &sp);
+    safety_set_user_limit(&s, 1200);
+    silence(1000, 0, &sp);
+    TEST_ASSERT_TRUE(o.warning);
+    silence(30000, 0, &sp);
+    TEST_ASSERT_TRUE(w.lost);
+    wf_on_msg(&w, &m, 0, t, &o);
+    tick_for(4500, 0, &sp);
+    TEST_ASSERT_EQUAL_UINT16(0, sp);
+    TEST_ASSERT_TRUE(o.warning);
+    tick_for(1000, 0, &sp);
+    TEST_ASSERT_EQUAL_UINT16(1000, sp);
+}
+
+// Montée pendant une coupure des étapes : la mesure à allure stable recommence.
+static void test_steady_restarts_after_lost(void)
+{
+    setup(false);
+    start_running(900);
+    uint16_t sp = 0;
+    tick_for(185000, 130, &sp);
+    silence(25000, 130, &sp);
+    TEST_ASSERT_TRUE(w.lost);
+    wf_set_incline(&w, 50);
+    silence(5000, 130, &sp);
+    wf_set_incline(&w, 0);
+    silence(10000, 130, &sp);
+    wf_on_msg(&w, &w.msg, 0, t, &o);
+    tick_for(100000, 130, &sp);
+    TEST_ASSERT_FALSE(w.learn_dirty);
+    tick_for(150000, 130, &sp);
+    TEST_ASSERT_TRUE(w.learn_dirty);
+}
+
+// Autre montre pendant une hausse annoncée : annulée, vitesse gardée. Même étape reçue de la nouvelle : sa propre
+// vitesse apprise, après une FC récente et 5 s d'alerte.
+static void test_change_watch_forgets_step(void)
+{
+    setup(false);
+    hrlearn_t l;
+    hrl_clear(&l);
+    hrl_record(&l, 125, 1000);
+    wf_set_learn(&w, &l);
+    start_running(600);
+    wf_on_hr(&w, 110, t);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_HR, 120, 130, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    uint16_t sp = 0;
+    tick_for(3000, 110, &sp);
+    TEST_ASSERT_TRUE(o.warning);
+    hrl_clear(&l);
+    hrl_record(&l, 125, 800);
+    wf_set_learn(&w, &l);
+    wf_change_watch(&w);
+    TEST_ASSERT_EQUAL_INT(0, silence(8000, 110, &sp));
+    TEST_ASSERT_FALSE(o.warning);
+    TEST_ASSERT_EQUAL(WF_RUNNING, w.state);
+    wf_change_watch(&w);                         // FC de la précédente : ne compte plus
+    wf_on_msg(&w, &m, 0, t, &o);
+    tick_for(4000, 0, &sp);
+    TEST_ASSERT_FALSE(o.warning);
+    TEST_ASSERT_EQUAL_UINT16(0, sp);
+    tick_for(4500, 110, &sp);
+    TEST_ASSERT_TRUE(o.warning);
+    TEST_ASSERT_EQUAL_UINT16(0, sp);
+    tick_for(2000, 110, &sp);
+    TEST_ASSERT_EQUAL_UINT16(800, sp);
+}
+
+// Autre montre dont le chrono tourne déjà : ni départ, ni reprise, tant qu'il n'a pas été vu arrêté.
+static void test_change_watch_running_timer(void)
+{
+    for (int k = 0; k < 4; k++) {                // 0 armé, 1 alerte de départ, 2 en pause, 3 alerte de reprise
+        setup(false);
+        ws_msg_t on = msg(WS_TIMER_ON, true, 0, WS_T_SPEED, 600, 600, 600), off = on;
+        off.timer = WS_TIMER_STOPPED;
+        wf_on_msg(&w, &off, 0, t, &o);
+        wf_arm(&w, t);
+        if (k) wf_on_msg(&w, &on, 0, t, &o);
+        if (k > 1) {
+            run(t + 6000, NULL, NULL);
+            wf_on_msg(&w, &off, 0, t, &o);
+            TEST_ASSERT_EQUAL(WF_PAUSED, w.state);
+        }
+        if (k == 3) wf_on_msg(&w, &on, 0, t, &o);
+        wf_change_watch(&w);
+        bool started = false;
+        wf_on_msg(&w, &on, 0, t, &o);
+        run(t + 8000, &started, NULL);
+        TEST_ASSERT_FALSE(started);
+        TEST_ASSERT_EQUAL(k < 2 ? WF_ARMED : WF_PAUSED, w.state);
+        wf_on_msg(&w, &off, 0, t, &o);
+        wf_on_msg(&w, &on, 0, t, &o);
+        run(t + 6000, &started, NULL);
+        TEST_ASSERT_TRUE(started);
+    }
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -986,5 +1142,10 @@ int main(void)
     RUN_TEST(test_announced_rise_cancelled_without_hr);
     RUN_TEST(test_hr_bounds_apply_to_running_step);
     RUN_TEST(test_hr_bounds_apply_to_presend);
+    RUN_TEST(test_hr_max_applies_when_lost);
+    RUN_TEST(test_warning_restarts_after_lost);
+    RUN_TEST(test_steady_restarts_after_lost);
+    RUN_TEST(test_change_watch_forgets_step);
+    RUN_TEST(test_change_watch_running_timer);
     return UNITY_END();
 }

@@ -488,8 +488,10 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   pause ou suspendu ne compte pas pour apprendre ; Start à la console relance la régulation comme une reprise.
   Rien n'est appris dès que la vitesse voulue dépasse la limite, même de 0,1 km/h. Cible changée avant l'index :
   l'étape finie est mesurée avec sa propre cible, et l'index qui suit (6 s au plus) ne recommence pas l'étape.
-  Reprise : l'attente avant hausse garde ce qui en restait. Autre montre identifiée : régulation et mesures en
-  cours oubliées (`wf_forget_measures`). Limite abaissée pendant une hausse anticipée : appliquée tout de suite
+  Reprise : l'attente avant hausse garde ce qui en restait. Autre montre identifiée (`wf_change_watch`) : étape,
+  anticipation, FC et mesures de la précédente oubliées, vitesse gardée jusqu'à la 1re étape de la nouvelle, dont un
+  chrono déjà en marche ne fait ni partir ni repartir la bande. Cible relevée de 0,5 km/h ou plus pendant une alerte :
+  5 s complètes à nouveau (`pacer`). Étapes perdues : alerte en cours annulée, mesure à allure stable recommencée. Limite abaissée pendant une hausse anticipée : appliquée tout de suite
   (`pacer_in_t.max_cs`), comme
   à une vitesse gardée (étape sans cible, étapes perdues). Étape FC sans FC récente : jamais au-dessus de la dernière
   vitesse envoyée, même si la limite est relevée ; une hausse seulement annoncée est annulée. Bornes FC min/max changées

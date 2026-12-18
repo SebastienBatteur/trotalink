@@ -306,6 +306,8 @@ static void watch_make_id(void)
 // (message sans attente de réponse : on est dans la tâche de réception de l'UART).
 static void hr_check_tick(uint32_t now);   // plus bas, avec les profils
 
+static char s_followed[PROF_ID_LEN];   // dernière montre suivie (sous verrou)
+
 static void refuse_field(void)
 {
     // Avec le n° de la connexion refusée : si un autre champ a pris la place entre-temps, il n'est pas touché.
@@ -343,7 +345,9 @@ void control_on_watch_ident(const ws_ident_t *m)
                 g_app.prof_active = (int8_t)i;
                 activated = true;
                 apply_profile();
-                wf_forget_measures(&g_app.wf, app_now_ms());   // mesures d'une autre montre
+                if (s_followed[0] && strcmp(s_followed, g_app.w_id)) wf_change_watch(&g_app.wf);
+                else wf_forget_measures(&g_app.wf, app_now_ms());
+                snprintf(s_followed, sizeof s_followed, "%s", g_app.w_id);
             }
             if (i >= 0) memcpy(name, g_app.profiles.p[i].name, sizeof name);
         }
@@ -1292,7 +1296,7 @@ static bool control_profile_keep(const char *ids, char *msg, int n)
     if (gone) apply_profile();   // profil actif retiré : réglages du boîtier
     app_unlock();
     snprintf(msg, n, "%d profil(s) retire(s)", gone);
-    return !gone || save_profiles_msg(msg, n);
+    return (!gone && !s_prof_unsaved) || save_profiles_msg(msg, n);   // rien à retirer, mais flash en retard : réessayé
 }
 
 static int hexval(char c)
@@ -1302,12 +1306,25 @@ static int hexval(char c)
 
 // Écriture dans cet ordre : table et montre suivie vidées, puis sel. Coupure entre les deux : des profils à
 // remettre, jamais une montre suivie calculée avec l'ancien sel (plus aucune montre ne passerait).
+// La table en mémoire est vidée sous le même verrou : un autre enregistrement ne peut pas remettre l'ancienne.
 static bool __attribute__((noinline)) store_new_salt(const uint8_t salt[16])
 {
     profiles_t empty;
     prof_init(&empty);
     xSemaphoreTake(s_save_lock, portMAX_DELAY);
     bool ok = profiles_save(&empty, "") && ident_set_salt(salt);
+    if (ok) {
+        app_lock();
+        prof_init(&g_app.profiles);
+        g_app.prof_active = -1;
+        g_app.prof_lock[0] = 0;
+        s_followed[0] = 0;
+        tm_make_id();      // identifiant du tapis (rapports d'essai) : même sel
+        watch_make_id();   // identifiant recalculé avec le sel restauré (profil retrouvé au prochain IDENT, 10 s)
+        g_app.w_foreign = false;
+        apply_profile();
+        app_unlock();
+    }
     xSemaphoreGive(s_save_lock);
     if (!ok) save_profiles();   // ancien sel gardé : les profils en mémoire sont remis en flash
     return ok;
@@ -1350,15 +1367,6 @@ static bool control_profile_salt(const char *set, char *msg, int n)
         snprintf(msg, n, busy ? "refuse : la bande suit une montre" : "sel non enregistre");
         return false;
     }
-    app_lock();
-    prof_init(&g_app.profiles);
-    g_app.prof_active = -1;
-    g_app.prof_lock[0] = 0;
-    tm_make_id();      // identifiant du tapis (rapports d'essai) : même sel
-    watch_make_id();   // identifiant recalculé avec le sel restauré (profil retrouvé au prochain IDENT, 10 s)
-    g_app.w_foreign = false;
-    apply_profile();
-    app_unlock();
     app_event("Sel d'identification restaure : profils remplaces par ceux de la sauvegarde");
     snprintf(msg, n, "sel restaure");
     save_profiles();   // déjà vidés en flash (store_new_salt) ; un échec est noté au journal et réessayé

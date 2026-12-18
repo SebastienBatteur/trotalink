@@ -103,7 +103,8 @@ Seule la dernière version publiée (page *Releases*) reçoit des corrections.
   choisissez une phrase longue, rangez le fichier comme un mot de passe.
 - **STOP** et la lecture de l'état restent toujours accessibles, volontairement. La lecture comprend
   les profils des montres (nom, limite, FC et vitesses apprises) : toute personne sur le même réseau
-  peut les voir, sans pouvoir les modifier.
+  peut les voir. Les modifier demande le code d'accès. **Tant qu'aucun code n'est choisi**, tout appareil
+  connecté au point d'accès peut les modifier, comme les autres réglages : choisissez un code.
 - **La sécurité de la bande** ne dépend jamais du relais ni de la page : plafond de vitesse,
   alerte avant toute hausse de 0,5 km/h ou plus, suspension au moindre geste à la console. La clé de sécurité du
   tapis reste la protection ultime : gardez-la toujours accrochée.

@@ -61,7 +61,8 @@ typedef struct {
     uint32_t step_elapsed_ms;
     float step_dist_start_m;
     uint16_t hold_cs;         // dernière consigne envoyée (pas seulement annoncée), gardée sans cible ; 0 avant le départ
-    bool presend_hr;          // dernière hausse anticipée : vers une étape FC
+    bool presend_hr;          // dernière hausse anticipée : vers une étape FC…
+    uint16_t presend_from_cs; // …et vitesse d'avant
     bool hr_step;
     pacer_t pacer;
     hrreg_t hr;
@@ -90,9 +91,12 @@ void wf_init(watchfollow_t *w, const wf_settings_t *cfg);
 void wf_set_settings(watchfollow_t *w, const wf_settings_t *cfg);
 // Vitesses apprises du profil actif (NULL : aucune). Remet learn_dirty à false.
 void wf_set_learn(watchfollow_t *w, const hrlearn_t *l);
-// Une autre montre prend la suite : la régulation et les mesures en cours ne sont pas les siennes.
-// Après wf_set_settings et wf_set_learn de son profil.
+// Montre identifiée en cours de route : régulation et mesures recommencent avec son profil.
+// Après wf_set_settings et wf_set_learn.
 void wf_forget_measures(watchfollow_t *w, uint32_t now);
+// Une autre montre prend la suite : étape, anticipation et FC de la précédente oubliées. La bande garde sa
+// vitesse jusqu'à la 1re étape de la nouvelle ; un chrono qui tourne déjà ne fait ni partir ni repartir la bande.
+void wf_change_watch(watchfollow_t *w);
 void wf_set_incline(watchfollow_t *w, int16_t incline_dp);
 void wf_arm(watchfollow_t *w, uint32_t now);
 void wf_disarm(watchfollow_t *w);

@@ -104,6 +104,26 @@ void wf_forget_measures(watchfollow_t *w, uint32_t now)
     else start_hr(w, now, w->hr.speed_cs, 0);
 }
 
+void wf_change_watch(watchfollow_t *w)
+{
+    memset(&w->steady, 0, sizeof w->steady);
+    memset(&w->msg, 0, sizeof w->msg);
+    w->have_msg = false;
+    w->lost = true;
+    w->hr_seen = false;
+    hrreg_stop(&w->hr);
+    w->hr_step = false;
+    w->lrn_bpm = 0;
+    w->lrn_cs = 0;
+    w->lrn_wait = false;
+    w->retargeted = false;
+    w->paused_seen = false;
+    pacer_reset(&w->pacer, w->current_cs);
+    if (w->state == WF_STARTING) w->state = WF_ARMED;
+    if (w->state == WF_RESUMING) w->state = WF_PAUSED;
+    if (w->state == WF_ARMED || w->state == WF_PAUSED) w->need_timer_off = true;
+}
+
 // Fin d'une étape FC (ou de l'entraînement) : vitesse retenue si la FC était tenue (hrreg_learnable).
 static void learn_end(watchfollow_t *w, uint32_t now)
 {
@@ -207,7 +227,8 @@ void wf_on_msg(watchfollow_t *w, const ws_msg_t *m, float dist, uint32_t now, wf
         break;
     case WF_PAUSED:
         if (off) finish(w, out, true, now);
-        else if (on) {
+        else if (!on) w->need_timer_off = false;
+        else if (!w->need_timer_off) {   // vrai : autre montre, dont le chrono tournait déjà
             w->state = WF_RESUMING;
             w->phase_start_ms = now;
         }
@@ -264,6 +285,7 @@ void wf_on_console(watchfollow_t *w, safety_event_t ev, uint16_t belt_cs, uint32
 void wf_resume_user(watchfollow_t *w, uint32_t now)
 {
     if (w->state != WF_SUSPENDED) return;
+    w->need_timer_off = false;
     if (w->have_msg && ws_timer_running(w->msg.timer)) {
         w->state = WF_RESUMING;
         w->phase_start_ms = now;
@@ -326,6 +348,18 @@ static uint16_t cur_desired(watchfollow_t *w, const safety_t *s, uint32_t now)
     return v;
 }
 
+// Vitesse à ne pas dépasser : limite du moment et, pour une étape FC en cours ou déjà anticipée, borne « FC max »
+// (elle a pu être abaissée depuis), sans descendre sous la vitesse de l'étape en cours.
+static uint16_t speed_top(const watchfollow_t *w, const safety_t *s)
+{
+    uint16_t max = safety_clamp_speed(s, safety_effective_max(s));
+    if (w->pacer.presend_active ? !w->presend_hr : !w->hr_step) return max;
+    uint16_t top = w->cfg.hr_max_cs < w->cfg.hr_min_cs ? w->cfg.hr_min_cs : w->cfg.hr_max_cs;
+    if (!w->hr_step && top < w->presend_from_cs) top = w->presend_from_cs;
+    top = safety_clamp_speed(s, top);
+    return top < max ? top : max;
+}
+
 static void remaining(const watchfollow_t *w, float dist, uint16_t belt_cs, pacer_in_t *in)
 {
     const ws_step_t *c = &w->msg.cur;
@@ -369,7 +403,8 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
         uint16_t target = w->free_run ? safety_clamp_speed(s, w->cfg.open_cs) : cur_desired(w, s, now);
         // Vitesse annoncée relevée pendant l'alerte (FC arrivée, étape changée) : 5 s complètes à nouveau.
         if (w->start_warn_cs && safety_requires_warning(w->start_warn_cs, target)) w->phase_start_ms = now;
-        w->start_warn_cs = target;
+        // (des relèvements successifs, petits chacun, s'ajoutent : la référence ne monte qu'avec une nouvelle alerte)
+        if (!w->start_warn_cs || target < w->start_warn_cs || w->phase_start_ms == now) w->start_warn_cs = target;
         uint32_t el = now - w->phase_start_ms;
         if (el >= SAFETY_WARN_MS) {
             out->cmd_start = true;
@@ -396,21 +431,23 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
         return;
     }
 
-    if (w->lost) {   // étapes perdues : vitesse gardée, sauf limite abaissée entre-temps
-        uint16_t max = safety_clamp_speed(s, safety_effective_max(s));
+    if (w->lost) {   // étapes perdues : vitesse gardée, sauf limite ou borne FC abaissée entre-temps
+        uint16_t max = speed_top(w, s);
         if (w->current_cs > max) {
             out->cmd_speed = true;
             out->speed_cs = w->current_cs = w->hold_cs = max;
-            pacer_reset(&w->pacer, max);
+            w->pacer.last_sent_cs = max;
         }
+        w->pacer.warn_active = false;                // une hausse annoncée avant la coupure le sera à nouveau
+        hrs_tick(&w->steady, 0, now, NULL);          // palier plus surveillé : mesure à recommencer
         return;
     }
 
     pacer_in_t in;
     memset(&in, 0, sizeof in);
     in.step_id = w->step_id;
-    in.max_cs = safety_clamp_speed(s, safety_effective_max(s));
     in.desired_cs = cur_desired(w, s, now);
+    in.max_cs = speed_top(w, s);
     if (w->msg.workout_active && w->msg.next_valid) {
         // Étape suivante à vitesse connue : cible d'allure, ou cible FC dont la vitesse est apprise (FC
         // reçue seulement ; revérifié à chaque tick, donc aussi pendant l'alerte).
@@ -423,19 +460,16 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
             remaining(w, dist, belt_cs, &in);
         }
     }
-    // Hausse déjà envoyée vers une étape FC, borne « FC max » abaissée depuis : ramenée à cette borne.
-    if (w->pacer.presend_active && w->presend_hr) {
-        uint16_t top = safety_clamp_speed(s, w->cfg.hr_max_cs);
-        if (top < in.desired_cs) top = in.desired_cs;
-        if (top < in.max_cs) in.max_cs = top;
-    }
     pacer_out_t po;
     pacer_tick(&w->pacer, &in, now, &po);
     if (po.send) {
         out->cmd_speed = true;
         out->speed_cs = po.send_cs;
+        if (po.anticipated) {
+            w->presend_hr = w->msg.next.type == WS_T_HR;
+            w->presend_from_cs = w->current_cs;
+        }
         w->current_cs = w->hold_cs = po.send_cs;
-        if (po.anticipated) w->presend_hr = w->msg.next.type == WS_T_HR;
     }
     out->warning = po.warning;
     out->warning_left_ms = po.warning_left_ms;

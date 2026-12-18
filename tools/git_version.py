@@ -47,8 +47,10 @@ def trust_this_repo(start):
         n = int(os.environ.get("GIT_CONFIG_COUNT") or 0)
     except ValueError:
         return
-    have = {os.environ.get("GIT_CONFIG_VALUE_%d" % i) for i in range(n)
-            if os.environ.get("GIT_CONFIG_KEY_%d" % i) == "safe.directory"}
+    have = [os.environ.get("GIT_CONFIG_VALUE_%d" % i) for i in range(n)
+            if os.environ.get("GIT_CONFIG_KEY_%d" % i) == "safe.directory"]
+    if "" in have:   # valeur vide : git oublie les dépôts autorisés avant elle
+        have = have[len(have) - have[::-1].index(""):]
     for p in (p.replace("\\", "/") for p in dirs):
         if p not in have:
             os.environ["GIT_CONFIG_KEY_%d" % n] = "safe.directory"

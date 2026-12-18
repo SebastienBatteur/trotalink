@@ -134,6 +134,27 @@ static void test_small_anticipation_no_warning(void)
     TEST_ASSERT_FALSE(o.warning);
 }
 
+// Cible relevée pendant l'alerte : 5 s complètes si elle monte d'au moins 0,5 km/h, en une ou plusieurs fois.
+static void test_warning_restarts_when_target_rises(void)
+{
+    pacer_t q;
+    pacer_in_t i;
+    pacer_out_t u;
+    memset(&i, 0, sizeof i);
+    i.step_id = 1;
+    for (int k = 0; k < 2; k++) {
+        pacer_reset(&q, 600);
+        uint32_t sent = 0;
+        for (uint32_t n = 0; n < 15000 && !sent; n += 100) {
+            i.desired_cs = n < 4000 ? 800 : k == 0 ? 1020 : n < 4500 ? 840 : 880;
+            pacer_tick(&q, &i, n, &u);
+            if (u.send) sent = n;
+        }
+        TEST_ASSERT_EQUAL_UINT32(k == 0 ? 9000 : 9500, sent);
+        TEST_ASSERT_EQUAL_UINT16(k == 0 ? 1020 : 880, u.send_cs);
+    }
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -143,5 +164,6 @@ int main(void)
     RUN_TEST(test_presend_follows_lower_limit);
     RUN_TEST(test_lead_capped_half_step);
     RUN_TEST(test_small_anticipation_no_warning);
+    RUN_TEST(test_warning_restarts_when_target_rises);
     return UNITY_END();
 }
