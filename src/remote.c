@@ -63,7 +63,7 @@ static int state_json(char *b, size_t bn)
         "\"run\":{\"state\":\"%s\",\"idx\":%u,\"n\":%u,\"el\":%lu,\"total\":%lu,\"left\":%lu,\"kind\":%d,\"hrt\":%u,\"hravg\":%u},"
         "\"wf\":{\"state\":\"%s\",\"lost\":%d,\"have\":%d,\"active\":%d,\"timer\":%u,\"idx\":%u,\"type\":%u,\"lo\":%u,"
         "\"hi\":%u,\"dt\":%u,\"dur\":%u,\"nv\":%d,\"ntype\":%u,\"nlo\":%u,\"nhi\":%u,\"hrt\":%u},"
-        "\"set\":{\"limit\":%u,\"wstart\":%d,\"open\":%u,\"hrmin\":%u,\"hrmax\":%u,\"learn\":%d},\"prof\":{\"rev\":%u,\"act\":%d,\"pn\":\"%s\",\"plim\":%u,\"fgn\":%d,\"lrn\":%u,\"lcs\":%u},\"ota\":%d,"
+        "\"set\":{\"limit\":%u,\"wstart\":%d,\"open\":%u,\"hrmin\":%u,\"hrmax\":%u,\"learn\":%d},\"prof\":{\"rev\":%u,\"act\":%d,\"pn\":\"%s\",\"plim\":%u,\"fgn\":%d,\"lrn\":%u,\"lcs\":%u,\"lok\":%u},\"ota\":%d,"
         "\"crs\":{\"ld\":%d,\"on\":%d,\"susp\":%d,\"done\":%d,\"n\":%u,\"step\":%u,\"pos\":%ld,\"tgt\":%d,"
         "\"sent\":%d,\"ok\":%d,\"rk\":%d,\"rmin\":%d,\"rmax\":%d,\"scale\":%u,\"max\":%d,\"start\":%lu},"
         "\"essai\":{\"st\":\"%s\",\"end\":\"%s\",\"why\":\"%s\",\"step\":%d,\"p\":%d,\"k\":%d,\"att\":%d,\"left\":%lu,"
@@ -86,7 +86,7 @@ static int state_json(char *b, size_t bn)
         w->msg.next.type, w->msg.next.lo, w->msg.next.hi, w->hr.active ? w->hr.p.target_bpm : 0,
         a->settings.user_limit_cs, a->settings.watch_start, a->settings.open_cs, a->settings.hr_min_cs,
         a->settings.hr_max_cs, a->settings.learn, a->prof_rev, a->prof_active, pact ? pact->name : "", pact ? pact->limit_cs : 0, a->w_foreign,
-        a->mode == MODE_WATCH && a->wf.hr_step ? a->wf.lrn_bpm : 0, a->mode == MODE_WATCH && a->wf.hr_step ? a->wf.lrn_cs : 0, a->ota_busy,
+        a->mode == MODE_WATCH && a->wf.hr_step ? a->wf.lrn_bpm : 0, a->mode == MODE_WATCH && a->wf.hr_step ? a->wf.lrn_cs : 0, a->wf.lrn_ok, a->ota_busy,
         a->course.loaded, a->course.par.enabled, a->course.suspended, a->course.done, a->course.p.n, a->course.p.step_m,
         (long)a->course.pos_m, a->course.want_dp, a->course.sent_valid ? a->course.sent_dp : -9999, a->incline_ok,
         a->irange_known, a->irange.min_dp, a->irange.max_dp, a->course.par.scale_pc, a->course.par.max_dp,

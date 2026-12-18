@@ -52,6 +52,32 @@ bool prof_valid(const profiles_t *t)
     return true;
 }
 
+bool prof_from_v1(profiles_t *t, const void *blob, size_t n)
+{
+    const profiles_v1_t *o = blob;
+    if (n != sizeof *o || o->version != 1 || o->n > PROF_MAX) return false;
+    prof_init(t);
+    t->n = o->n;
+    t->clock = o->clock;
+    for (int i = 0; i < o->n; i++) {
+        const profile_v1_t *a = &o->p[i];
+        profile_t *b = &t->p[i];
+        memcpy(b->id, a->id, sizeof b->id);
+        memcpy(b->name, a->name, sizeof b->name);
+        b->limit_cs = a->limit_cs;
+        b->open_cs = a->open_cs;
+        b->hr_min_cs = a->hr_min_cs;
+        b->hr_max_cs = a->hr_max_cs;
+        b->used = a->used;
+        b->learn.n = a->learn.n;
+        memcpy(b->learn.bpm, a->learn.bpm, sizeof a->learn.bpm);
+        memcpy(b->learn.cs, a->learn.cs, sizeof a->learn.cs);
+    }
+    if (prof_valid(t)) return true;
+    prof_init(t);
+    return false;
+}
+
 int prof_find(const profiles_t *t, const char *id)
 {
     if (!id || !id[0]) return -1;

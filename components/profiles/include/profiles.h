@@ -6,6 +6,7 @@
 // Partie pure (tests PC) : la carte principale garde la table en NVS et l'applique.
 #pragma once
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 #include "hrreg.h"
 
@@ -16,7 +17,7 @@ extern "C" {
 #define PROF_MAX      4
 #define PROF_ID_LEN   19      // « m- » + 16 hexa + 0 (même format que w_id)
 #define PROF_NAME_MAX 24      // octets UTF-8, 0 final non compris
-#define PROF_VERSION  1       // format de la table en flash
+#define PROF_VERSION  2       // format de la table en flash (2 : confirmations des vitesses apprises)
 
 typedef struct {
     char id[PROF_ID_LEN];
@@ -36,10 +37,32 @@ typedef struct {
 } profiles_t;
 
 typedef struct {
+    char id[PROF_ID_LEN];
+    char name[PROF_NAME_MAX + 1];
+    uint16_t limit_cs, open_cs, hr_min_cs, hr_max_cs;
+    struct {
+        uint8_t n;
+        uint8_t bpm[6];
+        uint16_t cs[6];
+    } learn;
+    uint32_t used;
+} profile_v1_t;
+
+typedef struct {
+    uint8_t version;
+    uint8_t n;
+    uint32_t clock;
+    profile_v1_t p[PROF_MAX];
+} profiles_v1_t;
+
+typedef struct {
     uint16_t open_cs, hr_min_cs, hr_max_cs;   // réglages du boîtier, valeurs d'un nouveau profil
 } prof_defaults_t;
 
 void prof_init(profiles_t *t);
+// Table écrite par une version d'avant les confirmations (format 1) : reprise telle quelle, vitesses
+// apprises « à confirmer ». false si ce n'est pas une table de ce format.
+bool prof_from_v1(profiles_t *t, const void *blob, size_t n);
 // Table relue de la flash : cohérente ? (sinon la carte repart d'une table vide)
 bool prof_valid(const profiles_t *t);
 int prof_find(const profiles_t *t, const char *id);   // -1 si absent

@@ -58,11 +58,15 @@ uint16_t hrreg_tick(hrreg_t *r, uint32_t now)
         r->last_corr_ms = now;
         r->last_change_steps = 0;
         r->last_avg = 0;   // pas de moyenne valide pour cette période
+        r->prev_avg = 0;
         return r->speed_cs;
     }
 
     int avg = (int)((r->sum + r->n / 2) / r->n);
+    r->prev_avg = r->last_avg;
+    r->prev_cs = r->avg_cs;
     r->last_avg = (uint8_t)avg;
+    r->avg_cs = r->speed_cs;
     r->sum = 0;
     r->n = 0;
     r->last_corr_ms = now;
@@ -75,6 +79,7 @@ uint16_t hrreg_tick(hrreg_t *r, uint32_t now)
         if (steps < 1) steps = 1;
         if (steps * HR_STEP_CS > HR_MAX_STEP_CS) steps = HR_MAX_STEP_CS / HR_STEP_CS;
     }
+    if (err < 0 && now - r->start_ms < r->p.rise_hold_ms) steps = 0;   // la FC monte encore
     int delta = (err > 0 ? -steps : steps) * HR_STEP_CS;
     int v = (int)r->speed_cs + delta;
     if (v < r->p.min_cs) v = r->p.min_cs;
@@ -99,7 +104,7 @@ bool hrl_valid(const hrlearn_t *l)
 {
     if (l->n > HRL_N) return false;
     for (int i = 0; i < l->n; i++) {
-        if (!hrreg_valid_bpm(l->bpm[i]) || l->cs[i] < 100 || l->cs[i] > 2500) return false;
+        if (!hrreg_valid_bpm(l->bpm[i]) || l->cs[i] < 100 || l->cs[i] > 2500 || l->ok[i] > HRL_OK_MAX) return false;
         if (i && l->bpm[i] <= l->bpm[i - 1]) return false;
     }
     return true;
@@ -174,6 +179,7 @@ void hrl_record(hrlearn_t *l, uint8_t bpm, uint16_t cs)
             l->cs[near] = keep_cs((3.0f * (float)l->cs[near] + at) / 4.0f, run);
         } else {
             l->cs[near] = cs;   // même FC en marchant et en courant : la dernière mesure compte
+            l->ok[near] = 0;
         }
         return;
     }
@@ -181,6 +187,7 @@ void hrl_record(hrlearn_t *l, uint8_t bpm, uint16_t cs)
         for (int i = near; i + 1 < l->n; i++) {
             l->bpm[i] = l->bpm[i + 1];
             l->cs[i] = l->cs[i + 1];
+            l->ok[i] = l->ok[i + 1];
         }
         l->n--;
     }
@@ -188,11 +195,51 @@ void hrl_record(hrlearn_t *l, uint8_t bpm, uint16_t cs)
     while (j > 0 && l->bpm[j - 1] > bpm) {
         l->bpm[j] = l->bpm[j - 1];
         l->cs[j] = l->cs[j - 1];
+        l->ok[j] = l->ok[j - 1];
         j--;
     }
     l->bpm[j] = bpm;
     l->cs[j] = cs;
+    l->ok[j] = 0;
     l->n++;
+}
+
+static int near_ok(const hrlearn_t *l, uint8_t bpm)
+{
+    int near = -1, dmin = HRL_OK_BPM + 1;
+    for (int i = 0; i < l->n; i++) {
+        int d = dist_bpm(l->bpm[i], bpm);
+        if (d < dmin) {
+            dmin = d;
+            near = i;
+        }
+    }
+    return near;
+}
+
+uint8_t hrl_confidence(const hrlearn_t *l, uint8_t bpm)
+{
+    int i = near_ok(l, bpm);
+    return i < 0 ? 0 : l->ok[i];
+}
+
+uint8_t hrl_confirm(hrlearn_t *l, uint8_t bpm, bool good)
+{
+    int i = near_ok(l, bpm);
+    if (i < 0) return 0;
+    if (good && l->ok[i] < HRL_OK_MAX) l->ok[i]++;
+    if (!good && l->ok[i] > 0) l->ok[i]--;
+    return l->ok[i];
+}
+
+bool hrreg_settled(const hrreg_t *r, uint32_t now, uint16_t *cs)
+{
+    if (!r->active || r->last_avg == 0 || r->prev_avg == 0 || now - r->start_ms < HRL_JUDGE_MS) return false;
+    float over = (float)(r->last_avg + r->prev_avg) / 2.0f - (float)r->p.target_bpm;
+    float v = (float)(r->avg_cs + r->prev_cs) / 2.0f - HRL_SLOPE * over;
+    if (v < 100 || v > 2500) return false;
+    *cs = (uint16_t)(v + 0.5f);
+    return true;
 }
 
 uint16_t hrl_lookup(const hrlearn_t *l, uint8_t bpm)
@@ -257,10 +304,17 @@ bool hrl_parse(hrlearn_t *l, const char *s)
         while (*s >= '0' && *s <= '9' && nb < 4) bpm = bpm * 10 + (unsigned)(*s++ - '0'), nb++;
         if (*s++ != ':') goto bad;
         while (*s >= '0' && *s <= '9' && nc < 5) cs = cs * 10 + (unsigned)(*s++ - '0'), nc++;
+        unsigned ok = 0;
+        if (*s == ':') {
+            s++;
+            if (*s < '0' || *s > '0' + HRL_OK_MAX) goto bad;
+            ok = (unsigned)(*s++ - '0');
+        }
         if (!nb || !nc || bpm < 40 || bpm > 230 || cs < 100 || cs > 2500 || l->n >= HRL_N) goto bad;
         if (l->n && bpm <= l->bpm[l->n - 1]) goto bad;   // croissantes, comme la table
         l->bpm[l->n] = (uint8_t)bpm;
         l->cs[l->n] = (uint16_t)cs;
+        l->ok[l->n] = (uint8_t)ok;
         l->n++;
         if (*s == ',') s++;
         else if (*s) goto bad;

@@ -21,6 +21,7 @@ extern "C" {
 typedef struct {
     uint8_t target_bpm;
     uint16_t start_cs, min_cs, max_cs;
+    uint32_t rise_hold_ms;    // pas de hausse avant ce délai (0 : aucun) ; les baisses, elles, partent
 } hrreg_params_t;
 
 typedef struct {
@@ -31,6 +32,9 @@ typedef struct {
     uint32_t sum;
     uint16_t n;
     uint8_t last_avg;         // moyenne de la dernière période (affichage)
+    uint16_t avg_cs;          // vitesse pendant cette période
+    uint8_t prev_avg;         // période d'avant : moyenne et vitesse
+    uint16_t prev_cs;
     int8_t last_change_steps; // dernière correction en pas de 0,1 km/h (affichage)
 } hrreg_t;
 
@@ -66,15 +70,31 @@ typedef struct {
     uint8_t n;
     uint8_t bpm[HRL_N];      // croissantes
     uint16_t cs[HRL_N];
+    uint8_t ok[HRL_N];       // débuts d'étape réussis près de cette FC, 0 à HRL_OK_MAX (confirmée)
 } hrlearn_t;
+
+// Confirmation : une étape FC partie d'une vitesse apprise est jugée à sa fin. Bonne si la vitesse qui
+// tient la cible (FC et vitesse de la dernière minute) est à 0,5 km/h au plus de celle de départ.
+#define HRL_OK_MAX    3
+#define HRL_OK_BPM    5         // mesure concernée : la plus proche, à 5 bpm au plus
+#define HRL_OK_CS     50
+#define HRL_JUDGE_MS  225000    // étape d'environ 4 min au moins
+// La FC met plusieurs minutes à suivre la bande : partie d'une vitesse apprise, pas de hausse trop tôt
+// (vu le 2026-12-18 : +0,3 km/h à 90 s, FC encore en montée, 133 bpm pour une cible de 125).
+#define HRL_RISE_MS     180000  // vitesse à confirmer
+#define HRL_RISE_OK_MS  300000  // vitesse confirmée
 
 void hrl_clear(hrlearn_t *l);
 bool hrl_valid(const hrlearn_t *l);                     // relu de la flash : cohérent ?
 void hrl_record(hrlearn_t *l, uint8_t bpm, uint16_t cs);
 uint16_t hrl_lookup(const hrlearn_t *l, uint8_t bpm);   // vitesse sur la droite ; 0 : rien de mesuré près de cette FC
-// Restauration : table relue d'un texte « 125:800,135:980 » (bpm:centièmes de km/h). false si illisible
+// Restauration : table relue d'un texte « 125:800,135:980:2 » (bpm:centièmes de km/h[:confirmations]). false si illisible
 // ou incohérent (la table est alors vide).
 bool hrl_parse(hrlearn_t *l, const char *s);
+uint8_t hrl_confidence(const hrlearn_t *l, uint8_t bpm);          // confirmations près de cette FC
+uint8_t hrl_confirm(hrlearn_t *l, uint8_t bpm, bool good);        // +1 ou −1 ; retourne le nouveau compte
+// Vitesse qui tiendrait la cible, d'après la dernière minute. false : étape trop courte ou FC absente.
+bool hrreg_settled(const hrreg_t *r, uint32_t now, uint16_t *cs);
 // Régulation en cours apprenable maintenant ? (durée, dernière moyenne dans la zone morte)
 // *bpm : FC moyenne de la dernière période (pas la cible).
 bool hrreg_learnable(const hrreg_t *r, uint32_t now, uint8_t *bpm, uint16_t *cs);

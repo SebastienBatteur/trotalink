@@ -68,6 +68,9 @@ static void start_hr(watchfollow_t *w, uint32_t now, uint16_t start_cs, uint16_t
     p.start_cs = l ? l : start_cs ? start_cs : w->cfg.open_cs;
     w->lrn_bpm = l ? p.target_bpm : 0;
     w->lrn_cs = l;
+    w->lrn_ok = l ? hrl_confidence(&w->learn, p.target_bpm) : 0;
+    p.rise_hold_ms = !l ? 0 : w->lrn_ok >= HRL_OK_MAX ? HRL_RISE_OK_MS : HRL_RISE_MS;
+    w->capped = false;
     hrreg_start(&w->hr, &p, now);
 }
 
@@ -76,8 +79,26 @@ static void learn_end(watchfollow_t *w, uint32_t now)
 {
     uint8_t bpm;
     uint16_t cs;
-    if (w->hr_step && !w->cfg.no_learn && w->flat_ms >= WF_FLAT_MS && hrreg_learnable(&w->hr, now, &bpm, &cs))
-        record(w, bpm, cs);
+    if (!w->hr_step || w->cfg.no_learn || w->flat_ms < WF_FLAT_MS || w->capped) return;
+    bool measured = hrreg_learnable(&w->hr, now, &bpm, &cs);
+    if (measured) record(w, bpm, cs);
+    uint16_t eq;
+    if (w->lrn_cs == 0 || !hrreg_settled(&w->hr, now, &eq)) return;
+    // Une vitesse de course reste une mesure de course (la marche a sa propre droite), et inversement.
+    if (w->lrn_cs >= HRL_RUN_CS && eq < HRL_RUN_CS) eq = HRL_RUN_CS;
+    if (w->lrn_cs < HRL_RUN_CS && eq >= HRL_RUN_CS) eq = HRL_RUN_CS - 1;
+    // Étape partie d'une vitesse apprise : bon départ → confirmation ; sinon la droite est corrigée.
+    int gap = (int)eq - (int)w->lrn_cs;
+    bool good = gap >= -HRL_OK_CS && gap <= HRL_OK_CS;
+    uint8_t target = w->hr.p.target_bpm;
+    uint16_t from = w->lrn_cs;
+    hrlearn_t near = w->learn;
+    if (!measured && (!good || (hrl_confirm(&near, target, true) == 0))) hrl_record(&w->learn, target, eq);
+    w->judged = good ? 1 : 2;
+    w->judged_bpm = target;
+    w->judged_cs = from;
+    w->judged_eq_cs = eq;
+    w->judged_ok = hrl_confirm(&w->learn, target, good);
 }
 
 static void new_step(watchfollow_t *w, float dist, uint32_t now)
@@ -252,7 +273,9 @@ static uint16_t cur_desired(watchfollow_t *w, const safety_t *s, uint32_t now)
         if (w->msg.cur.type == WS_T_SPEED && ws_speed_mid(&w->msg.cur) > 0) {
             v = safety_clamp_speed(s, ws_speed_mid(&w->msg.cur));
         } else if (w->hr_step && w->hr.active) {
-            v = safety_clamp_speed(s, hrreg_tick(&w->hr, now));
+            uint16_t want = hrreg_tick(&w->hr, now);
+            v = safety_clamp_speed(s, want);
+            if (want >= v + 50) w->capped = true;
         }
     }
     if (v == 0) v = w->hold_cs ? w->hold_cs : safety_clamp_speed(s, w->cfg.open_cs);

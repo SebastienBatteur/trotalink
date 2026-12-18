@@ -410,7 +410,7 @@ function render(s){
   else if(s.mode=='montre'){now='Montre : '+s.wf.state;info=wfText(s.wf);$('time').textContent='';}
   else $('time').textContent='';
   if(s.susp&&s.mode!='aucun')info=(info?info+' · ':'')+'commande suspendue : '+s.reason;
-  if(s.prof&&s.prof.lrn)info+=(info?' · ':'')+'Départ appris pour '+s.prof.lrn+' bpm : '+kmh(s.prof.lcs)+' km/h';
+  if(s.prof&&s.prof.lrn)info+=(info?' · ':'')+'Départ appris pour '+s.prof.lrn+' bpm : '+kmh(s.prof.lcs)+' km/h'+(s.prof.lok===undefined?'':s.prof.lok>=3?' (confirmé)':' (à confirmer, '+s.prof.lok+' sur 3)');
   $('now').textContent=now;$('nowinfo').textContent=info;$('prog').style.width=Math.round(p*100)+'%';
   $('hrinfo').textContent=s.wf.hrt?'cible '+s.wf.hrt:(s.run.hrt&&s.mode=='seance'?'cible '+s.run.hrt:'');
   $('resume').style.display=(s.run.state=='suspendue'||s.wf.state=='suspendu'||(s.crs&&s.crs.susp))?'':'none';
@@ -697,7 +697,7 @@ function renderProf(){if(!PR||!PR.l)return;const L=PR.l,act=L.find(p=>p.id===PR.
   $('plist').replaceChildren(...L.map(p=>{const num=(v,lab)=>el('label',{},[lab+' ',el('input',{type:'number',step:'0.1',inputMode:'decimal',value:v?kmh(v):'',className:'pv'})]);
     const lim=num(p.lim,'Limite personnelle (km/h)'),op=num(p.o,'Étape sans cible (km/h)'),a=num(p.a,'Cible FC : vitesse min (km/h)'),b=num(p.b,'Cible FC : vitesse max (km/h)');
     const nm=el('input',{value:p.n,maxLength:24});
-    const pts=a=>a.map(x=>x[0]+' bpm → '+kmh(x[1])+' km/h').join(' ; ');
+    const pts=a=>a.map(x=>x[0]+' bpm → '+kmh(x[1])+' km/h'+(x.length<3?'':x[2]>=3?' (confirmé)':' (à confirmer, '+x[2]+' sur 3)')).join(' ; ');
     const learnt=p.k.length?(p.e&&p.e.length?'Vitesses estimées : '+pts(p.e)+'. ':'')+'Mesures : '+pts(p.k)+'.':'Pas encore de vitesse apprise.';
     const v=i=>{const s=String(i.querySelector('input').value).replace(',','.');return s?Math.round(parseFloat(s)*100):0};
     // La limite du boîtier plafonne celle du profil : la plus basse des deux s'applique.
@@ -797,7 +797,7 @@ $('bkimp').onclick=async()=>{const f=$('bkfile').files[0];if(!f){toast('Choisiss
   if(!ap&&cfg.course)await api('/api/course',cfg.course);   // avant le code d'accès : la clé de l'appareil est encore valable
   let pfail=0;
   if(!ap&&cfg.prof&&cfg.prof.salt){const sj=await api('/api/profile',form({op:'salt',set:cfg.prof.salt}));
-    if(sj.ok)for(const p of cfg.prof.l||[]){const r=await api('/api/profile',form({op:'put',id:p.id,name:p.n,lim:p.lim||0,open:p.o,hrmin:p.a,hrmax:p.b,k:(p.k||[]).map(x=>x[0]+':'+x[1]).join(',')}));if(!r.ok)pfail++}
+    if(sj.ok)for(const p of cfg.prof.l||[]){const r=await api('/api/profile',form({op:'put',id:p.id,name:p.n,lim:p.lim||0,open:p.o,hrmin:p.a,hrmax:p.b,k:(p.k||[]).map(x=>x.join(':')).join(',')}));if(!r.ok)pfail++}
     else pfail=(cfg.prof.l||[]).length||1}
   const st=cfg.set||{};
   const j=await api('/api/restore',c=>sec(c,{limit:st.limit,open:st.open,hrmin:st.hrmin,hrmax:st.hrmax,wstart:st.wstart?1:0,learn:st.learn===0?0:1,ssid:cfg.ssid||''},
