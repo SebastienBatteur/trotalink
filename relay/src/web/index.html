@@ -234,6 +234,8 @@ body.susp{--resh:78px}body.susp #resume{display:block}
         <div class="mute">Un seul fichier pour les deux cartes : chacune n'est réinstallée que si sa version change. Refusé si la bande tourne ou si une séance est en cours (~2 min).</div>
         <details><summary class="mute">Sauvegarder / restaurer la configuration</summary>
         <div class="row"><button class="sec" id="bkexp">Sauvegarder dans un fichier…</button></div>
+        <div id="bkout" hidden><button id="bksave" style="width:100%">Enregistrer le fichier</button>
+          <p class="mute">La sauvegarde est prête : appuyez sur « Enregistrer le fichier ». Si le navigateur le signale comme non sécurisé (page en http), choisissez « Conserver » : il est chiffré.</p></div>
         <div class="row"><label>Fichier de sauvegarde (trotalink-config-….json) <input type="file" id="bkfile" accept=".json,application/json"></label></div>
         <div class="row"><button class="sec" id="bkimp">Restaurer</button></div>
         <p class="mute">Le fichier contient les réglages, le parcours, les mots de passe du Wi-Fi et du point d'accès, le code montre et le code d'accès. Il est chiffré par une phrase de passe (8 caractères au moins) : sans elle il est illisible, et elle ne peut pas être retrouvée. Sur un boîtier remis à zéro, la restauration se fait en deux fois : le mot de passe du point d'accès, puis, une fois reconnecté, tout le reste. L'appairage de la montre n'est pas sauvegardé.</p>
@@ -766,8 +768,11 @@ function bkStream(kc,d){for(let b=0;b*32<d.length;b++){const s=TLA.hmac(kc,u8('T
 function unseal(k,ctr,field,hx){const d=TLA.unhex(hx||''),kk=TLA.unhex(k);
   for(let b=0;b*32<d.length;b++){const s=TLA.hmac(kk,u8('TLENC1\n'+ctr+'\n'+field+'\n'+b));for(let i=0;i<32&&b*32+i<d.length;i++)d[b*32+i]^=s[i]}
   return new TextDecoder().decode(d)}
+// Sel d'identification : sans passer par api(), qui l'afficherait à l'écran.
+async function saltCall(o){const b=form(Object.assign({op:'salt'},o));let j=await raw('/api/profile',b);if(j.ctr)j=await raw('/api/profile',b);return j}
 const pause=()=>new Promise(r=>setTimeout(r,30));   // laisse s'afficher le bandeau avant le calcul
-$('bkexp').onclick=async()=>{
+let bkUrl='';
+$('bkexp').onclick=async()=>{$('bkout').hidden=true;
   if(!S||!S.code){alert('Choisissez d\'abord un code d\'accès : la sauvegarde contient les mots de passe, elle n\'est possible qu\'avec un code.');return}
   const p=prompt('Phrase de passe pour chiffrer la sauvegarde (8 caractères au moins). Sans elle, le fichier sera illisible :');if(p==null)return;
   if(p.length<8){alert('La phrase de passe doit faire 8 caractères au moins.');return}
@@ -776,7 +781,7 @@ $('bkexp').onclick=async()=>{
   const un=f=>unseal(DEV.k,j.c,f,j['x_'+f]);
   let course='';try{course=await(await fetch('/api/course',{cache:'no-store'})).text()}catch(e){}
   // Profils par montre et sel d'identification (sans lui, les montres ne retrouveraient pas leur profil).
-  let prof=null;try{const l=await(await fetch('/api/profiles',{cache:'no-store'})).json(),sj=await api('/api/profile',form({op:'salt'}));
+  let prof=null;try{const l=await(await fetch('/api/profiles',{cache:'no-store'})).json(),sj=await saltCall();
     if(sj.ok&&/^[0-9a-f]{32}$/.test(sj.msg||''))prof={salt:sj.msg,l:(l.l||[]).map(p=>({id:p.id,n:p.n,lim:p.lim,o:p.o,a:p.a,b:p.b,k:p.k}))}}catch(e){}
   const st=S.set||{},cfg={set:{limit:st.limit,open:st.open,hrmin:st.hrmin,hrmax:st.hrmax,wstart:st.wstart?1:0,learn:st.learn===0?0:1},course,prof,
     ssid:j.ssid||'',wpass:un('wpass'),appass:un('appass'),wcode:un('wcode'),asalt:un('asalt'),ahash:un('ahash')};
@@ -784,10 +789,11 @@ $('bkexp').onclick=async()=>{
   const salt=crypto.getRandomValues(new Uint8Array(16)),{kc,km}=bkKeys(salt,p,BK_ITER),ct=bkStream(kc,u8(JSON.stringify(cfg)));
   const file={format:'trotalink-config/1',date:new Date().toISOString(),relais:S.rfw,principale:S.fw,iter:BK_ITER,
     salt:TLA.hex(salt),ct:TLA.hex(ct),mac:TLA.hex(TLA.hmac(km,ct))};
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(file,null,1)],{type:'application/json'}));
-  a.download='trotalink-config-'+file.date.slice(0,10)+'.json';document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
-  toast('Sauvegarde enregistrée : gardez la phrase de passe en lieu sûr',true)};
+  // Enregistrement par un appui direct : le calcul est trop loin du 1er appui, des navigateurs ignorent alors
+  // un téléchargement lancé par la page. Le fichier reste disponible jusqu'à la sauvegarde suivante.
+  if(bkUrl)URL.revokeObjectURL(bkUrl);bkUrl=URL.createObjectURL(new Blob([JSON.stringify(file,null,1)],{type:'application/json'}));
+  $('bksave').onclick=()=>{const a=document.createElement('a');a.href=bkUrl;a.download='trotalink-config-'+file.date.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove()};
+  $('bkout').hidden=false;$('bksave').scrollIntoView({block:'center'});toast('Sauvegarde prête : appuyez sur « Enregistrer le fichier »',true)};
 $('bkimp').onclick=async()=>{const f=$('bkfile').files[0];if(!f){toast('Choisissez le fichier de sauvegarde',false);return}
   let file=null;try{file=JSON.parse(await f.text())}catch(e){}
   if(!file||file.format!='trotalink-config/1'){alert('Ce fichier n\'est pas une sauvegarde Trotalink.');return}
@@ -802,7 +808,7 @@ $('bkimp').onclick=async()=>{const f=$('bkfile').files[0];if(!f){toast('Choisiss
     :'Restaurer la sauvegarde du '+(file.date||'').slice(0,10)+' ? Réglages, parcours, profils des montres, Wi-Fi, point d\'accès, code montre et code d\'accès seront remplacés.'))return;
   if(!ap&&cfg.course)await api('/api/course',cfg.course);   // avant le code d'accès : la clé de l'appareil est encore valable
   let pfail=0;
-  if(!ap&&cfg.prof&&cfg.prof.salt){const sj=await api('/api/profile',form({op:'salt',set:cfg.prof.salt}));
+  if(!ap&&cfg.prof&&cfg.prof.salt){const sj=await saltCall({set:cfg.prof.salt});
     if(sj.ok)for(const p of cfg.prof.l||[]){const r=await api('/api/profile',form({op:'put',id:p.id,name:p.n,lim:p.lim||0,open:p.o,hrmin:p.a,hrmax:p.b,k:(p.k||[]).map(x=>x.join(':')).join(',')}));if(!r.ok)pfail++}
     else pfail=(cfg.prof.l||[]).length||1}
   const st=cfg.set||{};
