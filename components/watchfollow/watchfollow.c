@@ -296,13 +296,10 @@ void wf_resume_user(watchfollow_t *w, uint32_t now)
 
 void wf_on_link_lost(watchfollow_t *w, uint32_t now)
 {
-    if (wf_controls_belt(w) && w->state != WF_FREE) {
-        w->state = WF_SUSPENDED;
-        w->paused_seen = false;
-        w->phase_start_ms = now;
-    } else if (w->state == WF_FREE) {
-        w->state = WF_SUSPENDED;
-    }
+    if (!wf_controls_belt(w)) return;
+    w->state = WF_SUSPENDED;
+    w->paused_seen = false;   // course libre comprise : une pause d'avant ne vaut pas pour cette coupure
+    w->phase_start_ms = now;
 }
 
 void wf_on_hr(watchfollow_t *w, uint8_t bpm, uint32_t now)
@@ -325,9 +322,10 @@ static uint16_t cur_desired(watchfollow_t *w, const safety_t *s, uint32_t now)
         } else if (w->hr_step && w->hr.active) {
             // Case « vitesse de départ apprise » décochée avant que la bande y soit : vitesse du moment.
             if (w->lrn_wait && w->cfg.no_learn) start_hr(w, now, w->current_cs, 0);
+            hrreg_set_limit(&w->hr, safety_clamp_speed(s, safety_effective_max(s)));
             uint16_t want = hrreg_tick(&w->hr, now);
             v = safety_clamp_speed(s, want);
-            if (want > safety_effective_max(s)) w->capped = true;
+            if (want > safety_effective_max(s) || w->hr.limited) w->capped = true;
             if (w->lrn_wait && v == w->current_cs) {
                 w->lrn_wait = false;
             } else if (w->lrn_wait && !hr_fresh(w, now)) {

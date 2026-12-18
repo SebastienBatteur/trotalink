@@ -302,10 +302,13 @@
 
   // ---- Liens vers le dépôt (adresse déduite de GitHub Pages : https://PROPRIETAIRE.github.io/DEPOT/).
   var m = location.hostname.toLowerCase().match(/^([a-z0-9-]+)\.github\.io$/);
+  var base = /^(www\.)?trotalink\.com$/i.test(location.hostname) ? 'https://github.com/SebastienBatteur/trotalink' : '';   // domaine du projet
   if (m) {
     var first = location.pathname.split('/').filter(Boolean)[0] || '';
     var repo = (!first || /\.html?$/i.test(first)) ? m[1] + '.github.io' : decodeURIComponent(first);
-    var base = 'https://github.com/' + encodeURIComponent(m[1]) + '/' + encodeURIComponent(repo);
+    base = 'https://github.com/' + encodeURIComponent(m[1]) + '/' + encodeURIComponent(repo);
+  }
+  if (base) {
     $('edit-link').href = base + '/edit/main/docs/compat-data.js'; $('edit-link').hidden = false;
     $('pr-link').href = base + '/pulls'; $('pr-link').hidden = false;
     $('repo-note').hidden = true;

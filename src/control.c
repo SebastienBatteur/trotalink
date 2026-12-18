@@ -233,7 +233,7 @@ static void essai_leave(uint32_t now)
 static void tm_make_id(void)
 {
     if (!g_app.tm_addr_known) return;
-    uint8_t d[6 + 32], salt[16];
+    uint8_t d[6 + sizeof g_app.dis[0]], salt[16];
     size_t n = 6, sl = strlen(g_app.dis[DIS_SERIAL]);
     memcpy(d, g_app.tm_addr, 6);
     memcpy(d + 6, g_app.dis[DIS_SERIAL], sl);
@@ -247,8 +247,8 @@ static void tm_make_id(void)
 
 void control_on_tm_link(bool up)
 {
-    uint32_t now = app_now_ms();
     app_lock();
+    uint32_t now = app_now_ms();   // sous verrou : jamais avant une heure déjà notée par une autre tâche
     bool was_up = g_app.tm_connected;
     g_app.tm_connected = up;
     g_app.tm_ready = false;
@@ -452,8 +452,8 @@ void control_on_dis(int idx, const char *s)
 
 void control_on_cp_response(uint8_t op, uint8_t result)
 {
-    uint32_t now = app_now_ms();
     app_lock();
+    uint32_t now = app_now_ms();   // sous verrou : jamais avant une heure déjà notée par une autre tâche
     if (g_app.mode == MODE_ESSAI) es_on_cp(&g_app.essai, op, result, now);
     app_unlock();
 }
@@ -470,8 +470,8 @@ void control_on_features(const ftms_feature_t *f)
 
 void control_on_tm_data(const ftms_treadmill_data_t *d)
 {
-    uint32_t now = app_now_ms();
     app_lock();
+    uint32_t now = app_now_ms();   // sous verrou : jamais avant une heure déjà notée par une autre tâche
     g_app.tm_last_data_ms = now;
     if (d->has_speed) {
         // Journal : une ligne quand la vitesse rapportée est restée stable 1 s (pas pendant une rampe).
@@ -495,8 +495,8 @@ void control_on_tm_data(const ftms_treadmill_data_t *d)
 
 void control_on_tm_status(const ftms_status_t *s)
 {
-    uint32_t now = app_now_ms();
     app_lock();
+    uint32_t now = app_now_ms();   // sous verrou : jamais avant une heure déjà notée par une autre tâche
     if (s->op == FTMS_ST_TARGET_INCLINE && s->has_value &&
         crs_on_status_incline(&g_app.course, (int16_t)s->value, now))
         app_event("Inclinaison changee a la console : parcours suspendu (Reprendre pour le relancer)");
@@ -510,7 +510,11 @@ void control_on_tm_status(const ftms_status_t *s)
     }
     if (ev == SEV_ECHO) {
         ESP_LOGI(TAG, "STATUS %s (echo de notre commande)", ftms_status_name(s->op));
+        if (s->op == FTMS_ST_STOPPED_BY_USER) tm_stop_settled();
     } else if (ev != SEV_IGNORED) {
+        // Arrêt, clé ou départ à la console : plus d'arrêt à renvoyer. Pas pour « + », « − » ou un contrôle perdu : la
+        // bande tourne encore.
+        if (ev != SEV_CONSOLE_SPEED && ev != SEV_CONTROL_LOST) tm_stop_settled();
         app_event("STATUS %s%s", ftms_status_name(s->op),
                   g_app.safety.suspended ? " : commande suspendue" : "");
         if (g_app.mode == MODE_WORKOUT && ev != SEV_CONSOLE_START) runner_suspend(&g_app.runner, now);
@@ -527,8 +531,8 @@ void control_on_tm_status(const ftms_status_t *s)
 
 void control_on_hr(uint8_t bpm)
 {
-    uint32_t now = app_now_ms();
     app_lock();
+    uint32_t now = app_now_ms();   // sous verrou : jamais avant une heure déjà notée par une autre tâche
     g_app.hr_bpm = bpm;
     if (hrreg_valid_bpm(bpm)) {
         g_app.hr_last_ms = now;
@@ -540,8 +544,8 @@ void control_on_hr(uint8_t bpm)
 
 void control_on_step(const ws_msg_t *m)
 {
-    uint32_t now = app_now_ms();
     app_lock();
+    uint32_t now = app_now_ms();   // sous verrou : jamais avant une heure déjà notée par une autre tâche
     g_app.step_msgs++;
     g_app.step_last_ms = now;
     // Montre suivie imposée : étapes d'une autre montre, ou d'un champ pas encore identifié, ignorées
@@ -610,10 +614,11 @@ bool control_start_workout(const char *text, char *err, int err_len)
     app_lock();
     // Une séance suspendue ne commande plus la bande : une nouvelle séance la remplace.
     bool essai = es_active(&g_app.essai);
-    bool ok = g_app.tm_ready && !g_app.ota_busy && !essai && !wf_controls_belt(&g_app.wf) &&
+    bool ota = g_app.ota_busy || uartlink_ota_receiving();
+    bool ok = g_app.tm_ready && !ota && !essai && !wf_controls_belt(&g_app.wf) &&
               (!runner_active(&g_app.runner) || g_app.runner.state == RS_SUSPENDED);
     if (!ok) {
-        snprintf(err, (size_t)err_len, "%s", !g_app.tm_ready ? "tapis non connecte" : g_app.ota_busy ? "mise a jour en cours" :
+        snprintf(err, (size_t)err_len, "%s", !g_app.tm_ready ? "tapis non connecte" : ota ? "mise a jour en cours" :
                  essai ? "essai du materiel en cours" : "une seance est deja en cours");
     } else {
         wf_disarm(&g_app.wf);
@@ -633,8 +638,8 @@ bool control_start_workout(const char *text, char *err, int err_len)
 
 void control_resume(void)
 {
-    uint32_t now = app_now_ms();
     app_lock();
+    uint32_t now = app_now_ms();   // sous verrou : jamais avant une heure déjà notée par une autre tâche
     if (g_app.mode == MODE_ESSAI) {   // l'essai a sa propre reprise (« Continuer »)
         app_unlock();
         return;
@@ -654,6 +659,12 @@ bool control_follow(bool on)
         app_unlock();
         app_event("Refuse : essai du materiel en cours");
         return false;
+    }
+    if (on && g_app.mode == MODE_WATCH && wf_controls_belt(&g_app.wf)) {
+        // Réarmer ferait oublier la course : la pause ou la fin du chrono n'arrêterait plus la bande.
+        app_unlock();
+        app_event("Suivi de la montre deja en cours");
+        return true;
     }
     if (on) {
         if (!runner_active(&g_app.runner)) {
@@ -683,7 +694,6 @@ static bool kv_on(const char *body, const char *key)
 
 bool control_essai(const char *body, char *msg, int msg_len)
 {
-    uint32_t now = app_now_ms();
     char act[12] = "";
     size_t al = strcspn(body, "&");
     if (al >= sizeof act) al = sizeof act - 1;
@@ -692,6 +702,7 @@ bool control_essai(const char *body, char *msg, int msg_len)
     const char *m = "";
     uint8_t courses = 0;
     app_lock();
+    uint32_t now = app_now_ms();   // sous verrou (voir plus haut)
     essai_t *e = &g_app.essai;
     if (es_active(e)) es_on_page(e, now);   // toute action de la page est un signe de vie
     if (!strcmp(act, "start")) {
@@ -733,7 +744,7 @@ bool control_essai(const char *body, char *msg, int msg_len)
     } else if (!strcmp(act, "abort")) {
         bool was = es_active(e);
         es_abort(e, now);
-        if (was && g_app.tm_speed_cs > 0) s_pending.stop = true;   // abandon bande en marche : arrêt
+        if (was) s_pending.stop = true;   // même bande à 0 : un départ a pu être envoyé juste avant
         m = was ? "essai abandonne" : "aucun essai en cours";
     } else if (!strcmp(act, "ping")) {
         m = "ok";
@@ -793,27 +804,54 @@ void control_manual_arm(void)
     app_event("Commande manuelle armee");
 }
 
+// Commande manuelle (console série) : le départ et toute hausse de 0,5 km/h ou plus attendent l'alerte de 5 s,
+// comme partout ailleurs. Sous verrou.
+static struct {
+    bool on, start;
+    uint16_t cs;
+    uint32_t t0;
+} s_man;
+
+static void manual_wait(bool start, uint16_t cs)
+{
+    s_man.start = start || (s_man.on && s_man.start);
+    s_man.cs = cs;
+    s_man.t0 = app_now_ms();
+    s_man.on = true;
+}
+
 void control_manual_start(void)
 {
     app_lock();
-    bool ok = g_app.mode == MODE_MANUAL && !g_app.safety.suspended;
+    bool ready = g_app.tm_ready;
+    bool ok = ready && g_app.mode == MODE_MANUAL && !g_app.safety.suspended;
+    if (ok) manual_wait(true, 0);
     app_unlock();
-    if (ok) tm_cmd_start();
-    else app_event("Refuse : taper « armer » d'abord");
+    if (ok) app_event("Depart dans 5 s");
+    else app_event(ready ? "Refuse : taper « armer » d'abord" : "Refuse : tapis non connecte");
 }
 
 void control_manual_speed(uint16_t cs)
 {
     app_lock();
-    bool ok = g_app.mode == MODE_MANUAL && !g_app.safety.suspended;
+    bool ready = g_app.tm_ready;
+    bool ok = ready && g_app.mode == MODE_MANUAL && !g_app.safety.suspended;
     uint16_t v = safety_clamp_speed(&g_app.safety, cs);
+    bool wait = ok && ((s_man.on && s_man.start) || safety_requires_warning(g_app.tm_speed_cs, v));
+    if (wait) manual_wait(false, v);
+    else if (ok) s_man.on = false;
     app_unlock();
+    if (!ready) {
+        app_event("Refuse : tapis non connecte");
+        return;
+    }
     if (!ok) {
         app_event("Refuse : commande suspendue (%s)", safety_reason_name(g_app.safety.reason));
         return;
     }
     if (v != cs) app_event("Consigne ramenee a %u.%02u km/h", v / 100, v % 100);
-    tm_cmd_speed(v);
+    if (wait) app_event("Vitesse %u.%02u km/h dans 5 s", v / 100, v % 100);
+    else tm_cmd_speed(v);
 }
 
 void control_set_settings(const void *p)
@@ -938,8 +976,6 @@ static void task(void *arg)
 
     for (;;) {
         vTaskDelayUntil(&wake, pdMS_TO_TICKS(TICK_MS));
-        uint32_t now = app_now_ms();
-
         // Bouton BOOT = STOP
         if (gpio_get_level(BOOT_GPIO) == 0) {
             if (++boot_cnt == 2) control_stop("bouton BOOT");
@@ -958,10 +994,32 @@ static void task(void *arg)
 
         learned_t learned = {0};
         app_lock();
+        uint32_t now = app_now_ms();   // sous verrou (voir plus haut)
         fp_tick(&g_app.fp, now);
         g_app.warning = false;
 
-        if (g_app.mode == MODE_WORKOUT) {
+        // Mise à jour de cette carte en cours : elle va redémarrer, la bande ne doit pas partir.
+        bool ota_rx = uartlink_ota_receiving();
+        if (ota_rx && (g_app.wf.state == WF_STARTING || g_app.wf.state == WF_RESUMING)) {
+            app_event("Depart refuse : mise a jour en cours");
+            if (g_app.wf.state == WF_STARTING) wf_arm(&g_app.wf, now);
+            else wf_on_link_lost(&g_app.wf, now);
+        }
+        if (g_app.mode != MODE_MANUAL || g_app.safety.suspended) s_man.on = false;
+
+        if (g_app.mode == MODE_MANUAL && s_man.on) {
+            uint32_t el = now - s_man.t0;
+            if (el >= SAFETY_WARN_MS) {
+                s_man.on = false;
+                start = s_man.start;
+                cs = safety_clamp_speed(&g_app.safety, s_man.cs);
+                speed = cs > 0;
+            } else {
+                g_app.warning = true;
+                g_app.warning_left_ms = SAFETY_WARN_MS - el;
+                g_app.warning_cs = s_man.cs ? s_man.cs : safety_clamp_speed(&g_app.safety, 1);
+            }
+        } else if (g_app.mode == MODE_WORKOUT) {
             runner_out_t o;
             runner_tick(&g_app.runner, &g_app.safety, now, &o);
             start = o.cmd_start;
@@ -1044,10 +1102,14 @@ static void task(void *arg)
             start = false;
             speed = false;
         }
-        if (start && !g_app.tm_ready) {
+        if (start && (!g_app.tm_ready || ota_rx)) {
+            // Rien n'est parti : séance et suivi reviennent en attente, sinon ils croiraient la bande à leur
+            // vitesse et une hausse partirait sans alerte.
             start = speed = false;
             safety_suspend(&g_app.safety, SUSP_LINK_LOST);
             if (g_app.mode == MODE_WORKOUT) runner_suspend(&g_app.runner, now);
+            if (g_app.mode == MODE_WATCH) wf_on_link_lost(&g_app.wf, now);
+            app_event(ota_rx ? "Depart annule : mise a jour en cours" : "Depart annule : tapis pas pret");
         }
 
         // La dernière consigne a-t-elle été appliquée ? Sinon renvoi, puis suspension.
@@ -1106,8 +1168,8 @@ static void task(void *arg)
         apply(start, stop, pause, speed, cs, co.cmd, co.incline_dp);
         if (es_incl && !stop && !pause) tm_cmd_incline(es_incl_dp);
         if (es_disc) tm_force_disconnect();
-        tm_pump(now);
-        hr_tick(now);
+        tm_pump(app_now_ms());
+        hr_tick(app_now_ms());
         if (do_fp) fp_notify(fp_speed, fp_cad, fp_dist);
         static uint32_t last_retry;
         if (s_prof_unsaved && now - last_retry > 60000) {

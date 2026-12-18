@@ -30,7 +30,9 @@ void fp_tick(footpod_model_t *m, uint32_t now)
         return;
     }
     uint32_t dt_ms = now - m->last_tick_ms;
-    if (dt_ms == 0) return;
+    // Rien à faire, ou heure lue juste avant un appel d'une autre tâche : un retour d'1 ms ne doit pas passer
+    // pour 49 jours de silence du tapis (vitesse remise à 0).
+    if ((int32_t)dt_ms <= 0) return;
     if (dt_ms > 5000) dt_ms = 5000;   // garde-fou après une longue pause du tick
     m->last_tick_ms = now;
 

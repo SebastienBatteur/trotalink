@@ -31,6 +31,8 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
     var _lastSend = -100000;
     var _lastKey = "";
     var _authRetryAt = -1;   // prochain essai d'authentification (ms), -1 : aucun
+    var _rescanAt = -1;      // appairage impossible : reprise de la recherche (ms), -1 : aucune
+    var _writeFails = 0;     // écritures d'étape refusées ou sans réponse, de suite
     var _authFails = 0;      // réponses refusées par le relais (code faux)
 
     function initialize() {
@@ -101,6 +103,10 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
                 } catch (e) {
                     state = "appairage refuse";
                     logLine("pairDevice: " + e.getErrorMessage());
+                    _device = null;
+                }
+                if (_device == null) {
+                    _rescanAt = System.getTimer() + 3000;   // sinon le champ resterait arrêté là
                 }
                 return;
             }
@@ -123,6 +129,8 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
         _authRetryAt = -1;
         _authFails = 0;
         _identSent = false;
+        _writeFails = 0;
+        _rescanAt = -1;
         if (cs == BluetoothLowEnergy.CONNECTION_STATE_CONNECTED) {
             _device = device;
             var svc = device.getService(SERVICE);
@@ -204,6 +212,7 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
                 state = "connecte (code)";
             } else {
                 sent++;
+                _writeFails = 0;
             }
         } else if (isAuth) {
             // Code faux (ou liaison perturbée) : deux nouveaux essais espacés, puis on attend un
@@ -218,14 +227,29 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
             // Relais protégé par un code (nouveau ou changé) : on refait l'authentification.
             state = (_code.length() == 0) ? "code montre ?" : "ecriture " + status;
             logLine("ecriture: " + status);
+            stepLost();
             if (_code.length() > 0 && _authFails < 3) {
                 retryAuth(3000);
             }
         }
     }
 
+    // Étape perdue : renvoyée à la seconde suivante (3 fois de suite au plus, puis toutes les 5 s), sinon une
+    // pause ou un arrêt du chrono arriverait 5 s trop tard.
+    function stepLost() {
+        _writeFails++;
+        if (_writeFails <= 3) {
+            _lastKey = "";
+        }
+    }
+
     // key : contenu du message sans numéro de séquence ; envoi au changement et toutes les 5 s.
     function update(msg, key, nowMs) {
+        if (_chr == null && _rescanAt >= 0 && nowMs >= _rescanAt) {
+            _rescanAt = -1;
+            state = "recherche";
+            BluetoothLowEnergy.setScanState(BluetoothLowEnergy.SCAN_STATE_SCANNING);
+        }
         if (_chr == null) {
             return;
         }
@@ -241,6 +265,7 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
                 startAuth();   // défi ou réponse perdus : on recommence
                 return;
             }
+            stepLost();
         }
         if (_pending || !_authed) {
             return;

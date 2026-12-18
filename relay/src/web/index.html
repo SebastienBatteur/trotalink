@@ -68,7 +68,7 @@ canvas{width:100%;height:150px;display:block}
 #log{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;max-height:60vh;overflow:auto}
 .hint{background:#fef3c7;color:#92400e;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
 @media (prefers-color-scheme:dark){.hint{background:#3b2f12;color:#fcd34d}}
-#stop{position:fixed;z-index:6;background:var(--bad);color:#fff;font-size:30px;font-weight:800;letter-spacing:.08em;box-shadow:0 6px 20px rgba(0,0,0,.3);border-radius:16px;
+#stop{position:fixed;z-index:8;background:var(--bad);color:#fff;font-size:30px;font-weight:800;letter-spacing:.08em;box-shadow:0 6px 20px rgba(0,0,0,.3);border-radius:16px;
  left:10px;right:10px;bottom:calc(10px + var(--sab));height:var(--stoph)}
 /* Reprendre : au-dessus de STOP, seulement quand la commande est suspendue (body.susp). */
 #resume{display:none;position:fixed;z-index:4;background:var(--ok);color:#fff;font-size:26px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.3);border-radius:16px;
@@ -93,7 +93,7 @@ body.susp{--resh:78px}body.susp #resume{display:block}
 @media (min-width:760px) and (orientation:landscape) and (min-height:601px){.m.main b{font-size:140px}}
 #warn{display:none;position:fixed;inset:0;background:rgba(234,88,12,.96);color:#fff;z-index:5;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding-right:var(--stopw)}
 #warn b{font-size:min(40vw,40vh);line-height:1}#warn p{font-size:28px;margin:8px}
-#dlg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:7;align-items:center;justify-content:center;padding:20px}
+#dlg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:7;align-items:center;justify-content:center;padding:20px calc(20px + var(--stopw)) calc(20px + var(--stoph)) 20px}
 #dlg .card{max-width:360px;width:100%}
 </style>
 </head>
@@ -338,9 +338,11 @@ const sec=(c,o,s)=>{const r=Object.assign({},o);for(const k in s){if(DEV&&c&&!(S
 function askCode(){return new Promise(ok=>{$('dlg').style.display='flex';$('derr').textContent='';$('dcode').value='';$('dcode').focus();
   $('dno').onclick=()=>{$('dlg').style.display='none';ok(false)};
   // Défi-réponse (tlauth.js) : seule une empreinte liée à un défi unique part sur le réseau.
-  $('dok').onclick=async()=>{$('derr').textContent='vérification…';const ch=await raw('/api/challenge',undefined,'GET');
-    let L=null;const r=ch.nonce?(ch.code?(L=TLA.login(ch,$('dcode').value),await raw('/api/login',form(Object.assign({name:devName()},L.f)))):{ok:false,msg:'aucun code choisi'}):ch;
-    if(r.ok&&r.dev){setDev(L.h,ch.nonce,r.dev);$('dlg').style.display='none';ok(true)}else $('derr').textContent=r.msg||'erreur'}})}
+  $('dok').onclick=async()=>{$('derr').textContent='vérification…';let L=null,r={};
+    for(let i=0;i<2&&(!i||/^defi/.test(r.msg||''));i++){const ch=await raw('/api/challenge',undefined,'GET');   // défi périmé : un autre, une fois
+      r=ch.nonce?(ch.code?(L=TLA.login(ch,$('dcode').value),await raw('/api/login',form(Object.assign({name:devName()},L.f)))):{ok:false,msg:'aucun code choisi'}):ch;
+      if(r.ok&&r.dev)setDev(L.h,ch.nonce,r.dev)}
+    if(r.ok&&r.dev){$('dlg').style.display='none';ok(true)}else $('derr').textContent=r.msg||'erreur'}})}
 // body : texte, fichier, ou fonction(compteur) → texte (champs chiffrés liés à la requête).
 // prog(fraction envoyée) : envoi par XMLHttpRequest pour suivre la progression (mise à jour par fichier).
 function xhr(url,method,body,h,prog){return new Promise((ok,ko)=>{const x=new XMLHttpRequest();x.open(method,url);
@@ -387,7 +389,8 @@ const dot=(t,c,h)=>'<span class="dot '+c+'"'+(h?' title="'+h+'"':'')+'><i></i>'+
 // Partie servie par le relais (toujours présente), puis état de la carte principale.
 function renderRelay(s){
   $('ver').textContent='Carte principale '+(s.fw||'injoignable')+' · relais '+s.rfw+(s.upd?' · '+s.upd:'');
-  {const busy=!!s.ubusy;   // indicateur du relais (le texte « deja a jour », « echec : … » reste affiché après)$('umain').disabled=upLocal||busy;$('ghinst').disabled=upLocal||busy;
+  {const busy=!!s.ubusy;   // indicateur du relais (le texte « deja a jour », « echec : … » reste affiché après)
+   $('umain').disabled=upLocal||busy;$('ghinst').disabled=upLocal||busy;
    if(!upLocal){const m=s.upd&&/(\d+) %/.exec(s.upd);upShow(busy?s.upd:'',m?Number(m[1])/100:-1)}}
   const g=s.gh||{};$('ghinfo').textContent=g.repo?('GitHub : '+g.state+(g.latest?' (dernière : '+g.latest+')':'')):'Mises à jour GitHub : non disponibles sur cette version.';
   $('ghcheck').style.display=g.repo?'':'none';$('ghinst').style.display=g.avail?'':'none';$('ghinst').textContent='Installer '+(g.latest||'');
@@ -531,12 +534,17 @@ $('con').onchange=()=>$('cset').onclick();
 $('cpos').onclick=async()=>{const v=prompt('Position actuelle sur le parcours (km) :',S&&S.crs?(S.crs.pos/1000).toFixed(2):'0');if(v===null)return;
   const k=parseFloat(v.replace(',','.'));if(isNaN(k)||k<0)return;await api('/api/course_set',form({pos:Math.round(k*100)}))};
 
-async function poll(){try{const r=await fetch('/api/state',{headers:DEV?{'X-Dev':DEV.id}:{}});render(await r.json());if(S&&S.prof&&S.prof.rev!==prRev)pollProf()}catch(e){$('dots').innerHTML=dot('Carte injoignable','bad')}}
-async function pollHist(){try{const r=await fetch('/api/hist?from='+next);const j=await r.json();
+// Lectures périodiques : une seule à la fois de chaque sorte, 8 s au plus. Sinon elles s'accumulent quand le boîtier
+// est lent et occupent les connexions du navigateur, STOP compris.
+const getting={};
+async function getj(url,headers){const k=url.split('?')[0];if(getting[k])return null;getting[k]=1;const ab=new AbortController(),to=setTimeout(()=>ab.abort(),8000);
+  try{return await(await fetch(url,{headers:headers||{},signal:ab.signal})).json()}finally{clearTimeout(to);delete getting[k]}}
+async function poll(){try{const s=await getj('/api/state',DEV?{'X-Dev':DEV.id}:{});if(!s)return;render(s);if(S&&S.prof&&S.prof.rev!==prRev)pollProf()}catch(e){$('dots').innerHTML=dot('Carte injoignable','bad')}}
+async function pollHist(){try{const j=await getj('/api/hist?from='+next);if(!j)return;
   if(j.next<next||(j.p.length&&hist.length&&j.p[0][0]<hist[hist.length-1][0]))hist=[];
   hist=hist.concat(j.p);next=j.next;if(hist.length>2700)hist=hist.slice(-2700);charts()}catch(e){}}
 let lastSeq=-1;
-async function pollLog(force){if(!S||(view!='log'&&!force)||S.evs===lastSeq)return;try{const r=await fetch('/api/log');const j=await r.json();lastSeq=S.evs;
+async function pollLog(force){if(!S||(view!='log'&&!force)||S.evs===lastSeq)return;try{const seq=S.evs,j=await getj('/api/log');if(!j)return;lastSeq=seq;
   const box=$('log'),atEnd=box.scrollTop+box.clientHeight>=box.scrollHeight-4;
   box.textContent=j.map(e=>{const s=Math.floor(e[0]/1000);return(Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+'  '+e[1])}).join('\n');
   if(atEnd)box.scrollTop=box.scrollHeight}catch(e){}}
@@ -568,7 +576,13 @@ $('resume').onclick=()=>api('/api/resume');
 $('follow').onclick=async()=>{const j=await api('/api/follow?on=1');if(j.ok){hist=[];next=0;goRun()}};
 $('unfollow').onclick=()=>api('/api/follow?on=0');
 // STOP : jamais de code, jamais de confirmation.
-$('stop').onclick=()=>raw('/api/stop').then(j=>{$('msg').textContent=j.msg||'STOP';if(!j.ok)alert('STOP non transmis : '+(j.msg||'pas de réponse')+'\nArrêtez la bande avec la console ou la clé.')});
+// Requête à part, sans signature ni attente des autres : 3,5 s par essai, 3 essais (répéter un STOP est sans effet).
+let stopping=false;
+$('stop').onclick=async()=>{if(stopping)return;stopping=true;$('msg').textContent='STOP…';let j={};
+  for(let i=0;i<3&&!j.ok;i++){const ab=new AbortController(),to=setTimeout(()=>ab.abort(),3500);
+    try{j=await(await fetch('/api/stop',{method:'POST',body:'',headers:{'X-TL':'1'},signal:ab.signal})).json()}catch(e){j={}}finally{clearTimeout(to)}}
+  stopping=false;$('msg').textContent=j.msg||'STOP';
+  if(!j.ok)alert('STOP non transmis : '+(j.msg||'pas de réponse')+'\nArrêtez la bande avec la console ou la clé.')};
 
 // ---------- essai du matériel (moteur sur la carte principale ; ici : textes, réponses, rapport) ----------
 const ES_STEPS=['Lecture des caractéristiques','Demande de contrôle','Départ','Consigne de vitesse','Baisse de vitesse','Pause et reprise',
@@ -750,6 +764,7 @@ $('scan').onclick=async()=>{$('scan').disabled=true;$('msg').textContent='recher
 // canal de la box (coupure de quelques secondes), puis s'éteint une minute après le départ du dernier
 // appareil. On prévient avant, et on donne la nouvelle adresse.
 $('wsave').onclick=async()=>{const ssid=$('ssid').value,pass=$('wpass').value;
+  if(ssid&&!pass&&!confirm('Mot de passe vide : seulement pour un réseau ouvert, sans mot de passe. Celui qui est enregistré serait effacé. Continuer ?'))return;
   const n=S&&S.net||{};if(ssid&&!(n.sta&&n.home===ssid)&&!confirm('Le boîtier va rejoindre « '+ssid+' ». Si cet appareil est sur le point d\'accès Trotalink, celui-ci peut couper quelques secondes, puis il s\'éteindra une minute après le départ de ce téléphone. Ensuite : rejoignez « '+ssid+' » et ouvrez http://trotalink.local. Continuer ?'))return;
   const j=await api('/api/wifi',c=>sec(c,{ssid},{pass}));
   if(j.ok){$('wpass').value='';if(ssid)toast('Connexion à « '+ssid+' » en cours : la page sera ensuite à http://trotalink.local',true)}};
@@ -854,12 +869,14 @@ async function bkRestore(file,p){
     else if(!j.auth&&!j.apdef)alert('Restauration refusée : '+m);return}
   if(j.again){alert('Étape 1 faite : '+j.msg);return}
   if(j.relogin){DEV=null;store.set(null)}
-  alert('Configuration restaurée.'+(pfail?' Attention : '+pfail+' profil(s) de montre non remplacé(s).':'')+(j.relogin?' Le code d\'accès est maintenant celui de la sauvegarde : il sera demandé à la prochaine commande.':'')
+  alert((j.part?'Restauration incomplète : '+j.msg+'.':'Configuration restaurée.')+(pfail?' Attention : '+pfail+' profil(s) de montre non remplacé(s).':'')+(j.relogin?' Le code d\'accès est maintenant celui de la sauvegarde : il sera demandé à la prochaine commande.':'')
     +(cfg.ssid?' Le boîtier se connecte au Wi-Fi « '+cfg.ssid+' » : la page sera alors à http://trotalink.local.':''))}
 $('factory').onclick=async()=>{if(prompt('Tout effacer sur les deux cartes ? Il faudra refaire l\'appairage de la montre et reconnecter le téléphone au point d\'accès (mot de passe d\'origine). Tapez EFFACER pour confirmer.')!=='EFFACER')return;
   const j=await api('/api/factory',form({confirm:'EFFACER'}));if(j.ok)alert('Remise à zéro : '+j.msg);else if(!j.auth)alert('Refusé : '+(j.msg||'pas de réponse'))};
 $('ghcheck').onclick=()=>api('/api/gh/check');
-$('ghinst').onclick=async()=>{if(confirm('Installer '+S.gh.latest+' sur les deux cartes ? Elles redémarreront.'))await api('/api/gh/install')};
+$('ghinst').onclick=async()=>{if(S&&S.tm&&S.tm.belt>0){alert('Mise à jour impossible : la bande tourne. Arrêtez-la d\'abord.');return}
+  if(S&&S.run&&S.run.state!='aucune'&&S.run.state!='terminee'){alert('Mise à jour impossible : une séance est en cours.');return}
+  if(confirm('Installer '+S.gh.latest+' sur les deux cartes ? Elles redémarreront.'))await api('/api/gh/install')};
 // Barre de progression des mises à jour : fraction 0..1, ou -1 = animation sans pourcentage ; texte vide = cachée.
 let upLocal=false;function upShow(txt,fr){$('upbox').style.display=txt?'block':'none';if(!txt)return;$('uptxt').textContent=txt;
   const b=$('upbar');b.classList.toggle('upbusy',fr<0);b.style.width=fr<0?'':Math.round(fr*100)+'%'}
@@ -876,7 +893,7 @@ const older=(n,r)=>vnum(n)!=null&&vnum(r)!=null&&vnum(n)<vnum(r);
 $('umain').onclick=async()=>{const f=$('fmain').files[0];if(!f){toast('Choisissez le fichier trotalink-….bin',false);return}
   // Refus avant l'envoi (les cartes vérifient de toute façon) : rien n'est transmis inutilement.
   if(S&&S.tm&&S.tm.belt>0){alert('Mise à jour impossible : la bande tourne. Arrêtez-la d\'abord.');return}
-  if(S&&S.run&&S.run.state!='aucune'){alert('Mise à jour impossible : une séance est en cours.');return}
+  if(S&&S.run&&S.run.state!='aucune'&&S.run.state!='terminee'){alert('Mise à jour impossible : une séance est en cours.');return}
   const bi=await bundleInfo(f);
   if(!bi||bi.relay.proj!='trotalink_relay'||bi.main.proj!='trotalink_main'){alert('Ce fichier n\'est pas un paquet Trotalink (trotalink-….bin).');return}
   if(older(bi.relay.ver,S&&S.rfw)||older(bi.main.ver,S&&S.fw)){alert('Version plus ancienne que celle installée : refusée (relais '+bi.relay.ver+', carte principale '+bi.main.ver+'). Retour en arrière : par USB.');return}

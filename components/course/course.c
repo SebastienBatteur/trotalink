@@ -172,7 +172,8 @@ bool crs_on_status_incline(course_t *c, int16_t dp, uint32_t now)
 
 static int16_t quantum(const course_t *c)
 {
-    return c->range_known && c->rstep > 5 ? (int16_t)c->rstep : 5;   // au moins 0,5 %
+    if (!c->range_known || c->rstep <= 5) return 5;   // au moins 0,5 %
+    return c->rstep < 1000 ? (int16_t)c->rstep : 1000;   // pas absurde annoncé par le tapis
 }
 
 // Bornes : plage du tapis (0 % au plus bas si inconnue) et maximum choisi.

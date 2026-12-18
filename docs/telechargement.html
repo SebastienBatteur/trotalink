@@ -116,6 +116,7 @@
 
   function repoFromLocation() {
     var host = location.hostname.toLowerCase();
+    if (/^(www\.)?trotalink\.com$/.test(host)) return { owner: 'SebastienBatteur', repo: 'trotalink' };   // domaine du projet
     var m = host.match(/^([a-z0-9-]+)\.github\.io$/);
     if (!m) return null;
     var first = location.pathname.split('/').filter(Boolean)[0] || '';

@@ -1050,10 +1050,8 @@ void es_start(essai_t *e, uint32_t now, uint8_t courses)
 
 bool es_active(const essai_t *e) { return e->state == ES_RUN || e->state == ES_PAUSED; }
 
-void es_tick(essai_t *e, const es_in_t *in, uint32_t now, es_out_t *out)
+static void tick(essai_t *e, const es_in_t *in, uint32_t now, es_out_t *out)
 {
-    memset(out, 0, sizeof *out);
-    e->moving = in->moving;
     if (e->state != ES_RUN) return;
     // § 3.7 : page muette 15 s, bande en marche → arrêt.
     if (in->moving && now - e->page_ms >= ES_PAGE_MS) {
@@ -1066,6 +1064,23 @@ void es_tick(essai_t *e, const es_in_t *in, uint32_t now, es_out_t *out)
         return;
     }
     run_step(e, in, now, out);
+}
+
+void es_tick(essai_t *e, const es_in_t *in, uint32_t now, es_out_t *out)
+{
+    memset(out, 0, sizeof *out);
+    e->moving = in->moving;
+    if (in->moving) e->start_due = false;
+    tick(e, in, now, out);
+    // Départ envoyé mais bande pas encore partie (jusqu'à 9 s sur le T900D) : étape passée ou essai fini,
+    // elle partirait toute seule. On l'arrête.
+    if (e->start_due && (e->skip_stop || e->state == ES_DONE)) {
+        out->cmd_stop = true;
+        out->cmd_start = out->cmd_speed = false;
+    }
+    e->skip_stop = false;
+    if (out->cmd_start) e->start_due = true;
+    if (out->cmd_stop) e->start_due = false;
 }
 
 void es_on_page(essai_t *e, uint32_t now) { e->page_ms = now; }
@@ -1232,6 +1247,7 @@ bool es_skip(essai_t *e, uint32_t now)
     // T12 : la coupure est partie, on attend la reconnexion (pas de saut au milieu).
     if (e->step == ES_S_RECO && e->sub > BODY) return false;
     e->skipped = true;
+    e->skip_stop = true;
     e->page_ms = now;
     mark_step(e, e->step, ES_W_SKIP, 0);
     // T13 : inclinaison envoyée ou bande partie → retour au minimum puis arrêt quand même.

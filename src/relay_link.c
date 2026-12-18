@@ -89,7 +89,7 @@ static const char *ota_allow(void)
     static char why[48];
     bool ok = control_can_update(why, sizeof why);
     if (!ok) app_event_long("Mise a jour refusee :", why);
-    else app_event("Mise a jour de la carte principale par le relais");
+    else if (!uartlink_ota_receiving()) app_event("Mise a jour de la carte principale par le relais");   // demandé aussi à la fin
     return ok ? NULL : why;
 }
 

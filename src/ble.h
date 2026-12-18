@@ -16,6 +16,7 @@ void tm_cmd_speed(uint16_t cs);
 void tm_cmd_incline(int16_t dp);
 void tm_cmd_request_control(void);
 void tm_stop_now(void);              // vide la file et envoie l'arrêt en premier
+void tm_stop_settled(void);          // arrêt confirmé, ou console prise en main : ne plus le renvoyer
 void tm_pump(uint32_t now);          // tâche de contrôle, hors verrou
 void tm_force_disconnect(void);      // test : coupe la liaison avec le tapis
 bool tm_busy(void);

@@ -9,7 +9,7 @@ document : tout le code doit être revalidé sur le matériel (voir « Validatio
 nom choisi après recherche TMview / WIPO, domaines et GitHub libres). Restent volontairement :
 le dossier `tapis-bridge` du dépôt local, les espaces NVS `tapis` et `ident` (réglages et sel
 gardés), les UUID Bluetooth `7a1b…` et l'identifiant de l'app Connect IQ, le nom du champ
-« Etape tapis », et l'hôte `tapisbridge…` encore accepté par le relais (adresses déjà configurées).
+« Etape tapis », et l'hôte `tapisbridge` encore accepté par le relais (adresses déjà configurées).
 Passage d'une carte TapisBridge à Trotalink : un ancien relais refuse le nouveau paquet (nom de
 projet et en-tête changés), donc flasher d'abord la carte principale par USB, puis le relais par
 `tools/flash_relais.py`, et installer le champ recompilé (l'authentification du code montre passe
@@ -344,7 +344,8 @@ de clé = SHA-256 des 776 octets de la clé du bloc (= `espsecure digest-sbv2-pu
 ajoute `--secure-pad-v2` et signe `firmware.bin` avec `TROTALINK_SIGNING_KEY` ou
 `keys/trotalink_signing_key.pem` (ignoré par git). CI : la compilation ne voit pas la clé ; le job
 `signature` (tags `v*`, environnement GitHub protégé `release`, secret `TROTALINK_SIGNING_KEY` de
-cet environnement) signe les images, fait le paquet et les images USB. Actions fixées par SHA.
+cet environnement) signe les images, fait le paquet et les images USB. Actions fixées par SHA, paquets Python
+par version et empreinte (`requirements/` ; esptool n'existe qu'en source, donc `build.txt` d'abord).
 `make_bundle.py` refuse une image non signée et vérifie la clé si `keys/trotalink_signing_pub.pem`
 existe. Les cartes d'avant la signature acceptent n'importe quelle image.
 ## Comportement
@@ -362,7 +363,13 @@ existe. Les cartes d'avant la signature acceptent n'importe quelle image.
   reprise automatique quand les étapes reviennent.
 - Geste à la console (vitesse, stop, clé) : la commande est **suspendue**, le firmware ne se
   bat jamais avec l'utilisateur.
-- STOP : gros bouton de la page, bouton BOOT de la carte, commande `stop`, console et clé.
+- STOP : gros bouton de la page, bouton BOOT de la carte, commande `stop`, console et clé. Un arrêt ou une pause
+  sans réponse du tapis est renvoyé toutes les 3,5 s (3 fois, 20 s au plus ; `stopcheck_t`), sauf si un départ est
+  demandé (boîtier ou console) ; puis le journal dit d'utiliser la console. La page répète aussi son STOP (3 × 3,5 s).
+- Départ impossible au moment de l'envoi (tapis pas prêt, mise à jour en cours) : séance ou suivi remis en
+  attente, jamais « en marche » sur une bande arrêtée. Un départ ou une vitesse encore dans la file est jeté si la commande
+  est suspendue entre-temps, et la file est vidée à la reconnexion. `vitesse` et `demarrer` à la console série : 5 s
+  d'alerte comme le reste.
 - Pas de démarrage de la bande sans action explicite : bouton de la page, ou chrono de la
   montre **lancé après l'armement** (un chrono qui tournait déjà ne lance rien, même si le 1er
   message de la montre arrive après l'armement : il faut le voir arrêté puis relancé), ou démarrage
@@ -416,7 +423,8 @@ d'étape. Suivi de la montre : étape suivante à cible FC anticipée aussi quan
 Vitesse de départ tenue 90 s, puis une correction toutes les 30 s sur la FC moyenne de la
 période : rien si l'écart ≤ 3 bpm (zone morte gardée à 3, choix de l'utilisateur), sinon
 0,1 km/h par tranche de 3 bpm, au plus 0,4 km/h (sous le seuil d'alerte de 0,5). Bornes min/max
-jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142), sans aller-retour.
+jamais dépassées. La limite de vitesse du moment est donnée à la régulation (`hrreg_set_limit`) : elle ne prend pas
+d'avance au-dessus, et une baisse part de la vitesse réelle. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142), sans aller-retour.
 
 ### Parcours (`course`, inclinaison d'après un GPX / TCX)
 
@@ -571,6 +579,13 @@ orange en cas d'erreur.
   servir (par rapport au compteur le plus récent de tous les appareils : le relais n'a pas d'heure).
   `GET /api/devices`, `POST /api/devices/forget` (`id=`), bouton « Appareils autorisés ». L'état
   (`/api/state`, `auth`) n'envoie que `X-Dev`.
+- Hôte HTTP accepté (`pa_host_ok`, depuis le 2026-12-18) : adresse IPv4, `trotalink` ou `tapisbridge`, seuls ou dans un
+  domaine privé (.local, .lan, .home, .home.arpa, .internal, .localdomain). Un nom public est refusé (« DNS rebinding ») :
+  un mandataire doit envoyer l'un de ces noms dans l'en-tête `Host`.
+- Le serveur web n'a qu'une tâche : 5 s au plus par attente de réception, 8 s par commande. Défi inconnu ou périmé : pas
+  compté comme un code faux. Une seule mise à jour à la fois (`bundle_reserve`, page et GitHub) ; GitHub demande à
+  la carte principale si c'est permis **avant** d'arrêter le Bluetooth. Appareil Bluetooth muet 30 s (ou sans bon code
+  montre 2 min) : déconnecté, pour laisser la place à la montre.
 - En-têtes de sécurité sur toutes les réponses (`X-Frame-Options: DENY`, `nosniff`,
   `Referrer-Policy: no-referrer`) et politique de contenu de la page (`'self'` seulement, scripts et
   styles en ligne permis). `CONFIG_HTTPD_MAX_REQ_HDR_LEN=2048` pour les en-têtes signés.

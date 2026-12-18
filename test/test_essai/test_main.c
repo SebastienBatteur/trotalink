@@ -854,6 +854,45 @@ static void test_watch_names(void)
     TEST_ASSERT_EQUAL_STRING("m-341631f4a0417ae3", id);
 }
 
+// Départ envoyé, bande pas encore partie (T900D : jusqu'à 9 s) : abandonner ou passer l'étape envoie l'arrêt.
+static void start_then(bool skip)
+{
+    es_in_t in;
+    memset(&in, 0, sizeof in);
+    in.tm_ready = in.range_known = in.feat_known = in.fp_conn = in.fp_sub = in.w_hr = in.w_ident = true;
+    in.w_hr_bpm = 88;
+    in.limit_cs = 600;
+    in.vmin_cs = 100;
+    in.vmax_cs = 1800;
+    in.vstep_cs = 10;
+    es_init(&e);
+    es_start(&e, 1000, ES_C_MONTRE);
+    uint32_t x = 1000;
+    bool started = false;
+    for (; x < 400000 && !started; x += 100) {
+        es_on_page(&e, x);
+        if (x % 5000 == 0) in.steps++;
+        es_tick(&e, &in, x, &o);
+        if (o.cmd_ctrl) es_on_cp(&e, FTMS_OP_REQUEST_CONTROL, FTMS_RES_SUCCESS, x);
+        es_kind_t k = es_prompt_kind(e.prompt);
+        if (k == ES_K_YESNO || k == ES_K_DONE) es_answer(&e, e.prompt, ES_A_YES, "", x);
+        started = o.cmd_start;
+    }
+    TEST_ASSERT_TRUE(started);
+    if (skip) TEST_ASSERT_TRUE(es_skip(&e, x));
+    else es_abort(&e, x);
+    int stops = 0;
+    for (uint32_t end = x + 3000; x < end; x += 100) {
+        es_on_page(&e, x);
+        es_tick(&e, &in, x, &o);
+        stops += o.cmd_stop;
+        TEST_ASSERT_FALSE(o.cmd_start);
+    }
+    TEST_ASSERT_EQUAL(1, stops);
+}
+static void test_abort_before_belt_moves(void) { start_then(false); }
+static void test_skip_before_belt_moves(void) { start_then(true); }
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -883,5 +922,7 @@ int main(void)
     RUN_TEST(test_watch_names);
     RUN_TEST(test_key_running);
     RUN_TEST(test_incline_waits_settle);
+    RUN_TEST(test_abort_before_belt_moves);
+    RUN_TEST(test_skip_before_belt_moves);
     return UNITY_END();
 }

@@ -1109,6 +1109,83 @@ static void test_change_watch_running_timer(void)
     }
 }
 
+// Alerte, puis départ envoyé ; la FC et les étapes continuent d'arriver.
+static void run_hr(uint32_t ms, uint8_t bpm, ws_msg_t *m, uint32_t *warned, uint32_t *sent)
+{
+    for (uint32_t end = t + ms; t < end; t += 100) {
+        if (bpm && t % 1000 == 0) wf_on_hr(&w, bpm, t);
+        if (t % 5000 == 0) wf_on_msg(&w, m, 0, t, &o);
+        wf_tick(&w, &s, 0, w.current_cs, t, &o);
+        if (o.warning && warned) *warned += 100;
+        if (o.cmd_speed && sent && !*sent) *sent = t;
+    }
+}
+
+// Départ abandonné par la carte principale (tapis pas prêt), puis Start à la console : la bande est à 1 km/h,
+// l'étape suivante à 6 km/h s'annonce 5 s avant.
+static void test_aborted_start_then_console(void)
+{
+    setup(false);
+    ws_msg_t m = msg(WS_TIMER_OFF, true, 0, WS_T_SPEED, 800, 800, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    wf_arm(&w, t);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    bool started = false;
+    run(6000, &started, NULL);
+    TEST_ASSERT_TRUE(started);
+    wf_on_link_lost(&w, t);                        // ce que fait control.c quand le départ ne part pas
+    TEST_ASSERT_EQUAL(WF_SUSPENDED, w.state);
+    wf_on_console(&w, SEV_CONSOLE_START, 100, t);
+    TEST_ASSERT_EQUAL(WF_RUNNING, w.state);
+    m = msg(WS_TIMER_ON, true, 1, WS_T_SPEED, 600, 600, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    uint32_t warned = 0, sent = 0, t0 = t;
+    run_hr(8000, 0, &m, &warned, &sent);
+    TEST_ASSERT_TRUE(warned >= 4900);
+    TEST_ASSERT_TRUE(sent - t0 >= 5000);
+}
+
+// Limite 6 km/h : la régulation ne prend pas d'avance au-dessus ; FC trop haute, la bande ralentit vite.
+static void test_hr_limit_no_windup(void)
+{
+    setup(false);
+    safety_set_user_limit(&s, 600);
+    ws_msg_t m = msg(WS_TIMER_OFF, true, 0, WS_T_HR, 130, 140, 0);
+    wf_on_msg(&w, &m, 0, t, &o);
+    wf_arm(&w, t);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    run_hr(1500000, 115, &m, NULL, NULL);
+    TEST_ASSERT_EQUAL_UINT16(600, w.current_cs);
+    TEST_ASSERT_TRUE(w.capped);                    // toujours rien d'appris au-dessus de la limite
+    run_hr(61000, 150, &m, NULL, NULL);
+    TEST_ASSERT_TRUE(w.current_cs < 600);
+}
+
+// Course libre : une pause faite pendant une 1re coupure ne relance pas la bande après la 2e.
+static void test_free_run_second_link_loss(void)
+{
+    setup(false);
+    ws_msg_t m = msg(WS_TIMER_OFF, false, 0, WS_T_NONE, 0, 0, 0);
+    wf_on_msg(&w, &m, 0, t, &o);
+    wf_arm(&w, t);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    run_hr(6000, 0, &m, NULL, NULL);
+    TEST_ASSERT_EQUAL(WF_FREE, w.state);
+    wf_on_link_lost(&w, t);
+    m.timer = WS_TIMER_STOPPED;
+    wf_on_msg(&w, &m, 0, t, &o);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    run_hr(6000, 0, &m, NULL, NULL);
+    TEST_ASSERT_EQUAL(WF_FREE, w.state);
+    wf_on_link_lost(&w, t);
+    run_hr(20000, 0, &m, NULL, NULL);
+    TEST_ASSERT_EQUAL(WF_SUSPENDED, w.state);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -1147,5 +1224,8 @@ int main(void)
     RUN_TEST(test_steady_restarts_after_lost);
     RUN_TEST(test_change_watch_forgets_step);
     RUN_TEST(test_change_watch_running_timer);
+    RUN_TEST(test_aborted_start_then_console);
+    RUN_TEST(test_hr_limit_no_windup);
+    RUN_TEST(test_free_run_second_link_loss);
     return UNITY_END();
 }

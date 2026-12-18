@@ -100,6 +100,30 @@ static inline void cc_cancel(cmdcheck_t *c) { c->on = false; }
 // reported_cs : vitesse rapportée par le tapis ; fresh : données du tapis récentes.
 cc_action_t cc_check(cmdcheck_t *c, uint16_t reported_cs, bool fresh, uint32_t now);
 
+// ---- Arrêt ou pause demandé : renvoyé tant que le tapis ne l'a pas confirmé ----
+// Confirmé par la réponse du tapis ou un Status d'arrêt ; abandonné dès qu'un départ est demandé (boîtier ou
+// console), et au plus tard SC_GIVE_UP_MS après la demande. « + », « − » ou un contrôle perdu n'y changent rien.
+#define SC_DELAY_MS   3500
+#define SC_RETRIES    3
+#define SC_GIVE_UP_MS 20000
+
+typedef struct {
+    bool on;
+    uint8_t kind;            // paramètre de la commande : 1 arrêt, 2 pause
+    uint8_t tries;
+    uint32_t asked_ms, last_ms;
+} stopcheck_t;
+
+typedef enum { SC_NONE = 0, SC_RESEND, SC_FAIL } sc_action_t;
+
+void sc_ask(stopcheck_t *c, uint8_t kind, uint32_t now);
+void sc_on_sent(stopcheck_t *c, uint32_t now);
+// Tapis de nouveau prêt, file vidée : un arrêt encore attendu part tout de suite.
+void sc_hurry(stopcheck_t *c, uint32_t now);
+static inline void sc_done(stopcheck_t *c) { c->on = false; }
+// queued : la commande attend encore dans la file, inutile de l'y remettre.
+sc_action_t sc_check(stopcheck_t *c, bool queued, uint32_t now);
+
 #ifdef __cplusplus
 }
 #endif

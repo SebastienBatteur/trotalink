@@ -123,6 +123,80 @@ static void test_runner_clamps_to_limit(void)
     TEST_ASSERT_EQUAL_UINT16(600, o.speed_cs);
 }
 
+static void hr_run(runner_t *r, const safety_t *s, uint32_t *x, uint32_t ms, uint8_t bpm, runner_out_t *o)
+{
+    for (uint32_t end = *x + ms; *x < end; *x += 100) {
+        if (bpm && *x % 1000 == 0) runner_on_hr(r, bpm, *x);
+        runner_tick(r, s, *x, o);
+    }
+}
+
+static void test_hr_limit_no_windup(void)
+{
+    safety_t s = sfty();
+    workout_t w;
+    runner_t r;
+    runner_out_t o;
+    uint32_t x = 0;
+    TEST_ASSERT_TRUE(workout_parse("120:00 fc 135 6 4 12", &w, NULL, 0));
+    runner_begin(&r, &w, 0);
+    hr_run(&r, &s, &x, 1500000, 115, &o);
+    TEST_ASSERT_EQUAL_UINT16(600, r.current_cs);
+    hr_run(&r, &s, &x, 61000, 150, &o);
+    TEST_ASSERT_TRUE(r.current_cs < 600);
+}
+
+// Limite relevée sans FC : la vitesse ne bouge pas ; la FC revenue, la hausse est annoncée.
+static void test_hr_no_rise_without_hr(void)
+{
+    safety_t s = sfty();
+    workout_t w;
+    runner_t r;
+    runner_out_t o;
+    uint32_t x = 0;
+    TEST_ASSERT_TRUE(workout_parse("120:00 fc 135 9 4 12", &w, NULL, 0));
+    runner_begin(&r, &w, 0);
+    hr_run(&r, &s, &x, 30000, 0, &o);
+    TEST_ASSERT_EQUAL_UINT16(600, r.current_cs);
+    safety_set_user_limit(&s, 1000);
+    hr_run(&r, &s, &x, 30000, 0, &o);
+    TEST_ASSERT_EQUAL_UINT16(600, r.current_cs);
+    TEST_ASSERT_FALSE(o.warning);
+    hr_run(&r, &s, &x, 3000, 130, &o);
+    TEST_ASSERT_TRUE(o.warning);
+    TEST_ASSERT_EQUAL_UINT16(600, r.current_cs);
+    hr_run(&r, &s, &x, 5000, 130, &o);
+    TEST_ASSERT_EQUAL_UINT16(900, r.current_cs);
+}
+
+// Limite relevée à la fin de l'alerte de départ : 5 s complètes pour la nouvelle vitesse.
+static void test_start_warning_restarts(void)
+{
+    safety_t s = sfty();
+    workout_t w;
+    runner_t r;
+    runner_out_t o;
+    TEST_ASSERT_TRUE(workout_parse("600 10", &w, NULL, 0));
+    runner_begin(&r, &w, 0);
+    uint32_t started = 0;
+    for (uint32_t x = 0; x < 15000 && !started; x += 100) {
+        if (x == 4900) safety_set_user_limit(&s, 1000);
+        runner_tick(&r, &s, x, &o);
+        if (o.cmd_start) started = x;
+    }
+    TEST_ASSERT_EQUAL_UINT16(1000, o.speed_cs);
+    TEST_ASSERT_EQUAL_UINT32(9900, started);
+}
+
+static void test_parse_hr_zero(void)
+{
+    workout_t w;
+    char err[64];
+    TEST_ASSERT_FALSE(workout_parse("10:00 fc 135 0 0 5", &w, err, sizeof err));
+    TEST_ASSERT_FALSE(workout_parse("10:00 fc 135 4 0 5", &w, err, sizeof err));
+    TEST_ASSERT_TRUE(workout_parse("10:00 fc 135 4 4 5", &w, err, sizeof err));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -132,5 +206,9 @@ int main(void)
     RUN_TEST(test_runner_short);
     RUN_TEST(test_runner_suspend_freezes_time);
     RUN_TEST(test_runner_clamps_to_limit);
+    RUN_TEST(test_hr_limit_no_windup);
+    RUN_TEST(test_hr_no_rise_without_hr);
+    RUN_TEST(test_start_warning_restarts);
+    RUN_TEST(test_parse_hr_zero);
     return UNITY_END();
 }

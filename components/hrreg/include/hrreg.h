@@ -36,6 +36,8 @@ typedef struct {
     uint8_t prev_avg;         // période d'avant : moyenne et vitesse
     uint16_t prev_cs;
     int8_t last_change_steps; // dernière correction en pas de 0,1 km/h (affichage)
+    uint16_t limit_cs;        // limite de vitesse du moment (0 : aucune), donnée avant chaque hrreg_tick
+    bool limited;             // une hausse voulue a été bloquée par cette limite
 } hrreg_t;
 
 _Static_assert(HR_MAX_STEP_CS < 50, "une correction FC doit rester sous le seuil d'alerte");
@@ -44,6 +46,8 @@ void hrreg_start(hrreg_t *r, const hrreg_params_t *p, uint32_t now);
 void hrreg_stop(hrreg_t *r);
 // Bornes changées en cours d'étape : consigne ramenée entre elles tout de suite, mesures recommencées si elle change.
 void hrreg_set_bounds(hrreg_t *r, uint16_t min_cs, uint16_t max_cs);
+// Limite de vitesse du moment : la régulation ne monte pas au-dessus, et une baisse part de la vitesse réelle.
+void hrreg_set_limit(hrreg_t *r, uint16_t limit_cs);
 // Pause (séance suspendue) : décale les échéances de la durée de la pause.
 void hrreg_shift(hrreg_t *r, uint32_t paused_ms);
 bool hrreg_valid_bpm(uint8_t bpm);

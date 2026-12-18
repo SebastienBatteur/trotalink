@@ -10,7 +10,7 @@
 #include "sha256.h"
 
 #define NS "auth"
-#define MAX_CHAL 4             // défis en attente (plusieurs appareils à la fois)
+#define MAX_CHAL 8             // défis en attente (plusieurs appareils à la fois)
 #define CHAL_MS 120000
 #define CTR_SAVE_MS 60000ULL   // compteur écrit en flash au plus une fois par minute et par appareil
 #define DEV_IDLE_MS (90ULL * 24 * 3600 * 1000)   // appareil oublié après 90 jours sans servir
@@ -56,7 +56,7 @@ static void load(void)
             nvs_get_blob(h, "hash", s_hash, &m) == ESP_OK && m == sizeof s_hash;
     if (nvs_get_blob(h, "dev", s_dev, &d) == ESP_OK && d % sizeof(dev_rec_t) == 0) s_ndev = (int)(d / sizeof(dev_rec_t));
     // Après un redémarrage, un compteur accepté peut dépasser celui écrit d'au plus CTR_SAVE_MS.
-    for (int i = 0; i < s_ndev; i++) s_last[i] = s_dev[i].saved + CTR_SAVE_MS;
+    for (int i = 0; i < s_ndev; i++) s_last[i] = s_dev[i].saved ? s_dev[i].saved + CTR_SAVE_MS : 0;   // 0 : jamais servi
     // Jetons des versions d'avant (rejouables) : abandonnés, chaque appareil ressaisit le code.
     if (nvs_erase_key(h, "tok") == ESP_OK) nvs_commit(h);
     nvs_close(h);
@@ -109,17 +109,20 @@ static void remove_dev(int i)
 }
 
 // Oublie les appareils qui n'ont pas servi depuis 90 jours, comptés sur l'horloge du dernier
-// appareil actif (le relais n'a pas d'heure). Retourne true si la liste a changé.
-static bool expire(void)
+// appareil actif (le relais n'a pas d'heure). Jamais un appareil qui vient d'être créé (pas encore de
+// compteur), ni celui de la requête en cours (*keep, n° mis à jour ; NULL : aucun). Retourne true si la
+// liste a changé.
+static bool expire(int *keep)
 {
     uint64_t newest = 0;
     for (int i = 0; i < s_ndev; i++)
         if (s_last[i] > newest) newest = s_last[i];
     bool changed = false;
     for (int i = s_ndev - 1; i >= 0; i--)
-        if (s_last[i] + DEV_IDLE_MS < newest) {
+        if (s_last[i] && s_last[i] + DEV_IDLE_MS < newest && !(keep && i == *keep)) {
             app_event("Appareil %s oublie (90 jours sans servir)", s_dev[i].name);
             remove_dev(i);
+            if (keep && i < *keep) (*keep)--;
             changed = true;
         }
     return changed;
@@ -128,7 +131,7 @@ static bool expire(void)
 // Nouvel appareil, clé K = HMAC(H, "TLDEV1" ‖ nonce ‖ id). Le moins récemment servi laisse sa place.
 static void new_device(const uint8_t nonce[PA_NONCE_LEN], const char *name, char dev[AUTH_DEV_HEX + 1])
 {
-    expire();
+    expire(NULL);
     if (s_ndev == AUTH_MAX_DEV) {
         int old = 0;
         for (int i = 1; i < s_ndev; i++)
@@ -167,7 +170,11 @@ static bool take_challenge(const char *nonce_hex, uint8_t nonce[PA_NONCE_LEN], u
 static bool locked(uint32_t *wait_s)
 {
     uint32_t now = app_now_ms();
-    if ((int32_t)(s_locked_until - now) <= 0) return false;
+    if (!s_locked_until) return false;   // 0 : pas d'attente (la différence signée se retourne après 25 jours)
+    if ((int32_t)(s_locked_until - now) <= 0) {
+        s_locked_until = 0;
+        return false;
+    }
     if (wait_s) *wait_s = (s_locked_until - now) / 1000 + 1;
     return true;
 }
@@ -179,6 +186,7 @@ static void failed(void)
         uint32_t wait = 60000u << (s_fails - 5 < 4 ? s_fails - 5 : 4);
         if (wait > 900000) wait = 900000;
         s_locked_until = app_now_ms() + wait;
+        if (!s_locked_until) s_locked_until = 1;
     }
 }
 
@@ -221,7 +229,13 @@ int auth_login(const char *nonce_hex, const char *resp_hex, const char *name, ch
     }
     uint8_t nonce[PA_NONCE_LEN], nsalt[PA_SALT_LEN], resp[PA_KEY_LEN], want[PA_KEY_LEN];
     bool ok = false;
-    if (s_has && take_challenge(nonce_hex, nonce, nsalt) && pa_from_hex(resp_hex, resp, PA_KEY_LEN)) {
+    // Défi inconnu ou périmé (page ouverte trop longtemps, ou défis demandés en masse) : aucun code n'a été
+    // essayé, donc rien n'est compté.
+    if (!s_has || !take_challenge(nonce_hex, nonce, nsalt)) {
+        unlock();
+        return -3;
+    }
+    if (pa_from_hex(resp_hex, resp, PA_KEY_LEN)) {
         pa_login_resp(s_hash, nonce, want);
         ok = tl_ct_equal(want, resp, PA_KEY_LEN);
     }
@@ -296,7 +310,7 @@ int auth_check(const char *method, const char *uri, const char *dev, const char 
             memcpy(s_req_k, s_dev[i].k, PA_KEY_LEN);
             snprintf(s_req_ctr, sizeof s_req_ctr, "%s", ctr);
             s_req_ok = true;
-            bool changed = expire();
+            bool changed = expire(&i);
             if (c > s_dev[i].saved + CTR_SAVE_MS) {
                 // Écrit avant d'exécuter : après un redémarrage, cette requête reste refusée.
                 for (int j = 0; j < s_ndev; j++) s_dev[j].saved = s_last[j];

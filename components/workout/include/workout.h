@@ -68,6 +68,8 @@ typedef struct {
     pacer_t pacer;
     hrreg_t hr;
     uint16_t current_cs;          // dernière consigne envoyée
+    uint16_t start_warn_cs;       // vitesse annoncée avant un départ ou une reprise (0 : pas d'alerte)
+    bool hr_reached;              // étape FC : la vitesse voulue a été atteinte (no_hr_hold)
 } runner_t;
 
 void runner_init(runner_t *r);

@@ -36,6 +36,8 @@ void hrreg_set_bounds(hrreg_t *r, uint16_t min_cs, uint16_t max_cs)
     r->prev_avg = 0;
 }
 
+void hrreg_set_limit(hrreg_t *r, uint16_t limit_cs) { r->limit_cs = limit_cs; }
+
 void hrreg_shift(hrreg_t *r, uint32_t d)
 {
     r->start_ms += d;
@@ -80,7 +82,9 @@ uint16_t hrreg_tick(hrreg_t *r, uint32_t now)
     r->prev_avg = r->last_avg;
     r->prev_cs = r->avg_cs;
     r->last_avg = (uint8_t)avg;
-    r->avg_cs = r->speed_cs;
+    // Vitesse réelle de la bande : la limite peut tenir la régulation sous la vitesse qu'elle voudrait.
+    uint16_t belt = r->limit_cs && r->speed_cs > r->limit_cs ? r->limit_cs : r->speed_cs;
+    r->avg_cs = belt;
     r->sum = 0;
     r->n = 0;
     r->last_corr_ms = now;
@@ -95,9 +99,15 @@ uint16_t hrreg_tick(hrreg_t *r, uint32_t now)
     }
     if (err < 0 && now - r->start_ms < r->p.rise_hold_ms) steps = 0;   // la FC monte encore
     int delta = (err > 0 ? -steps : steps) * HR_STEP_CS;
-    int v = (int)r->speed_cs + delta;
+    // Une baisse part de la vitesse réelle : sinon la bande ne ralentirait qu'après avoir « rendu » tout ce
+    // que la limite a retenu (8 min constatées en simulation, FC trop haute).
+    int v = (delta < 0 ? (int)belt : (int)r->speed_cs) + delta;
     if (v < r->p.min_cs) v = r->p.min_cs;
     if (v > r->p.max_cs) v = r->p.max_cs;
+    if (delta > 0 && r->limit_cs && v > r->limit_cs) {
+        r->limited = true;
+        v = r->speed_cs > r->limit_cs ? r->speed_cs : r->limit_cs;
+    }
     r->last_change_steps = (int8_t)((v - (int)r->speed_cs) / HR_STEP_CS);
     r->speed_cs = (uint16_t)v;
     return r->speed_cs;

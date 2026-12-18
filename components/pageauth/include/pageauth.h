@@ -55,6 +55,10 @@ bool pa_req_mac(const uint8_t k[PA_KEY_LEN], const char *method, const char *uri
                 const char *body_hex, uint8_t mac[PA_KEY_LEN]);
 // Chiffre ou déchiffre (même opération) n octets.
 void pa_xor(const uint8_t k[PA_KEY_LEN], const char *ctr, const char *field, uint8_t *data, int n);
+// En-tête « Host » acceptable : adresse IPv4 exacte, ou « trotalink » / « tapisbridge » (ancien nom) seul ou dans un
+// domaine privé (.local, .lan, .home, .home.arpa, .internal, .localdomain), port compris. Un nom public qui
+// commencerait pareil (« trotalink.exemple.com ») est refusé : il pourrait servir à un « DNS rebinding ».
+bool pa_host_ok(const char *host);
 // Compteur décimal (1 à 19 chiffres, sans signe) ; false sinon.
 bool pa_parse_ctr(const char *s, uint64_t *out);
 

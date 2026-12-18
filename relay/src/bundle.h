@@ -18,5 +18,10 @@ typedef int (*bundle_read_fn)(void *ctx, uint8_t *buf, int max);
 // NULL si tout est installé (ou déjà à jour) ; sinon le motif. *restart : le relais doit redémarrer
 // (après avoir répondu à la page).
 const char *bundle_install(bundle_read_fn rd, void *ctx, bool *restart);
+// À appeler avec la réservation (bundle_reserve) ; l'appelant la rend, sauf s'il redémarre.
+bool bundle_reserve(void);   // false : une mise à jour est déjà en cours (page, GitHub ou fil)
+void bundle_release(void);
+// La carte principale accepte-t-elle une mise à jour maintenant ? NULL si oui, sinon le motif.
+const char *bundle_can_update(void);
 bool bundle_busy(void);
 void bundle_status(char *out, size_t n);

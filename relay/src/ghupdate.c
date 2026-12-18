@@ -38,6 +38,8 @@ static void set_state(const char *s)
 {
     app_lock();
     snprintf(s_state, sizeof s_state, "%s", s);
+    for (char *p = s_state; *p; p++)   // mis tel quel dans le JSON de l'état
+        if (*p == '"' || *p == '\\' || (unsigned char)*p < 0x20) *p = ' ';
     app_unlock();
 }
 
@@ -59,6 +61,7 @@ static esp_err_t http_get(const char *url, char *buf, int max, int *len)
         .buffer_size = 2048,
     };
     esp_http_client_handle_t h = esp_http_client_init(&c);
+    if (!h) return ESP_ERR_NO_MEM;
     esp_http_client_set_header(h, "User-Agent", "Trotalink");
     esp_http_client_set_header(h, "Accept", "application/vnd.github+json");
     esp_err_t e = esp_http_client_open(h, 0);
@@ -144,6 +147,7 @@ typedef struct {
     int retries;
     int last_err;       // dernier code de lecture <= 0, pour le message d'échec
     int last_status;
+    bool dead;          // reprise refusée : ne pas lire cette réponse (page d'erreur, ou fichier repris du début)
 } dl_t;
 
 // Adresse de redirection lue telle quelle dans l'en-tête « Location » (avec sa partie « ?… » :
@@ -178,7 +182,7 @@ static esp_http_client_handle_t dl_client(const char *url)
 
 static bool dl_resume(dl_t *d)
 {
-    esp_http_client_cleanup(d->h);
+    if (d->h) esp_http_client_cleanup(d->h);
     d->h = dl_client(d->url);
     if (!d->h) return false;
     char range[40];
@@ -187,27 +191,27 @@ static bool dl_resume(dl_t *d)
     if (esp_http_client_open(d->h, 0) != ESP_OK) return false;
     esp_http_client_fetch_headers(d->h);
     d->last_status = esp_http_client_get_status_code(d->h);
-    return d->last_status == 206;
+    return d->last_status == 206 || (d->last_status == 200 && d->got == 0);
 }
 
 static int http_read(void *ctx, uint8_t *buf, int max)
 {
     dl_t *d = ctx;
     for (;;) {
-        int n = esp_http_client_read(d->h, (char *)buf, max);
-        if (n > 0) {
-            d->got += (uint32_t)n;
-            d->retries = 0;
-            return n;
+        if (!d->dead) {
+            int n = esp_http_client_read(d->h, (char *)buf, max);
+            if (n > 0) {
+                d->got += (uint32_t)n;
+                d->retries = 0;
+                return n;
+            }
+            d->last_err = n;
+            if (d->total && d->got >= d->total) return 0;   // fin normale
         }
-        d->last_err = n;
-        if (d->total && d->got >= d->total) return 0;   // fin normale
         if (++d->retries > 5) return -1;
-        app_event("Telechargement interrompu a %lu octets (code %d) : reprise", (unsigned long)d->got, n);
+        app_event("Telechargement interrompu a %lu octets (code %d) : reprise", (unsigned long)d->got, d->last_err);
         vTaskDelay(pdMS_TO_TICKS(1000));
-        if (!dl_resume(d)) {
-            if (d->retries >= 5) return -1;
-        }
+        d->dead = !dl_resume(d);
     }
 }
 
@@ -219,7 +223,14 @@ static void install(void)
     snprintf(tag, sizeof tag, "%s", s_latest);
     bool avail = s_avail;
     app_unlock();
-    if (!avail) return;
+    // Avant d'arrêter le Bluetooth : pas pendant une course (le suivi de la montre serait coupé).
+    const char *no = avail ? bundle_can_update() : "pas de nouvelle version connue";
+    if (no) {
+        set_state(no);
+        app_event("Installation depuis GitHub refusee : %s", no);
+        bundle_release();
+        return;
+    }
     char url[200];
     snprintf(url, sizeof url, "https://github.com/" TL_GITHUB_REPO "/releases/download/%s/trotalink-%s.bin", tag, tag);
     app_event("Installation de %s depuis GitHub", tag);
@@ -303,17 +314,19 @@ static void install(void)
         vTaskDelay(pdMS_TO_TICKS(3000));
         esp_restart();
     }
-    set_state(restart ? "installee, redemarrage" : "installee");
-    if (restart) {
-        vTaskDelay(pdMS_TO_TICKS(1500));
-        esp_restart();
-    }
+    // Redémarrage même si l'image du relais est la même : le Bluetooth a été arrêté.
+    (void)restart;
+    set_state("installee, redemarrage");
+    vTaskDelay(pdMS_TO_TICKS(1500));
+    esp_restart();
 }
 // La tâche n'existe que le temps d'une vérification ou d'une installation : ses 6 Ko de pile
 // (TLS) ne sont pris qu'à ce moment-là. Un minuteur la relance toutes les 12 h.
 static volatile bool s_running;
 static uint32_t s_last_check_ms;
 static bool s_checked_once;
+
+static bool kick(void);
 
 static void task(void *arg)
 {
@@ -332,17 +345,27 @@ static void task(void *arg)
         }
     }
     s_running = false;
+    // Demande arrivée juste avant la ligne précédente ; sans mémoire pour elle, la réservation est rendue.
+    if ((s_check_req || s_install_req) && !kick() && s_install_req) {
+        s_install_req = false;
+        bundle_release();
+    }
     vTaskDelete(NULL);
 }
 
-static void kick(void)
+static bool kick(void)
 {
-    if (s_running) return;
+    app_lock();
+    bool run = s_running;
     s_running = true;
+    app_unlock();
+    if (run) return true;
     if (xTaskCreate(task, "github", 8192, NULL, 2, NULL) != pdPASS) {   // + vérification RSA (fwsign)
         s_running = false;
         set_state("memoire insuffisante, reessayer plus tard");
+        return false;
     }
+    return true;
 }
 
 // Toutes les 10 s : première vérification dès que le Wi-Fi de la maison est là, puis toutes les 12 h.
@@ -360,18 +383,22 @@ void ghu_start(void)
 {
     nvs_handle_t nh;
     if (nvs_open("ghu", NVS_READWRITE, &nh) == ESP_OK) {
-        char m[96];
+        static char m[256];   // motif complet (~200 caractères au plus)
         size_t n = sizeof m;
-        if (nvs_get_str(nh, "err", m, &n) == ESP_OK) {
+        esp_err_t ge = nvs_get_str(nh, "err", m, &n);
+        if (ge == ESP_OK) {
             char s[64];
             snprintf(s, sizeof s, "echec : %.50s", m);
             set_state(s);
             app_event_long("Mise a jour GitHub echouee avant le redemarrage :", m);
+        }
+        if (ge != ESP_ERR_NVS_NOT_FOUND) {
             nvs_erase_key(nh, "err");
             nvs_commit(nh);
         }
         nvs_close(nh);
-    }    TimerHandle_t t = xTimerCreate("github", pdMS_TO_TICKS(10000), pdTRUE, NULL, timer_cb);
+    }
+    TimerHandle_t t = xTimerCreate("github", pdMS_TO_TICKS(10000), pdTRUE, NULL, timer_cb);
     if (t) xTimerStart(t, 0);
 }
 
@@ -386,9 +413,15 @@ const char *ghu_request_install(void)
     bool avail = s_avail;
     app_unlock();
     if (!avail) return "pas de nouvelle version connue (verifier d'abord)";
-    if (bundle_busy()) return "une mise a jour est deja en cours";
+    const char *no = bundle_can_update();   // tout de suite, pour le dire à la page
+    if (no) return no;
+    if (!bundle_reserve()) return "une mise a jour est deja en cours";
     s_install_req = true;
-    kick();
+    if (!kick()) {
+        s_install_req = false;
+        bundle_release();
+        return "memoire insuffisante, reessayer plus tard";
+    }
     return NULL;
 }
 

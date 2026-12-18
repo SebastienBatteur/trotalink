@@ -18,6 +18,34 @@ static char s_status[192] = "";
 
 bool bundle_busy(void) { return s_busy; }
 
+bool bundle_reserve(void)
+{
+    if (uartlink_ota_receiving()) return false;   // image du relais en cours de réception par le fil
+    app_lock();
+    bool ok = !s_busy;
+    if (ok) {
+        s_busy = true;
+        snprintf(s_status, sizeof s_status, "preparation");
+    }
+    app_unlock();
+    return ok;
+}
+
+void bundle_release(void)
+{
+    app_lock();
+    if (!strcmp(s_status, "preparation")) s_status[0] = 0;   // refusée avant de commencer
+    s_busy = false;
+    app_unlock();
+}
+
+const char *bundle_can_update(void)
+{
+    char r[160];
+    if (!mainlink_call("/api/can_update", "", r, sizeof r, 3000)) return "carte principale injoignable";
+    return strstr(r, "\"ok\":true") ? NULL : "refuse : la bande tourne ou une seance est en cours";
+}
+
 void bundle_status(char *out, size_t n)
 {
     app_lock();
@@ -130,21 +158,16 @@ static const char *part(bundle_read_fn rd, void *ctx, dest_t dest, uint32_t size
 const char *bundle_install(bundle_read_fn rd, void *ctx, bool *restart)
 {
     *restart = false;
-    if (s_busy) return "une mise a jour est deja en cours";
-    s_busy = true;
     const char *err = NULL;
     esp_ota_handle_t h = 0;
     const esp_partition_t *ph = NULL;
     bool relay_new = false, main_new = false;
     uint8_t hdr[BUNDLE_HDR];
-    char r[160];
     status("%s", "verification", 0);
     if (!read_exact(rd, ctx, hdr, sizeof hdr) || memcmp(hdr, BUNDLE_MAGIC, 8)) {
         err = "ce fichier n'est pas un paquet Trotalink (trotalink-vX.Y.Z.bin)";
-    } else if (!mainlink_call("/api/can_update", "", r, sizeof r, 3000)) {
-        err = "carte principale injoignable";
-    } else if (!strstr(r, "\"ok\":true")) {
-        err = "refuse : la bande tourne ou une seance est en cours";
+    } else {
+        err = bundle_can_update();
     }
     if (!err) err = part(rd, ctx, DEST_RELAY, rd32(hdr + 8), &relay_new, &h, &ph);
     if (!err) err = part(rd, ctx, DEST_MAIN, rd32(hdr + 12), &main_new, &h, &ph);
@@ -164,6 +187,5 @@ const char *bundle_install(bundle_read_fn rd, void *ctx, bool *restart)
         status("%s", m, 0);
         app_event("Mise a jour : %s", m);
     }
-    s_busy = false;
     return err;
 }

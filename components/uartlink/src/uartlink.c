@@ -163,6 +163,14 @@ static void ota_frame(const link_parser_t *p)
             ack(2, 0);
             break;
         }
+        // La bande a pu être lancée à la console depuis le début : pas de redémarrage maintenant.
+        const char *late = s_cb.ota_allow ? s_cb.ota_allow() : NULL;
+        if (late) {
+            s_ota_on = false;
+            esp_ota_abort(s_ota);
+            ack_why(6, s_ota_off, late);
+            break;
+        }
         s_ota_on = false;
         esp_err_t e = esp_ota_end(s_ota);
         const char *why = e != ESP_OK ? esp_err_to_name(e) : fws_check_partition(s_ota_part, s_ota_off);   // signature, version

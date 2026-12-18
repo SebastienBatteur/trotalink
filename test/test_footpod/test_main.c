@@ -71,6 +71,22 @@ static void test_encode_rsc(void)
     TEST_ASSERT_EQUAL_HEX8(0x02, b[0]);             // marche
 }
 
+// Deux tâches lisent l'heure : l'une peut appeler avec 1 ms de retard. La vitesse ne retombe pas à 0.
+static void test_clock_one_ms_back(void)
+{
+    footpod_model_t m;
+    fp_init(&m);
+    uint32_t t = 0;
+    fp_tick(&m, t);
+    m.est_cs = 1000;
+    run(&m, &t, 5000, 1000);
+    uint32_t d = fp_distance_dm(&m);
+    fp_on_treadmill_speed(&m, t + 101, 1000);
+    fp_tick(&m, t + 100);
+    TEST_ASSERT_EQUAL_UINT16(1000, fp_speed_cs(&m));
+    TEST_ASSERT_UINT32_WITHIN(4, d, fp_distance_dm(&m));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -79,5 +95,6 @@ int main(void)
     RUN_TEST(test_timeout_zero);
     RUN_TEST(test_cadence);
     RUN_TEST(test_encode_rsc);
+    RUN_TEST(test_clock_one_ms_back);
     return UNITY_END();
 }
