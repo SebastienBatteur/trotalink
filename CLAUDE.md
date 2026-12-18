@@ -736,7 +736,11 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
   (`.prg` dans `GARMIN\APPS`). Choix du 2026-12-17 : **publication sur le Connect IQ Store**
   (préparée : `garmin/stepfield/STORE.md`, paquet `.iq` par `tools\champ_montres.ps1 -Store`) ; dépôt
   à faire avec le compte développeur Garmin, d'abord en app bêta.
-- À vérifier sur le matériel : raison d'un refus d'image affichée par la page ; avertissement avant
+- Raison d'un refus d'image affichée par la page : **vérifiée le 2026-12-18** (paquet à signature
+  abîmée refusé par la carte principale, motif affiché ; version plus ancienne refusée par la page avant
+  l'envoi). Page sur iPhone : champs à 16 px (Safari zoomait en touchant un champ), plus de défilement
+  horizontal, vérifié le 2026-12-18.
+- À vérifier sur le matériel : avertissement avant
   la connexion au Wi-Fi maison (à voir lors d'une prochaine configuration du Wi-Fi). Bascule de la page
   sur `trotalink.local` (point d'accès et Wi-Fi maison, iPhone et PC) : **vérifiée le 2026-12-18**
   (v0.1.9-17-g9ce3adf).
