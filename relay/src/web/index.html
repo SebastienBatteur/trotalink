@@ -13,14 +13,16 @@
 <meta name="apple-mobile-web-app-title" content="Tapis">
 <title>Trotalink</title>
 <style>
-:root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mute:#475569;--line:#e2e8f0;--ok:#15803d;--warn:#c2410c;--bad:#dc2626;--acc:#2563eb;--hr:#e11d48;--soft:#eff6ff;--stopw:0px;--stoph:76px;--resh:0px}
+:root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mute:#475569;--line:#e2e8f0;--ok:#15803d;--warn:#c2410c;--bad:#dc2626;--acc:#2563eb;--hr:#e11d48;--soft:#eff6ff;--stopw:0px;--stoph:76px;--resh:0px;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+/* Page ouverte depuis l'écran d'accueil : pas de barre d'adresse, STOP descend juste au-dessus du trait de l'iPhone. */
+@media (display-mode:standalone),(display-mode:fullscreen){:root{--sab:max(0px,env(safe-area-inset-bottom) - 24px)}}
 @media (prefers-color-scheme:dark){:root{--bg:#0b1120;--card:#111a2e;--ink:#e2e8f0;--mute:#94a3b8;--line:#233150;--soft:#17223a}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
 /* iPhone : jamais de défilement horizontal de la page (clip garde l'en-tête collant, contrairement à hidden). */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{max-width:100%;overflow-x:clip}
-body{padding:env(safe-area-inset-top) calc(var(--stopw) + env(safe-area-inset-right)) calc(var(--stoph) + var(--resh) + 20px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
-header{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 10px 0}
+body{padding:0 calc(var(--stopw) + env(safe-area-inset-right)) calc(var(--stoph) + var(--resh) + 20px + var(--sab)) env(safe-area-inset-left)}
+header{position:sticky;top:0;z-index:3;background:var(--bg);padding:calc(8px + var(--sat)) 10px 0}
 .dots{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
 .dot{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
 .dot i{width:9px;height:9px;border-radius:50%;background:#94a3b8;display:inline-block}
@@ -67,19 +69,19 @@ canvas{width:100%;height:150px;display:block}
 .hint{background:#fef3c7;color:#92400e;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
 @media (prefers-color-scheme:dark){.hint{background:#3b2f12;color:#fcd34d}}
 #stop{position:fixed;z-index:6;background:var(--bad);color:#fff;font-size:30px;font-weight:800;letter-spacing:.08em;box-shadow:0 6px 20px rgba(0,0,0,.3);border-radius:16px;
- left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));height:var(--stoph)}
+ left:10px;right:10px;bottom:calc(10px + var(--sab));height:var(--stoph)}
 /* Reprendre : au-dessus de STOP, seulement quand la commande est suspendue (body.susp). */
 #resume{display:none;position:fixed;z-index:4;background:var(--ok);color:#fff;font-size:26px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.3);border-radius:16px;
- left:10px;right:10px;bottom:calc(24px + var(--stoph) + env(safe-area-inset-bottom));height:64px}
+ left:10px;right:10px;bottom:calc(24px + var(--stoph) + var(--sab));height:64px}
 body.susp{--resh:78px}body.susp #resume{display:block}
 @media (orientation:landscape) and (max-height:600px){
  :root{--stopw:120px;--stoph:0px}
  #stop{left:auto;right:calc(8px + env(safe-area-inset-right));top:8px;bottom:8px;width:104px;height:auto;writing-mode:vertical-rl;font-size:34px}
  body.susp{--resh:0px}body.susp #stop{top:calc(50% + 7px)}
  #resume{left:auto;right:calc(8px + env(safe-area-inset-right));top:8px;bottom:calc(50% + 7px);width:104px;height:auto;padding:8px;writing-mode:vertical-rl;font-size:22px}
- .dash{grid-template-columns:1.3fr 1fr 1fr}.m.main{grid-column:1;grid-row:span 2}
+ .dash{grid-template-columns:1.3fr 1fr 1fr}.m.main{grid-column:1;grid-row:span 2}.m.main b{font-size:min(8vw,120px)}
  .step{grid-column:2/-1}.charts{grid-template-columns:1fr 1fr}canvas{height:120px}
- header{padding-top:4px}nav button{padding:6px}
+ header{padding-top:calc(4px + var(--sat))}nav button{padding:6px}
 }
 @media (min-width:760px) and (min-height:601px){
  main{max-width:1200px;margin:0 auto}
@@ -288,7 +290,7 @@ body.susp{--resh:78px}body.susp #resume{display:block}
     <div class="mute" id="es-ghinfo"></div>
   </div>
 </section>
-<div id="toast" style="display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99;color:#fff;padding:10px 16px;border-radius:8px;max-width:90%;box-shadow:0 2px 8px #0006;font-weight:600"></div>
+<div id="toast" style="display:none;position:fixed;top:calc(10px + var(--sat));left:50%;transform:translateX(-50%);z-index:99;color:#fff;padding:10px 16px;border-radius:8px;max-width:90%;box-shadow:0 2px 8px #0006;font-weight:600"></div>
 <div class="mute" id="msg" style="padding:0 12px;min-height:20px"></div>
 </main>
 
