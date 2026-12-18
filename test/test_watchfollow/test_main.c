@@ -1098,6 +1098,27 @@ static void test_change_watch_unsent_rise(void)
     TEST_ASSERT_EQUAL_UINT16(1000, sp);
 }
 
+// Autre montre entre l'ordre de départ et la 1re vitesse : tapis encore à 0, la bande part à la vitesse minimale et
+// la vitesse de la nouvelle montre est annoncée 5 s.
+static void test_change_watch_between_start_and_speed(void)
+{
+    setup(false);
+    start_running(1000);
+    wf_change_watch(&w);
+    TEST_ASSERT_EQUAL_UINT16(100, wf_check_switch(&w, 1000, 0, 100));
+    TEST_ASSERT_EQUAL_UINT16(600, wf_check_switch(&w, 1000, 600, 100));
+    TEST_ASSERT_EQUAL_UINT16(500, wf_check_switch(&w, 500, 600, 100));
+    wf_set_sent(&w, 100);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_SPEED, 600, 600, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    uint16_t sp = 0;
+    tick_for(4500, 0, &sp);
+    TEST_ASSERT_TRUE(o.warning);
+    TEST_ASSERT_EQUAL_UINT16(0, sp);
+    tick_for(1500, 0, &sp);
+    TEST_ASSERT_EQUAL_UINT16(600, sp);
+}
+
 // Hausse due à la FC restée dans la file : revérifiée à l'envoi. Sans FC récente, vitesse d'avant, puis hausse
 // annoncée à nouveau quand la FC revient. Une hausse d'allure ne dépend pas de la FC.
 static void test_queued_hr_rise_needs_hr(void)
@@ -1271,6 +1292,7 @@ int main(void)
     RUN_TEST(test_steady_restarts_after_lost);
     RUN_TEST(test_change_watch_forgets_step);
     RUN_TEST(test_change_watch_unsent_rise);
+    RUN_TEST(test_change_watch_between_start_and_speed);
     RUN_TEST(test_queued_hr_rise_needs_hr);
     RUN_TEST(test_change_watch_running_timer);
     RUN_TEST(test_aborted_start_then_console);

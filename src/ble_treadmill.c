@@ -272,7 +272,9 @@ void tm_pump(uint32_t now)
         // Autre montre : une hausse demandée par la précédente ne part plus ; la suivante sera annoncée.
         uint16_t ref = g_app.cmdcheck.on ? g_app.cmdcheck.cs : g_app.tm_speed_cs;
         if (g_app.mode == MODE_WATCH && g_app.wf.state == WF_RUNNING) {
-            uint16_t ok = g_app.watch_switched && ref && cs > ref ? ref : wf_check_hr(&g_app.wf, cs, now);
+            uint16_t ok = wf_check_hr(&g_app.wf, cs, now);
+            if (g_app.watch_switched)
+                ok = wf_check_switch(&g_app.wf, ok, ref, safety_clamp_speed(&g_app.safety, 1));
             if (ok < cs) {   // la vitesse du moment est renvoyée à la place, le suivi repart d'elle
                 cs = ok;
                 wf_set_sent(&g_app.wf, cs);

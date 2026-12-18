@@ -97,6 +97,9 @@ void wf_set_learn(watchfollow_t *w, const hrlearn_t *l);
 void wf_forget_measures(watchfollow_t *w, uint32_t now);
 // Dernière consigne pas partie vers le tapis (annulée) : la vitesse du moment redevient cs.
 void wf_set_sent(watchfollow_t *w, uint16_t cs);
+// Montre changée pendant que cs attendait : pas plus que belt_cs (dernière consigne partie ou vitesse du tapis), ou
+// que la vitesse minimale si la bande vient seulement de recevoir l'ordre de départ (belt_cs = 0).
+uint16_t wf_check_switch(const watchfollow_t *w, uint16_t cs, uint16_t belt_cs, uint16_t min_cs);
 // Juste avant l'envoi au tapis : cs, ou la vitesse d'avant si cs est une hausse décidée avec une FC qui n'est plus
 // récente (la commande a attendu dans la file).
 uint16_t wf_check_hr(const watchfollow_t *w, uint16_t cs, uint32_t now);

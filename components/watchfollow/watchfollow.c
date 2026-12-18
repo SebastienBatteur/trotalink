@@ -111,6 +111,12 @@ void wf_set_sent(watchfollow_t *w, uint16_t cs)
     pacer_reset(&w->pacer, cs);
 }
 
+uint16_t wf_check_switch(const watchfollow_t *w, uint16_t cs, uint16_t belt_cs, uint16_t min_cs)
+{
+    uint16_t top = belt_cs ? belt_cs : min_cs;
+    return w->state == WF_RUNNING && top && cs > top ? top : cs;
+}
+
 uint16_t wf_check_hr(const watchfollow_t *w, uint16_t cs, uint32_t now)
 {
     if (w->state != WF_RUNNING || !w->hr_sent_cs || cs <= w->hr_back_cs || hr_fresh(w, now)) return cs;
