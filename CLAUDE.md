@@ -470,7 +470,7 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   À plat = 1 % au plus. Nouvelle mesure : même FC à ±2 bpm → moyenne 3/4–1/4 ; voisines à moins de 15 bpm
   rapprochées du quart de l'écart (dégressif). Marche (< 7 km/h) et course : une droite chacune. Pas
   d'estimation à plus de 15 bpm des FC mesurées. Nouvelle étape FC : vitesse de la droite au lieu de celle du
-  moment ; pas au départ ni à la reprise. Hausse ≥ 0,5 km/h : alerte de 5 s (`pacer`). Seulement le
+  moment, y compris au départ si l'entraînement commence par elle ; pas à la reprise. Hausse ≥ 0,5 km/h : alerte de 5 s (`pacer`). Seulement le
   suivi de la montre (pas les séances web) et avec un profil actif. Réglage du boîtier `learn` (NVS `tapis`,
   coché par défaut, dans la sauvegarde) : décoché, ni lecture ni enregistrement (`wf_settings_t.no_learn`).
   Étape partie d'une vitesse apprise : état `prof.lrn` / `prof.lcs`, affiché dans « En cours ».

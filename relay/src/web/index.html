@@ -700,7 +700,9 @@ $('save').onclick=async()=>{const j=await api('/api/settings',form({limit:cs('li
   if(j.ok){setEdit=0;toast(j.msg||'Réglages enregistrés',true)}else if(!j.auth)alert('Réglages refusés : '+(j.msg||'pas de réponse'))};
 // ---------- profils par montre ----------
 let PR=null,prRev=-1;
-async function pollProf(){if(S&&S.prof)prRev=S.prof.rev;try{const r=await fetch('/api/profiles',{cache:'no-store'});PR=await r.json();renderProf()}catch(e){}}
+// Révision notée d'après la réponse : le relais peut encore servir l'ancienne liste (ou aucune, sans « act »,
+// après son redémarrage) ; poll() redemande alors jusqu'à recevoir la révision annoncée par l'état.
+async function pollProf(){try{const r=await fetch('/api/profiles',{cache:'no-store'}),j=await r.json();PR=j;prRev=j.act===undefined?-1:j.rev;renderProf()}catch(e){}}
 function profEditing(){const a=document.activeElement;return a&&$('plist').contains(a)&&a.tagName=='INPUT'}
 function el(tag,props,kids){const e=document.createElement(tag);Object.assign(e,props||{});(kids||[]).forEach(k=>e.append(k));return e}
 let profOpen=false;$('pmore').onclick=()=>{profOpen=!profOpen;renderProf()};

@@ -58,7 +58,7 @@ static uint16_t learned_start(const watchfollow_t *w, const ws_step_t *st)
 }
 
 // l : vitesse apprise pour cette FC (profil de la montre), qui remplace la vitesse du moment ; 0 : aucune,
-// ou départ et reprise (la vitesse est déjà celle de l'étape).
+// ou reprise (vitesse du moment).
 static void start_hr(watchfollow_t *w, uint32_t now, uint16_t start_cs, uint16_t l)
 {
     hrreg_params_t p;
@@ -317,7 +317,9 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
             out->speed_cs = target;
             w->current_cs = target;
             pacer_reset(&w->pacer, target);
-            if (w->hr_step) start_hr(w, now, target, 0);
+            // Départ : la vitesse apprise de l'étape (lrn_cs) garde son attente avant hausse et sa correction en
+            // fin d'étape. Reprise après une pause : vitesse du moment, sans vitesse apprise.
+            if (w->hr_step) start_hr(w, now, target, w->state == WF_STARTING ? w->lrn_cs : 0);
             w->state = w->free_run ? WF_FREE : WF_RUNNING;
         } else {
             out->warning = true;

@@ -408,6 +408,42 @@ static void test_learned_start_corrected(void)
     TEST_ASSERT_TRUE(v2 < v1 && v2 >= HRL_RUN_CS);
 }
 
+// Entraînement qui commence par une étape FC à vitesse apprise : le départ de la bande garde l'attente de
+// 3 min avant une hausse et la correction en fin d'étape (remarque de Codex sur la demande de fusion 2).
+static void test_learned_first_step_keeps_hold(void)
+{
+    setup(false);
+    hrlearn_t l;
+    hrl_clear(&l);
+    hrl_record(&l, 125, 900);
+    wf_set_learn(&w, &l);
+    ws_msg_t m = msg(WS_TIMER_OFF, true, 0, WS_T_HR, 120, 130, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    wf_arm(&w, t);
+    run(1000, NULL, NULL);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    bool started = false;
+    uint16_t sp = 0;
+    run(6200, &started, &sp);
+    TEST_ASSERT_TRUE(started);
+    TEST_ASSERT_EQUAL_UINT16(900, sp);
+    TEST_ASSERT_EQUAL(WF_RUNNING, w.state);
+    uint32_t t0 = t;
+    for (; t < t0 + 260000; t += 100) {
+        if (t % 1000 == 0) wf_on_hr(&w, 115, t);        // sous la cible : la régulation voudrait monter
+        if (t % 5000 == 0) wf_on_msg(&w, &m, 0, t, &o);
+        wf_tick(&w, &s, 0, w.current_cs, t, &o);
+        if (t < t0 + 175000) TEST_ASSERT_EQUAL_UINT16(900, w.hr.speed_cs);
+    }
+    TEST_ASSERT_TRUE(w.hr.speed_cs > 900);              // puis elle monte
+    TEST_ASSERT_EQUAL_UINT16(900, w.lrn_cs);
+    w.learn_dirty = false;
+    m = msg(WS_TIMER_ON, true, 1, WS_T_SPEED, 600, 600, 60);
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_TRUE(w.learn_dirty);                    // droite corrigée à la fin de l'étape
+}
+
 // Limite plus basse que la vitesse voulue par la FC : rien n'est appris.
 static void test_capped_not_learned(void)
 {
@@ -528,6 +564,7 @@ int main(void)
     RUN_TEST(test_learned_hr_step_anticipated);
     RUN_TEST(test_speed_step_measured);
     RUN_TEST(test_learned_start_corrected);
+    RUN_TEST(test_learned_first_step_keeps_hold);
     RUN_TEST(test_capped_not_learned);
     RUN_TEST(test_learned_hr_step_not_anticipated);
     return UNITY_END();
