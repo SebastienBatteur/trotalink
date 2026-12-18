@@ -478,7 +478,11 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   inchangées. Table NVS en format 2 (`ok[]`), reprise du format 1 (`prof_from_v1`) ; revenir à une version
   d'avant fait perdre les profils. Sauvegarde : `bpm:cs:ok`, l'ancien `bpm:cs` reste lu. Journal : « Bon
   depart », « Depart a revoir ». Simulation : 3 min évitent le dépassement quand la vitesse apprise est
-  juste. **À vérifier sur le tapis.**
+  juste. **Vérifié le 2026-12-18** (v0.1.9-35, 8 km/h 5 min puis 120–130 bpm 5 min) : profil en format 1
+  repris, mesure 110 bpm → 8,0, départ à 9,2 km/h sans aucune correction (FC moyenne par période 121 à 126,
+  pas de dépassement), « Bon depart » 1 sur 3, mesure 125 → 9,15 créée. Reste à voir : 3e confirmation,
+  départ à revoir. Dans une répétition, la montre change d'abord la cible puis l'index une seconde après
+  (deux changements d'étape de suite) : sans effet visible.
 - Page : `GET /api/profiles`, `POST /api/profile` (`op=edit|unlearn|del|lock`, code d'accès), carte
   « Montres et profils » : une ligne et « Modifier » tant qu'il n'y a qu'un profil ; « Montre suivie »
   visible dès 2 profils ou une montre choisie.
