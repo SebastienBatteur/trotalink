@@ -18,7 +18,7 @@ void wf_set_settings(watchfollow_t *w, const wf_settings_t *cfg)
 
 void wf_arm(watchfollow_t *w, uint32_t now)
 {
-    (void)now;
+    w->last_tick_ms = now;   // le temps passé hors du suivi ne compte pas pour l'étape
     w->state = WF_ARMED;
     // Il faut voir le chrono arrêté avant qu'un départ compte : sans message (champ pas encore
     // connecté, code montre refusé) ou avec des messages perdus, on ne sait pas s'il tournait déjà.
@@ -202,6 +202,7 @@ void wf_on_msg(watchfollow_t *w, const ws_msg_t *m, float dist, uint32_t now, wf
 {
     memset(out, 0, sizeof(*out));
     bool first = !w->have_msg;
+    bool was_lost = w->lost;
     ws_msg_t prev = w->msg;
     w->msg = *m;
     w->have_msg = true;
@@ -226,6 +227,14 @@ void wf_on_msg(watchfollow_t *w, const ws_msg_t *m, float dist, uint32_t now, wf
     bool on = ws_timer_running(m->timer);
     bool off = m->timer == WS_TIMER_OFF;
     bool workout_ended = !first && prev.workout_active && !m->workout_active;
+
+    // Chrono à zéro : activité neuve, même si elle commence par l'étape où la précédente s'est arrêtée (vu le
+    // 2026-12-18 : le temps de l'ancienne comptait encore, hausse anticipée 90 s trop tôt). Étapes perdues avant le
+    // départ : c'est peut-être une autre activité ; repartir de zéro fait partir la hausse plus tard, jamais trop tôt.
+    if (off || (was_lost && w->state == WF_ARMED)) {
+        w->step_elapsed_ms = 0;
+        w->step_dist_start_m = dist;
+    }
 
     switch (w->state) {
     case WF_ARMED:
@@ -413,9 +422,8 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
     // Le chrono de l'étape tourne sur la montre dès son lancement, y compris pendant les 5 s
     // d'alerte avant le départ ou la reprise : sinon l'anticipation arrive 5 s trop tard
     // (vu sur le T900D le 2026-12-16 : hausse 4 s avant la fin de l'étape au lieu de 9).
-    if (w->have_msg && ws_timer_running(w->msg.timer) && !w->lost &&
-        (w->state == WF_RUNNING || w->state == WF_STARTING || w->state == WF_RESUMING))
-        w->step_elapsed_ms += dt;
+    // Pareil bande arrêtée à la console ou par STOP : l'étape avance sur la montre tant que son chrono tourne.
+    if (w->have_msg && ws_timer_running(w->msg.timer) && !w->lost) w->step_elapsed_ms += dt;
     if (w->state == WF_RUNNING) w->run_end_ms = now;
     if (w->state == WF_RUNNING) w->flat_ms = !flat(w) ? 0 : w->flat_ms < WF_FLAT_MS ? w->flat_ms + dt : w->flat_ms;
     if (w->state != WF_STARTING && w->state != WF_RESUMING) w->start_warn_cs = 0;

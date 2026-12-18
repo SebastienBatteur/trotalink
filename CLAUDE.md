@@ -829,6 +829,14 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
   pause au chrono → pause de la bande, relance → 5 s d'alerte puis reprise ; « + » puis gros bouton Reprendre ; Stop
   à la console (bande arrêtée 28 s) puis Start : suivi repris. Non fait : remontée depuis une étape à 6 km/h vers une
   étape FC (échauffement resté à 8 km/h).
+  Séance de 23 h 27 (v0.1.9-67, limite 8 km/h ; 3 min à 4 km/h, puis étape FC) : pause au chrono → bande arrêtée,
+  relance → 5 s d'alerte puis reprise ; Stop à la console 20 s puis Start : suivi repris (**la bande remonte seule à son
+  ancienne vitesse**, 8 km/h annoncés par le tapis 1 s après le Start, avant notre consigne) ; STOP de la page bande en
+  marche : rien n'est reparti. **Défaut trouvé** : hausse vers l'étape FC 90 s avant la fin de l'étape au lieu de 11. Le
+  temps de l'étape d'une activité arrêtée pendant la même étape s'ajoutait à celui de la nouvelle. Corrigé : remis
+  à zéro quand le chrono de la montre est à zéro, ou après des étapes perdues avant le départ ; il avance aussi pendant un arrêt
+  à la console (tests PC, à revérifier sur le tapis). Essai de 23 h 18 : un « arrêt console » 18 s après notre pause a
+  annulé la reprise ; appui ou signal du tapis, non établi, pas reproduit à 23 h 27.
   Sauvegarde et restauration des profils **vérifiées le 2026-12-18** (Chrome, PC ; profil renommé et vitesses
   oubliées, puis restaurés à l'identique, réglages et code compris). Le fichier s'enregistre par un appui direct
   (« Enregistrer le fichier ») : lancé par la page seule, le téléchargement ne donnait rien dans Chrome.

@@ -87,6 +87,85 @@ static void test_first_msg_timer_running_needs_restart(void)
     TEST_ASSERT_EQUAL(WF_STARTING, w.state);
 }
 
+// Étape 4 km/h de 180 s, puis 8 km/h : heure d'envoi de la hausse anticipée, mesurée depuis t0.
+static uint32_t rise_after(uint32_t t0, uint32_t limit)
+{
+    for (; t < limit; t += 100) {
+        wf_tick(&w, &s, 0, w.current_cs, t, &o);
+        if (o.cmd_speed && o.speed_cs == 800) return t - t0;
+    }
+    return 0;
+}
+
+static ws_msg_t msg_4_then_8(uint8_t timer)
+{
+    ws_msg_t m = msg(timer, true, 0, WS_T_SPEED, 400, 400, 180);
+    m.next_valid = true;
+    m.next.type = WS_T_SPEED;
+    m.next.lo = m.next.hi = 800;
+    m.next.dur_type = WS_D_TIME;
+    m.next.dur = 300;
+    return m;
+}
+
+// Activité arrêtée pendant la 1re étape puis une autre lancée (2026-12-18) : le temps de la 1re ne compte plus.
+// lost : le champ s'est déconnecté entre les deux et le chrono à zéro n'a pas été vu.
+static void new_activity_same_step(bool lost)
+{
+    setup(true);
+    ws_msg_t m = msg_4_then_8(WS_TIMER_OFF);
+    wf_on_msg(&w, &m, 0, t, &o);
+    wf_arm(&w, t);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    for (; t < 79000; t += 100) {
+        if (t % 5000 == 0) wf_on_msg(&w, &m, 0, t, &o);
+        wf_tick(&w, &s, 0, w.current_cs, t, &o);
+    }
+    m.timer = WS_TIMER_STOPPED;
+    wf_on_msg(&w, &m, 0, t, &o);
+    wf_arm(&w, t);                       // STOP de la page
+    wf_on_msg(&w, &m, 0, t, &o);
+    if (lost) {
+        run(t + 20000, NULL, NULL);
+        TEST_ASSERT_TRUE(w.lost);
+    } else {
+        m.timer = WS_TIMER_OFF;
+        wf_on_msg(&w, &m, 0, t, &o);
+        run(t + 5000, NULL, NULL);
+    }
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    uint32_t t0 = t, sent = 0;
+    while (!sent && t < t0 + 180000) {
+        wf_on_msg(&w, &m, 0, t, &o);
+        sent = rise_after(t0, t + 5000);
+    }
+    TEST_ASSERT_UINT32_WITHIN(1000, 169100, sent);   // 10,9 s avant la fin
+}
+
+static void test_new_activity_same_step(void) { new_activity_same_step(false); }
+static void test_new_activity_same_step_lost(void) { new_activity_same_step(true); }
+
+// Arrêt à la console, chrono de la montre toujours en marche : l'étape avance, la hausse reste à l'heure.
+static void test_step_time_runs_while_suspended(void)
+{
+    setup(false);
+    ws_msg_t m = msg_4_then_8(WS_TIMER_OFF);
+    wf_on_msg(&w, &m, 0, t, &o);
+    wf_arm(&w, t);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    uint32_t t0 = t, sent = 0;
+    while (!sent && t < t0 + 180000) {
+        wf_on_msg(&w, &m, 0, t, &o);
+        if (t == t0 + 60000) wf_on_console(&w, SEV_CONSOLE_STOP, 0, t);
+        if (t == t0 + 80000) wf_on_console(&w, SEV_CONSOLE_START, 400, t);
+        sent = rise_after(t0, t + 5000);
+    }
+    TEST_ASSERT_UINT32_WITHIN(1000, 169100, sent);
+}
+
 static void test_timer_already_running_needs_restart(void)
 {
     setup(false);
@@ -1299,5 +1378,8 @@ int main(void)
     RUN_TEST(test_aborted_start_then_console);
     RUN_TEST(test_hr_limit_no_windup);
     RUN_TEST(test_free_run_second_link_loss);
+    RUN_TEST(test_new_activity_same_step);
+    RUN_TEST(test_new_activity_same_step_lost);
+    RUN_TEST(test_step_time_runs_while_suspended);
     return UNITY_END();
 }
