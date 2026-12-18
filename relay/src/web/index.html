@@ -369,7 +369,10 @@ function apdefAlert(){alert('Le point d\'accès « Trotalink » a encore son mot
 function beep(f){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.value=.25;o.start();o.stop(actx.currentTime+.18)}catch(e){}}
 document.addEventListener('click',()=>{if(!actx)beep(1)},{once:true});
 
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;
+// Le navigateur affiche ses fenêtres (confirmation…) au-dessus des onglets : un double clic sur OK changeait
+// d'onglet. Un clic sur un onglet est ignoré juste après la fermeture d'une fenêtre (STOP n'est pas concerné).
+let dlgT=0;for(const k of ['alert','confirm','prompt']){const f=window[k].bind(window);window[k]=(...a)=>{const r=f(...a);dlgT=Date.now();return r}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=e=>{if(e.isTrusted&&Date.now()-dlgT<600)return;view=b.dataset.v;
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='v-'+view));
   if(view=='run')charts();if(view=='log')pollLog(true);if(view=='set'&&DEV&&S&&S.code)showDevs(true)});
