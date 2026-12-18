@@ -91,8 +91,8 @@ a:hover { text-decoration-thickness: 2px; }
 @media (max-width: 520px) {
   .site-header .wrap { gap: 4px; }
   .brand { width: 100%; }
-  .site-nav { width: 100%; }
-  .site-nav a { flex: 1; text-align: center; padding: 7px 4px; font-size: 14px; }
+  .site-nav { width: 100%; gap: 0; }
+  .site-nav a { flex: 1 1 auto; text-align: center; padding: 7px 2px; font-size: clamp(11px, 3.6vw, 14px); }   /* cinq liens visibles dès 320 px */
 }
 
 .wrap { max-width: var(--maxw); margin: 0 auto; padding-left: 16px; padding-right: 16px; }

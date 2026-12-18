@@ -145,7 +145,7 @@ void hr_on_notify(const struct ble_gap_event *ev)
 void hr_tick(uint32_t now)
 {
     if (!H.watch) return;
-    if (H.st == H_SUBSCRIBED && (now - H.last_rx) > SILENT_MS && (int32_t)(now - H.next_try) >= 0) {
+    if (H.st == H_SUBSCRIBED && (int32_t)(now - H.last_rx) > SILENT_MS && (int32_t)(now - H.next_try) >= 0) {
         // La montre a cessé de diffuser (activité arrêtée…) : on se réabonne plus tard.
         app_lock();
         g_app.hr_subscribed = false;

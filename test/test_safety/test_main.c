@@ -135,6 +135,50 @@ static void test_cmdcheck_new_value_resets_and_stale_waits(void)
     TEST_ASSERT_EQUAL(CC_NONE, cc_check(&c, 450, true, 10000));
 }
 
+// Arrêt sans réponse : renvoyé 3 fois, puis signalé ; confirmé : plus rien.
+static void test_stopcheck(void)
+{
+    stopcheck_t c = {0};
+    TEST_ASSERT_EQUAL(SC_NONE, sc_check(&c, false, 100000));
+    sc_ask(&c, 1, 1000);
+    TEST_ASSERT_EQUAL(SC_NONE, sc_check(&c, false, 999));     // heure lue juste avant la demande
+    sc_on_sent(&c, 1100);
+    TEST_ASSERT_EQUAL(SC_NONE, sc_check(&c, false, 4500));
+    TEST_ASSERT_EQUAL(SC_NONE, sc_check(&c, true, 4700));     // encore dans la file
+    int n = 0;
+    uint32_t t = 4600;
+    sc_action_t a = SC_NONE;
+    for (; t < 60000 && a != SC_FAIL; t += 100) {
+        a = sc_check(&c, false, t);
+        if (a == SC_RESEND) n++;
+    }
+    TEST_ASSERT_EQUAL(SC_RETRIES, n);
+    TEST_ASSERT_TRUE(t < 22000);
+    TEST_ASSERT_EQUAL(SC_NONE, sc_check(&c, false, t + 5000));
+    sc_ask(&c, 2, 70000);
+    sc_done(&c);
+    TEST_ASSERT_EQUAL(SC_NONE, sc_check(&c, false, 80000));
+    // demandé juste avant que le tapis soit prêt : part tout de suite, pas 3,5 s plus tard
+    sc_ask(&c, 1, 90000);
+    TEST_ASSERT_EQUAL(SC_NONE, sc_check(&c, false, 90200));
+    sc_hurry(&c, 90200);
+    TEST_ASSERT_EQUAL(SC_RESEND, sc_check(&c, false, 90200));
+    sc_done(&c);
+    sc_hurry(&c, 91000);   // rien en attente : rien ne part
+    TEST_ASSERT_EQUAL(SC_NONE, sc_check(&c, false, 91000));
+    // demandé pendant une longue coupure : périmé, jamais renvoyé
+    sc_ask(&c, 1, 100000);
+    TEST_ASSERT_EQUAL(SC_FAIL, sc_check(&c, false, 121000));
+    // geste à la console, arrêt encore dans la file : un renvoi ancien est abandonné, un STOP récent reste
+    sc_ask(&c, 1, 200000);
+    TEST_ASSERT_FALSE(sc_console(&c, 201000));
+    TEST_ASSERT_TRUE(c.on);
+    TEST_ASSERT_EQUAL(SC_RESEND, sc_check(&c, false, 203600));
+    TEST_ASSERT_TRUE(sc_console(&c, 204000));
+    TEST_ASSERT_EQUAL(SC_NONE, sc_check(&c, false, 209000));
+    TEST_ASSERT_TRUE(sc_console(&c, 210000));   // déjà abandonné : retiré aussi
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -148,5 +192,6 @@ int main(void)
     RUN_TEST(test_stop_start_echo);
     RUN_TEST(test_key_and_control_lost);
     RUN_TEST(test_warning_rule);
+    RUN_TEST(test_stopcheck);
     return UNITY_END();
 }

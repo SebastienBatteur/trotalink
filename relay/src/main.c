@@ -38,6 +38,14 @@ static const char *TAG = "relais";
 
 static uint8_t s_own_addr;
 volatile bool g_ble_connected;
+volatile uint8_t g_ble_conn_seq;   // n° de la connexion du champ (HELLO), jamais 0 une fois connecté
+
+// Montre non suivie (carte principale : « champ_refuse ») : son champ est déconnecté, et sa
+// reconnexion refusée pendant REFUSE_MS pour laisser la place à la montre choisie dans la page.
+#define REFUSE_MS 60000
+static ble_addr_t s_refused;
+static uint32_t s_refused_ms;
+static bool s_refused_on;
 #define s_connected g_ble_connected
 
 static uint32_t now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
@@ -60,6 +68,34 @@ static uint16_t s_conn = 0xFFFF;
 static uint32_t s_auth_block_until;   // après 5 codes faux : attente croissante, toutes connexions
 static uint8_t s_auth_level;
 
+// Une seule connexion à la fois : un appareil qui n'envoie rien d'utile prendrait la place de la montre.
+// Muet depuis SILENT_MS, code montre toujours faux après TRIED_MS, ou plus aucune étape valide depuis STALE_MS (le
+// champ en envoie une toutes les 5 s) : déconnecté.
+#define SILENT_MS 30000
+#define TRIED_MS 120000
+#define STALE_MS 60000
+enum { HEARD_NONE, HEARD_TRIED, HEARD_OK };
+static volatile uint8_t s_heard;
+static volatile uint32_t s_conn_ms;   // connexion, ou dernier échange valide (HEARD_OK)
+static volatile uint8_t s_drop_logged;
+
+static void drop_silent(uint32_t now)
+{
+    uint16_t conn = s_conn;
+    uint8_t h = s_heard;
+    uint32_t t = s_conn_ms;
+    int32_t el = (int32_t)(now - t);
+    int32_t max = h == HEARD_OK ? STALE_MS : h == HEARD_TRIED ? TRIED_MS : SILENT_MS;
+    if (!s_connected || conn == 0xFFFF || el < max) return;
+    // La connexion a pu changer ou la montre se faire reconnaître entre-temps.
+    if (!s_connected || s_conn != conn || s_heard != h || s_conn_ms != t) return;
+    ble_gap_terminate(conn, BLE_ERR_REM_USER_CONN_TERM);
+    s_conn_ms = now;   // une seule demande
+    // Il peut revenir en boucle : une ligne par motif, jusqu'à la prochaine montre acceptée.
+    if (s_drop_logged != h + 1) app_event("Bluetooth : appareil %s, deconnecte", h == HEARD_TRIED ? "sans bon code montre" : "muet");
+    s_drop_logged = (uint8_t)(h + 1);
+}
+
 bool relay_watch_authed(void) { return s_authed; }
 
 // Code montre changé ou supprimé : la connexion en cours doit se réauthentifier.
@@ -69,6 +105,8 @@ void relay_watch_reauth(void)
     s_auth_fails = 0;
     s_refused_logged = false;
     s_authed = false;
+    s_heard = HEARD_NONE;
+    s_conn_ms = now_ms();
 }
 
 static int auth_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *ctxt, void *arg)
@@ -79,10 +117,16 @@ static int auth_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt
     uint8_t tag[WS_TAG_LEN];
     if (OS_MBUF_PKTLEN(ctxt->om) != WS_TAG_LEN) return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
     os_mbuf_copydata(ctxt->om, 0, WS_TAG_LEN, tag);
-    bool blocked = (int32_t)(s_auth_block_until - now_ms()) > 0;
+    bool blocked = s_auth_block_until && (int32_t)(s_auth_block_until - now_ms()) > 0;
+    if (!blocked) s_auth_block_until = 0;   // 0 : aucune attente (la différence signée se retourne après 25 jours)
+    if (s_heard < HEARD_TRIED) s_heard = HEARD_TRIED;
     if (!watchauth_has_code() || (!blocked && watchauth_check(s_nonce, tag))) {
         if (!s_authed && watchauth_has_code()) app_event("Champ de donnees : code montre correct");
         s_authed = true;
+        if (watchauth_has_code()) {
+            s_conn_ms = now_ms();
+            s_heard = HEARD_OK;
+        }
         s_auth_level = 0;
         return 0;
     }
@@ -93,6 +137,7 @@ static int auth_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt
         uint32_t wait = 30000u << (s_auth_level < 5 ? s_auth_level : 5);
         if (s_auth_level < 5) s_auth_level++;
         s_auth_block_until = now_ms() + wait;
+        if (!s_auth_block_until) s_auth_block_until = 1;
         app_event("Champ de donnees : 5 codes montre faux, deconnexion et attente %lu s", (unsigned long)(wait / 1000));
         ble_gap_terminate(conn, BLE_ERR_REM_USER_CONN_TERM);
     } else {
@@ -108,6 +153,7 @@ static int step_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt
     if (n != WS_LEN) return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
     os_mbuf_copydata(ctxt->om, 0, n, b);
     if (watchauth_has_code() && !s_authed) {
+        if (s_heard < HEARD_TRIED) s_heard = HEARD_TRIED;
         if (!s_refused_logged) {
             s_refused_logged = true;
             app_event("Etape refusee : saisissez le code montre dans les parametres du champ « Etape tapis »");
@@ -119,6 +165,9 @@ static int step_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt
         ESP_LOGW(TAG, "message invalide (CRC ou format)");
         return BLE_ATT_ERR_UNLIKELY;
     }
+    s_conn_ms = now_ms();
+    s_heard = HEARD_OK;
+    s_drop_logged = 0;
     s_led_flash_ms = now_ms();
     mainlink_send_step(b, n);
     ESP_LOGI(TAG, "etape %u, chrono %u, type %u %u-%u -> carte principale", m.index, m.timer, m.cur.type, m.cur.lo,
@@ -201,11 +250,22 @@ static int gap_cb(struct ble_gap_event *ev, void *arg)
 {
     switch (ev->type) {
     case BLE_GAP_EVENT_CONNECT:
+        if (ev->connect.status == 0 && s_refused_on && app_now_ms() - s_refused_ms < REFUSE_MS) {
+            struct ble_gap_conn_desc d;
+            if (ble_gap_conn_find(ev->connect.conn_handle, &d) == 0 && !ble_addr_cmp(&d.peer_id_addr, &s_refused)) {
+                ESP_LOGI(TAG, "champ de la montre non suivie refuse");
+                ble_gap_terminate(ev->connect.conn_handle, BLE_ERR_REM_USER_CONN_TERM);
+                return 0;   // l'annonce reprend à la déconnexion
+            }
+        }
         if (ev->connect.status == 0) {
+            if (++g_ble_conn_seq == 0) g_ble_conn_seq = 1;
             esp_fill_random(s_nonce, sizeof s_nonce);
             s_authed = false;
             s_auth_fails = 0;
             s_refused_logged = false;
+            s_heard = HEARD_NONE;
+            s_conn_ms = now_ms();
             s_conn = ev->connect.conn_handle;
             s_connected = true;
             ESP_LOGI(TAG, "champ de donnees connecte");
@@ -227,6 +287,21 @@ static int gap_cb(struct ble_gap_event *ev, void *arg)
     default:
         return 0;
     }
+}
+
+void relay_field_refuse(uint8_t seq)
+{
+    uint16_t conn = s_conn;   // avant le n° : une connexion arrivée ensuite ne peut pas être prise pour celle-ci
+    if (!s_connected || conn == 0xFFFF) return;
+    if (seq && seq != g_ble_conn_seq) return;   // la montre visée est déjà partie
+    struct ble_gap_conn_desc d;
+    if (ble_gap_conn_find(conn, &d) == 0) {
+        s_refused = d.peer_id_addr;
+        s_refused_ms = app_now_ms();
+        s_refused_on = true;
+    }
+    ble_gap_terminate(conn, BLE_ERR_REM_USER_CONN_TERM);
+    app_event("Champ d'une montre non suivie deconnecte (refuse 60 s)");
 }
 
 static void on_sync(void)
@@ -281,6 +356,7 @@ static void led_task(void *arg)
     uint32_t pressed_since = 0, confirm_until = 0;
     for (uint32_t n = 0;; n++) {
         uint32_t now = now_ms(), f = s_led_flash_ms;
+        drop_silent(now);
         if (gpio_get_level(BOOT_GPIO) == 0) {
             if (!pressed_since) pressed_since = now;
             else if (pressed_since != 1 && now - pressed_since > RESET_HOLD_MS) {

@@ -14,9 +14,35 @@
 #define HEAD (DESC_OFF + sizeof(esp_app_desc_t))   // début d'image lu avant de décider
 
 static volatile bool s_busy;
-static char s_status[128] = "";
+static char s_status[192] = "";
 
 bool bundle_busy(void) { return s_busy; }
+
+bool bundle_reserve(void)
+{
+    if (!uartlink_ota_claim()) return false;   // autre installation, image reçue par le fil comprise
+    app_lock();
+    s_busy = true;
+    snprintf(s_status, sizeof s_status, "preparation");
+    app_unlock();
+    return true;
+}
+
+void bundle_release(void)
+{
+    app_lock();
+    if (!strcmp(s_status, "preparation")) s_status[0] = 0;   // refusée avant de commencer
+    s_busy = false;
+    app_unlock();
+    uartlink_ota_unclaim();
+}
+
+const char *bundle_can_update(void)
+{
+    char r[160];
+    if (!mainlink_call("/api/can_update", "", r, sizeof r, 3000)) return "carte principale injoignable";
+    return strstr(r, "\"ok\":true") ? NULL : "refuse : la bande tourne ou une seance est en cours";
+}
 
 void bundle_status(char *out, size_t n)
 {
@@ -50,6 +76,14 @@ static bool read_exact(bundle_read_fn rd, void *ctx, uint8_t *b, size_t n)
 
 typedef enum { DEST_RELAY, DEST_MAIN } dest_t;
 
+// Échec vers la carte principale : la raison qu'elle a donnée (signature, version, bande en marche…).
+static const char *main_err(const char *what)
+{
+    static char e[160];
+    snprintf(e, sizeof e, "%s : %s", what, uartlink_ota_error());
+    return e;
+}
+
 // Une image du paquet : vérifiée, puis écrite (relais) ou transmise (carte principale), ou
 // seulement lue si elle est identique à celle qui tourne. *written : une nouvelle image est prête.
 static const char *part(bundle_read_fn rd, void *ctx, dest_t dest, uint32_t size, bool *written,
@@ -80,8 +114,8 @@ static const char *part(bundle_read_fn rd, void *ctx, dest_t dest, uint32_t size
             if (esp_ota_write(*h, buf, HEAD) != ESP_OK) return "ecriture flash du relais";
         } else {
             status("%s : effacement…", what, 0);
-            if (!uartlink_ota_begin(size)) return "la carte principale refuse (bande en marche ?) ou ne repond pas";
-            if (!uartlink_ota_write(buf, HEAD)) return "transfert vers la carte principale interrompu";
+            if (!uartlink_ota_begin(size)) return main_err("la carte principale refuse la mise a jour");
+            if (!uartlink_ota_write(buf, HEAD)) return main_err("transfert vers la carte principale interrompu");
         }
     }
     uint32_t done = HEAD;
@@ -91,7 +125,7 @@ static const char *part(bundle_read_fn rd, void *ctx, dest_t dest, uint32_t size
         if (!read_exact(rd, ctx, buf, n)) return "reception interrompue";
         if (!same) {
             if (dest == DEST_RELAY ? esp_ota_write(*h, buf, n) != ESP_OK : !uartlink_ota_write(buf, n))
-                return dest == DEST_RELAY ? "ecriture flash du relais" : "transfert vers la carte principale interrompu";
+                return dest == DEST_RELAY ? "ecriture flash du relais" : main_err("transfert vers la carte principale interrompu");
         }
         done += (uint32_t)n;
         unsigned pct = (unsigned)(100ull * done / size);
@@ -112,7 +146,7 @@ static const char *part(bundle_read_fn rd, void *ctx, dest_t dest, uint32_t size
                 return why;
             }
         } else if (!uartlink_ota_end()) {
-            return "la carte principale refuse l'image : non signee, cle inconnue, plus ancienne ou abimee";
+            return main_err("la carte principale refuse l'image");
         }
         *written = true;
     }
@@ -122,21 +156,16 @@ static const char *part(bundle_read_fn rd, void *ctx, dest_t dest, uint32_t size
 const char *bundle_install(bundle_read_fn rd, void *ctx, bool *restart)
 {
     *restart = false;
-    if (s_busy) return "une mise a jour est deja en cours";
-    s_busy = true;
     const char *err = NULL;
     esp_ota_handle_t h = 0;
     const esp_partition_t *ph = NULL;
     bool relay_new = false, main_new = false;
     uint8_t hdr[BUNDLE_HDR];
-    char r[160];
     status("%s", "verification", 0);
     if (!read_exact(rd, ctx, hdr, sizeof hdr) || memcmp(hdr, BUNDLE_MAGIC, 8)) {
         err = "ce fichier n'est pas un paquet Trotalink (trotalink-vX.Y.Z.bin)";
-    } else if (!mainlink_call("/api/can_update", "", r, sizeof r, 3000)) {
-        err = "carte principale injoignable";
-    } else if (!strstr(r, "\"ok\":true")) {
-        err = "refuse : la bande tourne ou une seance est en cours";
+    } else {
+        err = bundle_can_update();
     }
     if (!err) err = part(rd, ctx, DEST_RELAY, rd32(hdr + 8), &relay_new, &h, &ph);
     if (!err) err = part(rd, ctx, DEST_MAIN, rd32(hdr + 12), &main_new, &h, &ph);
@@ -144,7 +173,7 @@ const char *bundle_install(bundle_read_fn rd, void *ctx, bool *restart)
         if (h && !relay_new) esp_ota_abort(h);
         if (uartlink_ota_sending()) uartlink_ota_abort();
         status("echec : %s", err, 0);
-        app_event("Mise a jour echouee : %s", err);
+        app_event_long("Mise a jour echouee :", err);
     } else {
         if (relay_new && esp_ota_set_boot_partition(ph) != ESP_OK) err = "partition de demarrage du relais";
         *restart = relay_new && !err;
@@ -156,6 +185,5 @@ const char *bundle_install(bundle_read_fn rd, void *ctx, bool *restart)
         status("%s", m, 0);
         app_event("Mise a jour : %s", m);
     }
-    s_busy = false;
     return err;
 }

@@ -22,6 +22,7 @@ static void start_warning(pacer_t *p, uint16_t cs, bool for_next, uint32_t step,
     p->warn_for_next = for_next;
     p->warn_start_ms = now;
     p->warn_cs = cs;
+    p->warn_ref_cs = cs;
     p->warn_step = step;
 }
 
@@ -41,6 +42,7 @@ void pacer_tick(pacer_t *p, const pacer_in_t *in, uint32_t now, pacer_out_t *out
         if (in->step_id == p->presend_step || (int32_t)(in->step_id - p->presend_step) > 0) {
             p->presend_active = false;     // étape atteinte : on reprend la main normalement
         } else {
+            if (in->max_cs && p->last_sent_cs > in->max_cs) do_send(p, out, in->max_cs);
             return;                        // on tient la consigne anticipée jusqu'au changement
         }
     }
@@ -57,6 +59,13 @@ void pacer_tick(pacer_t *p, const pacer_in_t *in, uint32_t now, pacer_out_t *out
             if (!safety_requires_warning(p->last_sent_cs, target) && target <= p->last_sent_cs) {
                 p->warn_active = false;    // la hausse n'a plus lieu d'être
             } else {
+                // Cible relevée pendant l'alerte : 5 s complètes pour la nouvelle vitesse.
+                if (target < p->warn_ref_cs) {
+                    p->warn_ref_cs = target;
+                } else if (safety_requires_warning(p->warn_ref_cs, target)) {
+                    p->warn_ref_cs = target;
+                    p->warn_start_ms = now;
+                }
                 p->warn_cs = target;
                 uint32_t el = now - p->warn_start_ms;
                 if (el >= SAFETY_WARN_MS) {

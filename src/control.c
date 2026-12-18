@@ -7,6 +7,7 @@
 #include "ble.h"
 #include "remote.h"
 #include "driver/gpio.h"
+#include "esp_random.h"
 #include "esp_log.h"
 #include "esp_ota_ops.h"
 #include "esp_timer.h"
@@ -30,6 +31,14 @@ static struct {
     bool stop, pause, start, speed;
     uint16_t speed_cs;
 } s_pending;
+
+// Commande manuelle (console série) : le départ et toute hausse de 0,5 km/h ou plus attendent l'alerte de 5 s,
+// comme partout ailleurs. Sous verrou.
+static struct {
+    bool on, start;
+    uint16_t cs;
+    uint32_t t0;
+} s_man;
 
 #define LOG_N 40
 static struct {
@@ -59,6 +68,28 @@ void app_event(const char *fmt, ...)
     remote_event(b);   // journal de la page (servie par le relais)
 }
 
+// Texte qui peut dépasser une ligne du journal (87 caractères) : motif complet, sur plusieurs lignes.
+void app_event_long(const char *title, const char *text)
+{
+    size_t n = strlen(text);
+    if (strlen(title) + 1 + n <= 87) {
+        app_event("%s %s", title, text);
+        return;
+    }
+    app_event("%s", title);
+    while (n) {
+        size_t k = n;
+        if (k > 87) {
+            for (k = 87; k > 40 && text[k] != ' '; k--) {}
+            if (text[k] != ' ') k = 87;
+        }
+        app_event("%.*s", (int)k, text);
+        text += k;
+        n -= k;
+        while (n && *text == ' ') text++, n--;
+    }
+}
+
 // Journal en JSON, du plus ancien au plus récent : [[t_ms,"texte"],...]
 size_t app_log_json(char *out, size_t n)
 {
@@ -81,18 +112,106 @@ size_t app_log_json(char *out, size_t n)
     return k;
 }
 
+// ---------- profils par montre ----------
+// Le profil de la montre identifiée par son champ remplace les réglages du suivi du boîtier
+// (étape ouverte, bornes FC, vitesses apprises) et peut abaisser la limite (jamais la relever).
+// Le démarrage par la montre reste un réglage du boîtier (armement avant toute identification).
+
+static const profile_t *active_prof(void)
+{
+    int i = g_app.prof_active;
+    return i >= 0 && i < g_app.profiles.n ? &g_app.profiles.p[i] : NULL;
+}
+
 static wf_settings_t wf_cfg(void)
 {
-    wf_settings_t c = {g_app.settings.open_cs, g_app.settings.hr_min_cs, g_app.settings.hr_max_cs,
-                       g_app.settings.watch_start};
+    const profile_t *p = active_prof();
+    wf_settings_t c = {p ? p->open_cs : g_app.settings.open_cs, p ? p->hr_min_cs : g_app.settings.hr_min_cs,
+                       p ? p->hr_max_cs : g_app.settings.hr_max_cs, g_app.settings.watch_start,
+                       !g_app.settings.learn || !p};   // sans profil actif : rien d'appris, rien d'utilisé
     return c;
+}
+
+// Sous verrou : limite effective, réglages du suivi et vitesses apprises du profil actif.
+static void apply_profile(void)
+{
+    const profile_t *p = active_prof();
+    safety_set_user_limit(&g_app.safety, prof_limit(g_app.settings.user_limit_cs, p));
+    wf_settings_t c = wf_cfg();
+    wf_set_settings(&g_app.wf, &c);
+    wf_set_learn(&g_app.wf, p ? &p->learn : NULL);
+    g_app.prof_rev++;
+}
+
+// Hors verrou : copie de la table puis écriture en flash (une à la fois : UART et tâche de commande).
+// Échec : la table reste en mémoire, nouvel essai toutes les minutes.
+static SemaphoreHandle_t s_save_lock;
+static volatile bool s_prof_unsaved;
+
+static bool save_profiles(void)
+{
+    static profiles_t t;
+    char lock[PROF_ID_LEN];
+    xSemaphoreTake(s_save_lock, portMAX_DELAY);
+    app_lock();
+    t = g_app.profiles;
+    memcpy(lock, g_app.prof_lock, sizeof lock);
+    app_unlock();
+    bool ok = profiles_save(&t, lock), was = s_prof_unsaved;
+    s_prof_unsaved = !ok;
+    xSemaphoreGive(s_save_lock);
+    if (!ok && !was) app_event("Profils non enregistres (memoire flash) : perdus si la carte redemarre");
+    return ok;
+}
+
+// Action de la page : la réponse ne dit « fait » que si la flash a suivi.
+static bool save_profiles_msg(char *msg, int n)
+{
+    if (save_profiles()) return true;
+    snprintf(msg, n, "applique, mais pas enregistre (memoire flash) : perdu si la carte redemarre");
+    return false;
+}
+
+// Mesure FC / vitesse retenue (étape FC tenue, allure stable) : sous verrou, gardée dans le profil actif.
+typedef struct {
+    bool ok;
+    uint8_t bpm;
+    uint16_t cs;
+    char name[PROF_NAME_MAX + 1];
+} learned_t;
+
+static learned_t take_learned(void)
+{
+    learned_t l = {0};
+    if (!g_app.wf.learn_dirty) return l;
+    g_app.wf.learn_dirty = false;
+    int i = g_app.prof_active;
+    if (i < 0 || i >= g_app.profiles.n) return l;
+    g_app.profiles.p[i].learn = g_app.wf.learn;
+    memcpy(l.name, g_app.profiles.p[i].name, sizeof l.name);
+    l.bpm = g_app.wf.learned_bpm;
+    l.cs = g_app.wf.learned_cs;
+    l.ok = true;
+    g_app.prof_rev++;
+    return l;
+}
+
+static void keep_learned(const learned_t *l)   // hors verrou
+{
+    if (!l->ok) return;
+    app_event("Mesure retenue : %u bpm a %u.%u km/h (profil '%s')", l->bpm, l->cs / 100, (l->cs % 100) / 10, l->name);
+    save_profiles();
 }
 
 void control_init(void)
 {
     s_lock = xSemaphoreCreateRecursiveMutex();
+    s_save_lock = xSemaphoreCreateMutex();
     memset(&g_app, 0, sizeof g_app);
     settings_load(&g_app.settings);
+    profiles_load(&g_app.profiles, g_app.prof_lock);
+    g_app.prof_active = -1;   // réglages du boîtier jusqu'à l'identification d'une montre
+    g_app.prof_rev = (uint16_t)esp_random();   // au hasard : après un redémarrage, pas celle d'une copie ancienne du relais
     course_store_load(&g_app.course);
     safety_init(&g_app.safety, g_app.settings.user_limit_cs);
     fp_init(&g_app.fp);
@@ -123,7 +242,7 @@ static void essai_leave(uint32_t now)
 static void tm_make_id(void)
 {
     if (!g_app.tm_addr_known) return;
-    uint8_t d[6 + 32], salt[16];
+    uint8_t d[6 + sizeof g_app.dis[0]], salt[16];
     size_t n = 6, sl = strlen(g_app.dis[DIS_SERIAL]);
     memcpy(d, g_app.tm_addr, 6);
     memcpy(d + 6, g_app.dis[DIS_SERIAL], sl);
@@ -137,8 +256,8 @@ static void tm_make_id(void)
 
 void control_on_tm_link(bool up)
 {
-    uint32_t now = app_now_ms();
     app_lock();
+    uint32_t now = app_now_ms();   // sous verrou : jamais avant une heure déjà notée par une autre tâche
     bool was_up = g_app.tm_connected;
     g_app.tm_connected = up;
     g_app.tm_ready = false;
@@ -214,20 +333,85 @@ static void watch_make_id(void)
     memset(salt, 0, sizeof salt);
 }
 
+// Champ d'une autre montre que celle imposée par la page : le relais le déconnecte et le refuse 60 s
+// (message sans attente de réponse : on est dans la tâche de réception de l'UART).
+static void hr_check_tick(uint32_t now);   // plus bas, avec les profils
+
+static char s_followed[PROF_ID_LEN];   // dernière montre suivie (sous verrou)
+
+static void refuse_field(void)
+{
+    // Avec le n° de la connexion refusée : si un autre champ a pris la place entre-temps, il n'est pas touché.
+    char cmd[20];
+    int k = snprintf(cmd, sizeof cmd, "champ_refuse %u", g_app.relay_conn_seq);
+    uartlink_send_msg(MSG_CMD, 0, cmd, (size_t)k);
+}
+
 void control_on_watch_ident(const ws_ident_t *m)
 {
+    char part[13], fw[8];
+    ws_ident_part(m, part);
+    ws_ident_fw(m, fw);
     app_lock();
     bool same = g_app.w_ident_ok && !memcmp(&g_app.w_ident, m, sizeof *m);
     g_app.w_ident = *m;
     g_app.w_ident_ok = true;
     watch_make_id();
-    app_unlock();
-    if (!same) {
-        char p[13], fw[8];
-        ws_ident_part(m, p);
-        ws_ident_fw(m, fw);
-        app_event("Montre identifiee par le champ : %s, firmware %s", p[0] ? p : "piece inconnue", fw[0] ? fw : "inconnu");
+    // Profil de cette montre (identifiant du champ seulement : l'adresse Bluetooth ne suit pas le champ).
+    bool foreign = false, created = false, activated = false;
+    char name[PROF_NAME_MAX + 1] = "", evicted[PROF_NAME_MAX + 1] = "";
+    if (g_app.w_id_src == 1) {
+        foreign = g_app.prof_lock[0] && strcmp(g_app.w_id, g_app.prof_lock) != 0;
+        g_app.w_foreign = foreign;
+        if (!foreign) {
+            char def[PROF_NAME_MAX + 1];
+            snprintf(def, sizeof def, part[0] ? "Montre %s" : "Montre", part);
+            prof_defaults_t d = {g_app.settings.open_cs, g_app.settings.hr_min_cs, g_app.settings.hr_max_cs};
+            // Même identification renvoyée par le relais (toutes les 10 s) : un profil supprimé entre-temps
+            // n'est recréé qu'à la prochaine connexion de la montre, comme la page l'annonce.
+            int i = same && prof_find(&g_app.profiles, g_app.w_id) < 0
+                        ? -1
+                        : prof_use(&g_app.profiles, g_app.w_id, def, &d, &created, evicted);
+            if (i >= 0 && (created || i != g_app.prof_active)) {
+                g_app.prof_active = (int8_t)i;
+                activated = true;
+                apply_profile();
+                if (s_followed[0] && strcmp(s_followed, g_app.w_id)) {
+                    wf_change_watch(&g_app.wf);
+                    g_app.watch_switched = true;   // une hausse de la précédente pas encore partie ne partira pas
+                } else wf_forget_measures(&g_app.wf, app_now_ms());
+                snprintf(s_followed, sizeof s_followed, "%s", g_app.w_id);
+            }
+            if (i >= 0) memcpy(name, g_app.profiles.p[i].name, sizeof name);
+        }
     }
+    uint16_t lim = safety_effective_max(&g_app.safety);
+    app_unlock();
+    if (!same)
+        app_event("Montre identifiee par le champ : %s, firmware %s", part[0] ? part : "piece inconnue", fw[0] ? fw : "inconnu");
+    if (foreign) {
+        if (!same) app_event("Montre non suivie (une autre est choisie dans la page) : champ deconnecte");
+        refuse_field();
+    }
+    if (evicted[0]) app_event("Profil '%s' oublie (%d profils au plus)", evicted, PROF_MAX);
+    if (created) app_event("Nouveau profil '%s' (reglages du boitier, a ajuster dans la page)", name);
+    if (activated) app_event("Profil '%s' actif (limite %u.%02u km/h)", name, lim / 100, lim % 100);
+    if (created || activated) save_profiles();
+}
+
+void control_on_relay_field(bool connected, uint8_t seq)
+{
+    app_lock();
+    // Nouvelle connexion du champ (ou champ parti) : l'identification d'avant ne vaut plus, jusqu'au
+    // prochain message 'I' (le champ l'envoie juste après l'authentification).
+    bool reset = (seq && g_app.relay_conn_seq && seq != g_app.relay_conn_seq) || !connected;
+    if (seq) g_app.relay_conn_seq = seq;
+    if (reset && g_app.w_ident_ok) {
+        g_app.w_ident_ok = false;
+        g_app.w_foreign = false;
+        watch_make_id();
+    }
+    app_unlock();
 }
 
 void control_on_watch_addr(const uint8_t addr[6])
@@ -279,8 +463,8 @@ void control_on_dis(int idx, const char *s)
 
 void control_on_cp_response(uint8_t op, uint8_t result)
 {
-    uint32_t now = app_now_ms();
     app_lock();
+    uint32_t now = app_now_ms();   // sous verrou : jamais avant une heure déjà notée par une autre tâche
     if (g_app.mode == MODE_ESSAI) es_on_cp(&g_app.essai, op, result, now);
     app_unlock();
 }
@@ -297,8 +481,8 @@ void control_on_features(const ftms_feature_t *f)
 
 void control_on_tm_data(const ftms_treadmill_data_t *d)
 {
-    uint32_t now = app_now_ms();
     app_lock();
+    uint32_t now = app_now_ms();   // sous verrou : jamais avant une heure déjà notée par une autre tâche
     g_app.tm_last_data_ms = now;
     if (d->has_speed) {
         // Journal : une ligne quand la vitesse rapportée est restée stable 1 s (pas pendant une rampe).
@@ -322,8 +506,8 @@ void control_on_tm_data(const ftms_treadmill_data_t *d)
 
 void control_on_tm_status(const ftms_status_t *s)
 {
-    uint32_t now = app_now_ms();
     app_lock();
+    uint32_t now = app_now_ms();   // sous verrou : jamais avant une heure déjà notée par une autre tâche
     if (s->op == FTMS_ST_TARGET_INCLINE && s->has_value &&
         crs_on_status_incline(&g_app.course, (int16_t)s->value, now))
         app_event("Inclinaison changee a la console : parcours suspendu (Reprendre pour le relancer)");
@@ -337,7 +521,11 @@ void control_on_tm_status(const ftms_status_t *s)
     }
     if (ev == SEV_ECHO) {
         ESP_LOGI(TAG, "STATUS %s (echo de notre commande)", ftms_status_name(s->op));
+        if (s->op == FTMS_ST_STOPPED_BY_USER) tm_stop_settled(false);
     } else if (ev != SEV_IGNORED) {
+        // Arrêt, clé ou départ à la console : plus d'arrêt à renvoyer. Pas pour « + », « − » ou un contrôle perdu : la
+        // bande tourne encore.
+        if (ev != SEV_CONSOLE_SPEED && ev != SEV_CONTROL_LOST) tm_stop_settled(true);
         app_event("STATUS %s%s", ftms_status_name(s->op),
                   g_app.safety.suspended ? " : commande suspendue" : "");
         if (g_app.mode == MODE_WORKOUT && ev != SEV_CONSOLE_START) runner_suspend(&g_app.runner, now);
@@ -354,8 +542,8 @@ void control_on_tm_status(const ftms_status_t *s)
 
 void control_on_hr(uint8_t bpm)
 {
-    uint32_t now = app_now_ms();
     app_lock();
+    uint32_t now = app_now_ms();   // sous verrou : jamais avant une heure déjà notée par une autre tâche
     g_app.hr_bpm = bpm;
     if (hrreg_valid_bpm(bpm)) {
         g_app.hr_last_ms = now;
@@ -365,12 +553,43 @@ void control_on_hr(uint8_t bpm)
     app_unlock();
 }
 
+// Montre suivie imposée : délai laissé au champ pour s'identifier (il essaie 5 fois, toutes les 5 s).
+#define NOID_MS 40000
+static uint8_t s_noid_seq;   // n° de connexion surveillée, 0 : aucune
+static uint32_t s_noid_ms;
+
 void control_on_step(const ws_msg_t *m)
 {
-    uint32_t now = app_now_ms();
     app_lock();
+    uint32_t now = app_now_ms();   // sous verrou : jamais avant une heure déjà notée par une autre tâche
     g_app.step_msgs++;
     g_app.step_last_ms = now;
+    // Montre suivie imposée : étapes d'une autre montre, ou d'un champ pas encore identifié, ignorées
+    // (pour le suivi, ce sont des étapes perdues : vitesse gardée, reprise quand la bonne revient).
+    if (g_app.prof_lock[0] && (g_app.w_id_src != 1 || strcmp(g_app.w_id, g_app.prof_lock) != 0)) {
+        static uint32_t last_log;
+        // Champ jamais identifié (message 'I' perdu, champ trop ancien) : il garderait la seule place.
+        bool drop = false;
+        if (g_app.w_id_src != 1 && g_app.relay_conn_seq) {
+            if (s_noid_seq != g_app.relay_conn_seq) {
+                s_noid_seq = g_app.relay_conn_seq;
+                s_noid_ms = now;
+            } else if (now - s_noid_ms > NOID_MS) {
+                s_noid_ms = now;
+                drop = true;
+            }
+        }
+        bool log = now - last_log > 60000;
+        if (log) last_log = now;
+        app_unlock();
+        if (log) app_event("Etapes ignorees : ce n'est pas la montre suivie (ou pas encore identifiee)");
+        if (drop) {
+            app_event("Champ non identifie depuis %d s : deconnecte", NOID_MS / 1000);
+            refuse_field();
+        }
+        return;
+    }
+    s_noid_seq = 0;
     wf_out_t o;
     wf_state_t before = g_app.wf.state;
     bool step_change = !g_app.wf.have_msg || g_app.wf.msg.index != m->index ||
@@ -388,7 +607,9 @@ void control_on_step(const ws_msg_t *m)
         if (o.cmd_pause) s_pending.pause = true;
         if (before != g_app.wf.state) app_event("Montre : %s", wf_state_name(g_app.wf.state));
     }
+    learned_t l = take_learned();
     app_unlock();
+    keep_learned(&l);
 }
 
 // ---------- commandes utilisateur ----------
@@ -398,6 +619,7 @@ void control_stop(const char *source)
     app_lock();
     s_pending.stop = true;
     s_pending.start = s_pending.speed = s_pending.pause = false;
+    s_man.on = false;   // tout de suite : « armer » peut suivre avant le prochain tour de la tâche
     safety_suspend(&g_app.safety, SUSP_USER_STOP);
     runner_abort(&g_app.runner);
     g_app.warning = false;
@@ -425,10 +647,11 @@ bool control_start_workout(const char *text, char *err, int err_len)
     app_lock();
     // Une séance suspendue ne commande plus la bande : une nouvelle séance la remplace.
     bool essai = es_active(&g_app.essai);
-    bool ok = g_app.tm_ready && !g_app.ota_busy && !essai && !wf_controls_belt(&g_app.wf) &&
+    bool ota = g_app.ota_busy || uartlink_ota_receiving();
+    bool ok = g_app.tm_ready && !ota && !essai && !wf_controls_belt(&g_app.wf) &&
               (!runner_active(&g_app.runner) || g_app.runner.state == RS_SUSPENDED);
     if (!ok) {
-        snprintf(err, (size_t)err_len, "%s", !g_app.tm_ready ? "tapis non connecte" : g_app.ota_busy ? "mise a jour en cours" :
+        snprintf(err, (size_t)err_len, "%s", !g_app.tm_ready ? "tapis non connecte" : ota ? "mise a jour en cours" :
                  essai ? "essai du materiel en cours" : "une seance est deja en cours");
     } else {
         wf_disarm(&g_app.wf);
@@ -448,8 +671,8 @@ bool control_start_workout(const char *text, char *err, int err_len)
 
 void control_resume(void)
 {
-    uint32_t now = app_now_ms();
     app_lock();
+    uint32_t now = app_now_ms();   // sous verrou : jamais avant une heure déjà notée par une autre tâche
     if (g_app.mode == MODE_ESSAI) {   // l'essai a sa propre reprise (« Continuer »)
         app_unlock();
         return;
@@ -469,6 +692,12 @@ bool control_follow(bool on)
         app_unlock();
         app_event("Refuse : essai du materiel en cours");
         return false;
+    }
+    if (on && g_app.mode == MODE_WATCH && wf_controls_belt(&g_app.wf)) {
+        // Réarmer ferait oublier la course : la pause ou la fin du chrono n'arrêterait plus la bande.
+        app_unlock();
+        app_event("Suivi de la montre deja en cours");
+        return true;
     }
     if (on) {
         if (!runner_active(&g_app.runner)) {
@@ -490,39 +719,14 @@ bool control_follow(bool on)
 
 // ---------- essai du matériel ----------
 
-// Valeur d'un champ « a=1&b=x » (encodé comme un formulaire), décodée.
-static bool kv_get(const char *body, const char *key, char *out, size_t n)
-{
-    size_t kl = strlen(key);
-    for (const char *p = body; p && *p;) {
-        if (!strncmp(p, key, kl) && p[kl] == '=') {
-            size_t k = 0;
-            for (p += kl + 1; *p && *p != '&' && k + 1 < n; p++) {
-                if (*p == '+') out[k++] = ' ';
-                else if (*p == '%' && p[1] && p[2]) {
-                    char hx[3] = {p[1], p[2], 0};
-                    out[k++] = (char)strtol(hx, NULL, 16);
-                    p += 2;
-                } else out[k++] = *p;
-            }
-            out[k] = 0;
-            return true;
-        }
-        p = strchr(p, '&');
-        if (p) p++;
-    }
-    return false;
-}
-
 static bool kv_on(const char *body, const char *key)
 {
     char v[4] = "";
-    return kv_get(body, key, v, sizeof v) && v[0] == '1';
+    return prof_form_get(body, key, v, sizeof v) && v[0] == '1';
 }
 
 bool control_essai(const char *body, char *msg, int msg_len)
 {
-    uint32_t now = app_now_ms();
     char act[12] = "";
     size_t al = strcspn(body, "&");
     if (al >= sizeof act) al = sizeof act - 1;
@@ -531,6 +735,7 @@ bool control_essai(const char *body, char *msg, int msg_len)
     const char *m = "";
     uint8_t courses = 0;
     app_lock();
+    uint32_t now = app_now_ms();   // sous verrou (voir plus haut)
     essai_t *e = &g_app.essai;
     if (es_active(e)) es_on_page(e, now);   // toute action de la page est un signe de vie
     if (!strcmp(act, "start")) {
@@ -540,7 +745,7 @@ bool control_essai(const char *body, char *msg, int msg_len)
             runner_active(&g_app.runner), wf_controls_belt(&g_app.wf), g_app.ota_busy,
         };
         char p[12] = "tapis";
-        kv_get(body, "parcours", p, sizeof p);
+        prof_form_get(body, "parcours", p, sizeof p);
         courses = !strcmp(p, "tapis") ? ES_C_TAPIS : !strcmp(p, "montre") ? ES_C_MONTRE
                 : !strcmp(p, "deux") ? (ES_C_TAPIS | ES_C_MONTRE) : 0;
         m = es_active(e) ? "un essai est deja en cours" : !courses ? "parcours inconnu" : es_check_start(&c);
@@ -558,9 +763,9 @@ bool control_essai(const char *body, char *msg, int msg_len)
         }
     } else if (!strcmp(act, "answer")) {
         char p[6] = "", c[4] = "", lu[24] = "";
-        kv_get(body, "p", p, sizeof p);
-        kv_get(body, "c", c, sizeof c);
-        kv_get(body, "lu", lu, sizeof lu);
+        prof_form_get(body, "p", p, sizeof p);
+        prof_form_get(body, "c", c, sizeof c);
+        prof_form_get(body, "lu", lu, sizeof lu);
         ok = es_answer(e, (es_prompt_t)atoi(p), (uint8_t)atoi(c), lu, now);
         m = ok ? "reponse notee" : "reponse refusee (question passee ou valeur lue manquante)";
     } else if (!strcmp(act, "skip")) {
@@ -572,7 +777,7 @@ bool control_essai(const char *body, char *msg, int msg_len)
     } else if (!strcmp(act, "abort")) {
         bool was = es_active(e);
         es_abort(e, now);
-        if (was && g_app.tm_speed_cs > 0) s_pending.stop = true;   // abandon bande en marche : arrêt
+        if (was) s_pending.stop = true;   // même bande à 0 : un départ a pu être envoyé juste avant
         m = was ? "essai abandonne" : "aucun essai en cours";
     } else if (!strcmp(act, "ping")) {
         m = "ok";
@@ -624,6 +829,8 @@ void control_manual_arm(void)
 {
     app_lock();
     if (g_app.mode == MODE_IDLE || g_app.mode == MODE_MANUAL) {
+        // Un départ demandé avant un STOP, un geste à la console ou une coupure ne vaut plus.
+        if (g_app.mode != MODE_MANUAL || g_app.safety.suspended) s_man.on = false;
         g_app.mode = MODE_MANUAL;
         safety_resume(&g_app.safety);
     }
@@ -632,27 +839,46 @@ void control_manual_arm(void)
     app_event("Commande manuelle armee");
 }
 
+static void manual_wait(bool start, uint16_t cs)
+{
+    s_man.start = start || (s_man.on && s_man.start);
+    s_man.cs = cs;
+    s_man.t0 = app_now_ms();
+    s_man.on = true;
+}
+
 void control_manual_start(void)
 {
     app_lock();
-    bool ok = g_app.mode == MODE_MANUAL && !g_app.safety.suspended;
+    bool ready = g_app.tm_ready;
+    bool ok = ready && g_app.mode == MODE_MANUAL && !g_app.safety.suspended;
+    if (ok) manual_wait(true, 0);
     app_unlock();
-    if (ok) tm_cmd_start();
-    else app_event("Refuse : taper « armer » d'abord");
+    if (ok) app_event("Depart dans 5 s");
+    else app_event(ready ? "Refuse : taper « armer » d'abord" : "Refuse : tapis non connecte");
 }
 
 void control_manual_speed(uint16_t cs)
 {
     app_lock();
-    bool ok = g_app.mode == MODE_MANUAL && !g_app.safety.suspended;
+    bool ready = g_app.tm_ready;
+    bool ok = ready && g_app.mode == MODE_MANUAL && !g_app.safety.suspended;
     uint16_t v = safety_clamp_speed(&g_app.safety, cs);
+    bool wait = ok && ((s_man.on && s_man.start) || safety_requires_warning(g_app.tm_speed_cs, v));
+    if (wait) manual_wait(false, v);
+    else if (ok) s_man.on = false;
     app_unlock();
+    if (!ready) {
+        app_event("Refuse : tapis non connecte");
+        return;
+    }
     if (!ok) {
         app_event("Refuse : commande suspendue (%s)", safety_reason_name(g_app.safety.reason));
         return;
     }
     if (v != cs) app_event("Consigne ramenee a %u.%02u km/h", v / 100, v % 100);
-    tm_cmd_speed(v);
+    if (wait) app_event("Vitesse %u.%02u km/h dans 5 s", v / 100, v % 100);
+    else tm_cmd_speed(v);
 }
 
 void control_set_settings(const void *p)
@@ -660,9 +886,7 @@ void control_set_settings(const void *p)
     const settings_t *s = p;
     app_lock();
     g_app.settings = *s;
-    safety_set_user_limit(&g_app.safety, s->user_limit_cs);
-    wf_settings_t c = wf_cfg();
-    wf_set_settings(&g_app.wf, &c);
+    apply_profile();
     if (s->watch_start && g_app.mode == MODE_IDLE) {
         g_app.mode = MODE_WATCH;
         wf_arm(&g_app.wf, app_now_ms());
@@ -779,8 +1003,6 @@ static void task(void *arg)
 
     for (;;) {
         vTaskDelayUntil(&wake, pdMS_TO_TICKS(TICK_MS));
-        uint32_t now = app_now_ms();
-
         // Bouton BOOT = STOP
         if (gpio_get_level(BOOT_GPIO) == 0) {
             if (++boot_cnt == 2) control_stop("bouton BOOT");
@@ -797,11 +1019,35 @@ static void task(void *arg)
         uint8_t fp_cad = 0;
         uint32_t fp_dist = 0;
 
+        learned_t learned = {0};
         app_lock();
+        uint32_t now = app_now_ms();   // sous verrou (voir plus haut)
         fp_tick(&g_app.fp, now);
+        if (g_app.watch_switched && !tm_speed_queued()) g_app.watch_switched = false;
         g_app.warning = false;
 
-        if (g_app.mode == MODE_WORKOUT) {
+        // Mise à jour de cette carte en cours : elle va redémarrer, la bande ne doit pas partir.
+        bool ota_rx = uartlink_ota_receiving();
+        if (ota_rx && (g_app.wf.state == WF_STARTING || g_app.wf.state == WF_RESUMING)) {
+            app_event("Depart refuse : mise a jour en cours");
+            if (g_app.wf.state == WF_STARTING) wf_arm(&g_app.wf, now);
+            else wf_on_link_lost(&g_app.wf, now);
+        }
+        if (g_app.mode != MODE_MANUAL || g_app.safety.suspended) s_man.on = false;
+
+        if (g_app.mode == MODE_MANUAL && s_man.on) {
+            uint32_t el = now - s_man.t0;
+            if (el >= SAFETY_WARN_MS) {
+                s_man.on = false;
+                start = s_man.start;
+                cs = safety_clamp_speed(&g_app.safety, s_man.cs);
+                speed = cs > 0;
+            } else {
+                g_app.warning = true;
+                g_app.warning_left_ms = SAFETY_WARN_MS - el;
+                g_app.warning_cs = s_man.cs ? s_man.cs : safety_clamp_speed(&g_app.safety, 1);
+            }
+        } else if (g_app.mode == MODE_WORKOUT) {
             runner_out_t o;
             runner_tick(&g_app.runner, &g_app.safety, now, &o);
             start = o.cmd_start;
@@ -820,7 +1066,9 @@ static void task(void *arg)
         } else if (g_app.mode == MODE_WATCH) {
             wf_out_t o;
             wf_state_t before = g_app.wf.state;
+            wf_set_incline(&g_app.wf, g_app.tm_incline_dp);
             wf_tick(&g_app.wf, &g_app.safety, (float)fp_distance_dm(&g_app.fp) / 10.0f, fp_speed_cs(&g_app.fp), now, &o);
+            learned = take_learned();   // allure stable : sans attendre la prochaine étape reçue
             start = o.cmd_start;
             stop = o.cmd_stop;
             pause = o.cmd_pause;
@@ -869,6 +1117,8 @@ static void task(void *arg)
             if (!es_active(e)) essai_leave(now);   // les résultats restent pour la page
         }
 
+        hr_check_tick(now);
+
         // Actions venues d'autres tâches (fin d'entraînement, pause montre).
         stop |= s_pending.stop;
         pause |= s_pending.pause;
@@ -880,10 +1130,14 @@ static void task(void *arg)
             start = false;
             speed = false;
         }
-        if (start && !g_app.tm_ready) {
+        if (start && (!g_app.tm_ready || ota_rx)) {
+            // Rien n'est parti : séance et suivi reviennent en attente, sinon ils croiraient la bande à leur
+            // vitesse et une hausse partirait sans alerte.
             start = speed = false;
             safety_suspend(&g_app.safety, SUSP_LINK_LOST);
             if (g_app.mode == MODE_WORKOUT) runner_suspend(&g_app.runner, now);
+            if (g_app.mode == MODE_WATCH) wf_on_link_lost(&g_app.wf, now);
+            app_event(ota_rx ? "Depart annule : mise a jour en cours" : "Depart annule : tapis pas pret");
         }
 
         // La dernière consigne a-t-elle été appliquée ? Sinon renvoi, puis suspension.
@@ -942,9 +1196,15 @@ static void task(void *arg)
         apply(start, stop, pause, speed, cs, co.cmd, co.incline_dp);
         if (es_incl && !stop && !pause) tm_cmd_incline(es_incl_dp);
         if (es_disc) tm_force_disconnect();
-        tm_pump(now);
-        hr_tick(now);
+        tm_pump(app_now_ms());
+        hr_tick(app_now_ms());
         if (do_fp) fp_notify(fp_speed, fp_cad, fp_dist);
+        static uint32_t last_retry;
+        if (s_prof_unsaved && now - last_retry > 60000) {
+            last_retry = now;
+            save_profiles();
+        }
+        keep_learned(&learned);
 
         // Nouvelle image validée après 20 s de fonctionnement (sinon retour arrière).
         if (!marked_valid && now > 20000) {
@@ -962,4 +1222,344 @@ static void task(void *arg)
 void control_start_task(void)
 {
     xTaskCreate(task, "control", 6144, NULL, 6, NULL);
+}
+
+// ---------- cohérence de la FC (alerte seulement, sous verrou, 1 fois par seconde) ----------
+
+#define HR_ODD_SPEED_CS 600    // bande à 6 km/h ou plus…
+#define HR_ODD_BPM      75     // …depuis 3 min, et FC encore au repos : elle vient sans doute d'une autre montre
+#define HR_ODD_MS       180000
+
+static void hr_check_tick(uint32_t now)
+{
+    static uint32_t last, fast_since;
+    static bool warned;
+    if (now - last < 1000) return;
+    last = now;
+    bool running = (g_app.mode == MODE_WATCH && g_app.wf.state == WF_RUNNING) ||
+                   (g_app.mode == MODE_WORKOUT && g_app.runner.state == RS_RUNNING);
+    bool fast = running && fp_speed_cs(&g_app.fp) >= HR_ODD_SPEED_CS;
+    if (!running) warned = false;
+    if (!fast) fast_since = now;
+    bool fresh = now - g_app.hr_last_ms < 5000 && g_app.hr_bpm > 0;
+    if (fast && fresh && g_app.hr_bpm < HR_ODD_BPM && now - fast_since > HR_ODD_MS && !warned) {
+        warned = true;
+        app_event("FC incoherente : %u bpm apres 3 min a %u.%u km/h ; la FC vient-elle d'une autre montre ?",
+                  g_app.hr_bpm, fp_speed_cs(&g_app.fp) / 100, (fp_speed_cs(&g_app.fp) % 100) / 10);
+    }
+}
+
+// ---------- profils : actions de la page ----------
+
+bool control_profile_edit(const char *id, const char *name, uint16_t limit_cs, uint16_t open_cs, uint16_t hr_min_cs,
+                          uint16_t hr_max_cs, char *msg, int n)
+{
+    app_lock();
+    int i = prof_find(&g_app.profiles, id);
+    bool ok = false;
+    if (i < 0) {
+        snprintf(msg, n, "profil inconnu");
+    } else {
+        profile_t p = g_app.profiles.p[i];
+        if (!prof_set_values(&p, limit_cs, open_cs, hr_min_cs, hr_max_cs)) {
+            snprintf(msg, n, "valeurs hors limites");
+        } else if (name && name[0] && !prof_set_name(&p, name)) {
+            snprintf(msg, n, "nom invalide");
+        } else {
+            g_app.profiles.p[i] = p;
+            if (i == g_app.prof_active) apply_profile();
+            else g_app.prof_rev++;
+            snprintf(msg, n, "profil enregistre");
+            ok = true;
+        }
+    }
+    app_unlock();
+    return ok && save_profiles_msg(msg, n);
+}
+
+bool control_profile_unlearn(const char *id, char *msg, int n)
+{
+    app_lock();
+    int i = prof_find(&g_app.profiles, id);
+    if (i >= 0) {
+        hrl_clear(&g_app.profiles.p[i].learn);
+        if (i == g_app.prof_active) apply_profile();
+        else g_app.prof_rev++;
+    }
+    app_unlock();
+    snprintf(msg, n, i >= 0 ? "vitesses apprises oubliees" : "profil inconnu");
+    return i >= 0 && save_profiles_msg(msg, n);
+}
+
+bool control_profile_delete(const char *id, char *msg, int n)
+{
+    app_lock();
+    int i = prof_find(&g_app.profiles, id);
+    if (i >= 0) {
+        if (!strcmp(g_app.prof_lock, id)) g_app.prof_lock[0] = 0;
+        prof_remove(&g_app.profiles, i);
+        if (g_app.prof_active == i) g_app.prof_active = -1;
+        else if (g_app.prof_active > i) g_app.prof_active--;
+        apply_profile();   // profil actif supprimé : réglages du boîtier
+    }
+    app_unlock();
+    snprintf(msg, n, i >= 0 ? "profil supprime (recree a la prochaine connexion de cette montre)" : "profil inconnu");
+    return i >= 0 && save_profiles_msg(msg, n);
+}
+
+// Montre suivie : id d'un profil, ou vide pour « la première connectée ». Refusé si la bande suit
+// déjà une autre montre (le suivi perdrait ses étapes en pleine course).
+bool control_profile_lock(const char *id, char *msg, int n)
+{
+    bool ok = false, refuse = false;
+    app_lock();
+    if (id[0] && prof_find(&g_app.profiles, id) < 0) {
+        snprintf(msg, n, "profil inconnu");
+    } else if (id[0] && wf_controls_belt(&g_app.wf) && g_app.mode == MODE_WATCH && strcmp(g_app.w_id, id) != 0) {
+        snprintf(msg, n, "refuse : la bande suit une autre montre (arretez d'abord)");
+    } else {
+        snprintf(g_app.prof_lock, sizeof g_app.prof_lock, "%s", id);
+        g_app.w_foreign = id[0] && g_app.w_id_src == 1 && strcmp(g_app.w_id, id) != 0;
+        refuse = g_app.w_foreign;
+        g_app.prof_rev++;
+        snprintf(msg, n, id[0] ? "montre suivie choisie" : "montre suivie : la premiere connectee");
+        ok = true;
+    }
+    app_unlock();
+    if (refuse) refuse_field();
+    return ok && save_profiles_msg(msg, n);
+}
+
+// Vitesses d'un profil (lim, open, hrmin, hrmax) : entiers de 0 à 65535, vide ou absent = 0. false si l'une
+// est illisible ou trop grande (65536 ne doit pas devenir 0, « limite du boîtier »).
+static bool kv_speeds(const char *body, uint16_t v[4], char *msg, int n)
+{
+    static const char *const key[4] = {"lim", "open", "hrmin", "hrmax"};
+    for (int i = 0; i < 4; i++) {
+        char t[12] = "";
+        prof_form_get(body, key[i], t, sizeof t);
+        if (!prof_parse_cs(t, &v[i])) {
+            snprintf(msg, n, "valeurs hors limites");
+            return false;
+        }
+    }
+    return true;
+}
+
+// Page : op=edit|unlearn|del|lock, id=m-…, puis pour edit : name, lim (0 : limite du boîtier),
+// open, hrmin, hrmax en centièmes de km/h.
+// Restauration : profil recréé ou remplacé tel qu'il était dans la sauvegarde (vitesses apprises comprises).
+static bool control_profile_put(const char *id, const char *name, uint16_t limit_cs, uint16_t open_cs,
+                                uint16_t hr_min_cs, uint16_t hr_max_cs, const char *learn, char *msg, int n)
+{
+    profile_t v = {0};
+    if (!prof_set_values(&v, limit_cs, open_cs, hr_min_cs, hr_max_cs) || !prof_set_name(&v, name) ||
+        !hrl_parse(&v.learn, learn)) {
+        snprintf(msg, n, "profil illisible");
+        return false;
+    }
+    app_lock();
+    char act[PROF_ID_LEN] = "";
+    if (g_app.prof_active >= 0 && g_app.prof_active < g_app.profiles.n)
+        memcpy(act, g_app.profiles.p[g_app.prof_active].id, sizeof act);
+    prof_defaults_t d = {open_cs, hr_min_cs, hr_max_cs};
+    bool created = false;
+    char evicted[PROF_NAME_MAX + 1] = "";
+    int i = prof_use(&g_app.profiles, id, v.name, &d, &created, evicted);
+    bool ok = i >= 0;
+    if (ok) {
+        profile_t *p = &g_app.profiles.p[i];
+        prof_set_values(p, limit_cs, open_cs, hr_min_cs, hr_max_cs);
+        prof_set_name(p, v.name);
+        p->learn = v.learn;
+        g_app.prof_active = act[0] ? prof_find(&g_app.profiles, act) : -1;
+        if (i == g_app.prof_active || (act[0] && g_app.prof_active < 0)) apply_profile();   // ou actif évincé : boîtier
+        else g_app.prof_rev++;
+        // Montre suivie dont le profil vient d'être évincé : comme une suppression, sinon plus aucune ne passerait.
+        if (g_app.prof_lock[0] && prof_find(&g_app.profiles, g_app.prof_lock) < 0) {
+            g_app.prof_lock[0] = 0;
+            g_app.w_foreign = false;
+        }
+        snprintf(msg, n, "profil restaure");
+    } else {
+        snprintf(msg, n, "profil non restaure");
+    }
+    app_unlock();
+    return ok && save_profiles_msg(msg, n);
+}
+
+// Restauration avec le même sel : seuls les profils de la sauvegarde restent (ids = « m-…,m-… », vide : aucun).
+// Fait ici, sur la vraie table : la copie du relais peut être en retard.
+static bool control_profile_keep(const char *ids, char *msg, int n)
+{
+    int gone = 0;
+    app_lock();
+    for (int i = g_app.profiles.n - 1; i >= 0; i--) {
+        if (prof_listed(ids, g_app.profiles.p[i].id)) continue;
+        if (!strcmp(g_app.prof_lock, g_app.profiles.p[i].id)) {
+            g_app.prof_lock[0] = 0;
+            g_app.w_foreign = false;
+        }
+        prof_remove(&g_app.profiles, i);
+        if (g_app.prof_active == i) g_app.prof_active = -1;
+        else if (g_app.prof_active > i) g_app.prof_active--;
+        gone++;
+    }
+    if (gone) apply_profile();   // profil actif retiré : réglages du boîtier
+    app_unlock();
+    snprintf(msg, n, "%d profil(s) retire(s)", gone);
+    return (!gone && !s_prof_unsaved) || save_profiles_msg(msg, n);   // rien à retirer, mais flash en retard : réessayé
+}
+
+static int hexval(char c)
+{
+    return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
+}
+
+// Écriture dans cet ordre : table et montre suivie vidées, puis sel. Coupure entre les deux : des profils à
+// remettre, jamais une montre suivie calculée avec l'ancien sel (plus aucune montre ne passerait).
+// La table en mémoire est vidée sous le même verrou : un autre enregistrement ne peut pas remettre l'ancienne.
+static bool __attribute__((noinline)) store_new_salt(const uint8_t salt[16])
+{
+    profiles_t empty;
+    prof_init(&empty);
+    xSemaphoreTake(s_save_lock, portMAX_DELAY);
+    bool ok = profiles_save(&empty, "") && ident_set_salt(salt);
+    if (ok) {
+        app_lock();
+        prof_init(&g_app.profiles);
+        g_app.prof_active = -1;
+        g_app.prof_lock[0] = 0;
+        s_followed[0] = 0;
+        tm_make_id();      // identifiant du tapis (rapports d'essai) : même sel
+        watch_make_id();   // identifiant recalculé avec le sel restauré (profil retrouvé au prochain IDENT, 10 s)
+        g_app.w_foreign = false;
+        apply_profile();
+        app_unlock();
+    }
+    xSemaphoreGive(s_save_lock);
+    if (!ok) save_profiles();   // ancien sel gardé : les profils en mémoire sont remis en flash
+    return ok;
+}
+
+// Sel d'identification : lu pour la sauvegarde (msg = 32 chiffres hexa), remis à la restauration.
+// Un sel différent rend les profils présents inutilisables (identifiants calculés avec l'ancien) :
+// ils sont effacés, ceux de la sauvegarde suivent.
+static bool control_profile_salt(const char *set, char *msg, int n)
+{
+    uint8_t s[16];
+    if (!set[0]) {
+        ident_salt(s);
+        int k = 0;
+        for (int i = 0; i < 16 && k + 2 < n; i++) k += snprintf(msg + k, (size_t)(n - k), "%02x", s[i]);
+        return true;
+    }
+    for (int i = 0; i < 16; i++) {
+        int h = hexval(set[2 * i]), l = h < 0 ? -1 : hexval(set[2 * i + 1]);
+        if (h < 0 || l < 0) {
+            snprintf(msg, n, "sel illisible");
+            return false;
+        }
+        s[i] = (uint8_t)(h << 4 | l);
+    }
+    if (set[32]) {
+        snprintf(msg, n, "sel illisible");
+        return false;
+    }
+    uint8_t cur[16];
+    ident_salt(cur);
+    if (!memcmp(cur, s, 16)) {
+        snprintf(msg, n, "sel identique");   // texte lu par la page (bkRestore)
+        return true;
+    }
+    app_lock();
+    bool busy = wf_controls_belt(&g_app.wf) && g_app.mode == MODE_WATCH;
+    app_unlock();
+    if (busy || !store_new_salt(s)) {
+        snprintf(msg, n, busy ? "refuse : la bande suit une montre" : "sel non enregistre");
+        return false;
+    }
+    app_event("Sel d'identification restaure : profils remplaces par ceux de la sauvegarde");
+    snprintf(msg, n, "sel restaure");
+    save_profiles();   // déjà vidés en flash (store_new_salt) ; un échec est noté au journal et réessayé
+    return true;       // le sel est en place : la page doit envoyer les profils
+}
+
+bool control_profile(const char *body, char *msg, int n)
+{
+    char op[10] = "", id[PROF_ID_LEN + 2] = "";
+    prof_form_get(body, "op", op, sizeof op);
+    prof_form_get(body, "id", id, sizeof id);
+    if (!strcmp(op, "salt")) {
+        char set[40] = "";
+        prof_form_get(body, "set", set, sizeof set);
+        return control_profile_salt(set, msg, n);
+    }
+    if (!strcmp(op, "keep")) {
+        char ids[PROF_MAX * PROF_ID_LEN + 2] = "";
+        if (!prof_form_get(body, "ids", ids, sizeof ids) || strlen(ids) >= PROF_MAX * PROF_ID_LEN) {   // absente ou coupée
+            snprintf(msg, n, "liste illisible");
+            return false;
+        }
+        return control_profile_keep(ids, msg, n);
+    }
+    if (id[0] && !prof_is_watch_id(id)) {
+        snprintf(msg, n, "profil inconnu");
+        return false;
+    }
+    if (!strcmp(op, "lock")) return control_profile_lock(id, msg, n);
+    if (!id[0]) {
+        snprintf(msg, n, "profil inconnu");
+        return false;
+    }
+    if (!strcmp(op, "unlearn")) return control_profile_unlearn(id, msg, n);
+    if (!strcmp(op, "del")) return control_profile_delete(id, msg, n);
+    if (!strcmp(op, "put")) {
+        char name[3 * PROF_NAME_MAX + 1] = "", learn[96] = "";
+        uint16_t v[4];
+        prof_form_get(body, "name", name, sizeof name);
+        prof_form_get(body, "k", learn, sizeof learn);
+        return kv_speeds(body, v, msg, n) && control_profile_put(id, name, v[0], v[1], v[2], v[3], learn, msg, n);
+    }
+    if (!strcmp(op, "edit")) {
+        char name[3 * PROF_NAME_MAX + 1] = "";
+        uint16_t v[4];
+        prof_form_get(body, "name", name, sizeof name);
+        return kv_speeds(body, v, msg, n) && control_profile_edit(id, name, v[0], v[1], v[2], v[3], msg, n);
+    }
+    snprintf(msg, n, "action inconnue");
+    return false;
+}
+
+// Profils en JSON pour la page (servis par le relais) : jamais l'empreinte de la montre, seulement
+// l'identifiant salé, déjà dans le rapport d'essai.
+int control_profiles_json(char *b, size_t bn, uint16_t *rev)
+{
+    app_lock();
+    const profiles_t *t = &g_app.profiles;
+    *rev = g_app.prof_rev;
+    int k = snprintf(b, bn, "{\"rev\":%u,\"act\":\"%s\",\"lock\":\"%s\",\"cur\":\"%s\",\"fgn\":%d,\"box\":%u,\"l\":[",
+                     g_app.prof_rev, g_app.prof_active >= 0 ? t->p[g_app.prof_active].id : "", g_app.prof_lock,
+                     g_app.w_id_src == 1 ? g_app.w_id : "", g_app.w_foreign, g_app.settings.user_limit_cs);
+    for (int i = 0; i < t->n && k > 0 && (size_t)k < bn - 200; i++) {
+        const profile_t *p = &t->p[i];
+        k += snprintf(b + k, bn - (size_t)k, "%s{\"id\":\"%s\",\"n\":\"%s\",\"lim\":%u,\"o\":%u,\"a\":%u,\"b\":%u,\"k\":[",
+                      i ? "," : "", p->id, p->name, p->limit_cs, p->open_cs, p->hr_min_cs, p->hr_max_cs);
+        for (int j = 0; j < p->learn.n; j++)
+            k += snprintf(b + k, bn - (size_t)k, "%s[%u,%u]", j ? "," : "", p->learn.bpm[j], p->learn.cs[j]);
+        // Vitesses sur la droite, tous les 10 bpm (20 si la plage est large) : 8 au plus.
+        k += snprintf(b + k, bn - (size_t)k, "],\"e\":[");
+        if (p->learn.n) {
+            int lo = p->learn.bpm[0] - HRL_REACH_BPM, hi = p->learn.bpm[p->learn.n - 1] + HRL_REACH_BPM;
+            int st = hi - lo >= 80 ? 20 : 10, cnt = 0;
+            for (int x = (lo + st - 1) / st * st; x <= hi && x <= 225 && cnt < 8; x += st) {
+                uint16_t v = hrl_lookup(&p->learn, (uint8_t)x);
+                if (v) k += snprintf(b + k, bn - (size_t)k, "%s[%d,%u]", cnt++ ? "," : "", x, v);
+            }
+        }
+        k += snprintf(b + k, bn - (size_t)k, "]}");
+    }
+    app_unlock();
+    if (k > 0 && (size_t)k < bn - 3) k += snprintf(b + k, bn - (size_t)k, "]}");
+    return k;
 }

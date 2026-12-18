@@ -176,3 +176,40 @@ cc_action_t cc_check(cmdcheck_t *c, uint16_t reported_cs, bool fresh, uint32_t n
     c->on = false;
     return CC_FAIL;
 }
+
+void sc_ask(stopcheck_t *c, uint8_t kind, uint32_t now)
+{
+    c->on = true;
+    c->kind = kind;
+    c->tries = 0;
+    c->asked_ms = c->last_ms = now;
+}
+
+void sc_on_sent(stopcheck_t *c, uint32_t now) { c->last_ms = now; }
+
+void sc_hurry(stopcheck_t *c, uint32_t now) { c->last_ms = now - SC_DELAY_MS; }
+
+bool sc_console(stopcheck_t *c, uint32_t now)
+{
+    if (c->on && (int32_t)(now - c->asked_ms) < SC_DELAY_MS) return false;
+    c->on = false;
+    return true;
+}
+
+sc_action_t sc_check(stopcheck_t *c, bool queued, uint32_t now)
+{
+    if (!c->on) return SC_NONE;
+    // Différences signées : la demande peut venir d'une autre tâche, une milliseconde « après » now.
+    if ((int32_t)(now - c->asked_ms) > SC_GIVE_UP_MS) {
+        c->on = false;
+        return SC_FAIL;
+    }
+    if (queued || (int32_t)(now - c->last_ms) < SC_DELAY_MS) return SC_NONE;
+    if (c->tries >= SC_RETRIES) {
+        c->on = false;
+        return SC_FAIL;
+    }
+    c->tries++;
+    c->last_ms = now;
+    return SC_RESEND;
+}

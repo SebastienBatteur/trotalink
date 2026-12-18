@@ -68,6 +68,8 @@ typedef struct {
     pacer_t pacer;
     hrreg_t hr;
     uint16_t current_cs;          // dernière consigne envoyée
+    uint16_t start_warn_cs;       // vitesse annoncée avant un départ ou une reprise (0 : pas d'alerte)
+    bool hr_reached;              // étape FC : la vitesse voulue a été atteinte (no_hr_hold)
 } runner_t;
 
 void runner_init(runner_t *r);
@@ -77,6 +79,8 @@ void runner_resume(runner_t *r, uint32_t now);
 void runner_abort(runner_t *r);                  // STOP : la commande d'arrêt est envoyée ailleurs
 void runner_on_hr(runner_t *r, uint8_t bpm, uint32_t now);
 void runner_tick(runner_t *r, const safety_t *s, uint32_t now, runner_out_t *out);
+// Consigne ramenée à la limite au moment de l'envoi : si la limite remonte, la hausse sera à nouveau annoncée.
+void runner_set_capped(runner_t *r, uint16_t cs);
 bool runner_active(const runner_t *r);
 uint32_t runner_elapsed_total_s(const runner_t *r);
 const char *runner_state_name(runner_state_t st);

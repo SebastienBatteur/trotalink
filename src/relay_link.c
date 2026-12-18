@@ -46,6 +46,9 @@ static void on_frame(const link_parser_t *p)
             g_app.relay_rx = (uint16_t)(p->buf[3] | (p->buf[4] << 8));
             app_unlock();
             if (!was) app_event("Relais present (version %u.%u)", p->buf[1], p->buf[0]);
+            // Octet 13 (relais du 2026-12-17) : n° de la connexion du champ, pour oublier
+            // l'identification d'une montre partie même si une autre arrive entre deux HELLO.
+            control_on_relay_field(p->buf[2] != 0, p->len >= 14 ? p->buf[13] : 0);
         }
         break;
     default:
@@ -81,13 +84,13 @@ static void tick(uint32_t now)
     remote_tick(now);
 }
 
-static bool ota_allow(void)
+static const char *ota_allow(void)
 {
-    char why[48];
+    static char why[48];
     bool ok = control_can_update(why, sizeof why);
-    if (!ok) app_event("Mise a jour refusee : %s", why);
-    else app_event("Mise a jour de la carte principale par le relais");
-    return ok;
+    if (!ok) app_event_long("Mise a jour refusee :", why);
+    else if (!uartlink_ota_receiving()) app_event("Mise a jour de la carte principale par le relais");   // demandé aussi à la fin
+    return ok ? NULL : why;
 }
 
 void relay_link_start(void)

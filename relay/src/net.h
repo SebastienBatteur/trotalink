@@ -11,6 +11,9 @@ void net_start(void);
 // ssid vide : oublie le Wi-Fi maison. Retourne NULL si OK, sinon le motif du refus.
 const char *net_set_home(const char *ssid, const char *pass);
 const char *net_set_ap_pass(const char *pass);
+// Mêmes refus, sans rien changer.
+const char *net_check_home(const char *ssid, const char *pass);
+const char *net_check_ap_pass(const char *pass);
 // État en JSON (sans mot de passe).
 size_t net_status_json(char *out, size_t n);
 // Liste des réseaux visibles en JSON (bloquant ~3 s).

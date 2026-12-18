@@ -179,10 +179,17 @@ void net_start(void)
     xTaskCreate(task, "net", 3072, NULL, 2, NULL);
 }
 
-const char *net_set_home(const char *ssid, const char *pass)
+const char *net_check_home(const char *ssid, const char *pass)
 {
     if (strlen(ssid) > 32) return "nom de reseau trop long";
     if (strlen(pass) > 64 || (pass[0] && strlen(pass) < 8)) return "mot de passe Wi-Fi : 8 a 64 caracteres";
+    return NULL;
+}
+
+const char *net_set_home(const char *ssid, const char *pass)
+{
+    const char *err = net_check_home(ssid, pass);
+    if (err) return err;
     snprintf(s_ssid, sizeof s_ssid, "%s", ssid);
     snprintf(s_pass, sizeof s_pass, "%s", pass);
     save_str("ssid", s_ssid);
@@ -203,11 +210,18 @@ const char *net_set_home(const char *ssid, const char *pass)
     return NULL;
 }
 
-const char *net_set_ap_pass(const char *pass)
+const char *net_check_ap_pass(const char *pass)
 {
     size_t n = strlen(pass);
     if (n < 8 || n > 63) return "mot de passe du point d'acces : 8 a 63 caracteres";
     if (!strcmp(pass, WIFI_AP_PASS)) return "choisissez un autre mot de passe que celui d'origine";
+    return NULL;
+}
+
+const char *net_set_ap_pass(const char *pass)
+{
+    const char *err = net_check_ap_pass(pass);
+    if (err) return err;
     snprintf(s_ap_pass, sizeof s_ap_pass, "%s", pass);
     save_str("appass", s_ap_pass);
     if (s_ap_on) apply_ap_config();   // les appareils connectés devront saisir le nouveau mot de passe

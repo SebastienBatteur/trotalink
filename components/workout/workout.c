@@ -125,7 +125,8 @@ bool workout_parse(const char *text, workout_t *w, char *err, int err_len)
             int bpm = atoi(a);
             st.kind = WK_HR;
             if (bpm < 60 || bpm > 210 || !parse_cs(b, &st.hr_start_cs) || !parse_cs(c, &st.hr_min_cs) ||
-                !parse_cs(d, &st.hr_max_cs) || st.hr_min_cs > st.hr_max_cs || st.hr_max_cs == 0) {
+                !parse_cs(d, &st.hr_max_cs) || st.hr_min_cs > st.hr_max_cs ||
+                st.hr_start_cs == 0 || st.hr_min_cs == 0 || st.hr_max_cs > 3000) {
                 set_err(err, err_len, line, "attendu : fc <bpm> <depart> <min> <max>");
                 return false;
             }
@@ -178,20 +179,36 @@ void runner_init(runner_t *r) { memset(r, 0, sizeof(*r)); }
 static void enter_step(runner_t *r, uint32_t now)
 {
     const wk_step_t *st = &r->w.steps[r->idx];
+    r->hr_reached = false;
     if (st->kind == WK_HR) {
-        hrreg_params_t p = {st->hr_bpm, st->hr_start_cs, st->hr_min_cs, st->hr_max_cs};
+        hrreg_params_t p = {st->hr_bpm, st->hr_start_cs, st->hr_min_cs, st->hr_max_cs, 0};
         hrreg_start(&r->hr, &p, now);
     } else {
         hrreg_stop(&r->hr);
     }
 }
 
+// Vitesse de l'étape FC déjà atteinte et plus de FC récente : la bande ne monte plus (limite relevée pendant la
+// coupure, par exemple).
+static uint16_t no_hr_hold(runner_t *r, const safety_t *s, uint16_t v, uint32_t now)
+{
+    if (v == r->current_cs) r->hr_reached = true;
+    if (r->hr_reached && v > r->current_cs && !hrreg_hr_fresh(&r->hr, now)) return safety_clamp_speed(s, r->current_cs);
+    return v;
+}
+
 static uint16_t step_cs(runner_t *r, const safety_t *s, uint8_t i, uint32_t now, bool current)
 {
     const wk_step_t *st = &r->w.steps[i];
     if (st->kind == WK_SPEED) return safety_clamp_speed(s, st->speed_cs);
-    if (current) return safety_clamp_speed(s, hrreg_tick(&r->hr, now));
-    return safety_clamp_speed(s, st->hr_start_cs);
+    if (!current) {
+        uint16_t v = st->hr_start_cs;   // même vitesse que hrreg_start : dans les bornes de la ligne
+        if (v < st->hr_min_cs) v = st->hr_min_cs;
+        if (v > st->hr_max_cs) v = st->hr_max_cs;
+        return safety_clamp_speed(s, v);
+    }
+    hrreg_set_limit(&r->hr, safety_clamp_speed(s, safety_effective_max(s)));
+    return no_hr_hold(r, s, safety_clamp_speed(s, hrreg_tick(&r->hr, now)), now);
 }
 
 void runner_begin(runner_t *r, const workout_t *w, uint32_t now)
@@ -208,6 +225,7 @@ void runner_begin(runner_t *r, const workout_t *w, uint32_t now)
 
 void runner_suspend(runner_t *r, uint32_t now)
 {
+    r->start_warn_cs = 0;
     if (r->state == RS_RUNNING || r->state == RS_STARTING) {
         r->suspended_at_ms = now;
         r->state = RS_SUSPENDED;
@@ -234,6 +252,13 @@ void runner_on_hr(runner_t *r, uint8_t bpm, uint32_t now)
     if (r->state == RS_RUNNING) hrreg_on_hr(&r->hr, bpm, now);
 }
 
+void runner_set_capped(runner_t *r, uint16_t cs)
+{
+    if (r->state != RS_RUNNING || cs >= r->current_cs) return;
+    r->current_cs = cs;
+    r->pacer.last_sent_cs = cs;
+}
+
 bool runner_active(const runner_t *r)
 {
     return r->state != RS_IDLE && r->state != RS_DONE;
@@ -257,10 +282,16 @@ void runner_tick(runner_t *r, const safety_t *s, uint32_t now, runner_out_t *out
     case RS_RESUMING: {
         uint16_t target = step_cs(r, s, r->idx, now, false);
         if (r->w.steps[r->idx].kind == WK_HR && r->hr.active) target = safety_clamp_speed(s, r->hr.speed_cs);
+        if (r->hr_reached && target > r->current_cs && !hrreg_hr_fresh(&r->hr, now))
+            target = safety_clamp_speed(s, r->current_cs);
+        // Vitesse annoncée relevée pendant l'alerte (limite relevée) : 5 s complètes à nouveau.
+        if (r->start_warn_cs && safety_requires_warning(r->start_warn_cs, target)) r->phase_start_ms = now;
+        if (!r->start_warn_cs || target < r->start_warn_cs || r->phase_start_ms == now) r->start_warn_cs = target;
         uint32_t el = now - r->phase_start_ms;
         if (el >= SAFETY_WARN_MS) {
             if (r->hr.active)
-                hrreg_shift(&r->hr, now - (r->state == RS_RESUMING ? r->suspended_at_ms : r->phase_start_ms));
+                hrreg_shift(&r->hr, now - (r->state == RS_RESUMING ? r->suspended_at_ms : r->hr.start_ms));
+            r->start_warn_cs = 0;
             r->state = RS_RUNNING;
             out->cmd_start = true;
             out->cmd_speed = true;
@@ -299,6 +330,7 @@ void runner_tick(runner_t *r, const safety_t *s, uint32_t now, runner_out_t *out
     pacer_in_t in;
     memset(&in, 0, sizeof in);
     in.step_id = r->step_id;
+    in.max_cs = safety_clamp_speed(s, safety_effective_max(s));
     in.desired_cs = step_cs(r, s, r->idx, now, true);
     if (r->idx + 1 < r->w.n) {
         in.next_valid = true;

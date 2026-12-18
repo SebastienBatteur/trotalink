@@ -110,3 +110,48 @@ bool pa_from_hex(const char *s, uint8_t *out, int n)
     }
     return s[2 * n] == 0;
 }
+
+static bool host_eq(const char *s, size_t n, const char *want)
+{
+    if (strlen(want) != n) return false;
+    for (size_t i = 0; i < n; i++) {
+        char c = s[i] >= 'A' && s[i] <= 'Z' ? (char)(s[i] + 32) : s[i];
+        if (c != want[i]) return false;
+    }
+    return true;
+}
+
+bool pa_host_ok(const char *h)
+{
+    if (!h) return false;
+    size_t n = strcspn(h, ":");
+    if (h[n] == ':') {   // port : des chiffres seulement
+        size_t d = strspn(h + n + 1, "0123456789");
+        if (!d || d > 5 || h[n + 1 + d]) return false;
+    }
+    if (n && h[n - 1] == '.') n--;   // « trotalink.local. » : même nom
+    if (!n) return false;
+    if (h[0] >= '0' && h[0] <= '9') {
+        int parts = 0;
+        for (size_t i = 0; i < n;) {
+            int v = 0, d = 0;
+            for (; i < n && h[i] >= '0' && h[i] <= '9' && d < 4; i++, d++) v = v * 10 + (h[i] - '0');
+            if (!d || d > 3 || v > 255) return false;
+            parts++;
+            if (i == n) break;
+            if (h[i] != '.' || ++i == n) return false;
+        }
+        return parts == 4;
+    }
+    static const char *const names[] = {"trotalink", "tapisbridge"};
+    static const char *const doms[] = {"local", "lan", "home", "home.arpa", "internal", "localdomain"};
+    for (size_t k = 0; k < sizeof names / sizeof names[0]; k++) {
+        size_t l = strlen(names[k]);
+        if (n < l || !host_eq(h, l, names[k])) continue;
+        if (n == l) return true;
+        if (h[l] != '.') continue;
+        for (size_t j = 0; j < sizeof doms / sizeof doms[0]; j++)
+            if (host_eq(h + l + 1, n - l - 1, doms[j])) return true;
+    }
+    return false;
+}

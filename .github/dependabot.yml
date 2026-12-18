@@ -10,3 +10,11 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+  # Outils Python de la CI (versions et empreintes) : PlatformIO, esptool, setuptools.
+  - package-ecosystem: pip
+    directory: "/requirements"
+    schedule:
+      interval: monthly
+    groups:
+      outils:
+        patterns: ["*"]

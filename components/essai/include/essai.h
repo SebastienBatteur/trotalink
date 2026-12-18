@@ -209,6 +209,8 @@ typedef struct {
     uint16_t warn_cs;
     uint32_t warn_until;
     bool moving;              // bande en marche au dernier tick
+    bool start_due;           // départ envoyé, bande pas encore en marche
+    bool skip_stop;           // étape passée depuis le dernier tick
     uint16_t from_cs;         // T4, T5 : vitesse au moment de la consigne
     uint32_t wait_ms;         // T4, T5 : durée de la rampe
     // commande en attente de réponse

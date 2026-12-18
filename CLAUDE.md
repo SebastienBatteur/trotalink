@@ -9,7 +9,7 @@ document : tout le code doit être revalidé sur le matériel (voir « Validatio
 nom choisi après recherche TMview / WIPO, domaines et GitHub libres). Restent volontairement :
 le dossier `tapis-bridge` du dépôt local, les espaces NVS `tapis` et `ident` (réglages et sel
 gardés), les UUID Bluetooth `7a1b…` et l'identifiant de l'app Connect IQ, le nom du champ
-« Etape tapis », et l'hôte `tapisbridge…` encore accepté par le relais (adresses déjà configurées).
+« Etape tapis », et l'hôte `tapisbridge` encore accepté par le relais (adresses déjà configurées).
 Passage d'une carte TapisBridge à Trotalink : un ancien relais refuse le nouveau paquet (nom de
 projet et en-tête changés), donc flasher d'abord la carte principale par USB, puis le relais par
 `tools/flash_relais.py`, et installer le champ recompilé (l'authentification du code montre passe
@@ -32,7 +32,8 @@ Un boîtier qu'on alimente et qu'on oublie, entre la montre et le tapis :
 
 Usage visé : on allume le tapis, on lance un entraînement sur la montre, le tapis suit. Pause,
 STOP ou clé retirée au tapis → la bande s'arrête, le footpod envoie 0, la pause automatique de la
-montre met l'activité en pause (vérifié le 2026-12-16 sur l'Epix Pro, Auto Pause « Si arrêté »).
+montre met l'activité en pause (vérifié le 2026-12-16 sur l'Epix Pro, Auto Pause « Si arrêté »), **sauf pendant un
+entraînement structuré** (voir Montre Epix Pro) : le chrono continue, l'arrêter à la main.
 Relance à la console → l'entraînement reprend. Aucune interaction obligatoire avec le boîtier.
 
 ## Matériel
@@ -226,6 +227,10 @@ Code ESP-IDF partagé par les deux cartes : `uartlink` (sources dans `src/`, hor
   pendant les changements grâce au modèle de rampe. À 4 km/h la montre affiche **15:10** au lieu de
   15:00 (facteur d'étalonnage 100,0) : affichage de la montre aux allures très lentes, le boîtier
   envoie bien 4,00 km/h ; rien à corriger.
+- Auto Pause pendant un **entraînement structuré : ne se déclenche pas** (2026-12-18, étape « retour au calme » :
+  footpod à 0 vu par la montre 28 s puis 30 s, alerte d'allure lente mais pas de pause). Cohérent avec plusieurs
+  messages du forum Garmin (Forerunner, fēnix : coupée dans les entraînements) ; étape active non essayée. Un champ
+  de données ne peut pas mettre l'activité en pause.
 - Auto Pause en activité Tapis de course : **fonctionne** (essai du 2026-12-16) quand le footpod
   tombe à 0 (8,8 s après l'arrêt de la bande depuis 4 km/h).
 - **FC pendant l'activité** : Paramètres Course tapis → Diffusion de la FC → Activé. La FC arrive
@@ -299,20 +304,23 @@ Un octet abîmé ne fait perdre qu'une trame.
 | Type | Sens | Contenu |
 |---|---|---|
 | 0x01 STEP | relais → principale | message d'étape (20 octets) |
-| 0x02 HELLO | relais → principale, 1/s | version u16, état BLE u8, messages reçus u16, empreinte 8 octets (13 octets) |
+| 0x02 HELLO | relais → principale, 1/s et avant le 1er message d'une nouvelle connexion du champ | version u16, état BLE u8, messages reçus u16, empreinte 8 octets, n° de connexion du champ u8 (14 octets ; une nouvelle connexion efface l'identification de la montre) |
 | 0x03 IDENT | relais → principale, 1/10 s | message d'identification de la montre (20 octets), tant qu'elle est connectée |
 | 0x10 PING | principale → relais, 1/s | empreinte 8 octets + version texte (valide une nouvelle image du relais) |
 | 0x20 OTA_BEGIN | l'une → l'autre | taille u32 (le récepteur refuse si la bande tourne : statut 6) |
 | 0x21 OTA_DATA | | offset u32 + ≤ 240 octets |
 | 0x22 OTA_END | | — (le récepteur vérifie, puis redémarre sur la nouvelle image) |
-| 0x2F OTA_ACK | récepteur → émetteur | statut u8 (0 OK), offset u32 |
+| 0x2F OTA_ACK | récepteur → émetteur | statut u8 (0 OK), offset u32, puis la raison d'un refus en texte (≤ 95 car. ; signature, version, bande en marche…), affichée par la page et la console |
 | 0x30 MSG | les deux | message long découpé : genre, id, n° de part, b0 dernière part, puis ≤ 246 octets |
 
 Messages longs (`link_msg_*`) : 1 STATE (JSON de l'état, principale → relais, 2/s), 2 EVENT (ligne
 du journal), 3 HIST (point d'historique, 9 octets), 4 HIST_RESET, 5 CALL (action de la page :
 chemin\0corps, relais → principale), 6 RESULT (`{"ok":..,"msg":..}`), 7 CMD / 8 CMD_RESULT
 (commandes de console de la carte principale exécutées par le relais : `code_efface`, `wifi`…),
-9 ESSAI (résultats de l'essai du matériel, principale → relais, à chaque changement et toutes les 10 s).
+9 ESSAI (résultats de l'essai du matériel, principale → relais, à chaque changement et toutes les 10 s),
+10 PROF (profils par montre en JSON, principale → relais, à chaque changement et toutes les 10 s, servis par
+`GET /api/profiles`). Commande 7 `champ_refuse <n° de connexion>` (ignorée si ce champ est déjà parti ; principale → relais, sans attente) : le relais déconnecte
+le champ et refuse son adresse 60 s.
 
 Paquet de mise à jour `trotalink-vX.Y.Z.bin` (`tools/make_bundle.py`) : « TLBUNDL1 », taille
 du relais u32, taille de la carte principale u32, puis les deux images. Le relais le lit au fil
@@ -336,7 +344,8 @@ de clé = SHA-256 des 776 octets de la clé du bloc (= `espsecure digest-sbv2-pu
 ajoute `--secure-pad-v2` et signe `firmware.bin` avec `TROTALINK_SIGNING_KEY` ou
 `keys/trotalink_signing_key.pem` (ignoré par git). CI : la compilation ne voit pas la clé ; le job
 `signature` (tags `v*`, environnement GitHub protégé `release`, secret `TROTALINK_SIGNING_KEY` de
-cet environnement) signe les images, fait le paquet et les images USB. Actions fixées par SHA.
+cet environnement) signe les images, fait le paquet et les images USB. Actions fixées par SHA, paquets Python
+par version et empreinte (`requirements/` ; esptool n'existe qu'en source, donc `build.txt` d'abord).
 `make_bundle.py` refuse une image non signée et vérifie la clé si `keys/trotalink_signing_pub.pem`
 existe. Les cartes d'avant la signature acceptent n'importe quelle image.
 ## Comportement
@@ -354,7 +363,15 @@ existe. Les cartes d'avant la signature acceptent n'importe quelle image.
   reprise automatique quand les étapes reviennent.
 - Geste à la console (vitesse, stop, clé) : la commande est **suspendue**, le firmware ne se
   bat jamais avec l'utilisateur.
-- STOP : gros bouton de la page, bouton BOOT de la carte, commande `stop`, console et clé.
+- STOP : gros bouton de la page, bouton BOOT de la carte, commande `stop`, console et clé. Un arrêt ou une pause
+  sans réponse du tapis est renvoyé toutes les 3,5 s (3 fois, 20 s au plus ; `stopcheck_t`), sauf si un départ est
+  demandé (boîtier ou console) ; puis le journal dit d'utiliser la console. La page répète aussi son STOP (3 × 3,5 s).
+- Départ impossible au moment de l'envoi (tapis pas prêt, mise à jour en cours) : séance ou suivi remis en
+  attente, jamais « en marche » sur une bande arrêtée. Un départ ou une vitesse encore dans la file est jeté si la commande
+  est suspendue entre-temps, et la file est vidée à la reconnexion. Juste avant l'envoi, la vitesse est ramenée à la
+  limite du moment, et une hausse due à la FC (FC de plus de 5 s) ou à la montre précédente est remplacée par la
+  vitesse d'avant. `vitesse` et `demarrer` à la console série : 5 s
+  d'alerte comme le reste.
 - Pas de démarrage de la bande sans action explicite : bouton de la page, ou chrono de la
   montre **lancé après l'armement** (un chrono qui tournait déjà ne lance rien, même si le 1er
   message de la montre arrive après l'armement : il faut le voir arrêté puis relancé), ou démarrage
@@ -400,14 +417,16 @@ La hausse vers l'étape suivante part en avance : avance = 2 s + 1 s par 0,45 km
 au plus la moitié de l'étape en cours ; l'alerte de 5 s passe avant l'envoi (5 s complètes).
 Temps restant : étape au temps → chrono local (figé en pause) ; étape à la distance → distance
 de la bande ; étape terminée par Lap → pas d'anticipation. Les baisses partent au changement
-d'étape.
+d'étape. Suivi de la montre : étape suivante à cible FC anticipée aussi quand sa vitesse est apprise
+(`learned_start`, depuis le 2026-12-18) ; sans vitesse apprise, rien à anticiper (vitesse du moment).
 
 ### Régulation FC (`hrreg`)
 
 Vitesse de départ tenue 90 s, puis une correction toutes les 30 s sur la FC moyenne de la
 période : rien si l'écart ≤ 3 bpm (zone morte gardée à 3, choix de l'utilisateur), sinon
 0,1 km/h par tranche de 3 bpm, au plus 0,4 km/h (sous le seuil d'alerte de 0,5). Bornes min/max
-jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142), sans aller-retour.
+jamais dépassées. La limite de vitesse du moment est donnée à la régulation (`hrreg_set_limit`) : elle ne prend pas
+d'avance au-dessus, et une baisse part de la vitesse réelle. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142), sans aller-retour.
 
 ### Parcours (`course`, inclinaison d'après un GPX / TCX)
 
@@ -429,6 +448,75 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   retiré en montée → retour à 0 %. Fin du parcours → 0 %. Refus 0x03 par le tapis (non supporté /
   paramètre) → plus d'essai jusqu'à la reconnexion.
 - **À VÉRIFIER** sur le T900D : inclinaison commandable, plage, pas, vitesse du plateau, écho 0x06.
+
+### Profils par montre (`components/profiles`, 2026-12-17)
+
+- Clé : identifiant salé de la montre venu du champ (`m-…`, source 1 ; pas l'adresse Bluetooth). Profil
+  créé seul à la 1re identification (« Montre B4313 », réglages du boîtier), 4 au plus (le moins
+  récemment utilisé laisse sa place), NVS `prof` (`tab`, `lock`). Contenu : nom, limite personnelle
+  (`prof_limit` : jamais au-dessus de la limite du boîtier), étape ouverte, FC min/max, vitesses apprises.
+  Le démarrage par la montre reste un réglage du boîtier.
+- Profil actif : celui de la dernière montre identifiée (gardé quand le champ se déconnecte) ; réglages
+  du boîtier avant toute identification. Activation : limite, réglages du suivi et vitesses apprises
+  appliqués (`apply_profile`). Affiché dans la barre d'état de l'onglet Course (`prof.pn`, `prof.plim` :
+  « Anne · max 10,0 »), car il vaut aussi pour une séance web lancée ensuite par une autre personne.
+- Sauvegarde (2026-12-17) : `prof` = sel d'identification (`op=salt` → 32 hexa dans `msg`, code d'accès) +
+  profils de `/api/profiles` et montre suivie (`lock`, remise après les profils). Restauration, avant `/api/restore` (clé de l'appareil
+  encore valable) : `op=salt&set=` (sel identique : `op=keep&ids=` retire, sur la carte principale, les profils absents de la sauvegarde ; sel différent → profils du boîtier effacés, identifiant recalculé,
+  refusé si la bande suit une montre), puis un `op=put` par profil (`k` = « bpm:cs,… », `hrl_parse`).
+  Le sel remis change aussi l'identifiant `t-` du tapis (rapports d'essai).
+- Montre suivie (page, `op=lock`) : vide = la première connectée ; sinon étapes d'un champ non identifié
+  ou d'une autre montre ignorées (étapes perdues pour le suivi) et `champ_refuse` au relais. Refusé
+  pendant que la bande suit une autre montre. Pas de choix automatique (essayé puis retiré le 2026-12-17 :
+  cas rare, seuils de signal incertains, difficile à expliquer).
+- Copie des profils du relais parfois en retard : une sauvegarde n'est faite que si sa révision (`rev`, tirée au hasard
+  au démarrage de la carte principale) est celle de `/api/state`.
+- Cohérence FC (alerte seulement) : bande ≥ 6 km/h depuis 3 min et FC < 75 bpm → journal (FC d'une autre
+  montre ?), une fois par course.
+- Vitesse de départ apprise (`hrreg` : `hrl_*`, `hrs_*`, `hrreg_learnable`), **droite FC–vitesse** depuis le
+  2026-12-18 : 6 mesures (FC, vitesse) par profil (format en flash et de la sauvegarde inchangé), moindres
+  carrés avec une pente a priori de 10 bpm par km/h (poids `HRL_SLOPE_W` ; bornée à 5–20 cs/bpm). Sources :
+  étape FC d'au moins 5 min finie avec la dernière période dans la zone morte (FC moyenne mesurée, pas la
+  cible ; à plat depuis 3 min), et étape d'allure ≥ 7 km/h, vitesse constante 3 min 30 et FC stable à 2 bpm
+  entre les deux dernières minutes (une mesure par palier, prise tout de suite : la dérive vient après).
+  À plat = 1 % au plus. Nouvelle mesure : même FC à ±2 bpm → moyenne 3/4–1/4 ; voisines à moins de 15 bpm
+  rapprochées du quart de l'écart (dégressif). Marche (< 7 km/h) et course : une droite chacune. Pas
+  d'estimation à plus de 15 bpm des FC mesurées. Nouvelle étape FC : vitesse de la droite au lieu de celle du
+  moment, y compris au départ si l'entraînement commence par elle ; pas à la reprise. Hausse ≥ 0,5 km/h : alerte de 5 s (`pacer`). Seulement le
+  suivi de la montre (pas les séances web) et avec un profil actif. Réglage du boîtier `learn` (NVS `tapis`,
+  coché par défaut, dans la sauvegarde) : décoché, ni lecture ni enregistrement (`wf_settings_t.no_learn`).
+  Étape partie d'une vitesse apprise : état `prof.lrn` / `prof.lcs`, affiché dans « En cours ».
+- Correction en fin d'étape et attente avant hausse (2026-12-18, `hrreg_settled`, `HRL_RISE_MS`) : étape FC
+  ≥ 3 min 45 partie d'une vitesse apprise, à plat → mesure à sa fin même hors zone morte : vitesse de la
+  dernière minute − 0,1 km/h par bpm d'écart à la cible. Rien n'est appris si la limite, ou une borne FC min / max, bloque la vitesse voulue
+  (`capped`). Partie d'une vitesse apprise, la régulation ne monte pas avant 3 min ; baisses dès 90 s ; séances
+  web et étapes sans vitesse apprise inchangées.
+- Règles ajoutées le 2026-12-18 après relecture (tests PC, pas encore sur le tapis) : la bande ne va vers une vitesse
+  apprise (anticipation, changement d'étape, départ) qu'avec une **FC reçue depuis 5 s au plus**, revérifiée
+  jusqu'à l'envoi ; sinon vitesse du moment (au départ : « étape ouverte »), puis hausse annoncée quand la FC
+  revient (`lrn_wait`). Vitesse annoncée relevée pendant l'alerte de départ → 5 s complètes à nouveau. Le temps en
+  pause ou suspendu ne compte pas pour apprendre ; Start à la console relance la régulation comme une reprise.
+  Rien n'est appris dès que la vitesse voulue dépasse la limite, même de 0,1 km/h. Cible changée avant l'index :
+  l'étape finie est mesurée avec sa propre cible, et l'index qui suit (6 s au plus) ne recommence pas l'étape.
+  Reprise : l'attente avant hausse garde ce qui en restait. Autre montre identifiée (`wf_change_watch`) : étape,
+  anticipation, FC et mesures de la précédente oubliées, vitesse gardée jusqu'à la 1re étape de la nouvelle, dont un
+  chrono déjà en marche ne fait ni partir ni repartir la bande. Cible relevée de 0,5 km/h ou plus pendant une alerte :
+  5 s complètes à nouveau (`pacer`). Étapes perdues : alerte en cours annulée, mesure à allure stable recommencée. Limite abaissée pendant une hausse anticipée : appliquée tout de suite
+  (`pacer_in_t.max_cs`), comme
+  à une vitesse gardée (étape sans cible, étapes perdues). Étape FC sans FC récente : jamais au-dessus de la dernière
+  vitesse envoyée, même si la limite est relevée ; une hausse seulement annoncée est annulée. Bornes FC min/max changées
+  en cours d'étape : appliquées tout de suite, hausse anticipée comprise. Profil supprimé : recréé à la prochaine connexion de la montre
+  seulement, pas au renvoi périodique de son identification. Profils non écrits en flash : la page le dit, nouvel essai toutes les minutes.
+- Essai de la correction en fin d'étape et de l'attente : **vérifié le 2026-12-18** (v0.1.9-35, 8 km/h 5 min puis
+  120–130 bpm 5 min) : départ à 9,2 km/h sans aucune correction (FC moyenne par période 121 à 126, pas de
+  dépassement). Dans une répétition, la montre change d'abord la cible puis l'index une seconde après (deux
+  changements d'étape de suite) : sans effet visible.
+  Un compteur de confirmations (« 1 sur 3 », attente de 5 min une fois confirmée) a été essayé en v0.1.9-35 puis
+  retiré le même jour : il ne changeait pas la vitesse et 5 min n'apportaient rien (simulation). Reste de lui :
+  lecture de sa table NVS (format 2, `prof_from_v2`, réécrite en format 1) et de sa sauvegarde (`bpm:cs:n`).
+- Page : `GET /api/profiles`, `POST /api/profile` (`op=edit|unlearn|del|lock`, code d'accès), carte
+  « Montres et profils » : une ligne et « Modifier » tant qu'il n'y a qu'un profil ; « Montre suivie »
+  visible dès 2 profils ou une montre choisie.
 
 ### Footpod
 
@@ -493,10 +581,26 @@ orange en cas d'erreur.
   servir (par rapport au compteur le plus récent de tous les appareils : le relais n'a pas d'heure).
   `GET /api/devices`, `POST /api/devices/forget` (`id=`), bouton « Appareils autorisés ». L'état
   (`/api/state`, `auth`) n'envoie que `X-Dev`.
+- Hôte HTTP accepté (`pa_host_ok`, depuis le 2026-12-18) : adresse IPv4, `trotalink` ou `tapisbridge`, seuls ou dans un
+  domaine privé (.local, .lan, .home, .home.arpa, .internal, .localdomain). Un nom public est refusé (« DNS rebinding ») :
+  un mandataire doit envoyer l'un de ces noms dans l'en-tête `Host`.
+- Le serveur web n'a qu'une tâche : 5 s au plus par attente de réception, 8 s par commande. Défi inconnu ou périmé : pas
+  compté comme un code faux. Une seule mise à jour à la fois (`bundle_reserve`, page et GitHub) ; GitHub demande à
+  la carte principale si c'est permis **avant** d'arrêter le Bluetooth. Appareil Bluetooth muet 30 s (sans bon code
+  montre 2 min, ou plus d'étape valide depuis 60 s) : déconnecté, pour laisser la place à la montre. Avec une montre
+  suivie imposée, champ non identifié en 40 s : déconnecté (il essaie 5 fois de s'identifier).
 - En-têtes de sécurité sur toutes les réponses (`X-Frame-Options: DENY`, `nosniff`,
   `Referrer-Policy: no-referrer`) et politique de contenu de la page (`'self'` seulement, scripts et
   styles en ligne permis). `CONFIG_HTTPD_MAX_REQ_HDR_LEN=2048` pour les en-têtes signés.
   Étiquette QR (point d'accès + configuration Bluetooth) : `tools/qr.html`, dans le navigateur.
+- **Une seule adresse** (2026-12-17) : le code d'accès est gardé par adresse (192.168.4.1, IP maison et
+  trotalink.local ont chacune leur stockage). Ouverte par une adresse IP, la page charge
+  `http://trotalink.local/icon.svg` (2,5 s au plus, permis par sa politique de contenu) et passe sur
+  `trotalink.local` si le nom répond (mDNS du relais sur le point d'accès et le Wi-Fi maison, DNS du
+  portail captif) ; sinon elle reste sur l'IP pour la session. Le portail captif redirige toujours vers
+  192.168.4.1 (sûr), la page bascule ensuite. Avant de rejoindre un Wi-Fi maison, la page prévient
+  (coupure du point d'accès au changement de canal, extinction 1 min après le départ du dernier
+  appareil, nouvelle adresse).
 - Partitions : `partitions.csv` (nvs, otadata, phy, ota_0, ota_1) identique pour les deux cartes.
 - Remise à zéro complète (avant de donner ou jeter un boîtier) : page (Entretien, taper EFFACER,
   `/api/factory`) ou console `usine` de la carte principale. Efface toute la NVS des deux cartes
@@ -506,11 +610,11 @@ orange en cas d'erreur.
   chiffrée (choix, voir `SECURITY.md`). Après une remise à zéro, le relais passe d'abord 3 min en
   configuration Bluetooth : ni page ni point d'accès pendant ce temps.
 - **Sauvegarde / restauration** (2026-12-16, Entretien) : fichier `trotalink-config-AAAA-MM-JJ.json`,
-  format `trotalink-config/1` : réglages (`limit`, `open`, `hrmin`, `hrmax`, `wstart`), parcours,
+  format `trotalink-config/1` : réglages (`limit`, `open`, `hrmin`, `hrmax`, `wstart`, `learn`), parcours,
   Wi-Fi maison (nom + mot de passe), mot de passe du point d'accès, code montre, sel et clé H du code
-  d'accès. Chiffré **dans la page** par une phrase de passe (8 caractères au moins, jamais envoyée) :
+  d'accès, profils des montres et sel d'identification (`prof`, depuis le 2026-12-17). Chiffré **dans la page** par une phrase de passe (8 caractères au moins, jamais envoyée) :
   clé = `derive(sel 16 octets, phrase, 20000)`, kc = HMAC(clé, "TLBAKENC"), km = HMAC(clé, "TLBAKMAC"),
-  flot HMAC(kc, "TLBAK1\n" n° de bloc), `mac` = HMAC(km, chiffré). `GET /api/backup` (code obligatoire :
+  flot HMAC(kc, "TLBAK1\n" n° de bloc), `mac` = HMAC(km, chiffré). `GET /api/config_export` (pas `/api/backup` : demande jetée sans réponse entre le PC et le relais le 2026-12-18, alors que `/api/backup?a=1` passait ; filtre de sécurité probable) (code obligatoire :
   `G_NEED_CODE`) rend les secrets chiffrés par la clé de l'appareil (`x_<champ>`, flot TLENC1, compteur
   `c`). `POST /api/restore` (`G_RESTORE` : permis au mot de passe d'origine, sans code depuis le
   point d'accès seulement) : boîtier au mot de passe d'origine → 1re étape, seul le mot de passe du
@@ -547,6 +651,10 @@ confiance. Un `sdkconfig.c3mini` qui contient encore `CONFIG_SECURE_SIGNED_ON_UP
 (ou d'avant un changement de `sdkconfig.defaults`) le masque : le supprimer (racine et `relay/`),
 `signer.py` le signale. Paquet pour la mise à jour par la page :
 `python tools\make_bundle.py relay\.pio\build\c3mini\firmware.bin .pio\build\c3mini\firmware.bin trotalink-dev.bin`
+Version de l'image : `tools/git_version.py` (« git describe »). Dans un dépôt ou worktree dont le
+propriétaire Windows diffère, git refuse tout (« dubious ownership ») : le script autorise ce dépôt
+seul (`GIT_CONFIG_COUNT` / `KEY_n` / `VALUE_n`, pour lui et la configuration CMake, rien d'écrit dans la configuration
+de git).
 (vérifie le nom de projet, `trotalink_relay` puis `trotalink_main`, pour éviter d'inverser les deux).
 
 Console série de la carte principale : `etat`, `stop`, `armer`, `demarrer`, `vitesse 3`,
@@ -676,25 +784,64 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
    l'en-tête Location (v0.1.6, installée par la page), échec détaillé par étape. v0.1.6 → v0.1.7 :
    ~15 Ko par connexion (le TLS alloue 16 Ko d'un tenant par enregistrement, ~30 Ko libres avec le
    Bluetooth) ; v0.1.8 arrête le Bluetooth du relais avant le téléchargement (mémoire notée au journal)
-   et redémarre aussi après un échec (cause gardée en NVS). Essai GitHub v0.1.8 → v0.1.9 (les images
-   locales n'ont pas `TL_GITHUB_REPO`).
+   et redémarre aussi après un échec (cause gardée en NVS). **Installation depuis GitHub réussie le
+   2026-12-16** : v0.1.8 → v0.1.9 par « Installer v0.1.9 » (les deux cartes, validées). Les images
+   locales n'ont pas `TL_GITHUB_REPO` : ce chemin ne se teste qu'avec des images de la CI.
 14. Sauvegarde / restauration (2026-12-16) : faite (voir Réglages et accès).
 
 ## À faire
 
 - Code montre : l'app Garmin Connect n'affiche pas les paramètres d'un champ installé à la main
-  (`.prg` dans `GARMIN\APPS`, hors Connect IQ Store) : saisie du code sur la montre (menu du champ)
-  ou fichier de paramètres à copier. En attendant, pas de code montre.
-- Raison exacte d'un refus d'image par la carte principale jusqu'à la page (aujourd'hui un code
-  d'erreur générique par l'UART ; la console de la carte principale la donne).
-- Une seule adresse pour la page (`trotalink.local` aussi sur le point d'accès) : sinon le code est
-  redemandé à chaque adresse. Prévenir avant l'extinction du point d'accès quand le Wi-Fi maison se
-  connecte (la page perd la réponse).
-- `git describe` échoue dans un worktree au propriétaire différent (« dubious ownership ») : l'image
-  s'annonce alors « 1 » ; compiler avec `GIT_CONFIG_PARAMETERS="'safe.directory=*'"`.
+  (`.prg` dans `GARMIN\APPS`). Choix du 2026-12-17 : **publication sur le Connect IQ Store**
+  (préparée : `garmin/stepfield/STORE.md`, paquet `.iq` par `tools\champ_montres.ps1 -Store`) ; dépôt
+  à faire avec le compte développeur Garmin, d'abord en app bêta.
+- Raison d'un refus d'image affichée par la page : **vérifiée le 2026-12-18** (paquet à signature
+  abîmée refusé par la carte principale, motif affiché ; version plus ancienne refusée par la page avant
+  l'envoi). Page sur iPhone : champs à 16 px (Safari zoomait en touchant un champ), plus de défilement
+  horizontal, vérifié le 2026-12-18.
+- Avertissement avant la connexion à un autre Wi-Fi maison : **vérifié le 2026-12-18** (Edge, PC ; annulé, réseau
+  inchangé). Bascule de la page
+  sur `trotalink.local` (point d'accès et Wi-Fi maison, iPhone et PC) : **vérifiée le 2026-12-18**
+  (v0.1.9-17-g9ce3adf).
 
 - Ceinture cardio Bluetooth (quand la montre ne diffuse pas la FC).
-- Profils par montre (vitesse de départ apprise par utilisateur pour une FC donnée).
+- Profils par montre (2026-12-17) : création du profil « Montre B4313 » à la 1re identification
+  **vérifiée le 2026-12-18** sur l'Epix Pro, ainsi que l'activation à la connexion du champ, la limite
+  plafonnée par celle du boîtier (barre d'état, avertissement de la page) et les libellés. **Vitesse
+  apprise vérifiée le 2026-12-18** (3 min à 7,1 km/h, 10 min à 130–140 bpm, 2 min à 6 km/h, 5 min à
+  130–140 bpm) : 135 bpm atteints en ~6 min, 10,2 km/h retenus à la fin de l'étape ; 2e étape FC partie
+  droit à 10,2 km/h (consigne 5 s après le changement d'étape, bande à la vitesse en 16 s), FC à 133 bpm
+  ~2 min après, puis jusqu'à 142 (bande ramenée à 10,1) ; rien de réappris, dernière période hors zone
+  morte. Depuis, la hausse vers une étape FC à vitesse apprise est anticipée (tests PC ; à vérifier sur
+  le tapis : pour 6 → 10,2 km/h, alerte ~16 s et consigne ~11 s avant la fin de la récupération).
+  Droite FC–vitesse et anticipation vers une étape FC **vérifiées le 2026-12-18** (v0.1.9-32 ; 5 min à
+  8 km/h puis 5 min à 120–130 bpm) : mesure 117 bpm → 8,0 km/h après 4 min 20 de palier (FC encore en
+  hausse avant), 9,0 km/h estimés pour 125 bpm avec 135 → 10,2 déjà connu, consigne 4 s avant le
+  changement d'étape (2 s + 1 km/h / 0,45), bande à 9,0 avant le changement. La 1re correction de `hrreg` (90 s, FC
+  encore en montée : +0,3) fait ensuite dépasser la cible (133 bpm pour 125), comme à la séance du matin ;
+  vitesse revenue à 8,8.
+  Séance du 2026-12-18 à 14 h 52 (v0.1.9-37 ; 5 min à 8 km/h, 5 min à 120–130 bpm, 3 min à 8 km/h, 5 min à
+  120–130 bpm, retour au calme à 6 km/h) : les deux étapes FC parties à 9,3 km/h, consigne 5 s avant le
+  changement ; FC moyenne 120 (max 126) puis 125 (max 131), corrections de 0,1 km/h seulement. Baisse
+  9,3 → 6 au changement d'étape. Stop puis Start à la console : suivi suspendu puis repris ; « + » : vitesse
+  gardée jusqu'à « Reprendre » ; STOP de la page : bande arrêtée, rien n'est reparti (chrono en marche
+  encore 23 s). Montre : 3 100 m, écart de vitesse 0,02 km/h, FC à 0,5 bpm près. Séance de 17 h 48 (relais v0.1.9-44) :
+  pause au chrono → pause de la bande, relance → 5 s d'alerte puis reprise ; « + » puis gros bouton Reprendre ; Stop
+  à la console (bande arrêtée 28 s) puis Start : suivi repris. Non fait : remontée depuis une étape à 6 km/h vers une
+  étape FC (échauffement resté à 8 km/h).
+  Séance de 23 h 27 (v0.1.9-67, limite 8 km/h ; 3 min à 4 km/h, puis étape FC) : pause au chrono → bande arrêtée,
+  relance → 5 s d'alerte puis reprise ; Stop à la console 20 s puis Start : suivi repris (**la bande remonte seule à son
+  ancienne vitesse**, 8 km/h annoncés par le tapis 1 s après le Start, avant notre consigne) ; STOP de la page bande en
+  marche : rien n'est reparti. **Défaut trouvé** : hausse vers l'étape FC 90 s avant la fin de l'étape au lieu de 11. Le
+  temps de l'étape d'une activité arrêtée pendant la même étape s'ajoutait à celui de la nouvelle. Corrigé : remis
+  à zéro quand le chrono de la montre est à zéro, ou après des étapes perdues avant le départ ; il avance aussi pendant un arrêt
+  à la console. **Vérifié sur le tapis à 23 h 45** (v0.1.9-68, activité arrêtée après 57 s puis relancée, avec une
+  pause de 14 s) : consigne de 8 km/h 10 s avant la fin de l'étape. Essai de 23 h 18 : un « arrêt console » 18 s après notre pause a
+  annulé la reprise ; appui ou signal du tapis, non établi, pas reproduit à 23 h 27.
+  Sauvegarde et restauration des profils **vérifiées le 2026-12-18** (Chrome, PC ; profil renommé et vitesses
+  oubliées, puis restaurés à l'identique, réglages et code compris). Le fichier s'enregistre par un appui direct
+  (« Enregistrer le fichier ») : lancé par la page seule, le téléchargement ne donnait rien dans Chrome.
+  Reste à vérifier : montre suivie et refus du champ d'une autre montre (deux montres).
 - Chiffrer la liaison champ de données ↔ relais (elle est authentifiée par le code montre, pas
   chiffrée ; Connect IQ ne permet pas l'appairage chiffré).
 - Portage sur le Waveshare S3 avec écran.

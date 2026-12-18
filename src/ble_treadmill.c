@@ -68,14 +68,12 @@ static void q_clear(void)
     taskEXIT_CRITICAL(&s_mux);
 }
 
-static void q_push(const uint8_t *b, size_t len, bool front)
+static void q_push_locked(const uint8_t *b, size_t len, bool front)   // sous s_mux
 {
-    taskENTER_CRITICAL(&s_mux);
     if (b[0] == FTMS_OP_SET_SPEED || b[0] == FTMS_OP_SET_INCLINE) {
         for (int i = 0; i < s_qn; i++) {
             if (s_q[i].buf[0] == b[0]) {   // remplace une consigne pas encore partie
                 memcpy(s_q[i].buf, b, len);
-                taskEXIT_CRITICAL(&s_mux);
                 return;
             }
         }
@@ -91,6 +89,57 @@ static void q_push(const uint8_t *b, size_t len, bool front)
         }
         s_qn++;
     }
+}
+
+static void q_push(const uint8_t *b, size_t len, bool front)
+{
+    taskENTER_CRITICAL(&s_mux);
+    q_push_locked(b, len, front);
+    taskEXIT_CRITICAL(&s_mux);
+}
+
+bool tm_speed_queued(void)
+{
+    bool r = false;
+    taskENTER_CRITICAL(&s_mux);
+    for (int i = 0; i < s_qn; i++)
+        if (s_q[i].buf[0] == FTMS_OP_SET_SPEED) r = true;
+    taskEXIT_CRITICAL(&s_mux);
+    return r;
+}
+
+// Arrêt ou pause pas encore confirmé par le tapis (stopcheck_t, sous s_mux).
+static stopcheck_t s_stop;
+
+static bool q_has_stop(void)   // sous s_mux
+{
+    for (int i = 0; i < s_qn; i++)
+        if (s_q[i].buf[0] == FTMS_OP_STOP_PAUSE) return true;
+    return false;
+}
+
+static void stop_ask(uint8_t kind)
+{
+    uint32_t now = app_now_ms();
+    taskENTER_CRITICAL(&s_mux);
+    sc_ask(&s_stop, kind, now);
+    taskEXIT_CRITICAL(&s_mux);
+}
+
+void tm_stop_settled(bool console)
+{
+    uint32_t now = app_now_ms();
+    taskENTER_CRITICAL(&s_mux);
+    if (!q_has_stop()) {
+        sc_done(&s_stop);   // un arrêt encore dans la file n'a pas pu être confirmé
+    } else if (console ? sc_console(&s_stop, now) : !s_stop.on) {
+        // Arrêt abandonné, ou renvoi qui attend le contrôle du tapis, encore dans la file : la console ou la clé a
+        // pris le relais, il ne doit plus partir.
+        int n = 0;
+        for (int i = 0; i < s_qn; i++)
+            if (s_q[i].buf[0] != FTMS_OP_STOP_PAUSE) s_q[n++] = s_q[i];
+        s_qn = n;
+    }
     taskEXIT_CRITICAL(&s_mux);
 }
 
@@ -102,12 +151,16 @@ void tm_cmd_request_control(void)
 void tm_cmd_start(void)
 {
     uint8_t b[3];
+    taskENTER_CRITICAL(&s_mux);
+    sc_done(&s_stop);   // départ demandé : plus d'arrêt à renvoyer
+    taskEXIT_CRITICAL(&s_mux);
     q_push(b, ftms_cmd_start(b), false);
 }
 void tm_cmd_pause(void)
 {
     uint8_t b[3];
     q_push(b, ftms_cmd_stop_pause(b, FTMS_PAUSE), false);
+    stop_ask(FTMS_PAUSE);
 }
 void tm_cmd_speed(uint16_t cs)
 {
@@ -124,6 +177,7 @@ void tm_stop_now(void)
     uint8_t b[3];
     q_clear();
     q_push(b, ftms_cmd_stop_pause(b, FTMS_STOP), true);
+    stop_ask(FTMS_STOP);
 }
 
 bool tm_busy(void) { return s_busy || s_qn > 0; }
@@ -167,6 +221,21 @@ void tm_pump(uint32_t now)
     }
     if (s_busy) return;
 
+    // Arrêt ou pause sans réponse (écriture perdue, coupure) : renvoyé, en tête de file.
+    taskENTER_CRITICAL(&s_mux);
+    sc_action_t sa = sc_check(&s_stop, q_has_stop(), now);
+    uint8_t kind = s_stop.kind;
+    if (sa == SC_RESEND) {   // sous le même verrou : un départ à la console ne peut pas s'intercaler
+        uint8_t b[3];
+        q_push_locked(b, ftms_cmd_stop_pause(b, kind), true);
+    }
+    taskEXIT_CRITICAL(&s_mux);
+    if (sa == SC_RESEND) {
+        app_event("Tapis : %s sans reponse, renvoi", kind == FTMS_STOP ? "arret" : "pause");
+    } else if (sa == SC_FAIL) {
+        app_event("Tapis : arret NON CONFIRME, utilisez la console ou la cle");
+    }
+
     tmcmd_t c;
     taskENTER_CRITICAL(&s_mux);
     if (s_qn == 0) {
@@ -189,8 +258,35 @@ void tm_pump(uint32_t now)
 
     // L'écho éventuel du tapis doit être reconnu dès l'envoi.
     app_lock();
+    if (g_app.safety.suspended && (c.buf[0] == FTMS_OP_START || c.buf[0] == FTMS_OP_SET_SPEED)) {
+        // Geste à la console, STOP ou coupure pendant que la commande attendait dans la file.
+        app_unlock();
+        s_next_is_retry = false;
+        app_event("Tapis : commande 0x%02x en attente annulee (commande suspendue)", c.buf[0]);
+        return;
+    }
     if (c.buf[0] == FTMS_OP_SET_SPEED) {
         uint16_t cs = (uint16_t)(c.buf[1] | (c.buf[2] << 8));
+        // La limite a pu être abaissée (réglage, profil d'une autre montre) pendant l'attente dans la file.
+        uint16_t max = safety_clamp_speed(&g_app.safety, cs);
+        if (max && max < cs) {
+            cs = max;
+            if (g_app.mode == MODE_WATCH) wf_set_capped(&g_app.wf, cs);
+            else if (g_app.mode == MODE_WORKOUT) runner_set_capped(&g_app.runner, cs);
+        }
+        // Autre montre : une hausse demandée par la précédente ne part plus ; la suivante sera annoncée.
+        uint16_t ref = g_app.cmdcheck.on ? g_app.cmdcheck.cs : g_app.tm_speed_cs;
+        if (g_app.mode == MODE_WATCH && g_app.wf.state == WF_RUNNING) {
+            uint16_t ok = wf_check_hr(&g_app.wf, cs, now);
+            if (g_app.watch_switched)
+                ok = wf_check_switch(&g_app.wf, ok, ref, safety_clamp_speed(&g_app.safety, 1));
+            if (ok < cs) {   // la vitesse du moment est renvoyée à la place, le suivi repart d'elle
+                cs = ok;
+                wf_set_sent(&g_app.wf, cs);
+                app_event("Tapis : hausse annulee avant l'envoi (%s)", g_app.watch_switched ? "autre montre" : "plus de FC");
+            }
+        }
+        ftms_cmd_set_speed(c.buf, cs);
         safety_note_sent_speed(&g_app.safety, cs, now);
         g_app.last_cmd_cs = cs;
         cc_on_sent_speed(&g_app.cmdcheck, cs, now);
@@ -201,6 +297,9 @@ void tm_pump(uint32_t now)
     } else if (c.buf[0] == FTMS_OP_STOP_PAUSE) {
         safety_note_sent_stop(&g_app.safety, now);
         cc_cancel(&g_app.cmdcheck);
+        taskENTER_CRITICAL(&s_mux);
+        sc_on_sent(&s_stop, now);
+        taskEXIT_CRITICAL(&s_mux);
     }
     app_unlock();
 
@@ -455,6 +554,10 @@ static void setup_next(void)
             control_on_dis(-1, NULL);
             break;
         case 7:
+            q_clear();   // commandes demandées pendant la coupure : périmées (un arrêt récent est renvoyé)
+            taskENTER_CRITICAL(&s_mux);
+            sc_hurry(&s_stop, app_now_ms());
+            taskEXIT_CRITICAL(&s_mux);
             T.ready = true;
             app_event("Tapis pret (abonnements faits)");
             control_on_tm_ready();
@@ -484,6 +587,14 @@ static int chr_cb(uint16_t conn, const struct ble_gatt_error *err, const struct 
     return 0;
 }
 
+// Découverte refusée tout de suite : on coupe et on recommence, sinon le tapis resterait connecté sans servir.
+static void disc_started(int rc)
+{
+    if (rc == 0) return;
+    ESP_LOGW(TAG, "decouverte impossible (%d), deconnexion", rc);
+    ble_gap_terminate(T.conn, BLE_ERR_REM_USER_CONN_TERM);
+}
+
 static int svc_cb(uint16_t conn, const struct ble_gatt_error *err, const struct ble_gatt_svc *svc, void *arg)
 {
     if (!T.connected) return 0;
@@ -497,7 +608,7 @@ static int svc_cb(uint16_t conn, const struct ble_gatt_error *err, const struct 
         ble_gap_terminate(T.conn, BLE_ERR_REM_USER_CONN_TERM);
         return 0;
     }
-    ble_gattc_disc_all_chrs(T.conn, T.svc_start, T.svc_end, chr_cb, NULL);
+    disc_started(ble_gattc_disc_all_chrs(T.conn, T.svc_start, T.svc_end, chr_cb, NULL));
     return 0;
 }
 
@@ -529,6 +640,9 @@ static void on_rx(uint16_t handle, const uint8_t *b, int n)
             control_on_cp_response(r.request_op, r.result);   // essai du matériel : code et délai
             if (r.request_op == FTMS_OP_REQUEST_CONTROL) T.have_control = r.result == FTMS_RES_SUCCESS;
             if (r.result == FTMS_RES_NOT_PERMITTED) T.have_control = false;
+            if (r.request_op == FTMS_OP_STOP_PAUSE && (r.result == FTMS_RES_SUCCESS || r.result == FTMS_RES_NOT_SUPPORTED ||
+                                                          r.result == FTMS_RES_INVALID_PARAM || g_app.tm_speed_cs == 0))
+                tm_stop_settled(false);   // répondu (un refus définitif ne changera pas)
             if (r.result != FTMS_RES_SUCCESS)
                 app_event("Tapis : commande 0x%02x refusee (code %u)", r.request_op, r.result);
             if (r.request_op == FTMS_OP_SET_INCLINE &&
@@ -652,7 +766,7 @@ static int gap_cb(struct ble_gap_event *ev, void *arg)
             struct ble_gap_conn_desc d;   // adresse : seulement pour l'identifiant salé (jamais publiée)
             if (ble_gap_conn_find(T.conn, &d) == 0) control_on_tm_addr(d.peer_id_addr.val);
         }
-        ble_gattc_disc_svc_by_uuid(T.conn, BLE_UUID16_DECLARE(FTMS_UUID_SERVICE), svc_cb, NULL);
+        disc_started(ble_gattc_disc_svc_by_uuid(T.conn, BLE_UUID16_DECLARE(FTMS_UUID_SERVICE), svc_cb, NULL));
         return 0;
     case BLE_GAP_EVENT_DISCONNECT:
         app_event("Tapis deconnecte (raison %d, dernier signal %d dBm)", ev->disconnect.reason, s_rssi_last);

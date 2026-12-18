@@ -44,6 +44,28 @@ void app_event(const char *fmt, ...)
     app_event_text(b);
 }
 
+// Texte qui peut dépasser une ligne du journal (87 caractères) : motif complet, sur plusieurs lignes.
+void app_event_long(const char *title, const char *text)
+{
+    size_t n = strlen(text);
+    if (strlen(title) + 1 + n <= 87) {
+        app_event("%s %s", title, text);
+        return;
+    }
+    app_event("%s", title);
+    while (n) {
+        size_t k = n;
+        if (k > 87) {
+            for (k = 87; k > 40 && text[k] != ' '; k--) {}
+            if (text[k] != ' ') k = 87;
+        }
+        app_event("%.*s", (int)k, text);
+        text += k;
+        n -= k;
+        while (n && *text == ' ') text++, n--;
+    }
+}
+
 uint32_t app_event_seq(void) { return s_seq; }
 
 void app_last_event(char *out, size_t n)

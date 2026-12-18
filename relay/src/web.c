@@ -23,6 +23,7 @@
 #include "watchauth.h"
 #include "lwip/sockets.h"
 #include "nvs.h"
+#include "pageauth.h"
 #include "sha256.h"
 
 
@@ -58,14 +59,17 @@ static char s_body_want[2 * 32 + 2];
 
 // Lit tout le corps (texte court) ; retourne la longueur ou -1 (trop long, coupé, ou différent de
 // celui qui a été signé).
+#define BODY_MS 8000
 static int read_body(httpd_req_t *r, char *buf, int max)
 {
     int total = r->content_len;
     if (total >= max) return -1;
     int got = 0;
+    uint32_t t0 = app_now_ms();
     while (got < total) {
         int n = httpd_req_recv(r, buf + got, total - got);
-        if (n <= 0) return -1;
+        // Le serveur n'a qu'une tâche : un envoi au compte-gouttes ne doit pas retarder un STOP.
+        if (n <= 0 || app_now_ms() - t0 > BODY_MS) return -1;
         got += n;
     }
     buf[got] = 0;
@@ -80,9 +84,9 @@ static int read_body(httpd_req_t *r, char *buf, int max)
 }
 
 // ---------- protections ----------
-// - Hôte : seulement une adresse IP, « trotalink… » ou l'ancien nom « tapisbridge… » (gardé pour
-//   les adresses déjà configurées : mandataire, favoris) (contre le « DNS rebinding » : une page
-//   web quelconque ne peut pas se faire passer pour la carte).
+// - Hôte : seulement une adresse IPv4, « trotalink » ou l'ancien nom « tapisbridge », seul ou dans un
+//   domaine privé (pa_host_ok) (contre le « DNS rebinding » : une page web quelconque ne peut pas se
+//   faire passer pour la carte).
 // - POST : en-tête X-TL obligatoire (contre les requêtes forgées par un autre site, un navigateur
 //   n'ajoute pas d'en-tête personnalisé sans autorisation de la carte).
 // - Code d'accès (s'il est défini) : ce qui fait bouger la bande, les réglages, le Wi-Fi et les
@@ -98,9 +102,8 @@ typedef enum { G_READ, G_POST, G_AUTH, G_NEED_CODE, G_APPASS, G_RESTORE } guard_
 static bool host_ok(httpd_req_t *r)
 {
     char h[64];
-    if (httpd_req_get_hdr_value_str(r, "Host", h, sizeof h) != ESP_OK) return true;
-    if (h[0] >= '0' && h[0] <= '9') return true;   // adresse IPv4
-    return strncasecmp(h, "trotalink", 9) == 0 || strncasecmp(h, "tapisbridge", 11) == 0;
+    // Absent ou trop long : refusé aussi (un navigateur l'envoie toujours).
+    return httpd_req_get_hdr_value_str(r, "Host", h, sizeof h) == ESP_OK && pa_host_ok(h);
 }
 
 static void hdr(httpd_req_t *r, const char *name, char *out, size_t n)
@@ -268,7 +271,7 @@ static esp_err_t h_index(httpd_req_t *r)
     // d'accès et les clés de session restent dans la page). Scripts et styles de la page en ligne.
     httpd_resp_set_hdr(r, "Content-Security-Policy",
                        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-                       "img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; "
+                       "img-src 'self' data: blob: http://trotalink.local; connect-src 'self'; object-src 'none'; base-uri 'none'; "
                        "form-action 'self'; frame-ancestors 'none'");
     httpd_resp_set_hdr(r, "Cache-Control", "no-cache");
     httpd_resp_set_type(r, "text/html; charset=utf-8");
@@ -277,7 +280,7 @@ static esp_err_t h_index(httpd_req_t *r)
 
 // Gros tampons des pages : le serveur HTTP n'a qu'une tâche et traite les requêtes une par une.
 static union {
-    char state[3072];
+    char state[3328];
     struct {
         hist_point_t pts[200];
         char b[200 * 28 + 64];
@@ -293,10 +296,11 @@ static esp_err_t h_state(httpd_req_t *r)
     if (!guard(r, G_READ)) return ESP_OK;
     char *const b = s_u.state;
     const size_t bn = sizeof s_u.state;
-    size_t n = mainlink_state(b, bn - 900, 3000);
+    size_t n = mainlink_state(b, bn - 1100, 3000);
     if (n) n--;   // retire la '}' finale de l'état de la carte principale
     else n = (size_t)snprintf(b, bn, "{\"main\":0");   // carte principale injoignable
-    char evt[200], last[96], fw[40], upd[64], mver[33] = "";
+    static char last[192], upd[200];   // motif complet d'un refus de mise à jour (une seule tâche : httpd)
+    char evt[200], fw[40], mver[33] = "";
     uint8_t sha[8];
     mainlink_main_image(sha, mver, sizeof mver);
     app_last_event(last, sizeof last);
@@ -447,6 +451,24 @@ static esp_err_t h_essai_get(httpd_req_t *r)
     return send_json(r, s_u.text);
 }
 
+// ---------- profils par montre ----------
+
+static esp_err_t h_profiles_get(httpd_req_t *r)
+{
+    if (!guard(r, G_READ)) return ESP_OK;
+    if (!mainlink_profiles(s_u.text, sizeof s_u.text)) snprintf(s_u.text, sizeof s_u.text, "{\"rev\":0,\"l\":[]}");
+    return send_json(r, s_u.text);
+}
+
+// op=edit|unlearn|del|lock : limite et montre suivie, donc code d'accès comme les réglages.
+static esp_err_t h_profile(httpd_req_t *r)
+{
+    if (!guard(r, G_AUTH)) return ESP_OK;
+    char body[300];
+    if (read_body(r, body, sizeof body) < 0) return send_result(r, false, "requete invalide");
+    return forward(r, "/api/profile", body);
+}
+
 // start, answer, skip, resume, abort, ping : la bande peut bouger, donc code d'accès (sauf sur le
 // point d'accès sans code). L'abandon passe aussi : le STOP de la page reste libre de toute façon.
 static esp_err_t h_essai(httpd_req_t *r)
@@ -462,13 +484,16 @@ static esp_err_t h_essai(httpd_req_t *r)
 typedef struct {
     httpd_req_t *r;
     int left;
+    uint32_t t0;
 } upload_t;
+#define UPLOAD_MS 600000   // envoi complet d'un paquet, transfert vers la carte principale compris (~2 min)
 
 static int upload_read(void *ctx, uint8_t *buf, int max)
 {
     upload_t *u = ctx;
     if (u->left <= 0) return 0;
-    for (int tries = 0; tries < 3; tries++) {
+    if (app_now_ms() - u->t0 > UPLOAD_MS) return -1;
+    for (int tries = 0; tries < 4; tries++) {
         int n = httpd_req_recv(u->r, (char *)buf, max < u->left ? max : u->left);
         if (n > 0) {
             u->left -= n;
@@ -482,9 +507,11 @@ static int upload_read(void *ctx, uint8_t *buf, int max)
 static esp_err_t h_ota(httpd_req_t *r)
 {
     if (!guard(r, G_AUTH)) return ESP_OK;
-    upload_t u = {r, r->content_len};
+    upload_t u = {r, r->content_len, app_now_ms()};
     bool restart = false;
-    const char *err = bundle_install(upload_read, &u, &restart);
+    bool mine = bundle_reserve();
+    const char *err = mine ? bundle_install(upload_read, &u, &restart) : "une mise a jour est deja en cours";
+    if (mine && !restart) bundle_release();   // sinon gardée jusqu'au redémarrage
     if (err) {
         // Vider le reste de l'envoi pour que le navigateur reçoive la réponse.
         char tmp[256];
@@ -535,7 +562,7 @@ static esp_err_t h_login(httpd_req_t *r)
         snprintf(m, sizeof m, "trop d'essais : attendre %lu s", (unsigned long)wait);
         return send_result(r, false, m);
     }
-    return send_result(r, false, "code faux");
+    return send_result(r, false, rc == -3 ? "defi perime : recommencer" : "code faux");
 }
 
 static esp_err_t h_code(httpd_req_t *r)
@@ -653,14 +680,15 @@ static esp_err_t h_restore(httpd_req_t *r)
                             "reconnectez-vous a Trotalink avec ce mot de passe, puis relancez la restauration\"}");
     }
     // Réglages : transmis tels quels à la carte principale (mêmes champs que /api/settings).
-    static const char *const keys[] = {"limit", "open", "hrmin", "hrmax", "wstart"};
+    static const char *const keys[] = {"limit", "open", "hrmin", "hrmax", "wstart", "learn"};
     char set[160] = "", v[16];
     size_t k = 0;
-    for (int i = 0; i < 5; i++)
+    for (size_t i = 0; i < sizeof keys / sizeof keys[0]; i++)
         if (form_get(body, keys[i], v, sizeof v) && v[0])
             k += (size_t)snprintf(set + k, sizeof set - k, "%s%s=%s", k ? "&" : "", keys[i], v);
-    char res[200], msg[160] = "configuration restauree";
-    if (k && (!mainlink_call("/api/settings", set, res, sizeof res, 3000) || !strstr(res, "\"ok\":true")))
+    char res[200], msg[320] = "configuration restauree";
+    bool eset = k && (!mainlink_call("/api/settings", set, res, sizeof res, 3000) || !strstr(res, "\"ok\":true"));
+    if (eset)
         snprintf(msg, sizeof msg, "restauree, sauf les reglages de vitesse (carte principale)");
     // Tous les champs secrets sont lus AVANT de remettre le code d'accès : sans code, ils arrivent en
     // clair, et secret_field ne les accepte plus en clair dès qu'un code existe.
@@ -670,16 +698,26 @@ static esp_err_t h_restore(httpd_req_t *r)
     bool wifi = form_get(body, "ssid", ssid, sizeof ssid) && ssid[0] && secret_field(body, "wpass", wp, sizeof wp);
     bool has_auth = secret_field(body, "asalt", salt, sizeof salt) && secret_field(body, "ahash", hash, sizeof hash) &&
                     salt[0] && hash[0];
-    if (has_wc) watchauth_set_code(wc);
+    const char *ewc = has_wc ? watchauth_set_code(wc) : NULL;
     bool relogin = has_auth && auth_restore(salt, hash);
     memset(hash, 0, sizeof hash);
     char cur[72];
     net_ap_pass(cur, sizeof cur);
     bool newap = has_ap && strcmp(ap, cur) != 0;
     memset(cur, 0, sizeof cur);
+    // Ce qui ne peut pas être remis est dit dans la réponse (le Wi-Fi change après, il serait trop tard).
+    const char *eap = newap ? net_check_ap_pass(ap) : NULL, *ewf = wifi ? net_check_home(ssid, wp) : NULL;
+    if (eap) newap = false;
+    if (ewf) wifi = false;
+    size_t ml = strlen(msg);
+    if (ewc || eap || ewf || (has_auth && !relogin))
+        snprintf(msg + ml, sizeof msg - ml, " ; PAS restaure :%s%s%s%s", ewc ? " code montre" : "",
+                 eap ? " mot de passe du point d'acces" : "", ewf ? " Wi-Fi maison" : "",
+                 has_auth && !relogin ? " code d'acces" : "");
     app_event("Configuration restauree depuis une sauvegarde");
-    char out[256];
-    snprintf(out, sizeof out, "{\"ok\":true,\"relogin\":%d,\"msg\":\"%s%s\"}", relogin, msg,
+    char out[440];
+    snprintf(out, sizeof out, "{\"ok\":true,\"relogin\":%d,\"part\":%d,\"msg\":\"%s%s\"}", relogin,
+             eset || ewc || eap || ewf || (has_auth && !relogin), msg,
              wifi || newap ? " ; le Wi-Fi va se reconnecter" : "");
     send_json(r, out);
     vTaskDelay(pdMS_TO_TICKS(500));   // laisser partir la réponse avant de changer le Wi-Fi
@@ -792,10 +830,10 @@ void web_start(void)
     net_start();
     httpd_config_t c = HTTPD_DEFAULT_CONFIG();
     c.stack_size = 8192;
-    c.max_uri_handlers = 40;   // 38 utilisés
+    c.max_uri_handlers = 44;   // 40 utilisés
     c.max_open_sockets = 4;   // RAM : téléphone + tablette suffisent (LWIP_MAX_SOCKETS = 10, DNS compris)
     c.lru_purge_enable = true;
-    c.recv_wait_timeout = 15;
+    c.recv_wait_timeout = 5;   // une seule tâche : une connexion muette ne doit pas retarder un STOP
     httpd_handle_t s = NULL;
     ESP_ERROR_CHECK(httpd_start(&s, &c));
     const httpd_uri_t uris[] = {
@@ -831,10 +869,13 @@ void web_start(void)
         {.uri = "/api/ble_setup", .method = HTTP_POST, .handler = h_ble_setup},
         {.uri = "/api/watchcode", .method = HTTP_POST, .handler = h_watchcode},
         {.uri = "/api/course", .method = HTTP_GET, .handler = h_course_get},
-        {.uri = "/api/backup", .method = HTTP_GET, .handler = h_backup},
+        // Pas « /api/backup » : un filtre de sécurité (PC ou réseau) jette cette adresse sans réponse (vu le 2026-12-18).
+        {.uri = "/api/config_export", .method = HTTP_GET, .handler = h_backup},
         {.uri = "/api/restore", .method = HTTP_POST, .handler = h_restore},
         {.uri = "/api/course", .method = HTTP_POST, .handler = h_course},
         {.uri = "/api/course_set", .method = HTTP_POST, .handler = h_course_set},
+        {.uri = "/api/profiles", .method = HTTP_GET, .handler = h_profiles_get},
+        {.uri = "/api/profile", .method = HTTP_POST, .handler = h_profile},
         {.uri = "/api/essai", .method = HTTP_GET, .handler = h_essai_get},
         {.uri = "/api/essai", .method = HTTP_POST, .handler = h_essai},
     };

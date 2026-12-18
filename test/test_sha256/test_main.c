@@ -246,6 +246,18 @@ static void test_ct_equal(void)
     TEST_ASSERT_FALSE(tl_ct_equal(a, b, 4));
 }
 
+static void test_host(void)
+{
+    static const char *const yes[] = {"192.168.4.1", "10.12.1.96:80", "trotalink.local", "TROTALINK.local:80", "trotalink",
+                                      "trotalink.local.", "tapisbridge.lan", "trotalink.home.arpa"};
+    static const char *const no[] = {"", "trotalink.com", "trotalink.exemple.com", "trotalink-x.local", "trotalinkx", "tapisbridge.fr",
+                                     "1.2.3.4.exemple.com", "1.2.3", "1.2.3.4.5", "1.2.3.456", "0x7f.1", "12evil.com", "1.2.3.4:80x",
+                                     "trotalink.local.exemple.com", "trotalink.local:", "captive.apple.com", "1.2.3.", "."};
+    for (size_t i = 0; i < sizeof yes / sizeof yes[0]; i++) TEST_ASSERT_TRUE_MESSAGE(pa_host_ok(yes[i]), yes[i]);
+    for (size_t i = 0; i < sizeof no / sizeof no[0]; i++) TEST_ASSERT_FALSE_MESSAGE(pa_host_ok(no[i]), no[i]);
+    TEST_ASSERT_FALSE(pa_host_ok(NULL));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -257,5 +269,6 @@ int main(void)
     RUN_TEST(test_watch_ident);
     RUN_TEST(test_page_auth);
     RUN_TEST(test_page_requests);
+    RUN_TEST(test_host);
     return UNITY_END();
 }

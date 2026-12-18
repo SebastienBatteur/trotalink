@@ -44,6 +44,7 @@ enum {
     MSG_CMD = 7,          // principale -> relais : commande de la console (code_efface, wifi…)
     MSG_CMD_RESULT = 8,   // relais -> principale : texte de la réponse
     MSG_ESSAI = 9,        // principale -> relais : résultats de l'essai du matériel (JSON)
+    MSG_PROF = 10,        // principale -> relais : profils par montre (JSON), à chaque changement et toutes les 10 s
 };
 #define LINK_MSG_HDR 4
 #define LINK_MSG_DATA (LINK_MAX_PAYLOAD - LINK_MSG_HDR)

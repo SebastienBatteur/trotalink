@@ -1,5 +1,5 @@
 // Champ « Etape tapis » : lit l'étape en cours et la suivante, les convertit,
-// et les envoie au relais (message de 24 octets, voir CLAUDE.md).
+// et les envoie au relais (message de 20 octets, voir CLAUDE.md).
 import Toybox.Activity;
 import Toybox.Graphics;
 import Toybox.Lang;
@@ -22,6 +22,8 @@ class StepFieldView extends WatchUi.DataField {
     var _prevKey = "";
     var _line2 = "";
     var _err = null;
+    var _timerNull = 0;      // lectures vides de suite (1 par seconde)
+    var _timer = 0;          // dernier état du chrono lu
 
     function initialize(link) {
         DataField.initialize();
@@ -95,8 +97,20 @@ class StepFieldView extends WatchUi.DataField {
                 }
             }
         }
-        if (lo > hi && hi > 0) {
+        if (t != T_NONE && hi <= 0) { hi = lo; }
+        if (lo > hi) {
             var x = lo; lo = hi; hi = x;
+        }
+        // Le boîtier refuse un message entier si une cible est impossible (plus de 30 km/h ou de 250 bpm) : la
+        // pause et l'arrêt du chrono n'arriveraient plus.
+        if (t == T_SPEED) {
+            if (lo < 0) { lo = 0; }
+            if (lo > 3000) { lo = 3000; }
+            if (hi > 3000) { hi = 3000; }
+        } else if (t == T_HR && (lo <= 0 || hi > 250)) {
+            t = T_NONE;
+            lo = 0;
+            hi = 0;
         }
         return [t, dt, lo, hi, dur];
     }
@@ -137,10 +151,16 @@ class StepFieldView extends WatchUi.DataField {
         } catch (e) {
             _err = e.getErrorMessage();
         }
-        var timer = 0;
+        // Chrono illisible un instant : le dernier état connu. « 0 » (absent) arrêterait la bande.
         if (info != null && info.timerState != null) {
-            timer = info.timerState;
+            _timer = info.timerState;
+            _timerNull = 0;
+        } else if (_timerNull < 10) {
+            _timerNull++;
+        } else {
+            _timer = 0;   // illisible depuis 10 s : on ne prétend plus que le chrono tourne
         }
+        var timer = _timer;
         var c = convert(cur);
         var n = convert(nxt);
         var active = (cur != null);

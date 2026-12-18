@@ -83,6 +83,7 @@
 
   // Dépôt GitHub déduit de l'adresse GitHub Pages (https://PROPRIETAIRE.github.io/DEPOT/).
   var depot = null, m = location.hostname.toLowerCase().match(/^([a-z0-9-]+)\.github\.io$/);
+  if (/^(www\.)?trotalink\.com$/i.test(location.hostname)) depot = 'https://github.com/SebastienBatteur/trotalink';   // domaine du projet
   if (m) {
     var first = location.pathname.split('/').filter(Boolean)[0] || '';
     var repo = (!first || /\.html?$/i.test(first)) ? m[1] + '.github.io' : decodeURIComponent(first);

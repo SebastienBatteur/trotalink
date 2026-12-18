@@ -24,6 +24,8 @@ static const char *TAG = "principale";
 
 static char s_state[2048];
 static size_t s_state_len;
+static char s_prof[1400];   // profils par montre (JSON de la carte principale)
+static size_t s_prof_len;
 static char s_essai[3000];   // derniers résultats de l'essai du matériel (gardés jusqu'au prochain essai)
 static size_t s_essai_len;
 static uint32_t s_state_ms;
@@ -43,15 +45,54 @@ static size_t s_call_n;
 
 // Dernière identification de la montre connectée, renvoyée toutes les 10 s (la carte principale a
 // pu redémarrer depuis ; la montre ne l'envoie qu'une fois par connexion). Oubliée à la déconnexion.
-static uint8_t s_ident[20];
+static uint8_t s_ident[20], s_ident_seq;   // s_ident_seq : n° de la connexion qui l'a envoyée
 static volatile bool s_ident_ok;
 
+// HELLO : version, état BLE, étapes reçues, empreinte (8 octets) de cette image, n° de la connexion du
+// champ (octet 13 ; une nouvelle connexion efface l'identification sur la carte principale).
+// Préparé et envoyé sous verrou : un HELLO de la connexion d'avant ne peut pas partir après le nouveau.
+static SemaphoreHandle_t s_hello_lock;
+static uint8_t s_hello_seq;
+
+static void send_hello(bool only_new)
+{
+    xSemaphoreTake(s_hello_lock, portMAX_DELAY);
+    uint8_t seq = g_ble_conn_seq;
+    if (!only_new || seq != s_hello_seq) {
+        uint16_t rx = s_rx_count;
+        uint8_t h[14] = {RELAY_VERSION & 0xFF, RELAY_VERSION >> 8, g_ble_connected ? 1 : 0, (uint8_t)rx,
+                         (uint8_t)(rx >> 8)};
+        memcpy(h + 5, esp_app_get_description()->app_elf_sha256, 8);
+        h[13] = seq;
+        uartlink_send(LINK_HELLO, h, sizeof h);
+        s_hello_seq = seq;
+    }
+    xSemaphoreGive(s_hello_lock);
+}
+
+// Une identification ou une étape d'une nouvelle connexion part toujours après le HELLO qui l'annonce :
+// sinon il effacerait l'identification qui vient d'arriver (étapes ignorées jusqu'à 10 s avec une montre
+// suivie imposée).
 void mainlink_send_ident(const uint8_t *msg, size_t n)
 {
     if (n != sizeof s_ident) return;
+    send_hello(true);
+    xSemaphoreTake(s_hello_lock, portMAX_DELAY);
     memcpy(s_ident, msg, n);
+    s_ident_seq = g_ble_conn_seq;
     s_ident_ok = true;
     uartlink_send(LINK_IDENT, msg, n);
+    xSemaphoreGive(s_hello_lock);
+}
+
+// Renvoi périodique, sous le même verrou que les HELLO : l'identification d'une montre partie ne peut pas
+// suivre le HELLO de la connexion d'après.
+static void resend_ident(void)
+{
+    xSemaphoreTake(s_hello_lock, portMAX_DELAY);
+    if (s_ident_ok && s_ident_seq == s_hello_seq && s_ident_seq == g_ble_conn_seq)
+        uartlink_send(LINK_IDENT, s_ident, sizeof s_ident);
+    xSemaphoreGive(s_hello_lock);
 }
 
 void mainlink_forget_ident(void) { s_ident_ok = false; }
@@ -59,6 +100,7 @@ void mainlink_forget_ident(void) { s_ident_ok = false; }
 void mainlink_send_step(const uint8_t *msg, size_t n)
 {
     s_rx_count++;
+    send_hello(true);
     uartlink_send(LINK_STEP, msg, n);
 }
 
@@ -71,6 +113,18 @@ size_t mainlink_state(char *out, size_t n, uint32_t max_age_ms)
     if (s_state_len && app_now_ms() - s_state_ms < max_age_ms && s_state_len < n) {
         memcpy(out, s_state, s_state_len + 1);
         k = s_state_len;
+    }
+    app_unlock();
+    return k;
+}
+
+size_t mainlink_profiles(char *out, size_t n)
+{
+    size_t k = 0;
+    app_lock();
+    if (s_prof_len && s_prof_len < n) {
+        memcpy(out, s_prof, s_prof_len + 1);
+        k = s_prof_len;
     }
     app_unlock();
     return k;
@@ -156,6 +210,9 @@ static void relay_cmd(uint8_t id, const char *cmd)
         snprintf(r, sizeof r, "Wi-Fi maison oublie");
     } else if (!strcmp(cmd, "wifi")) {
         net_status_json(r, sizeof r);
+    } else if (!strncmp(cmd, "champ_refuse", 12)) {   // montre non suivie (profils), suivi du n° de sa connexion
+        relay_field_refuse((uint8_t)atoi(cmd + 12));
+        snprintf(r, sizeof r, "champ deconnecte");
     } else {
         snprintf(r, sizeof r, "commande inconnue");
     }
@@ -177,6 +234,15 @@ static void on_msg(uint8_t kind, uint8_t id, const uint8_t *d, size_t n)
         break;
     case MSG_EVENT:
         app_event_text((const char *)d);
+        break;
+    case MSG_PROF:
+        if (n < sizeof s_prof) {
+            app_lock();
+            memcpy(s_prof, d, n);
+            s_prof[n] = 0;
+            s_prof_len = n;
+            app_unlock();
+        }
         break;
     case MSG_ESSAI:
         if (n < sizeof s_essai) {
@@ -243,14 +309,9 @@ static void tick(uint32_t now)
     bool ota = uartlink_ota_sending() || uartlink_ota_receiving();
     if (now - last_hello >= 1000 && !ota) {
         last_hello = now;
-        uint16_t rx = s_rx_count;
-        // HELLO : version, état BLE, étapes reçues, empreinte (8 octets) de cette image.
-        uint8_t h[13] = {RELAY_VERSION & 0xFF, RELAY_VERSION >> 8, g_ble_connected ? 1 : 0, (uint8_t)rx,
-                         (uint8_t)(rx >> 8)};
-        memcpy(h + 5, esp_app_get_description()->app_elf_sha256, 8);
-        uartlink_send(LINK_HELLO, h, sizeof h);
+        send_hello(false);
         static uint8_t k;
-        if (s_ident_ok && ++k % 10 == 0) uartlink_send(LINK_IDENT, s_ident, sizeof s_ident);
+        if (s_ident_ok && ++k % 10 == 0) resend_ident();
     }
     bool present = mainlink_present();
     if (last_seen && !present && !ota && !bundle_busy()) {
@@ -265,7 +326,7 @@ static void tick(uint32_t now)
 }
 
 // Le relais n'est mis à jour par la carte principale (outil PC) que si elle le demande : toujours permis.
-static bool ota_allow(void) { return !bundle_busy(); }
+static const char *ota_allow(void) { return bundle_busy() ? "le relais installe deja un paquet" : NULL; }
 
 void mainlink_start(void)
 {
@@ -273,6 +334,7 @@ void mainlink_start(void)
     if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &st) == ESP_OK && st == ESP_OTA_IMG_PENDING_VERIFY)
         s_pending_verify = true;
     s_call_lock = xSemaphoreCreateMutex();
+    s_hello_lock = xSemaphoreCreateMutex();
     s_call_done = xSemaphoreCreateBinary();
     static const uartlink_cb_t cb = {on_frame, on_msg, ota_allow, tick};
     uartlink_start(&cb, sizeof s_essai);   // le plus long des messages reçus (résultats d'essai)

@@ -20,6 +20,7 @@ typedef struct {
     bool remaining_known;
     uint32_t remaining_ms;     // temps restant dans l'étape en cours
     uint32_t step_total_ms;    // durée totale de l'étape (0 si inconnue)
+    uint16_t max_cs;           // limite du moment (0 : non donnée) : abaissée, elle vaut aussi pour une hausse anticipée
 } pacer_in_t;
 
 typedef struct {
@@ -39,6 +40,7 @@ typedef struct {
     bool warn_for_next;
     uint32_t warn_start_ms;
     uint16_t warn_cs;
+    uint16_t warn_ref_cs;      // vitesse annoncée depuis 5 s au plus : nettement plus haut, l'alerte recommence
     uint32_t warn_step;        // step_id visé par l'alerte
 } pacer_t;
 

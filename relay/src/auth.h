@@ -16,7 +16,8 @@ bool auth_has_code(void);
 // {"code":0|1,"iter":2000,"nonce":"…","nsalt":"…"[,"salt":"…"]} ; retourne la longueur.
 size_t auth_challenge_json(char *out, size_t n);
 // Connexion : resp = HMAC(H, "TLLOGIN1" ‖ nonce), en hexadécimal ; name = nom de l'appareil (affiché).
-// 0 : OK (identifiant du nouvel appareil dans dev) ; -1 : refusé ; -2 : trop d'essais (*wait_s).
+// 0 : OK (identifiant du nouvel appareil dans dev) ; -1 : refusé ; -2 : trop d'essais (*wait_s) ;
+// -3 : défi inconnu ou périmé (pas compté comme un essai).
 int auth_login(const char *nonce, const char *resp, const char *name, char dev[AUTH_DEV_HEX + 1], uint32_t *wait_s);
 // Change (ou crée) le code : clé H' (calculée par la page avec le sel neuf du défi) en clair
 // dans hn s'il n'y a pas encore de code, sinon chiffrée par l'ancienne (enc, mac). Oublie tous

@@ -13,12 +13,16 @@
 <meta name="apple-mobile-web-app-title" content="Tapis">
 <title>Trotalink</title>
 <style>
-:root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mute:#475569;--line:#e2e8f0;--ok:#15803d;--warn:#c2410c;--bad:#dc2626;--acc:#2563eb;--hr:#e11d48;--soft:#eff6ff;--stopw:0px;--stoph:76px}
+:root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mute:#475569;--line:#e2e8f0;--ok:#15803d;--warn:#c2410c;--bad:#dc2626;--acc:#2563eb;--hr:#e11d48;--soft:#eff6ff;--stopw:0px;--stoph:76px;--resh:0px;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+/* Page ouverte depuis l'écran d'accueil : pas de barre d'adresse, STOP à 10 px du bas, comme des côtés. */
+@media (display-mode:standalone),(display-mode:fullscreen){:root{--sab:0px}}
 @media (prefers-color-scheme:dark){:root{--bg:#0b1120;--card:#111a2e;--ink:#e2e8f0;--mute:#94a3b8;--line:#233150;--soft:#17223a}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
-body{padding:env(safe-area-inset-top) calc(var(--stopw) + env(safe-area-inset-right)) calc(var(--stoph) + 20px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
-header{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 10px 0}
+/* iPhone : jamais de défilement horizontal de la page (clip garde l'en-tête collant, contrairement à hidden). */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{max-width:100%;overflow-x:clip}
+body{padding:0 calc(var(--stopw) + env(safe-area-inset-right)) calc(var(--stoph) + var(--resh) + 20px + var(--sab)) env(safe-area-inset-left)}
+header{position:sticky;top:0;z-index:3;background:var(--bg);padding:max(min(8px + var(--sat),39px),var(--sat) - 8px) 10px 0}   /* iPhone : bulles juste sous l'heure (marge du haut 47 ou 59 px) */
 .dots{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
 .dot{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
 .dot i{width:9px;height:9px;border-radius:50%;background:#94a3b8;display:inline-block}
@@ -26,6 +30,8 @@ header{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 10px 0}
 nav{display:flex;gap:4px;margin:8px 0 0;overflow-x:auto}
 nav button{flex:1;min-width:80px;background:transparent;color:var(--mute);border-radius:10px 10px 0 0;padding:10px 6px;font-weight:600;border-bottom:3px solid transparent}
 nav button.on{color:var(--acc);border-bottom-color:var(--acc);background:var(--card)}
+/* Téléphone : les cinq onglets tiennent dans la largeur (320 px compris). */
+@media (max-width:480px){nav{gap:2px}nav button{flex:1 1 auto;min-width:0;padding:10px 4px;font-size:clamp(13px,4vw,16px)}}
 main{padding:10px}
 section{display:none}section.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
@@ -33,16 +39,20 @@ h2{font-size:13px;margin:0 0 10px;color:var(--mute);font-weight:700;text-transfo
 @keyframes upmove{0%{margin-left:-30%}100%{margin-left:100%}}
 .upbusy{width:30%!important;animation:upmove 1.2s linear infinite}
 .mute{color:var(--mute);font-size:14px}
+.prof{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.prof h3{margin:0 0 6px;font-size:16px}.prof h3 small{color:var(--acc);font-weight:600}
 button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;min-height:46px}
 button.sec{background:var(--soft);color:var(--ink)}
 button:disabled{opacity:.4}
+@keyframes pulse{50%{opacity:.45}}button.busy:disabled{opacity:1;animation:pulse 1s ease-in-out infinite}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-.row>*{flex:1 1 auto}
+.row>*{flex:1 1 auto;min-width:0}
 input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;min-height:44px}
-input[type=checkbox]{width:22px;min-height:22px}
+/* 16 px au moins : en dessous, Safari (iPhone) agrandit la page quand on touche le champ et la laisse agrandie. */
+input,textarea,select{font-size:16px}
+input[type=checkbox],input[type=radio]{width:22px;min-height:22px}
 label{display:block;color:var(--mute);font-size:13px}
-label.chk{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)}
-.dash{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+label.chk{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)}label.chk input{flex:none}
+.dash{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dash>*{min-width:0}
 .m{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .m small{color:var(--mute);font-size:13px;display:block}
 .m b{display:block;font-size:clamp(30px,9vw,52px);line-height:1.05;font-variant-numeric:tabular-nums;font-weight:700}
@@ -58,26 +68,32 @@ canvas{width:100%;height:150px;display:block}
 #log{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;max-height:60vh;overflow:auto}
 .hint{background:#fef3c7;color:#92400e;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
 @media (prefers-color-scheme:dark){.hint{background:#3b2f12;color:#fcd34d}}
-#stop{position:fixed;z-index:6;background:var(--bad);color:#fff;font-size:30px;font-weight:800;letter-spacing:.08em;box-shadow:0 6px 20px rgba(0,0,0,.3);border-radius:16px;
- left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));height:var(--stoph)}
+#stop{position:fixed;z-index:8;background:var(--bad);color:#fff;font-size:30px;font-weight:800;letter-spacing:.08em;box-shadow:0 6px 20px rgba(0,0,0,.3);border-radius:16px;
+ left:10px;right:10px;bottom:calc(10px + var(--sab));height:var(--stoph)}
+/* Reprendre : au-dessus de STOP, seulement quand la commande est suspendue (body.susp). */
+#resume{display:none;position:fixed;z-index:4;background:var(--ok);color:#fff;font-size:26px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.3);border-radius:16px;
+ left:10px;right:10px;bottom:calc(24px + var(--stoph) + var(--sab));height:64px}
+body.susp{--resh:78px}body.susp #resume{display:block}
 @media (orientation:landscape) and (max-height:600px){
  :root{--stopw:120px;--stoph:0px}
  #stop{left:auto;right:calc(8px + env(safe-area-inset-right));top:8px;bottom:8px;width:104px;height:auto;writing-mode:vertical-rl;font-size:34px}
- .dash{grid-template-columns:1.3fr 1fr 1fr}.m.main{grid-column:1;grid-row:span 2}
+ body.susp{--resh:0px}body.susp #stop{top:calc(50% + 7px)}
+ #resume{left:auto;right:calc(8px + env(safe-area-inset-right));top:8px;bottom:calc(50% + 7px);width:104px;height:auto;padding:8px;writing-mode:vertical-rl;font-size:22px}
+ .dash{grid-template-columns:1.3fr 1fr 1fr}.m.main{grid-column:1;grid-row:span 2}.m.main b{font-size:min(8vw,120px)}
  .step{grid-column:2/-1}.charts{grid-template-columns:1fr 1fr}canvas{height:120px}
- header{padding-top:4px}nav button{padding:6px}
+ header{padding-top:calc(4px + var(--sat))}nav button{padding:6px}
 }
 @media (min-width:760px) and (min-height:601px){
  main{max-width:1200px;margin:0 auto}
  .dash{grid-template-columns:2fr 1fr 1fr}.m.main{grid-column:1;grid-row:span 2}.step{grid-column:2/-1}
  .charts{grid-template-columns:1fr 1fr}canvas{height:200px}
  .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
- #stop{left:auto;width:340px;right:calc(16px + env(safe-area-inset-right))}
+ #stop,#resume{left:auto;width:340px;right:calc(16px + env(safe-area-inset-right))}
 }
 @media (min-width:760px) and (orientation:landscape) and (min-height:601px){.m.main b{font-size:140px}}
 #warn{display:none;position:fixed;inset:0;background:rgba(234,88,12,.96);color:#fff;z-index:5;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding-right:var(--stopw)}
 #warn b{font-size:min(40vw,40vh);line-height:1}#warn p{font-size:28px;margin:8px}
-#dlg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:7;align-items:center;justify-content:center;padding:20px}
+#dlg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:7;align-items:center;justify-content:center;padding:20px calc(20px + var(--stopw)) calc(20px + var(--stoph)) 20px}
 #dlg .card{max-width:360px;width:100%}
 </style>
 </head>
@@ -105,7 +121,6 @@ canvas{width:100%;height:150px;display:block}
       <div class="now" id="now">Aucune séance</div>
       <div class="mute" id="nowinfo"></div>
       <div class="bar"><i id="prog"></i></div>
-      <div class="row"><button id="resume" class="sec">Reprendre</button></div>
     </div>
     <div class="charts">
       <div class="card"><h2>Vitesse</h2><canvas id="cv"></canvas></div>
@@ -161,12 +176,23 @@ canvas{width:100%;height:150px;display:block}
   <div class="cols">
     <div>
       <div class="card"><h2>Vitesse et cardio</h2>
-        <div class="row"><label>Vitesse maximale (km/h) <input type="number" step="0.1" id="limit" inputmode="decimal"></label>
+        <div class="row"><label>Vitesse maximale du boîtier (km/h) <input type="number" step="0.1" id="limit" inputmode="decimal"></label>
           <label>Étape sans cible (km/h) <input type="number" step="0.1" id="open" inputmode="decimal"></label></div>
-        <div class="row"><label>Cible FC : vitesse min <input type="number" step="0.1" id="hrmin" inputmode="decimal"></label>
-          <label>max <input type="number" step="0.1" id="hrmax" inputmode="decimal"></label></div>
+        <div class="row"><label>Cible FC : vitesse min (km/h) <input type="number" step="0.1" id="hrmin" inputmode="decimal"></label>
+          <label>Cible FC : vitesse max (km/h) <input type="number" step="0.1" id="hrmax" inputmode="decimal"></label></div>
         <label class="chk"><input type="checkbox" id="wstart"> Démarrer avec le chrono de la montre, sans passer par cette page</label>
+          <label class="chk"><input type="checkbox" id="learn"> Vitesse de départ apprise (étapes à cible FC de la montre)</label>
         <div class="row"><button id="save">Enregistrer</button></div>
+        <p class="mute">Vitesse maximale du boîtier : jamais dépassée, quelle que soit la montre ou la séance. Étape sans cible : vitesse d'une étape de la montre sans allure ni FC. Cible FC : pendant une étape de la montre à cible de FC, la bande accélère ou ralentit selon ta FC, sans sortir de ces deux vitesses (et jamais au-dessus de la vitesse maximale du boîtier). Ces trois valeurs servent aux montres sans profil et aux nouveaux profils.</p>
+      </div>
+      <div class="card"><h2>Montres et profils</h2>
+        <p class="mute" id="pinfo">Aucun profil pour l'instant.</p>
+        <div class="row"><button class="sec" id="pmore">Modifier</button></div>
+        <div id="pdet" hidden>
+        <div class="row" id="plockrow"><label>Montre suivie <select id="plock"></select></label></div>
+        <div id="plist"></div>
+        <p class="mute">Chaque montre reçoit un profil à la première connexion de son champ « Etape tapis » (4 au plus). Il remplace les réglages ci-dessus pour cette montre. Limite personnelle : vide = vitesse maximale du boîtier, jamais au-dessus. Montre suivie : utile seulement si plusieurs montres sont à portée.</p>
+        </div>
       </div>
       <div class="card"><h2>Code d'accès</h2>
         <p class="mute" id="codeinfo"></p>
@@ -181,7 +207,7 @@ canvas{width:100%;height:150px;display:block}
         <p class="mute" id="wcinfo"></p>
         <div class="row"><label>Code montre (8 à 32 caractères, sans espace ni accent ; de préférence en minuscules et chiffres) <input type="password" id="wcode" autocomplete="off"></label></div>
         <div class="row"><button id="wcsave">Enregistrer</button><button class="sec" id="wcdel">Supprimer</button></div>
-        <p class="mute">Saisissez le même code dans l'app Garmin Connect : Appareil → Activités et applications → Etape tapis → Paramètres → Code montre. Sans code, toute montre à portée peut envoyer des étapes au tapis.</p>
+        <p class="mute">Champ installé depuis le Connect IQ Store : saisissez le même code dans l'app Garmin Connect : Appareil → Activités et applications → Etape tapis → Paramètres → Code montre. Sans code, toute montre à portée peut envoyer des étapes au tapis.</p>
       </div>
     </div>
     <div>
@@ -213,6 +239,8 @@ canvas{width:100%;height:150px;display:block}
         <div class="mute">Un seul fichier pour les deux cartes : chacune n'est réinstallée que si sa version change. Refusé si la bande tourne ou si une séance est en cours (~2 min).</div>
         <details><summary class="mute">Sauvegarder / restaurer la configuration</summary>
         <div class="row"><button class="sec" id="bkexp">Sauvegarder dans un fichier…</button></div>
+        <div id="bkout" hidden><button id="bksave" style="width:100%">Enregistrer le fichier</button>
+          <p class="mute">La sauvegarde est prête : appuyez sur « Enregistrer le fichier ». Si le navigateur le signale comme non sécurisé (page en http), choisissez « Conserver » : il est chiffré.</p></div>
         <div class="row"><label>Fichier de sauvegarde (trotalink-config-….json) <input type="file" id="bkfile" accept=".json,application/json"></label></div>
         <div class="row"><button class="sec" id="bkimp">Restaurer</button></div>
         <p class="mute">Le fichier contient les réglages, le parcours, les mots de passe du Wi-Fi et du point d'accès, le code montre et le code d'accès. Il est chiffré par une phrase de passe (8 caractères au moins) : sans elle il est illisible, et elle ne peut pas être retrouvée. Sur un boîtier remis à zéro, la restauration se fait en deux fois : le mot de passe du point d'accès, puis, une fois reconnecté, tout le reste. L'appairage de la montre n'est pas sauvegardé.</p>
@@ -262,7 +290,7 @@ canvas{width:100%;height:150px;display:block}
     <div class="mute" id="es-ghinfo"></div>
   </div>
 </section>
-<div id="toast" style="display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99;color:#fff;padding:10px 16px;border-radius:8px;max-width:90%;box-shadow:0 2px 8px #0006;font-weight:600"></div>
+<div id="toast" style="display:none;position:fixed;top:calc(10px + var(--sat));left:50%;transform:translateX(-50%);z-index:99;color:#fff;padding:10px 16px;border-radius:8px;max-width:90%;box-shadow:0 2px 8px #0006;font-weight:600"></div>
 <div class="mute" id="msg" style="padding:0 12px;min-height:20px"></div>
 </main>
 
@@ -273,10 +301,19 @@ canvas{width:100%;height:150px;display:block}
   <div class="mute" id="derr" style="min-height:20px"></div>
   <div class="row"><button id="dok">Valider</button><button class="sec" id="dno">Annuler</button></div>
 </div></div>
+<button id="resume">Reprendre</button>
 <button id="stop">STOP</button>
 
 <script src="/tlauth.js"></script>
 <script>
+// Une seule adresse : le code d'accès est gardé par le navigateur pour chaque adresse (192.168.4.1,
+// IP de la maison, trotalink.local). Ouverte par une adresse IP, la page passe sur trotalink.local
+// si ce nom répond depuis cet appareil (image de test, 2,5 s) ; sinon elle reste où elle est.
+(function(){const h=location.hostname;if(!/^[\d.]+$|^tapisbridge/i.test(h))return;
+  try{if(sessionStorage.getItem('tl_noloc'))return}catch(e){}
+  const i=new Image(),no=()=>{try{sessionStorage.setItem('tl_noloc','1')}catch(e){}},t=setTimeout(()=>{i.onload=i.onerror=null;no()},2500);
+  i.onload=()=>{clearTimeout(t);location.replace('http://trotalink.local'+location.pathname+location.search)};
+  i.onerror=()=>{clearTimeout(t);no()};i.src='http://trotalink.local/icon.svg?'+Date.now()})();
 const $=id=>document.getElementById(id);
 const kmh=cs=>(cs/100).toFixed(1);
 const pace=cs=>{if(cs<50)return'–';const s=Math.round(360000/cs);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' /km'};
@@ -301,20 +338,26 @@ const sec=(c,o,s)=>{const r=Object.assign({},o);for(const k in s){if(DEV&&c&&!(S
 function askCode(){return new Promise(ok=>{$('dlg').style.display='flex';$('derr').textContent='';$('dcode').value='';$('dcode').focus();
   $('dno').onclick=()=>{$('dlg').style.display='none';ok(false)};
   // Défi-réponse (tlauth.js) : seule une empreinte liée à un défi unique part sur le réseau.
-  $('dok').onclick=async()=>{$('derr').textContent='vérification…';const ch=await raw('/api/challenge',undefined,'GET');
-    let L=null;const r=ch.nonce?(ch.code?(L=TLA.login(ch,$('dcode').value),await raw('/api/login',form(Object.assign({name:devName()},L.f)))):{ok:false,msg:'aucun code choisi'}):ch;
-    if(r.ok&&r.dev){setDev(L.h,ch.nonce,r.dev);$('dlg').style.display='none';ok(true)}else $('derr').textContent=r.msg||'erreur'}})}
+  $('dok').onclick=async()=>{$('derr').textContent='vérification…';let L=null,r={};
+    for(let i=0;i<2&&(!i||/^defi/.test(r.msg||''));i++){const ch=await raw('/api/challenge',undefined,'GET');   // défi périmé : un autre, une fois
+      r=ch.nonce?(ch.code?(L=TLA.login(ch,$('dcode').value),await raw('/api/login',form(Object.assign({name:devName()},L.f)))):{ok:false,msg:'aucun code choisi'}):ch;
+      if(r.ok&&r.dev)setDev(L.h,ch.nonce,r.dev)}
+    if(r.ok&&r.dev){$('dlg').style.display='none';ok(true)}else $('derr').textContent=r.msg||'erreur'}})}
 // body : texte, fichier, ou fonction(compteur) → texte (champs chiffrés liés à la requête).
-// prog(fraction envoyée) : envoi par XMLHttpRequest pour suivre la progression (mise à jour par fichier).
+// prog(fraction envoyée) : envoi par XMLHttpRequest pour suivre la progression (mise à jour par fichier),
+// 11 min au plus (le relais abandonne après 10).
 function xhr(url,method,body,h,prog){return new Promise((ok,ko)=>{const x=new XMLHttpRequest();x.open(method,url);
   for(const k in h)x.setRequestHeader(k,h[k]);x.upload.onprogress=e=>{if(e.lengthComputable)prog(e.loaded/e.total)};
-  x.onload=()=>{try{ok(JSON.parse(x.responseText))}catch(e){ko(e)}};x.onerror=ko;x.send(body)})}
+  x.onload=()=>{try{ok(JSON.parse(x.responseText))}catch(e){ko(e)}};x.onerror=x.onabort=x.ontimeout=ko;
+  x.timeout=660000;x.send(body)})}
 async function raw(url,body,method,prog){method=method||'POST';try{const h={'X-TL':'1'};let c='';
   if(DEV){c=nextCtr();h['X-Dev']=DEV.id}
   if(typeof body==='function')body=body(c);
   if(method=='GET')body=undefined;else if(body===undefined)body='';
   if(c){const bh=typeof body==='string'?TLA.bodyHash(body):'-';h['X-Ctr']=c;h['X-Body']=bh;h['X-Mac']=TLA.reqMac(DEV.k,method,url,c,bh)}
-  const j=prog?await xhr(url,method,body,h,prog):await(await fetch(url,{method,body,headers:h})).json();
+  // 25 s au plus : une requête perdue en route (filtre, Wi-Fi) ne laisse pas la page attendre sans fin.
+  const ab=new AbortController(),to=setTimeout(()=>ab.abort(),25000);let j;
+  try{j=prog?await xhr(url,method,body,h,prog):await(await fetch(url,{method,body,headers:h,signal:ab.signal})).json()}finally{clearTimeout(to)}
   if(j.ctr&&DEV){DEV.c=Number(j.ctr);store.set(DEV)}
   return j}catch(e){return{ok:false,msg:'pas de réponse'}}}
 async function api(url,body,method,prog){let j=await raw(url,body,method,prog);
@@ -326,8 +369,8 @@ async function api(url,body,method,prog){let j=await raw(url,body,method,prog);
   if(j.msg){$('msg').textContent=j.msg;toast(j.msg,j.ok)}return j}
 // Message visible quelques secondes en haut de l'écran (aussi dans la fenêtre du portail captif,
 // où les fenêtres surgissantes ne s'affichent pas).
-let toastT=0;function toast(m,ok){const e=$('toast');e.textContent=m;e.style.background=ok?'#2e7d32':'#c62828';e.style.display='block';
-  clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',4000)}
+let toastT=0;function toast(m,ok,warn){const e=$('toast');e.textContent=m;e.style.background=warn?'#ea580c':ok?'#2e7d32':'#c62828';e.style.display='block';
+  clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',warn?7000:4000)}
 const form=o=>Object.entries(o).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
 // Mot de passe d'origine du point d'accès (public) : commandes refusées tant qu'il n'est pas changé.
 function apdefAlert(){alert('Le point d\'accès « Trotalink » a encore son mot de passe d\'origine, le même pour tous les boîtiers : n\'importe qui à portée pourrait commander le tapis. Changez-le d\'abord (Réglages → Wi-Fi de la maison → Mot de passe du point d\'accès). Le STOP reste toujours disponible.');
@@ -336,7 +379,10 @@ function apdefAlert(){alert('Le point d\'accès « Trotalink » a encore son mot
 function beep(f){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.value=.25;o.start();o.stop(actx.currentTime+.18)}catch(e){}}
 document.addEventListener('click',()=>{if(!actx)beep(1)},{once:true});
 
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;
+// Le navigateur affiche ses fenêtres (confirmation…) au-dessus des onglets : un double clic sur OK changeait
+// d'onglet. Un clic sur un onglet est ignoré juste après la fermeture d'une fenêtre (STOP n'est pas concerné).
+let dlgT=0;for(const k of ['alert','confirm','prompt']){const f=window[k].bind(window);window[k]=(...a)=>{const r=f(...a);dlgT=Date.now();return r}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=e=>{if(e.isTrusted&&Date.now()-dlgT<600)return;view=b.dataset.v;
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='v-'+view));
   if(view=='run')charts();if(view=='log')pollLog(true);if(view=='set'&&DEV&&S&&S.code)showDevs(true)});
@@ -345,7 +391,8 @@ const dot=(t,c,h)=>'<span class="dot '+c+'"'+(h?' title="'+h+'"':'')+'><i></i>'+
 // Partie servie par le relais (toujours présente), puis état de la carte principale.
 function renderRelay(s){
   $('ver').textContent='Carte principale '+(s.fw||'injoignable')+' · relais '+s.rfw+(s.upd?' · '+s.upd:'');
-  {const busy=!!s.ubusy;   // indicateur du relais (le texte « deja a jour », « echec : … » reste affiché après)$('umain').disabled=upLocal||busy;$('ghinst').disabled=upLocal||busy;
+  {const busy=!!s.ubusy;   // indicateur du relais (le texte « deja a jour », « echec : … » reste affiché après)
+   $('umain').disabled=upLocal||busy;$('ghinst').disabled=upLocal||busy;
    if(!upLocal){const m=s.upd&&/(\d+) %/.exec(s.upd);upShow(busy?s.upd:'',m?Number(m[1])/100:-1)}}
   const g=s.gh||{};$('ghinfo').textContent=g.repo?('GitHub : '+g.state+(g.latest?' (dernière : '+g.latest+')':'')):'Mises à jour GitHub : non disponibles sur cette version.';
   $('ghcheck').style.display=g.repo?'':'none';$('ghinst').style.display=g.avail?'':'none';$('ghinst').textContent='Installer '+(g.latest||'');
@@ -364,6 +411,7 @@ function renderRelay(s){
 function render(s){
   S=s;
   renderRelay(s);
+  document.body.classList.toggle('susp',!!s.tm&&(s.run.state=='suspendue'||s.wf.state=='suspendu'||!!(s.crs&&s.crs.susp)));
   if(!s.tm){$('dots').innerHTML=dot('Carte principale injoignable','bad');$('warn').style.display='none';$('v').textContent='–';
     $('now').textContent='Carte principale injoignable';$('nowinfo').textContent='Vérifiez le fil entre les cartes et l\'alimentation. Pour arrêter la bande : STOP de la console ou clé.';return}
   $('dots').innerHTML=
@@ -374,7 +422,7 @@ function render(s){
     dot(s.hr.fresh?'♥ '+s.hr.bpm:'Pas de FC',s.hr.fresh?'ok':'')+
     dot(s.relay.present?'Relais':'Relais absent',s.relay.present?'ok':'warn')+
     dot(s.susp?'Suspendu':'Commande',s.susp?'warn':'ok')+
-    dot('max '+kmh(s.tm.max),'');
+    (s.prof&&s.prof.pn?dot(s.prof.pn+' · max '+kmh(s.tm.max),'','Profil actif : '+s.prof.pn+' (dernière montre identifiée).'+(s.prof.plim?' Limite personnelle : '+kmh(s.prof.plim)+' km/h.':'')+' Vitesse maximale appliquée : '+kmh(s.tm.max)+' km/h. Il reste actif jusqu\'à ce qu\'une autre montre se connecte ; réglages : Réglages → Montres et profils.'):dot('max '+kmh(s.tm.max),''));
   $('v').textContent=kmh(s.tm.belt);$('pace').textContent=pace(s.tm.belt)+' · consigne '+kmh(s.cmd)+' · cadence '+(s.cad||'–');
   $('hr').textContent=s.hr.fresh?s.hr.bpm:'–';
   $('dist').textContent=(s.tm.dist/1000).toFixed(2);
@@ -386,9 +434,9 @@ function render(s){
   else if(s.mode=='montre'){now='Montre : '+s.wf.state;info=wfText(s.wf);$('time').textContent='';}
   else $('time').textContent='';
   if(s.susp&&s.mode!='aucun')info=(info?info+' · ':'')+'commande suspendue : '+s.reason;
+  if(s.prof&&s.prof.lrn)info+=(info?' · ':'')+'Départ appris pour '+s.prof.lrn+' bpm : '+kmh(s.prof.lcs)+' km/h';
   $('now').textContent=now;$('nowinfo').textContent=info;$('prog').style.width=Math.round(p*100)+'%';
   $('hrinfo').textContent=s.wf.hrt?'cible '+s.wf.hrt:(s.run.hrt&&s.mode=='seance'?'cible '+s.run.hrt:'');
-  $('resume').style.display=(s.run.state=='suspendue'||s.wf.state=='suspendu'||(s.crs&&s.crs.susp))?'':'none';
   crsRender(s);
   $('wfinfo').textContent=wfText(s.wf)+(s.relay.present?' · '+s.relay.steps+' messages':' · relais absent');
   const n=s.net||{};
@@ -399,7 +447,7 @@ function render(s){
   essaiRender(s);
   const a=document.activeElement;
   // Réglages en cours de modification : pas écrasés (Safari ne donne pas le focus à une case à cocher).
-  if((!a||a.tagName!='INPUT')&&Date.now()-setEdit>60000){$('limit').value=kmh(s.set.limit);$('open').value=kmh(s.set.open);$('hrmin').value=kmh(s.set.hrmin);$('hrmax').value=kmh(s.set.hrmax);$('wstart').checked=!!s.set.wstart;
+  if((!a||a.tagName!='INPUT')&&Date.now()-setEdit>60000){$('limit').value=kmh(s.set.limit);$('open').value=kmh(s.set.open);$('hrmin').value=kmh(s.set.hrmin);$('hrmax').value=kmh(s.set.hrmax);$('wstart').checked=!!s.set.wstart;$('learn').checked=s.set.learn!==0;
     if(!$('ssid').value&&n.home)$('ssid').value=n.home}
 }
 function tgt(t,lo,hi){if(t==1)return kmh(lo)+'–'+kmh(hi)+' km/h';if(t==2)return'FC '+lo+'–'+hi;return'sans cible'}
@@ -415,7 +463,7 @@ function draw(id,series,colors,lo,hi){
   if(!hist.length){x.fillStyle=mute;x.font='13px system-ui';x.fillText('pas encore de données',8,20);return}
   const t0=hist[0][0],t1=Math.max(hist[hist.length-1][0],t0+60);
   let mn=lo,mx=hi;series.forEach(i=>hist.forEach(p=>{if(p[i]>0){mn=Math.min(mn,p[i]);mx=Math.max(mx,p[i])}}));
-  const pad=(mx-mn)*.1||1;mn-=pad;mx+=pad;
+  const pad=(mx-mn)*.1||1;mn-=pad;mx+=pad;if(id=='cv')mn=0;   // vitesse : échelle à partir de 0
   const X=t=>34+(W-40)*(t-t0)/(t1-t0),Y=v=>H-16-(H-24)*(v-mn)/(mx-mn);
   x.strokeStyle=line;x.fillStyle=mute;x.font='11px system-ui';x.lineWidth=1;
   for(let k=0;k<=3;k++){const v=mn+(mx-mn)*k/3,y=Y(v);x.beginPath();x.moveTo(34,y);x.lineTo(W,y);x.stroke();x.fillText(id=='cv'?(v/100).toFixed(1):Math.round(v),2,y+4)}
@@ -488,12 +536,17 @@ $('con').onchange=()=>$('cset').onclick();
 $('cpos').onclick=async()=>{const v=prompt('Position actuelle sur le parcours (km) :',S&&S.crs?(S.crs.pos/1000).toFixed(2):'0');if(v===null)return;
   const k=parseFloat(v.replace(',','.'));if(isNaN(k)||k<0)return;await api('/api/course_set',form({pos:Math.round(k*100)}))};
 
-async function poll(){try{const r=await fetch('/api/state',{headers:DEV?{'X-Dev':DEV.id}:{}});render(await r.json())}catch(e){$('dots').innerHTML=dot('Carte injoignable','bad')}}
-async function pollHist(){try{const r=await fetch('/api/hist?from='+next);const j=await r.json();
+// Lectures périodiques : une seule à la fois de chaque sorte, 8 s au plus. Sinon elles s'accumulent quand le boîtier
+// est lent et occupent les connexions du navigateur, STOP compris.
+const getting={};
+async function getj(url,headers){const k=url.split('?')[0];if(getting[k])return null;getting[k]=1;const ab=new AbortController(),to=setTimeout(()=>ab.abort(),8000);
+  try{return await(await fetch(url,{headers:headers||{},signal:ab.signal})).json()}finally{clearTimeout(to);delete getting[k]}}
+async function poll(){try{const s=await getj('/api/state',DEV?{'X-Dev':DEV.id}:{});if(!s)return;render(s);if(S&&S.prof&&S.prof.rev!==prRev)pollProf()}catch(e){$('dots').innerHTML=dot('Carte injoignable','bad')}}
+async function pollHist(){try{const j=await getj('/api/hist?from='+next);if(!j)return;
   if(j.next<next||(j.p.length&&hist.length&&j.p[0][0]<hist[hist.length-1][0]))hist=[];
   hist=hist.concat(j.p);next=j.next;if(hist.length>2700)hist=hist.slice(-2700);charts()}catch(e){}}
 let lastSeq=-1;
-async function pollLog(force){if(!S||(view!='log'&&!force)||S.evs===lastSeq)return;try{const r=await fetch('/api/log');const j=await r.json();lastSeq=S.evs;
+async function pollLog(force){if(!S||(view!='log'&&!force)||S.evs===lastSeq)return;try{const seq=S.evs,j=await getj('/api/log');if(!j)return;lastSeq=seq;
   const box=$('log'),atEnd=box.scrollTop+box.clientHeight>=box.scrollHeight-4;
   box.textContent=j.map(e=>{const s=Math.floor(e[0]/1000);return(Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+'  '+e[1])}).join('\n');
   if(atEnd)box.scrollTop=box.scrollHeight}catch(e){}}
@@ -525,7 +578,13 @@ $('resume').onclick=()=>api('/api/resume');
 $('follow').onclick=async()=>{const j=await api('/api/follow?on=1');if(j.ok){hist=[];next=0;goRun()}};
 $('unfollow').onclick=()=>api('/api/follow?on=0');
 // STOP : jamais de code, jamais de confirmation.
-$('stop').onclick=()=>raw('/api/stop').then(j=>{$('msg').textContent=j.msg||'STOP';if(!j.ok)alert('STOP non transmis : '+(j.msg||'pas de réponse')+'\nArrêtez la bande avec la console ou la clé.')});
+// Requête à part, sans signature ni attente des autres : 3,5 s par essai, 3 essais (répéter un STOP est sans effet).
+let stopping=false;
+$('stop').onclick=async()=>{if(stopping)return;stopping=true;$('msg').textContent='STOP…';let j={};
+  for(let i=0;i<3&&!j.ok;i++){const ab=new AbortController(),to=setTimeout(()=>ab.abort(),3500);
+    try{j=await(await fetch('/api/stop',{method:'POST',body:'',headers:{'X-TL':'1'},signal:ab.signal})).json()}catch(e){j={}}finally{clearTimeout(to)}}
+  stopping=false;$('msg').textContent=j.msg||'STOP';
+  if(!j.ok)alert('STOP non transmis : '+(j.msg||'pas de réponse')+'\nArrêtez la bande avec la console ou la clé.')};
 
 // ---------- essai du matériel (moteur sur la carte principale ; ici : textes, réponses, rapport) ----------
 const ES_STEPS=['Lecture des caractéristiques','Demande de contrôle','Départ','Consigne de vitesse','Baisse de vitesse','Pause et reprise',
@@ -652,9 +711,42 @@ $('es-gh').onclick=()=>{const R=esReport();if(!R||!S.gh||!S.gh.repo)return;const
   window.open('https://'+o.toLowerCase()+'.github.io/'+n+'/deposer.html#rapport='+encodeURIComponent(JSON.stringify(R)),'_blank','noopener')};
 
 const cs=id=>Math.round(parseFloat(String($(id).value).replace(',','.'))*100);
-['limit','open','hrmin','hrmax','wstart'].forEach(i=>{$(i).addEventListener('input',()=>setEdit=Date.now());$(i).addEventListener('change',()=>setEdit=Date.now())});
-$('save').onclick=async()=>{const j=await api('/api/settings',form({limit:cs('limit'),open:cs('open'),hrmin:cs('hrmin'),hrmax:cs('hrmax'),wstart:$('wstart').checked?1:0}));
+['limit','open','hrmin','hrmax','wstart','learn'].forEach(i=>{$(i).addEventListener('input',()=>setEdit=Date.now());$(i).addEventListener('change',()=>setEdit=Date.now())});
+$('save').onclick=async()=>{const j=await api('/api/settings',form({limit:cs('limit'),open:cs('open'),hrmin:cs('hrmin'),hrmax:cs('hrmax'),wstart:$('wstart').checked?1:0,learn:$('learn').checked?1:0}));
   if(j.ok){setEdit=0;toast(j.msg||'Réglages enregistrés',true)}else if(!j.auth)alert('Réglages refusés : '+(j.msg||'pas de réponse'))};
+// ---------- profils par montre ----------
+let PR=null,prRev=-1;
+// Révision notée d'après la réponse : le relais peut encore servir l'ancienne liste (ou aucune, sans « act »,
+// après son redémarrage) ; poll() redemande alors jusqu'à recevoir la révision annoncée par l'état.
+async function pollProf(){try{const j=await getj('/api/profiles');if(!j)return;PR=j;prRev=j.act===undefined?-1:j.rev;renderProf()}catch(e){}}
+function profEditing(){const a=document.activeElement;return a&&$('plist').contains(a)&&a.tagName=='INPUT'}
+function el(tag,props,kids){const e=document.createElement(tag);Object.assign(e,props||{});(kids||[]).forEach(k=>e.append(k));return e}
+let profOpen=false;$('pmore').onclick=()=>{profOpen=!profOpen;renderProf()};
+function renderProf(){if(!PR||!PR.l)return;const L=PR.l,act=L.find(p=>p.id===PR.act),cur=L.find(p=>p.id===PR.cur);
+  $('pinfo').textContent=(cur?'Montre connectée : '+cur.n+'.':act?'Dernière montre identifiée : '+act.n+'.':'Aucune montre identifiée : réglages du boîtier.')
+    +(PR.fgn?' Ce n\'est pas la montre suivie : ses étapes sont ignorées.':'')+(L.length?'':' Aucun profil pour l\'instant.');
+  // Une seule montre : une ligne et « Modifier » ; plusieurs : la montre suivie reste visible.
+  const many=L.length>1||!!PR.lock;$('pmore').hidden=!L.length;$('pmore').textContent=profOpen?'Fermer':'Modifier';
+  $('pdet').hidden=!(profOpen||many);$('plockrow').hidden=!many;$('plist').hidden=!profOpen;
+  const sel=$('plock');if(document.activeElement!==sel){sel.replaceChildren(el('option',{value:'',textContent:'La première montre connectée'}),...L.map(p=>el('option',{value:p.id,textContent:p.n})));sel.value=PR.lock||''}
+  if(profEditing())return;
+  $('plist').replaceChildren(...L.map(p=>{const num=(v,lab)=>el('label',{},[lab+' ',el('input',{type:'number',step:'0.1',inputMode:'decimal',value:v?kmh(v):'',className:'pv'})]);
+    const lim=num(p.lim,'Limite personnelle (km/h)'),op=num(p.o,'Étape sans cible (km/h)'),a=num(p.a,'Cible FC : vitesse min (km/h)'),b=num(p.b,'Cible FC : vitesse max (km/h)');
+    const nm=el('input',{value:p.n,maxLength:24});
+    const pts=a=>a.map(x=>x[0]+' bpm → '+kmh(x[1])+' km/h').join(' ; ');
+    const learnt=p.k.length?(p.e&&p.e.length?'Vitesses estimées : '+pts(p.e)+'. ':'')+'Mesures : '+pts(p.k)+'.':'Pas encore de vitesse apprise.';
+    const v=i=>{const s=String(i.querySelector('input').value).replace(',','.');return s?Math.round(parseFloat(s)*100):0};
+    // La limite du boîtier plafonne celle du profil : la plus basse des deux s'applique.
+    const box=S&&S.set?S.set.limit:0;
+    const limHint=el('p',{className:'mute',textContent:box?'Vitesse maximale du boîtier : '+kmh(box)+' km/h. La plus basse des deux s\'applique'+(p.lim>box?' : '+kmh(box)+' km/h pour cette montre.':'.'):''});
+    const save=el('button',{textContent:'Enregistrer',onclick:async()=>{const l=v(lim);const j=await api('/api/profile',form({op:'edit',id:p.id,name:nm.value,lim:l,open:v(op),hrmin:v(a),hrmax:v(b)}));
+      if(j.ok){if(box&&l>box)toast('Profil enregistré, mais plafonné à '+kmh(box)+' km/h par la vitesse maximale du boîtier (carte « Vitesse et cardio »).',true,true);pollProf()}else if(!j.auth)alert('Profil refusé : '+(j.msg||'pas de réponse'))}});
+    const unl=el('button',{className:'sec',textContent:'Oublier les vitesses apprises',onclick:async()=>{if(confirm('Oublier les vitesses apprises de « '+p.n+' » ?')){await api('/api/profile',form({op:'unlearn',id:p.id}));pollProf()}}});
+    const del=el('button',{className:'sec',textContent:'Supprimer',onclick:async()=>{if(confirm('Supprimer le profil « '+p.n+' » ? Il sera recréé avec les réglages du boîtier à la prochaine connexion de cette montre.')){await api('/api/profile',form({op:'del',id:p.id}));pollProf()}}});
+    return el('div',{className:'prof'},[el('h3',{},[p.n+' ',el('small',{textContent:p.id===PR.act?'actif':''})]),
+      el('div',{className:'row'},[el('label',{},['Nom ',nm])]),el('div',{className:'row'},[lim]),limHint,el('div',{className:'row'},[op]),el('div',{className:'row'},[a,b]),
+      el('p',{className:'mute',textContent:learnt+(S&&S.set&&S.set.learn===0?' (vitesse apprise coupée dans Vitesse et cardio)':'')}),el('div',{className:'row'},[save,unl,del])])}))}
+$('plock').onchange=async()=>{const j=await api('/api/profile',form({op:'lock',id:$('plock').value}));if(!j.ok&&!j.auth)alert(j.msg||'Refusé');pollProf()};
 $('csave').onclick=async()=>{const nw=$('cnew').value;if(nw!=$('cnew2').value){alert('Les deux codes ne sont pas identiques');return}
   // Le relais ne voit jamais le code : la page vérifie la longueur.
   if(nw.length<8||nw.length>32){alert('Le code doit faire 8 à 32 caractères');return}
@@ -670,8 +762,14 @@ $('scan').onclick=async()=>{$('scan').disabled=true;$('msg').textContent='recher
   j.filter(n=>!seen[n[0]]&&(seen[n[0]]=1)).forEach(n=>{const b=document.createElement('button');b.className='sec';
     b.textContent=n[0]+' ('+n[1]+' dBm)';b.onclick=()=>{$('ssid').value=n[0];box.innerHTML='';$('wpass').focus()};box.appendChild(b)});
   toast(j.length?j.length+' réseaux trouvés : touchez le vôtre':'Aucun réseau trouvé',!!j.length)};
-$('wsave').onclick=async()=>{const ssid=$('ssid').value,pass=$('wpass').value;const j=await api('/api/wifi',c=>sec(c,{ssid},{pass}));
-  if(j.ok)$('wpass').value=''};
+// Le boîtier n'a qu'une radio : en rejoignant le Wi-Fi de la maison, son point d'accès passe sur le
+// canal de la box (coupure de quelques secondes), puis s'éteint une minute après le départ du dernier
+// appareil. On prévient avant, et on donne la nouvelle adresse.
+$('wsave').onclick=async()=>{const ssid=$('ssid').value,pass=$('wpass').value;
+  if(ssid&&!pass&&!confirm('Mot de passe vide : seulement pour un réseau ouvert, sans mot de passe. Celui qui est enregistré serait effacé. Continuer ?'))return;
+  const n=S&&S.net||{};if(ssid&&!(n.sta&&n.home===ssid)&&!confirm('Le boîtier va rejoindre « '+ssid+' ». Si cet appareil est sur le point d\'accès Trotalink, celui-ci peut couper quelques secondes, puis il s\'éteindra une minute après le départ de ce téléphone. Ensuite : rejoignez « '+ssid+' » et ouvrez http://trotalink.local. Continuer ?'))return;
+  const j=await api('/api/wifi',c=>sec(c,{ssid},{pass}));
+  if(j.ok){$('wpass').value='';if(ssid)toast('Connexion à « '+ssid+' » en cours : la page sera ensuite à http://trotalink.local',true)}};
 $('wforget').onclick=async()=>{if(confirm('Oublier le Wi-Fi de la maison ?')){const j=await api('/api/wifi',c=>sec(c,{ssid:''},{pass:''}));if(j.ok)$('ssid').value=''}};
 $('apsave').onclick=async()=>{const pass=$('appass').value;const j=await api('/api/appass',c=>sec(c,{},{pass}));
   if(j.ok){$('appass').value='';alert('Mot de passe changé : reconnectez vos appareils au point d\'accès avec le nouveau.')}};
@@ -699,50 +797,89 @@ function bkStream(kc,d){for(let b=0;b*32<d.length;b++){const s=TLA.hmac(kc,u8('T
 function unseal(k,ctr,field,hx){const d=TLA.unhex(hx||''),kk=TLA.unhex(k);
   for(let b=0;b*32<d.length;b++){const s=TLA.hmac(kk,u8('TLENC1\n'+ctr+'\n'+field+'\n'+b));for(let i=0;i<32&&b*32+i<d.length;i++)d[b*32+i]^=s[i]}
   return new TextDecoder().decode(d)}
+// Sel d'identification : sans passer par api(), qui l'afficherait à l'écran.
+async function saltCall(o){const b=form(Object.assign({op:'salt'},o));let j=await raw('/api/profile',b);if(j.ctr)j=await raw('/api/profile',b);return j}
+// Liste des profils à jour : le relais garde une copie, acceptée seulement si sa révision est celle de l'état
+// en direct de la carte principale. null sinon (carte muette, copie pas encore reçue).
+async function readProf(){const get=async u=>{const ab=new AbortController(),to=setTimeout(()=>ab.abort(),8000);
+    try{return await(await fetch(u,{cache:'no-store',signal:ab.signal})).json()}finally{clearTimeout(to)}};
+  for(let i=0;i<6;i++){if(i)await new Promise(r=>setTimeout(r,500));
+    try{const j=await get('/api/profiles'),s=await get('/api/state');if(j.act!==undefined&&Array.isArray(j.l)&&s.prof&&s.prof.rev===j.rev)return j}catch(e){}}
+  return null}
 const pause=()=>new Promise(r=>setTimeout(r,30));   // laisse s'afficher le bandeau avant le calcul
-$('bkexp').onclick=async()=>{
+let bkUrl='';
+// Travail long : le bouton le dit et clignote jusqu'à la fin, même en cas d'échec.
+async function busy(id,txt,fn){const b=$(id),t=b.textContent;b.disabled=true;b.classList.add('busy');b.textContent=txt;
+  try{await pause();await fn()}catch(e){alert('Échec : '+(e&&e.message||e))}finally{b.disabled=false;b.classList.remove('busy');b.textContent=t}}
+$('bkexp').onclick=async()=>{$('bkout').hidden=true;
   if(!S||!S.code){alert('Choisissez d\'abord un code d\'accès : la sauvegarde contient les mots de passe, elle n\'est possible qu\'avec un code.');return}
   const p=prompt('Phrase de passe pour chiffrer la sauvegarde (8 caractères au moins). Sans elle, le fichier sera illisible :');if(p==null)return;
   if(p.length<8){alert('La phrase de passe doit faire 8 caractères au moins.');return}
   if(prompt('Retapez la phrase de passe :')!==p){alert('Les deux phrases ne sont pas identiques.');return}
-  const j=await api('/api/backup',undefined,'GET');if(!j.ok||!DEV)return;
+  await busy('bkexp','Préparation de la sauvegarde…',()=>bkMake(p))};
+async function bkMake(p){
+  const j=await api('/api/config_export',undefined,'GET');if(!j.ok||!DEV)return;
   const un=f=>unseal(DEV.k,j.c,f,j['x_'+f]);
-  let course='';try{course=await(await fetch('/api/course',{cache:'no-store'})).text()}catch(e){}
-  const st=S.set||{},cfg={set:{limit:st.limit,open:st.open,hrmin:st.hrmin,hrmax:st.hrmax,wstart:st.wstart?1:0},course,
+  const cr=await fetch('/api/course',{cache:'no-store'});if(!cr.ok)throw Error('parcours illisible, aucune sauvegarde faite');const course=await cr.text();
+  // Profils par montre et sel d'identification (sans lui, les montres ne retrouveraient pas leur profil).
+  // Illisibles : pas de fichier, plutôt qu'une sauvegarde incomplète qui aurait l'air bonne.
+  const pl=await readProf(),sj=await saltCall();
+  if(!pl||!sj.ok||!/^[0-9a-f]{32}$/.test(sj.msg||''))throw Error('profils des montres illisibles, aucune sauvegarde faite. Réessayez dans quelques secondes.');
+  const prof={salt:sj.msg,lock:pl.lock||'',l:pl.l.map(p=>({id:p.id,n:p.n,lim:p.lim,o:p.o,a:p.a,b:p.b,k:p.k}))};
+  const st=S.set||{},cfg={set:{limit:st.limit,open:st.open,hrmin:st.hrmin,hrmax:st.hrmax,wstart:st.wstart?1:0,learn:st.learn===0?0:1},course,prof,
     ssid:j.ssid||'',wpass:un('wpass'),appass:un('appass'),wcode:un('wcode'),asalt:un('asalt'),ahash:un('ahash')};
   toast('Chiffrement…',true);await pause();
   const salt=crypto.getRandomValues(new Uint8Array(16)),{kc,km}=bkKeys(salt,p,BK_ITER),ct=bkStream(kc,u8(JSON.stringify(cfg)));
   const file={format:'trotalink-config/1',date:new Date().toISOString(),relais:S.rfw,principale:S.fw,iter:BK_ITER,
     salt:TLA.hex(salt),ct:TLA.hex(ct),mac:TLA.hex(TLA.hmac(km,ct))};
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(file,null,1)],{type:'application/json'}));
-  a.download='trotalink-config-'+file.date.slice(0,10)+'.json';document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
-  toast('Sauvegarde enregistrée : gardez la phrase de passe en lieu sûr',true)};
+  // Enregistrement par un appui direct : le calcul est trop loin du 1er appui, des navigateurs ignorent alors
+  // un téléchargement lancé par la page. Le fichier reste disponible jusqu'à la sauvegarde suivante.
+  if(bkUrl)URL.revokeObjectURL(bkUrl);bkUrl=URL.createObjectURL(new Blob([JSON.stringify(file,null,1)],{type:'application/json'}));
+  $('bksave').onclick=()=>{const a=document.createElement('a');a.href=bkUrl;a.download='trotalink-config-'+file.date.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove()};
+  $('bkout').hidden=false;$('bksave').scrollIntoView({block:'center'});toast('Sauvegarde prête : appuyez sur « Enregistrer le fichier »',true)}
 $('bkimp').onclick=async()=>{const f=$('bkfile').files[0];if(!f){toast('Choisissez le fichier de sauvegarde',false);return}
   let file=null;try{file=JSON.parse(await f.text())}catch(e){}
   if(!file||file.format!='trotalink-config/1'){alert('Ce fichier n\'est pas une sauvegarde Trotalink.');return}
   if(S&&S.tm&&S.tm.belt>0){alert('Restauration impossible : la bande tourne. Arrêtez-la d\'abord.');return}
   const p=prompt('Phrase de passe de la sauvegarde :');if(p==null)return;
+  await busy('bkimp','Restauration…',()=>bkRestore(file,p))};
+async function bkRestore(file,p){
   toast('Déchiffrement…',true);await pause();
   const {kc,km}=bkKeys(TLA.unhex(file.salt),p,file.iter||BK_ITER),ct=TLA.unhex(file.ct);
   if(TLA.hex(TLA.hmac(km,ct))!==file.mac){alert('Phrase de passe fausse ou fichier abîmé : rien n\'a été changé.');return}
   let cfg;try{cfg=JSON.parse(new TextDecoder().decode(bkStream(kc,ct)))}catch(e){alert('Fichier abîmé.');return}
   const ap=S&&S.net&&S.net.apdef;
   if(!confirm(ap?'Boîtier au mot de passe d\'origine : 1re étape, le mot de passe du point d\'accès de la sauvegarde est remis. Votre appareil sera déconnecté du point d\'accès ; reconnectez-le avec ce mot de passe, puis relancez la restauration. Continuer ?'
-    :'Restaurer la sauvegarde du '+(file.date||'').slice(0,10)+' ? Réglages, parcours, Wi-Fi, point d\'accès, code montre et code d\'accès seront remplacés.'))return;
-  if(!ap&&cfg.course)await api('/api/course',cfg.course);   // avant le code d'accès : la clé de l'appareil est encore valable
+    :'Restaurer la sauvegarde du '+(file.date||'').slice(0,10)+' ? Réglages, parcours, profils des montres, Wi-Fi, point d\'accès, code montre et code d\'accès seront remplacés.'))return;
+  // Code d'accès demandé ici si besoin : saltCall ne le demande pas, et les profils seraient sautés.
+  if(!ap&&!Array.isArray(await api('/api/devices',undefined,'GET')))return;
+  let part=false;   // une partie de la sauvegarde est déjà en place : à dire si la suite échoue
+  if(!ap&&cfg.course&&(await api('/api/course',cfg.course)).ok)part=true;   // avant le code d'accès : la clé de l'appareil est encore valable
+  let pfail=0;
+  if(!ap&&cfg.prof&&cfg.prof.salt){const sj=await saltCall({set:cfg.prof.salt});
+    // Même sel : les profils créés depuis la sauvegarde sont retirés (sel différent : la carte les a déjà effacés).
+    if(sj.ok)part=true;
+    if(sj.ok&&sj.msg==='sel identique'&&!(await api('/api/profile',form({op:'keep',ids:(cfg.prof.l||[]).map(p=>p.id).join(',')}))).ok)pfail++;
+    if(sj.ok)for(const p of cfg.prof.l||[]){const r=await api('/api/profile',form({op:'put',id:p.id,name:p.n,lim:p.lim||0,open:p.o,hrmin:p.a,hrmax:p.b,k:(p.k||[]).map(x=>x.join(':')).join(',')}));if(!r.ok)pfail++}
+    else pfail=(cfg.prof.l||[]).length||1;
+    // Montre suivie (sauvegardes depuis la v0.2.0) : après les profils, sinon elle est inconnue.
+    if(!pfail&&cfg.prof.lock!==undefined&&!(await api('/api/profile',form({op:'lock',id:cfg.prof.lock}))).ok)pfail++}
   const st=cfg.set||{};
-  const j=await api('/api/restore',c=>sec(c,{limit:st.limit,open:st.open,hrmin:st.hrmin,hrmax:st.hrmax,wstart:st.wstart?1:0,ssid:cfg.ssid||''},
+  const j=await api('/api/restore',c=>sec(c,{limit:st.limit,open:st.open,hrmin:st.hrmin,hrmax:st.hrmax,wstart:st.wstart?1:0,learn:st.learn===0?0:1,ssid:cfg.ssid||''},
     {appass:cfg.appass||'',wpass:cfg.wpass||'',wcode:cfg.wcode||'',asalt:cfg.asalt||'',ahash:cfg.ahash||''}));
-  if(!j.ok){if(!j.auth&&!j.apdef)alert('Restauration refusée : '+(j.msg||'pas de réponse'));return}
+  if(!j.ok){const m=j.msg||(j.auth?'code d\'accès demandé':'pas de réponse');
+    if(part)alert('Restauration incomplète : le parcours ou les profils des montres ont déjà été remplacés'+(pfail?' ('+pfail+' profil(s) en échec)':'')+', mais pas le reste ('+m+'). Relancez la restauration avec le même fichier.');
+    else if(!j.auth&&!j.apdef)alert('Restauration refusée : '+m);return}
   if(j.again){alert('Étape 1 faite : '+j.msg);return}
   if(j.relogin){DEV=null;store.set(null)}
-  alert('Configuration restaurée.'+(j.relogin?' Le code d\'accès est maintenant celui de la sauvegarde : il sera demandé à la prochaine commande.':'')
-    +(cfg.ssid?' Le boîtier se connecte au Wi-Fi « '+cfg.ssid+' » : la page sera alors à http://trotalink.local.':''))};
+  alert((j.part?'Restauration incomplète : '+j.msg+'.':'Configuration restaurée.')+(pfail?' Attention : '+pfail+' profil(s) de montre non remplacé(s).':'')+(j.relogin?' Le code d\'accès est maintenant celui de la sauvegarde : il sera demandé à la prochaine commande.':'')
+    +(cfg.ssid?' Le boîtier se connecte au Wi-Fi « '+cfg.ssid+' » : la page sera alors à http://trotalink.local.':''))}
 $('factory').onclick=async()=>{if(prompt('Tout effacer sur les deux cartes ? Il faudra refaire l\'appairage de la montre et reconnecter le téléphone au point d\'accès (mot de passe d\'origine). Tapez EFFACER pour confirmer.')!=='EFFACER')return;
   const j=await api('/api/factory',form({confirm:'EFFACER'}));if(j.ok)alert('Remise à zéro : '+j.msg);else if(!j.auth)alert('Refusé : '+(j.msg||'pas de réponse'))};
 $('ghcheck').onclick=()=>api('/api/gh/check');
-$('ghinst').onclick=async()=>{if(confirm('Installer '+S.gh.latest+' sur les deux cartes ? Elles redémarreront.'))await api('/api/gh/install')};
+$('ghinst').onclick=async()=>{if(S&&S.tm&&S.tm.belt>0){alert('Mise à jour impossible : la bande tourne. Arrêtez-la d\'abord.');return}
+  if(S&&S.run&&S.run.state!='aucune'&&S.run.state!='terminee'){alert('Mise à jour impossible : une séance est en cours.');return}
+  if(confirm('Installer '+S.gh.latest+' sur les deux cartes ? Elles redémarreront.'))await api('/api/gh/install')};
 // Barre de progression des mises à jour : fraction 0..1, ou -1 = animation sans pourcentage ; texte vide = cachée.
 let upLocal=false;function upShow(txt,fr){$('upbox').style.display=txt?'block':'none';if(!txt)return;$('uptxt').textContent=txt;
   const b=$('upbar');b.classList.toggle('upbusy',fr<0);b.style.width=fr<0?'':Math.round(fr*100)+'%'}
@@ -759,11 +896,11 @@ const older=(n,r)=>vnum(n)!=null&&vnum(r)!=null&&vnum(n)<vnum(r);
 $('umain').onclick=async()=>{const f=$('fmain').files[0];if(!f){toast('Choisissez le fichier trotalink-….bin',false);return}
   // Refus avant l'envoi (les cartes vérifient de toute façon) : rien n'est transmis inutilement.
   if(S&&S.tm&&S.tm.belt>0){alert('Mise à jour impossible : la bande tourne. Arrêtez-la d\'abord.');return}
-  if(S&&S.run&&S.run.state!='aucune'){alert('Mise à jour impossible : une séance est en cours.');return}
+  if(S&&S.run&&S.run.state!='aucune'&&S.run.state!='terminee'){alert('Mise à jour impossible : une séance est en cours.');return}
   const bi=await bundleInfo(f);
   if(!bi||bi.relay.proj!='trotalink_relay'||bi.main.proj!='trotalink_main'){alert('Ce fichier n\'est pas un paquet Trotalink (trotalink-….bin).');return}
   if(older(bi.relay.ver,S&&S.rfw)||older(bi.main.ver,S&&S.fw)){alert('Version plus ancienne que celle installée : refusée (relais '+bi.relay.ver+', carte principale '+bi.main.ver+'). Retour en arrière : par USB.');return}
-  if(!confirm('Installer ce paquet ?\nRelais : '+(S&&S.rfw)+' → '+bi.relay.ver+'\nCarte principale : '+(S&&S.fw)+' → '+bi.main.ver+'\n(une image identique à celle en marche est sautée)'))return;
+  if(!confirm('Installer ce paquet ?\nRelais : '+((S&&S.rfw)||'version inconnue')+' → '+bi.relay.ver+'\nCarte principale : '+((S&&S.fw)||'version inconnue (carte muette)')+' → '+bi.main.ver+'\n(une image identique à celle en marche est sautée)'))return;
   upLocal=true;$('umain').disabled=true;$('ghinst').disabled=true;const t0=Date.now();
   upShow('Envoi et installation… ne fermez pas la page',0);
   const j=await api('/api/ota',f,'POST',p=>upShow(p<1?'Envoi et installation : '+Math.round(p*100)+' % ('+Math.round((Date.now()-t0)/1000)+' s)':'Vérification de la signature et redémarrage…',p<1?p:-1));

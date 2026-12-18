@@ -33,7 +33,10 @@ Documentation complète (site du projet, dossier [`docs/`](docs/)) :
   Garmin Connect, pause et arrêt avec le chrono, hausses anticipées pour être à la bonne vitesse à
   temps.
 - **Régulation cardio** : avec une cible de FC, la vitesse est corrigée doucement toutes les
-  30 s, dans des bornes fixées.
+  30 s, dans des bornes fixées ; la relation entre FC et vitesse est apprise au fil des séances et
+  donne la vitesse de départ.
+- **Plusieurs montres** : un profil par montre (limite personnelle, bornes FC, vitesses apprises),
+  créé à la première connexion de son champ ; choix de la montre suivie dans la page.
 - **Parcours réels** : chargez le GPX ou le TCX d'un parcours (le même que sur la montre) ;
   l'inclinaison du tapis suit son relief d'après la distance de la bande.
 - **Page web** sur le téléphone : tableau de bord (vitesse, FC, distance, graphiques), gros bouton

@@ -11,6 +11,7 @@ void app_lock(void);
 void app_unlock(void);
 uint32_t app_now_ms(void);
 void app_event(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+void app_event_long(const char *title, const char *text);   // motif d'un échec, en entier
 void app_event_text(const char *text);       // événement de la carte principale
 size_t app_log_json(char *out, size_t n);    // 40 derniers événements : [[t_ms,"texte"],...]
 uint32_t app_event_seq(void);
@@ -33,3 +34,6 @@ void relay_watch_reauth(void);   // code montre changé : réauthentification
 extern volatile bool g_ble_connected;
 // Arrête le Bluetooth pour libérer sa mémoire (mise à jour GitHub, suivie d'un redémarrage).
 void relay_ble_stop(void);
+// Déconnecte le champ connecté et refuse sa reconnexion 60 s (montre non suivie).
+void relay_field_refuse(uint8_t seq);   // n° de la connexion visée (0 : celle du moment)
+extern volatile uint8_t g_ble_conn_seq;
