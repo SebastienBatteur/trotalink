@@ -45,7 +45,7 @@ static size_t s_call_n;
 
 // Dernière identification de la montre connectée, renvoyée toutes les 10 s (la carte principale a
 // pu redémarrer depuis ; la montre ne l'envoie qu'une fois par connexion). Oubliée à la déconnexion.
-static uint8_t s_ident[20];
+static uint8_t s_ident[20], s_ident_seq;   // s_ident_seq : n° de la connexion qui l'a envoyée
 static volatile bool s_ident_ok;
 
 // HELLO : version, état BLE, étapes reçues, empreinte (8 octets) de cette image, n° de la connexion du
@@ -77,9 +77,22 @@ void mainlink_send_ident(const uint8_t *msg, size_t n)
 {
     if (n != sizeof s_ident) return;
     send_hello(true);
+    xSemaphoreTake(s_hello_lock, portMAX_DELAY);
     memcpy(s_ident, msg, n);
+    s_ident_seq = g_ble_conn_seq;
     s_ident_ok = true;
     uartlink_send(LINK_IDENT, msg, n);
+    xSemaphoreGive(s_hello_lock);
+}
+
+// Renvoi périodique, sous le même verrou que les HELLO : l'identification d'une montre partie ne peut pas
+// suivre le HELLO de la connexion d'après.
+static void resend_ident(void)
+{
+    xSemaphoreTake(s_hello_lock, portMAX_DELAY);
+    if (s_ident_ok && s_ident_seq == s_hello_seq && s_ident_seq == g_ble_conn_seq)
+        uartlink_send(LINK_IDENT, s_ident, sizeof s_ident);
+    xSemaphoreGive(s_hello_lock);
 }
 
 void mainlink_forget_ident(void) { s_ident_ok = false; }
@@ -298,7 +311,7 @@ static void tick(uint32_t now)
         last_hello = now;
         send_hello(false);
         static uint8_t k;
-        if (s_ident_ok && ++k % 10 == 0) uartlink_send(LINK_IDENT, s_ident, sizeof s_ident);
+        if (s_ident_ok && ++k % 10 == 0) resend_ident();
     }
     bool present = mainlink_present();
     if (last_seen && !present && !ota && !bundle_busy()) {

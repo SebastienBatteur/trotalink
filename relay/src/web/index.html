@@ -782,8 +782,12 @@ function unseal(k,ctr,field,hx){const d=TLA.unhex(hx||''),kk=TLA.unhex(k);
   return new TextDecoder().decode(d)}
 // Sel d'identification : sans passer par api(), qui l'afficherait à l'écran.
 async function saltCall(o){const b=form(Object.assign({op:'salt'},o));let j=await raw('/api/profile',b);if(j.ctr)j=await raw('/api/profile',b);return j}
-// Liste des profils, ou null si la carte principale ne l'a pas encore envoyée (réponse sans « act »).
-async function readProf(){try{const j=await(await fetch('/api/profiles',{cache:'no-store'})).json();return j.act===undefined||!Array.isArray(j.l)?null:j}catch(e){return null}}
+// Liste des profils à jour : le relais garde une copie, acceptée seulement si sa révision est celle de l'état
+// en direct de la carte principale. null sinon (carte muette, copie pas encore reçue).
+async function readProf(){const get=async u=>(await fetch(u,{cache:'no-store'})).json();
+  for(let i=0;i<6;i++){if(i)await new Promise(r=>setTimeout(r,500));
+    try{const j=await get('/api/profiles'),s=await get('/api/state');if(j.act!==undefined&&Array.isArray(j.l)&&s.prof&&s.prof.rev===j.rev)return j}catch(e){}}
+  return null}
 const pause=()=>new Promise(r=>setTimeout(r,30));   // laisse s'afficher le bandeau avant le calcul
 let bkUrl='';
 // Travail long : le bouton le dit et clignote jusqu'à la fin, même en cas d'échec.
@@ -831,12 +835,13 @@ async function bkRestore(file,p){
     :'Restaurer la sauvegarde du '+(file.date||'').slice(0,10)+' ? Réglages, parcours, profils des montres, Wi-Fi, point d\'accès, code montre et code d\'accès seront remplacés.'))return;
   // Code d'accès demandé ici si besoin : saltCall ne le demande pas, et les profils seraient sautés.
   if(!ap&&!Array.isArray(await api('/api/devices',undefined,'GET')))return;
-  if(!ap&&cfg.course)await api('/api/course',cfg.course);   // avant le code d'accès : la clé de l'appareil est encore valable
+  let part=false;   // une partie de la sauvegarde est déjà en place : à dire si la suite échoue
+  if(!ap&&cfg.course&&(await api('/api/course',cfg.course)).ok)part=true;   // avant le code d'accès : la clé de l'appareil est encore valable
   let pfail=0;
   if(!ap&&cfg.prof&&cfg.prof.salt){const sj=await saltCall({set:cfg.prof.salt});
     // Même sel : les profils créés depuis la sauvegarde sont retirés (sel différent : la carte les a déjà effacés).
-    if(sj.ok&&sj.msg==='sel identique'){const keep=new Set((cfg.prof.l||[]).map(p=>p.id)),now=await readProf();if(!now)pfail++;
-      for(const p of now?now.l:[])if(!keep.has(p.id)&&!(await api('/api/profile',form({op:'del',id:p.id}))).ok)pfail++}
+    if(sj.ok)part=true;
+    if(sj.ok&&sj.msg==='sel identique'&&!(await api('/api/profile',form({op:'keep',ids:(cfg.prof.l||[]).map(p=>p.id).join(',')}))).ok)pfail++;
     if(sj.ok)for(const p of cfg.prof.l||[]){const r=await api('/api/profile',form({op:'put',id:p.id,name:p.n,lim:p.lim||0,open:p.o,hrmin:p.a,hrmax:p.b,k:(p.k||[]).map(x=>x.join(':')).join(',')}));if(!r.ok)pfail++}
     else pfail=(cfg.prof.l||[]).length||1;
     // Montre suivie (sauvegardes depuis la v0.2.0) : après les profils, sinon elle est inconnue.
@@ -844,7 +849,9 @@ async function bkRestore(file,p){
   const st=cfg.set||{};
   const j=await api('/api/restore',c=>sec(c,{limit:st.limit,open:st.open,hrmin:st.hrmin,hrmax:st.hrmax,wstart:st.wstart?1:0,learn:st.learn===0?0:1,ssid:cfg.ssid||''},
     {appass:cfg.appass||'',wpass:cfg.wpass||'',wcode:cfg.wcode||'',asalt:cfg.asalt||'',ahash:cfg.ahash||''}));
-  if(!j.ok){if(!j.auth&&!j.apdef)alert('Restauration refusée : '+(j.msg||'pas de réponse'));return}
+  if(!j.ok){const m=j.msg||(j.auth?'code d\'accès demandé':'pas de réponse');
+    if(part)alert('Restauration incomplète : le parcours ou les profils des montres ont déjà été remplacés'+(pfail?' ('+pfail+' profil(s) en échec)':'')+', mais pas le reste ('+m+'). Relancez la restauration avec le même fichier.');
+    else if(!j.auth&&!j.apdef)alert('Restauration refusée : '+m);return}
   if(j.again){alert('Étape 1 faite : '+j.msg);return}
   if(j.relogin){DEV=null;store.set(null)}
   alert('Configuration restaurée.'+(pfail?' Attention : '+pfail+' profil(s) de montre non remplacé(s).':'')+(j.relogin?' Le code d\'accès est maintenant celui de la sauvegarde : il sera demandé à la prochaine commande.':'')

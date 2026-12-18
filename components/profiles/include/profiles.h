@@ -81,6 +81,11 @@ bool prof_set_name(profile_t *p, const char *name);
 // Limite effective : celle du boîtier, abaissée par la limite personnelle du profil.
 uint16_t prof_limit(uint16_t box_limit_cs, const profile_t *p);
 bool prof_is_watch_id(const char *id);
+// Vitesse reçue de la page (centièmes de km/h) : 1 à 5 chiffres, 65535 au plus ; vide = 0. Une valeur plus
+// longue est refusée : coupée par un tampon trop court, elle pourrait devenir 0 (« limite du boîtier »).
+bool prof_parse_cs(const char *s, uint16_t *cs);
+// id figure-t-il dans la liste « m-…,m-… » ?
+bool prof_listed(const char *ids, const char *id);
 
 #ifdef __cplusplus
 }

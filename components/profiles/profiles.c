@@ -179,3 +179,28 @@ uint16_t prof_limit(uint16_t box_limit_cs, const profile_t *p)
     if (p && p->limit_cs && p->limit_cs < box_limit_cs) return p->limit_cs;
     return box_limit_cs;
 }
+
+bool prof_parse_cs(const char *s, uint16_t *cs)
+{
+    uint32_t x = 0;
+    int n = 0;
+    for (; *s; s++) {
+        if (*s < '0' || *s > '9' || ++n > 5) return false;
+        x = x * 10 + (uint32_t)(*s - '0');
+    }
+    if (x > 65535) return false;
+    *cs = (uint16_t)x;
+    return true;
+}
+
+bool prof_listed(const char *ids, const char *id)
+{
+    size_t n = strlen(id);
+    for (const char *p = ids; n && *p;) {
+        size_t k = strcspn(p, ",");
+        if (k == n && !memcmp(p, id, n)) return true;
+        p += k;
+        if (*p) p++;
+    }
+    return false;
+}

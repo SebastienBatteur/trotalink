@@ -7,6 +7,7 @@
 #include "ble.h"
 #include "remote.h"
 #include "driver/gpio.h"
+#include "esp_random.h"
 #include "esp_log.h"
 #include "esp_ota_ops.h"
 #include "esp_timer.h"
@@ -179,6 +180,7 @@ void control_init(void)
     settings_load(&g_app.settings);
     profiles_load(&g_app.profiles, g_app.prof_lock);
     g_app.prof_active = -1;   // réglages du boîtier jusqu'à l'identification d'une montre
+    g_app.prof_rev = (uint16_t)esp_random();   // au hasard : après un redémarrage, pas celle d'une copie ancienne du relais
     course_store_load(&g_app.course);
     safety_init(&g_app.safety, g_app.settings.user_limit_cs);
     fp_init(&g_app.fp);
@@ -1240,14 +1242,10 @@ static bool kv_speeds(const char *body, uint16_t v[4], char *msg, int n)
     for (int i = 0; i < 4; i++) {
         char t[12] = "";
         kv_get(body, key[i], t, sizeof t);
-        uint32_t x = 0;
-        for (const char *p = t; *p; p++) {
-            if (*p < '0' || *p > '9' || (x = x * 10 + (uint32_t)(*p - '0')) > 65535) {
-                snprintf(msg, n, "valeurs hors limites");
-                return false;
-            }
+        if (!prof_parse_cs(t, &v[i])) {
+            snprintf(msg, n, "valeurs hors limites");
+            return false;
         }
-        v[i] = (uint16_t)x;
     }
     return true;
 }
@@ -1292,6 +1290,29 @@ static bool control_profile_put(const char *id, const char *name, uint16_t limit
     }
     app_unlock();
     return ok && save_profiles_msg(msg, n);
+}
+
+// Restauration avec le même sel : seuls les profils de la sauvegarde restent (ids = « m-…,m-… », vide : aucun).
+// Fait ici, sur la vraie table : la copie du relais peut être en retard.
+static bool control_profile_keep(const char *ids, char *msg, int n)
+{
+    int gone = 0;
+    app_lock();
+    for (int i = g_app.profiles.n - 1; i >= 0; i--) {
+        if (prof_listed(ids, g_app.profiles.p[i].id)) continue;
+        if (!strcmp(g_app.prof_lock, g_app.profiles.p[i].id)) {
+            g_app.prof_lock[0] = 0;
+            g_app.w_foreign = false;
+        }
+        prof_remove(&g_app.profiles, i);
+        if (g_app.prof_active == i) g_app.prof_active = -1;
+        else if (g_app.prof_active > i) g_app.prof_active--;
+        gone++;
+    }
+    if (gone) apply_profile();   // profil actif retiré : réglages du boîtier
+    app_unlock();
+    snprintf(msg, n, "%d profil(s) retire(s)", gone);
+    return !gone || save_profiles_msg(msg, n);
 }
 
 static int hexval(char c)
@@ -1359,7 +1380,8 @@ static bool control_profile_salt(const char *set, char *msg, int n)
     app_unlock();
     app_event("Sel d'identification restaure : profils remplaces par ceux de la sauvegarde");
     snprintf(msg, n, "sel restaure");
-    return save_profiles_msg(msg, n);
+    save_profiles();   // déjà vidés en flash (store_new_salt) ; un échec est noté au journal et réessayé
+    return true;       // le sel est en place : la page doit envoyer les profils
 }
 
 bool control_profile(const char *body, char *msg, int n)
@@ -1371,6 +1393,14 @@ bool control_profile(const char *body, char *msg, int n)
         char set[40] = "";
         kv_get(body, "set", set, sizeof set);
         return control_profile_salt(set, msg, n);
+    }
+    if (!strcmp(op, "keep")) {
+        char ids[PROF_MAX * PROF_ID_LEN + 2] = "";
+        if (!kv_get(body, "ids", ids, sizeof ids) || strlen(ids) >= PROF_MAX * PROF_ID_LEN) {   // absente ou coupée
+            snprintf(msg, n, "liste illisible");
+            return false;
+        }
+        return control_profile_keep(ids, msg, n);
     }
     if (id[0] && !prof_is_watch_id(id)) {
         snprintf(msg, n, "profil inconnu");

@@ -360,6 +360,36 @@ static void test_hrl_parse(void)
     TEST_ASSERT_FALSE(hrl_parse(&l, "125;800"));            // séparateur inconnu
 }
 
+static void test_parse_cs(void)
+{
+    uint16_t v = 7;
+    TEST_ASSERT_TRUE(prof_parse_cs("", &v));
+    TEST_ASSERT_EQUAL_UINT16(0, v);
+    TEST_ASSERT_TRUE(prof_parse_cs("0", &v));
+    TEST_ASSERT_EQUAL_UINT16(0, v);
+    TEST_ASSERT_TRUE(prof_parse_cs("65535", &v));
+    TEST_ASSERT_EQUAL_UINT16(65535, v);
+    v = 7;
+    TEST_ASSERT_FALSE(prof_parse_cs("65536", &v));
+    TEST_ASSERT_FALSE(prof_parse_cs("0000000000065536", &v));
+    TEST_ASSERT_FALSE(prof_parse_cs("00000000000", &v));   // la même, coupée à 11 caractères
+    TEST_ASSERT_FALSE(prof_parse_cs("-1", &v));
+    TEST_ASSERT_FALSE(prof_parse_cs("8 00", &v));
+    TEST_ASSERT_EQUAL_UINT16(7, v);
+}
+
+static void test_listed(void)
+{
+    const char *a = "m-aaaaaaaaaaaaaaaa", *b = "m-bbbbbbbbbbbbbbbb";
+    TEST_ASSERT_TRUE(prof_listed("m-aaaaaaaaaaaaaaaa", a));
+    TEST_ASSERT_TRUE(prof_listed("m-aaaaaaaaaaaaaaaa,m-bbbbbbbbbbbbbbbb", b));
+    TEST_ASSERT_FALSE(prof_listed("m-aaaaaaaaaaaaaaaa", b));
+    TEST_ASSERT_FALSE(prof_listed("m-aaaaaaaaaaaaaaaaa", a));   // plus long
+    TEST_ASSERT_FALSE(prof_listed("m-aaaa", a));
+    TEST_ASSERT_FALSE(prof_listed("", a));
+    TEST_ASSERT_FALSE(prof_listed(",,", ""));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -381,5 +411,7 @@ int main(void)
     RUN_TEST(test_learn_average_and_full);
     RUN_TEST(test_learnable_only_when_stable);
     RUN_TEST(test_hrl_parse);
+    RUN_TEST(test_parse_cs);
+    RUN_TEST(test_listed);
     return UNITY_END();
 }

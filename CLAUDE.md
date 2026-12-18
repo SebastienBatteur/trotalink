@@ -452,13 +452,15 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   « Anne · max 10,0 »), car il vaut aussi pour une séance web lancée ensuite par une autre personne.
 - Sauvegarde (2026-12-17) : `prof` = sel d'identification (`op=salt` → 32 hexa dans `msg`, code d'accès) +
   profils de `/api/profiles` et montre suivie (`lock`, remise après les profils). Restauration, avant `/api/restore` (clé de l'appareil
-  encore valable) : `op=salt&set=` (sel identique : la page retire les profils absents de la sauvegarde ; sel différent → profils du boîtier effacés, identifiant recalculé,
+  encore valable) : `op=salt&set=` (sel identique : `op=keep&ids=` retire, sur la carte principale, les profils absents de la sauvegarde ; sel différent → profils du boîtier effacés, identifiant recalculé,
   refusé si la bande suit une montre), puis un `op=put` par profil (`k` = « bpm:cs,… », `hrl_parse`).
   Le sel remis change aussi l'identifiant `t-` du tapis (rapports d'essai).
 - Montre suivie (page, `op=lock`) : vide = la première connectée ; sinon étapes d'un champ non identifié
   ou d'une autre montre ignorées (étapes perdues pour le suivi) et `champ_refuse` au relais. Refusé
   pendant que la bande suit une autre montre. Pas de choix automatique (essayé puis retiré le 2026-12-17 :
   cas rare, seuils de signal incertains, difficile à expliquer).
+- Copie des profils du relais parfois en retard : une sauvegarde n'est faite que si sa révision (`rev`, tirée au hasard
+  au démarrage de la carte principale) est celle de `/api/state`.
 - Cohérence FC (alerte seulement) : bande ≥ 6 km/h depuis 3 min et FC < 75 bpm → journal (FC d'une autre
   montre ?), une fois par course.
 - Vitesse de départ apprise (`hrreg` : `hrl_*`, `hrs_*`, `hrreg_learnable`), **droite FC–vitesse** depuis le
