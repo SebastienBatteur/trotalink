@@ -440,7 +440,7 @@ function draw(id,series,colors,lo,hi){
   if(!hist.length){x.fillStyle=mute;x.font='13px system-ui';x.fillText('pas encore de données',8,20);return}
   const t0=hist[0][0],t1=Math.max(hist[hist.length-1][0],t0+60);
   let mn=lo,mx=hi;series.forEach(i=>hist.forEach(p=>{if(p[i]>0){mn=Math.min(mn,p[i]);mx=Math.max(mx,p[i])}}));
-  const pad=(mx-mn)*.1||1;mn-=pad;mx+=pad;
+  const pad=(mx-mn)*.1||1;mn-=pad;mx+=pad;if(id=='cv')mn=0;   // vitesse : échelle à partir de 0
   const X=t=>34+(W-40)*(t-t0)/(t1-t0),Y=v=>H-16-(H-24)*(v-mn)/(mx-mn);
   x.strokeStyle=line;x.fillStyle=mute;x.font='11px system-ui';x.lineWidth=1;
   for(let k=0;k<=3;k++){const v=mn+(mx-mn)*k/3,y=Y(v);x.beginPath();x.moveTo(34,y);x.lineTo(W,y);x.stroke();x.fillText(id=='cv'?(v/100).toFixed(1):Math.round(v),2,y+4)}

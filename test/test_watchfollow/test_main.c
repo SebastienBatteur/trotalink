@@ -238,6 +238,88 @@ static void test_learned_start_and_record(void)
     TEST_ASSERT_EQUAL_UINT16(800, hrl_lookup(&w.learn, 125));
 }
 
+// Récupération 120 s à `cur` km/h puis étape FC 130–140 (vitesse apprise `learnt`) : instant et vitesse
+// du 1er envoi avant le changement d'étape (0 = aucun), début de l'alerte, envois dans les 10 s après.
+static void recovery_then_hr(uint16_t cur, uint16_t learnt, bool no_learn, uint32_t *sent_at, uint16_t *sp,
+                             uint32_t *warn_at, int *after)
+{
+    setup(false);
+    wf_settings_t c = w.cfg;
+    c.no_learn = no_learn;
+    wf_set_settings(&w, &c);
+    hrlearn_t l;
+    hrl_clear(&l);
+    if (learnt) hrl_record(&l, 135, learnt);
+    wf_set_learn(&w, &l);
+    ws_msg_t m = msg(WS_TIMER_OFF, true, 0, WS_T_SPEED, cur, cur, 120);
+    m.next_valid = true;
+    m.next.type = WS_T_HR;
+    m.next.lo = 130;
+    m.next.hi = 140;
+    m.next.dur_type = WS_D_TIME;
+    m.next.dur = 300;
+    wf_on_msg(&w, &m, 0, t, &o);
+    wf_arm(&w, t);
+    run(1000, NULL, NULL);   // horloge à jour avant le lancement du chrono
+    m.timer = WS_TIMER_ON;
+    uint32_t t0 = t;
+    wf_on_msg(&w, &m, 0, t, &o);
+    *sent_at = *warn_at = 0;
+    *sp = 0;
+    *after = 0;
+    for (; t < t0 + 120000; t += 100) {
+        if ((t - t0) % 5000 == 0) wf_on_msg(&w, &m, 0, t, &o);
+        wf_tick(&w, &s, 0, cur, t, &o);
+        if (t - t0 < 6000) continue;   // départ de la bande
+        if (o.warning && !*warn_at) *warn_at = t - t0;
+        if (o.cmd_speed && !*sent_at) {
+            *sent_at = t - t0;
+            *sp = o.speed_cs;
+        }
+    }
+    m = msg(WS_TIMER_ON, true, 1, WS_T_HR, 130, 140, 300);
+    wf_on_msg(&w, &m, 0, t, &o);
+    for (uint32_t e = t + 10000; t < e; t += 100) {
+        wf_tick(&w, &s, 0, cur, t, &o);
+        if (o.cmd_speed) (*after)++;
+    }
+}
+
+// Vu sur le T900D le 2026-12-18 : 6 → 10,2 km/h envoyé 5 s après le changement d'étape. Avance =
+// 2 s + 4,2 / 0,45 ≈ 11,3 s : envoi vers 108,7 s, alerte complète de 5 s avant.
+static void test_learned_hr_step_anticipated(void)
+{
+    uint32_t sent, warn;
+    uint16_t sp;
+    int after;
+    recovery_then_hr(600, 1020, false, &sent, &sp, &warn, &after);
+    TEST_ASSERT_UINT32_WITHIN(500, 108700, sent);
+    TEST_ASSERT_EQUAL_UINT16(1020, sp);
+    TEST_ASSERT_TRUE(warn > 0 && sent - warn >= 5000);
+    TEST_ASSERT_EQUAL_INT(0, after);            // déjà à la bonne consigne : rien de plus
+    TEST_ASSERT_EQUAL_UINT16(1020, w.hr.speed_cs);
+    // Borne « Cible FC : vitesse max » (11 km/h ici) : même vitesse avant et après le changement.
+    recovery_then_hr(600, 1150, false, &sent, &sp, &warn, &after);
+    TEST_ASSERT_EQUAL_UINT16(1100, sp);
+    TEST_ASSERT_EQUAL_INT(0, after);
+}
+
+static void test_learned_hr_step_not_anticipated(void)
+{
+    uint32_t sent, warn;
+    uint16_t sp;
+    int after;
+    recovery_then_hr(600, 1020, true, &sent, &sp, &warn, &after);   // réglage décoché
+    TEST_ASSERT_EQUAL_UINT32(0, sent);
+    TEST_ASSERT_EQUAL_UINT32(0, warn);
+    TEST_ASSERT_EQUAL_INT(0, after);
+    recovery_then_hr(600, 0, false, &sent, &sp, &warn, &after);     // rien d'appris
+    TEST_ASSERT_EQUAL_UINT32(0, sent);
+    recovery_then_hr(900, 800, false, &sent, &sp, &warn, &after);   // baisse : au changement d'étape
+    TEST_ASSERT_EQUAL_UINT32(0, sent);
+    TEST_ASSERT_EQUAL_INT(1, after);
+}
+
 // Case « Vitesse de départ apprise » décochée : ni lecture ni enregistrement.
 static void test_learn_switched_off(void)
 {
@@ -339,5 +421,7 @@ int main(void)
     RUN_TEST(test_learned_start_and_record);
     RUN_TEST(test_no_learn_keeps_current);
     RUN_TEST(test_learn_switched_off);
+    RUN_TEST(test_learned_hr_step_anticipated);
+    RUN_TEST(test_learned_hr_step_not_anticipated);
     return UNITY_END();
 }

@@ -34,6 +34,17 @@ void wf_set_learn(watchfollow_t *w, const hrlearn_t *l)
     w->learn_dirty = false;
 }
 
+// Vitesse apprise pour une étape FC, dans les bornes de la régulation (comme hrreg_start) ; 0 sinon.
+static uint16_t learned_start(const watchfollow_t *w, const ws_step_t *st)
+{
+    if (w->cfg.no_learn || st->type != WS_T_HR || st->lo == 0) return 0;
+    uint16_t v = hrl_lookup(&w->learn, ws_hr_mid(st));
+    if (v == 0) return 0;
+    if (v > w->cfg.hr_max_cs) v = w->cfg.hr_max_cs;
+    if (v < w->cfg.hr_min_cs) v = w->cfg.hr_min_cs;
+    return v;
+}
+
 // use_learn : nouvelle étape FC, la vitesse apprise pour cette FC (profil de la montre) remplace la
 // vitesse du moment. Pas au départ ni à la reprise : la vitesse est déjà celle de l'étape.
 static void start_hr(watchfollow_t *w, uint32_t now, uint16_t start_cs, bool use_learn)
@@ -42,7 +53,7 @@ static void start_hr(watchfollow_t *w, uint32_t now, uint16_t start_cs, bool use
     p.target_bpm = ws_hr_mid(&w->msg.cur);
     p.min_cs = w->cfg.hr_min_cs;
     p.max_cs = w->cfg.hr_max_cs;
-    uint16_t l = use_learn && !w->cfg.no_learn ? hrl_lookup(&w->learn, p.target_bpm) : 0;
+    uint16_t l = use_learn ? learned_start(w, &w->msg.cur) : 0;
     p.start_cs = l ? l : start_cs ? start_cs : w->cfg.open_cs;
     w->lrn_bpm = l ? p.target_bpm : 0;
     w->lrn_cs = l;
@@ -301,11 +312,15 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
     memset(&in, 0, sizeof in);
     in.step_id = w->step_id;
     in.desired_cs = cur_desired(w, s, now);
-    if (w->msg.workout_active && w->msg.next_valid && w->msg.next.type == WS_T_SPEED &&
-        ws_speed_mid(&w->msg.next) > 0) {
-        in.next_valid = true;
-        in.next_cs = safety_clamp_speed(s, ws_speed_mid(&w->msg.next));
-        remaining(w, dist, belt_cs, &in);
+    if (w->msg.workout_active && w->msg.next_valid) {
+        // Étape suivante à vitesse connue : cible d'allure, ou cible FC dont la vitesse est apprise.
+        uint16_t next = w->msg.next.type == WS_T_SPEED ? ws_speed_mid(&w->msg.next)
+                                                       : learned_start(w, &w->msg.next);
+        if (next > 0) {
+            in.next_valid = true;
+            in.next_cs = safety_clamp_speed(s, next);
+            remaining(w, dist, belt_cs, &in);
+        }
     }
     pacer_out_t po;
     pacer_tick(&w->pacer, &in, now, &po);

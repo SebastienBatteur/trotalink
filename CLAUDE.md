@@ -403,7 +403,8 @@ La hausse vers l'étape suivante part en avance : avance = 2 s + 1 s par 0,45 km
 au plus la moitié de l'étape en cours ; l'alerte de 5 s passe avant l'envoi (5 s complètes).
 Temps restant : étape au temps → chrono local (figé en pause) ; étape à la distance → distance
 de la bande ; étape terminée par Lap → pas d'anticipation. Les baisses partent au changement
-d'étape.
+d'étape. Suivi de la montre : étape suivante à cible FC anticipée aussi quand sa vitesse est apprise
+(`learned_start`, depuis le 2026-12-18) ; sans vitesse apprise, rien à anticiper (vitesse du moment).
 
 ### Régulation FC (`hrreg`)
 
@@ -753,7 +754,8 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
   130–140 bpm) : 135 bpm atteints en ~6 min, 10,2 km/h retenus à la fin de l'étape ; 2e étape FC partie
   droit à 10,2 km/h (consigne 5 s après le changement d'étape, bande à la vitesse en 16 s), FC à 133 bpm
   ~2 min après, puis jusqu'à 142 (bande ramenée à 10,1) ; rien de réappris, dernière période hors zone
-  morte. La hausse vers une étape FC n'est pas anticipée (`pacer` : cibles d'allure seulement).
+  morte. Depuis, la hausse vers une étape FC à vitesse apprise est anticipée (tests PC ; à vérifier sur
+  le tapis : pour 6 → 10,2 km/h, alerte ~16 s et consigne ~11 s avant la fin de la récupération).
   Reste à vérifier : montre suivie et refus du champ d'une autre montre (deux montres), sauvegarde et
   restauration des profils.
 - Chiffrer la liaison champ de données ↔ relais (elle est authentifiée par le code montre, pas
