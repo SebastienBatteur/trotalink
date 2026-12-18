@@ -830,7 +830,7 @@ $('umain').onclick=async()=>{const f=$('fmain').files[0];if(!f){toast('Choisisse
   const bi=await bundleInfo(f);
   if(!bi||bi.relay.proj!='trotalink_relay'||bi.main.proj!='trotalink_main'){alert('Ce fichier n\'est pas un paquet Trotalink (trotalink-….bin).');return}
   if(older(bi.relay.ver,S&&S.rfw)||older(bi.main.ver,S&&S.fw)){alert('Version plus ancienne que celle installée : refusée (relais '+bi.relay.ver+', carte principale '+bi.main.ver+'). Retour en arrière : par USB.');return}
-  if(!confirm('Installer ce paquet ?\nRelais : '+(S&&S.rfw)+' → '+bi.relay.ver+'\nCarte principale : '+(S&&S.fw)+' → '+bi.main.ver+'\n(une image identique à celle en marche est sautée)'))return;
+  if(!confirm('Installer ce paquet ?\nRelais : '+((S&&S.rfw)||'version inconnue')+' → '+bi.relay.ver+'\nCarte principale : '+((S&&S.fw)||'version inconnue (carte muette)')+' → '+bi.main.ver+'\n(une image identique à celle en marche est sautée)'))return;
   upLocal=true;$('umain').disabled=true;$('ghinst').disabled=true;const t0=Date.now();
   upShow('Envoi et installation… ne fermez pas la page',0);
   const j=await api('/api/ota',f,'POST',p=>upShow(p<1?'Envoi et installation : '+Math.round(p*100)+' % ('+Math.round((Date.now()-t0)/1000)+' s)':'Vérification de la signature et redémarrage…',p<1?p:-1));
