@@ -1228,6 +1228,29 @@ static void test_queued_hr_rise_needs_hr(void)
     TEST_ASSERT_EQUAL_UINT16(1000, sp);
 }
 
+// Borne « FC max » plus basse que la vitesse voulue (vu le 2026-12-18 : 8 km/h, 105 bpm pour une cible de 125 ;
+// 10 km/h retenus à 20 bpm de la mesure) : rien n'est appris.
+static void test_hr_max_not_learned(void)
+{
+    setup(false);
+    wf_settings_t cfg = {400, 400, 800, false};
+    wf_set_settings(&w, &cfg);
+    hrlearn_t l;
+    hrl_clear(&l);
+    hrl_record(&l, 125, 920);
+    wf_set_learn(&w, &l);
+    start_running(600);
+    wf_on_hr(&w, 95, t);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_HR, 120, 130, 300);
+    wf_on_msg(&w, &m, 0, t, &o);
+    uint16_t sp = 0;
+    tick_for(300000, 105, &sp);
+    TEST_ASSERT_EQUAL_UINT16(800, sp);
+    m = msg(WS_TIMER_ON, true, 2, WS_T_SPEED, 400, 400, 240);
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_FALSE(w.learn_dirty);
+}
+
 // Limite abaissée puis relevée pendant que la consigne attendait dans la file (envoyée à 6 au lieu de 8) : la
 // hausse est annoncée à nouveau, au lieu de rester à 6.
 static void test_capped_at_send(void)
@@ -1389,6 +1412,7 @@ int main(void)
     RUN_TEST(test_learned_start_corrected);
     RUN_TEST(test_learned_first_step_keeps_hold);
     RUN_TEST(test_capped_not_learned);
+    RUN_TEST(test_hr_max_not_learned);
     RUN_TEST(test_learned_rise_needs_hr);
     RUN_TEST(test_learned_first_step_needs_hr);
     RUN_TEST(test_pause_not_learned);

@@ -488,7 +488,7 @@ d'avance au-dessus, et une baisse part de la vitesse réelle. Validé : Base 38:
   Étape partie d'une vitesse apprise : état `prof.lrn` / `prof.lcs`, affiché dans « En cours ».
 - Correction en fin d'étape et attente avant hausse (2026-12-18, `hrreg_settled`, `HRL_RISE_MS`) : étape FC
   ≥ 3 min 45 partie d'une vitesse apprise, à plat → mesure à sa fin même hors zone morte : vitesse de la
-  dernière minute − 0,1 km/h par bpm d'écart à la cible. Rien n'est appris si la limite bloque la vitesse voulue
+  dernière minute − 0,1 km/h par bpm d'écart à la cible. Rien n'est appris si la limite, ou une borne FC min / max, bloque la vitesse voulue
   (`capped`). Partie d'une vitesse apprise, la régulation ne monte pas avant 3 min ; baisses dès 90 s ; séances
   web et étapes sans vitesse apprise inchangées.
 - Règles ajoutées le 2026-12-18 après relecture (tests PC, pas encore sur le tapis) : la bande ne va vers une vitesse
@@ -835,7 +835,8 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
   marche : rien n'est reparti. **Défaut trouvé** : hausse vers l'étape FC 90 s avant la fin de l'étape au lieu de 11. Le
   temps de l'étape d'une activité arrêtée pendant la même étape s'ajoutait à celui de la nouvelle. Corrigé : remis
   à zéro quand le chrono de la montre est à zéro, ou après des étapes perdues avant le départ ; il avance aussi pendant un arrêt
-  à la console (tests PC, à revérifier sur le tapis). Essai de 23 h 18 : un « arrêt console » 18 s après notre pause a
+  à la console. **Vérifié sur le tapis à 23 h 45** (v0.1.9-68, activité arrêtée après 57 s puis relancée, avec une
+  pause de 14 s) : consigne de 8 km/h 10 s avant la fin de l'étape. Essai de 23 h 18 : un « arrêt console » 18 s après notre pause a
   annulé la reprise ; appui ou signal du tapis, non établi, pas reproduit à 23 h 27.
   Sauvegarde et restauration des profils **vérifiées le 2026-12-18** (Chrome, PC ; profil renommé et vitesses
   oubliées, puis restaurés à l'identique, réglages et code compris). Le fichier s'enregistre par un appui direct

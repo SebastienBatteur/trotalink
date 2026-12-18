@@ -102,8 +102,9 @@ uint16_t hrreg_tick(hrreg_t *r, uint32_t now)
     // Une baisse part de la vitesse réelle : sinon la bande ne ralentirait qu'après avoir « rendu » tout ce
     // que la limite a retenu (8 min constatées en simulation, FC trop haute).
     int v = (delta < 0 ? (int)belt : (int)r->speed_cs) + delta;
-    if (v < r->p.min_cs) v = r->p.min_cs;
-    if (v > r->p.max_cs) v = r->p.max_cs;
+    // Bornes « FC min / max » : comme la limite, elles empêchent d'atteindre la cible, rien à apprendre.
+    if (v < r->p.min_cs || v > r->p.max_cs) r->limited = true;
+    v = clamp((uint16_t)(v < 0 ? 0 : v), r->p.min_cs, r->p.max_cs);
     if (delta > 0 && r->limit_cs && v > r->limit_cs) {
         r->limited = true;
         v = r->speed_cs > r->limit_cs ? r->speed_cs : r->limit_cs;
