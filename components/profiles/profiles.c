@@ -1,4 +1,5 @@
 #include "profiles.h"
+#include <stdlib.h>
 #include <string.h>
 
 void prof_init(profiles_t *t)
@@ -201,6 +202,30 @@ bool prof_listed(const char *ids, const char *id)
         if (k == n && !memcmp(p, id, n)) return true;
         p += k;
         if (*p) p++;
+    }
+    return false;
+}
+
+bool prof_form_get(const char *body, const char *key, char *out, size_t n)
+{
+    size_t kl = strlen(key);
+    for (const char *p = body; p && *p;) {
+        if (!strncmp(p, key, kl) && p[kl] == '=') {
+            size_t k = 0;
+            for (p += kl + 1; *p && *p != '&' && k + 1 < n; p++) {
+                if (*p == '+') out[k++] = ' ';
+                else if (*p == '%' && p[1] && p[2]) {
+                    char hx[3] = {p[1], p[2], 0};
+                    char ch = (char)strtol(hx, NULL, 16);
+                    out[k++] = ch ? ch : 1;
+                    p += 2;
+                } else out[k++] = *p;
+            }
+            out[k] = 0;
+            return true;
+        }
+        p = strchr(p, '&');
+        if (p) p++;
     }
     return false;
 }

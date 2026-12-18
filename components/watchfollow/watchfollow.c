@@ -307,9 +307,14 @@ static uint16_t cur_desired(watchfollow_t *w, const safety_t *s, uint32_t now)
                 v = safety_clamp_speed(s, w->current_cs ? w->current_cs : w->cfg.open_cs);
                 start_hr(w, now, 0, w->lrn_cs);
             }
+            // Sans FC récente, jamais au-dessus de la dernière vitesse demandée : la régulation peut viser plus
+            // haut si la limite la bloquait et vient d'être relevée. Y revenir (Start à la console) reste permis.
+            uint16_t top = w->hold_cs > w->current_cs ? w->hold_cs : w->current_cs;
+            if (w->state != WF_STARTING && !hr_fresh(w, now) && top && v > top) v = safety_clamp_speed(s, top);
         }
     }
-    if (v == 0) v = w->hold_cs ? w->hold_cs : safety_clamp_speed(s, w->cfg.open_cs);
+    // Sans cible : vitesse gardée, sauf si la limite a été abaissée depuis.
+    if (v == 0) v = safety_clamp_speed(s, w->hold_cs ? w->hold_cs : w->cfg.open_cs);
     w->hold_cs = v;
     return v;
 }
@@ -384,7 +389,15 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
         return;
     }
 
-    if (w->lost) return;   // étapes perdues : vitesse gardée
+    if (w->lost) {   // étapes perdues : vitesse gardée, sauf limite abaissée entre-temps
+        uint16_t max = safety_clamp_speed(s, safety_effective_max(s));
+        if (w->current_cs > max) {
+            out->cmd_speed = true;
+            out->speed_cs = w->current_cs = w->hold_cs = max;
+            pacer_reset(&w->pacer, max);
+        }
+        return;
+    }
 
     pacer_in_t in;
     memset(&in, 0, sizeof in);

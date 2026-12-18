@@ -490,7 +490,10 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   l'étape finie est mesurée avec sa propre cible, et l'index qui suit (6 s au plus) ne recommence pas l'étape.
   Reprise : l'attente avant hausse garde ce qui en restait. Autre montre identifiée : régulation et mesures en
   cours oubliées (`wf_forget_measures`). Limite abaissée pendant une hausse anticipée : appliquée tout de suite
-  (`pacer_in_t.max_cs`). Profils non écrits en flash : la page le dit, nouvel essai toutes les minutes.
+  (`pacer_in_t.max_cs`), comme
+  à une vitesse gardée (étape sans cible, étapes perdues). Étape FC sans FC récente : jamais au-dessus de la dernière
+  vitesse demandée, même si la limite est relevée. Profil supprimé : recréé à la prochaine connexion de la montre
+  seulement, pas au renvoi périodique de son identification. Profils non écrits en flash : la page le dit, nouvel essai toutes les minutes.
 - Essai de la correction en fin d'étape et de l'attente : **vérifié le 2026-12-18** (v0.1.9-35, 8 km/h 5 min puis
   120–130 bpm 5 min) : départ à 9,2 km/h sans aucune correction (FC moyenne par période 121 à 126, pas de
   dépassement). Dans une répétition, la montre change d'abord la cible puis l'index une seconde après (deux

@@ -84,6 +84,10 @@ bool prof_is_watch_id(const char *id);
 // Vitesse reçue de la page (centièmes de km/h) : 1 à 5 chiffres, 65535 au plus ; vide = 0. Une valeur plus
 // longue est refusée : coupée par un tampon trop court, elle pourrait devenir 0 (« limite du boîtier »).
 bool prof_parse_cs(const char *s, uint16_t *cs);
+// Valeur d'un champ « a=1&b=x » (encodé comme un formulaire), décodée et coupée à n - 1 octets. Un octet nul
+// (« %00 », ou % suivi d'autre chose que de l'hexa) devient 0x01 : refusé partout, il ne peut pas raccourcir
+// une valeur en silence.
+bool prof_form_get(const char *body, const char *key, char *out, size_t n);
 // id figure-t-il dans la liste « m-…,m-… » ?
 bool prof_listed(const char *ids, const char *id);
 

@@ -390,6 +390,31 @@ static void test_listed(void)
     TEST_ASSERT_FALSE(prof_listed(",,", ""));
 }
 
+// Mêmes étapes que edit et put sur la carte : décodage dans 12 octets, puis lecture du nombre.
+static bool form_cs(const char *body, uint16_t *v)
+{
+    char s[12] = "";
+    prof_form_get(body, "lim", s, sizeof s);
+    return prof_parse_cs(s, v);
+}
+
+static void test_form_get(void)
+{
+    uint16_t v = 7;
+    const char *bad[] = {"op=edit&lim=0%0065536&open=400", "op=put&lim=0%0065536&open=400", "op=edit&lim=%00",
+                         "op=put&lim=0%zz65536", "op=edit&lim=0000000000065536"};
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; i++) TEST_ASSERT_FALSE(form_cs(bad[i], &v));
+    TEST_ASSERT_EQUAL_UINT16(7, v);
+    TEST_ASSERT_TRUE(form_cs("op=edit&lim=%38%300&open=400", &v));
+    TEST_ASSERT_EQUAL_UINT16(800, v);
+    TEST_ASSERT_TRUE(form_cs("op=edit&open=400", &v));   // absente : limite du boîtier
+    TEST_ASSERT_EQUAL_UINT16(0, v);
+    char s[16];
+    TEST_ASSERT_TRUE(prof_form_get("name=Ren%C3%A9+B&k=1", "name", s, sizeof s));
+    TEST_ASSERT_EQUAL_STRING("Ren\xC3\xA9 B", s);
+    TEST_ASSERT_FALSE(prof_form_get("name=x", "k", s, sizeof s));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -413,5 +438,6 @@ int main(void)
     RUN_TEST(test_hrl_parse);
     RUN_TEST(test_parse_cs);
     RUN_TEST(test_listed);
+    RUN_TEST(test_form_get);
     return UNITY_END();
 }

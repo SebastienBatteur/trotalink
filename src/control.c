@@ -334,7 +334,11 @@ void control_on_watch_ident(const ws_ident_t *m)
             char def[PROF_NAME_MAX + 1];
             snprintf(def, sizeof def, part[0] ? "Montre %s" : "Montre", part);
             prof_defaults_t d = {g_app.settings.open_cs, g_app.settings.hr_min_cs, g_app.settings.hr_max_cs};
-            int i = prof_use(&g_app.profiles, g_app.w_id, def, &d, &created, evicted);
+            // Même identification renvoyée par le relais (toutes les 10 s) : un profil supprimé entre-temps
+            // n'est recréé qu'à la prochaine connexion de la montre, comme la page l'annonce.
+            int i = same && prof_find(&g_app.profiles, g_app.w_id) < 0
+                        ? -1
+                        : prof_use(&g_app.profiles, g_app.w_id, def, &d, &created, evicted);
             if (i >= 0 && (created || i != g_app.prof_active)) {
                 g_app.prof_active = (int8_t)i;
                 activated = true;
@@ -645,34 +649,10 @@ bool control_follow(bool on)
 
 // ---------- essai du matériel ----------
 
-// Valeur d'un champ « a=1&b=x » (encodé comme un formulaire), décodée.
-static bool kv_get(const char *body, const char *key, char *out, size_t n)
-{
-    size_t kl = strlen(key);
-    for (const char *p = body; p && *p;) {
-        if (!strncmp(p, key, kl) && p[kl] == '=') {
-            size_t k = 0;
-            for (p += kl + 1; *p && *p != '&' && k + 1 < n; p++) {
-                if (*p == '+') out[k++] = ' ';
-                else if (*p == '%' && p[1] && p[2]) {
-                    char hx[3] = {p[1], p[2], 0};
-                    out[k++] = (char)strtol(hx, NULL, 16);
-                    p += 2;
-                } else out[k++] = *p;
-            }
-            out[k] = 0;
-            return true;
-        }
-        p = strchr(p, '&');
-        if (p) p++;
-    }
-    return false;
-}
-
 static bool kv_on(const char *body, const char *key)
 {
     char v[4] = "";
-    return kv_get(body, key, v, sizeof v) && v[0] == '1';
+    return prof_form_get(body, key, v, sizeof v) && v[0] == '1';
 }
 
 bool control_essai(const char *body, char *msg, int msg_len)
@@ -695,7 +675,7 @@ bool control_essai(const char *body, char *msg, int msg_len)
             runner_active(&g_app.runner), wf_controls_belt(&g_app.wf), g_app.ota_busy,
         };
         char p[12] = "tapis";
-        kv_get(body, "parcours", p, sizeof p);
+        prof_form_get(body, "parcours", p, sizeof p);
         courses = !strcmp(p, "tapis") ? ES_C_TAPIS : !strcmp(p, "montre") ? ES_C_MONTRE
                 : !strcmp(p, "deux") ? (ES_C_TAPIS | ES_C_MONTRE) : 0;
         m = es_active(e) ? "un essai est deja en cours" : !courses ? "parcours inconnu" : es_check_start(&c);
@@ -713,9 +693,9 @@ bool control_essai(const char *body, char *msg, int msg_len)
         }
     } else if (!strcmp(act, "answer")) {
         char p[6] = "", c[4] = "", lu[24] = "";
-        kv_get(body, "p", p, sizeof p);
-        kv_get(body, "c", c, sizeof c);
-        kv_get(body, "lu", lu, sizeof lu);
+        prof_form_get(body, "p", p, sizeof p);
+        prof_form_get(body, "c", c, sizeof c);
+        prof_form_get(body, "lu", lu, sizeof lu);
         ok = es_answer(e, (es_prompt_t)atoi(p), (uint8_t)atoi(c), lu, now);
         m = ok ? "reponse notee" : "reponse refusee (question passee ou valeur lue manquante)";
     } else if (!strcmp(act, "skip")) {
@@ -1241,7 +1221,7 @@ static bool kv_speeds(const char *body, uint16_t v[4], char *msg, int n)
     static const char *const key[4] = {"lim", "open", "hrmin", "hrmax"};
     for (int i = 0; i < 4; i++) {
         char t[12] = "";
-        kv_get(body, key[i], t, sizeof t);
+        prof_form_get(body, key[i], t, sizeof t);
         if (!prof_parse_cs(t, &v[i])) {
             snprintf(msg, n, "valeurs hors limites");
             return false;
@@ -1387,16 +1367,16 @@ static bool control_profile_salt(const char *set, char *msg, int n)
 bool control_profile(const char *body, char *msg, int n)
 {
     char op[10] = "", id[PROF_ID_LEN + 2] = "";
-    kv_get(body, "op", op, sizeof op);
-    kv_get(body, "id", id, sizeof id);
+    prof_form_get(body, "op", op, sizeof op);
+    prof_form_get(body, "id", id, sizeof id);
     if (!strcmp(op, "salt")) {
         char set[40] = "";
-        kv_get(body, "set", set, sizeof set);
+        prof_form_get(body, "set", set, sizeof set);
         return control_profile_salt(set, msg, n);
     }
     if (!strcmp(op, "keep")) {
         char ids[PROF_MAX * PROF_ID_LEN + 2] = "";
-        if (!kv_get(body, "ids", ids, sizeof ids) || strlen(ids) >= PROF_MAX * PROF_ID_LEN) {   // absente ou coupée
+        if (!prof_form_get(body, "ids", ids, sizeof ids) || strlen(ids) >= PROF_MAX * PROF_ID_LEN) {   // absente ou coupée
             snprintf(msg, n, "liste illisible");
             return false;
         }
@@ -1416,14 +1396,14 @@ bool control_profile(const char *body, char *msg, int n)
     if (!strcmp(op, "put")) {
         char name[3 * PROF_NAME_MAX + 1] = "", learn[96] = "";
         uint16_t v[4];
-        kv_get(body, "name", name, sizeof name);
-        kv_get(body, "k", learn, sizeof learn);
+        prof_form_get(body, "name", name, sizeof name);
+        prof_form_get(body, "k", learn, sizeof learn);
         return kv_speeds(body, v, msg, n) && control_profile_put(id, name, v[0], v[1], v[2], v[3], learn, msg, n);
     }
     if (!strcmp(op, "edit")) {
         char name[3 * PROF_NAME_MAX + 1] = "";
         uint16_t v[4];
-        kv_get(body, "name", name, sizeof name);
+        prof_form_get(body, "name", name, sizeof name);
         return kv_speeds(body, v, msg, n) && control_profile_edit(id, name, v[0], v[1], v[2], v[3], msg, n);
     }
     snprintf(msg, n, "action inconnue");

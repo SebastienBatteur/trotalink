@@ -763,6 +763,89 @@ static void test_free_run(void)
     TEST_ASSERT_EQUAL(WF_FREE, w.state);        // la console a la main
 }
 
+static void tick_for(uint32_t ms, uint8_t bpm, uint16_t *sp)
+{
+    for (uint32_t e = t + ms; t < e; t += 100) {
+        if (bpm && t % 1000 == 0) wf_on_hr(&w, bpm, t);
+        if (t % 5000 == 0) wf_on_msg(&w, &w.msg, 0, t, &o);
+        wf_tick(&w, &s, 0, w.current_cs, t, &o);
+        if (o.cmd_speed) *sp = o.speed_cs;
+    }
+}
+
+// Étape FC bloquée par la limite (9 km/h voulus, 8 permis) : limite relevée sans FC récente, la bande reste à
+// 8 ; la hausse attend la FC et ses 5 s d'alerte. Pareil si la bande s'arrête puis repart entre-temps.
+static void test_no_rise_without_hr_when_limit_raised(void)
+{
+    for (int k = 0; k < 3; k++) {
+        setup(false);
+        safety_set_user_limit(&s, 800);
+        hrlearn_t l;
+        hrl_clear(&l);
+        hrl_record(&l, 125, 900);
+        wf_set_learn(&w, &l);
+        start_running(800);
+        wf_on_hr(&w, 110, t);
+        ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_HR, 120, 130, 600);
+        wf_on_msg(&w, &m, 0, t, &o);
+        uint16_t sp = 0;
+        tick_for(10000, 110, &sp);
+        tick_for(8000, 0, &sp);                  // FC perdue
+        TEST_ASSERT_EQUAL_UINT16(0, sp);
+        if (k == 1) {                            // pause au chrono, limite relevée pendant la pause
+            m.timer = WS_TIMER_STOPPED;
+            wf_on_msg(&w, &m, 0, t, &o);
+        } else if (k == 2) {                     // Stop à la console
+            wf_on_console(&w, SEV_CONSOLE_STOP, 0, t);
+        }
+        safety_set_user_limit(&s, 1200);
+        if (k == 1) {
+            m.timer = WS_TIMER_ON;
+            wf_on_msg(&w, &m, 0, t, &o);
+        } else if (k == 2) {
+            wf_on_console(&w, SEV_CONSOLE_START, 100, t);
+        }
+        tick_for(20000, 0, &sp);
+        TEST_ASSERT_EQUAL(WF_RUNNING, w.state);
+        TEST_ASSERT_EQUAL_UINT16(k ? 800 : 0, sp);   // reprise : retour à 8, pas plus
+        TEST_ASSERT_EQUAL_UINT16(800, w.current_cs);
+        if (k == 0) {
+            tick_for(4000, 110, &sp);
+            TEST_ASSERT_EQUAL_UINT16(0, sp);         // alerte de 5 s
+            tick_for(3000, 110, &sp);
+            TEST_ASSERT_EQUAL_UINT16(900, sp);
+        }
+    }
+}
+
+// Limite abaissée : appliquée tout de suite à une étape sans cible, et même si les étapes sont perdues.
+// Relevée ensuite, la bande ne remonte pas seule. Suspendu : rien n'est envoyé.
+static void test_lower_limit_applies_to_held_speed(void)
+{
+    for (int lost = 0; lost < 2; lost++) {
+        setup(false);
+        start_running(1000);
+        ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_NONE, 0, 0, 0);
+        wf_on_msg(&w, &m, 0, t, &o);
+        uint16_t sp = 0;
+        run(t + (lost ? 16000 : 1000), NULL, &sp);
+        TEST_ASSERT_EQUAL(lost, w.lost);
+        TEST_ASSERT_EQUAL_UINT16(0, sp);
+        safety_set_user_limit(&s, 600);
+        run(t + 200, NULL, &sp);
+        TEST_ASSERT_EQUAL_UINT16(600, sp);
+        safety_set_user_limit(&s, 1200);
+        sp = 0;
+        wf_on_msg(&w, &m, 0, t, &o);
+        run(t + 8000, NULL, &sp);
+        TEST_ASSERT_EQUAL_UINT16(0, sp);
+        wf_on_console(&w, SEV_CONSOLE_SPEED, 590, t);
+        safety_set_user_limit(&s, 400);
+        run(t + 1000, NULL, &sp);
+        TEST_ASSERT_EQUAL_UINT16(0, sp);
+    }
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -791,5 +874,7 @@ int main(void)
     RUN_TEST(test_learning_off_before_start);
     RUN_TEST(test_stale_or_foreign_not_learned);
     RUN_TEST(test_learned_hr_step_not_anticipated);
+    RUN_TEST(test_no_rise_without_hr_when_limit_raised);
+    RUN_TEST(test_lower_limit_applies_to_held_speed);
     return UNITY_END();
 }
