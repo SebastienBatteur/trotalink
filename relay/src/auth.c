@@ -62,10 +62,11 @@ static void load(void)
     nvs_close(h);
 }
 
-static void save(void)
+static bool save(void)
 {
     nvs_handle_t h;
-    if (nvs_open(NS, NVS_READWRITE, &h) != ESP_OK) return;
+    if (nvs_open(NS, NVS_READWRITE, &h) != ESP_OK) return false;
+    bool ok = true;
     if (s_has) {
         nvs_set_blob(h, "salt", s_salt, sizeof s_salt);
         nvs_set_blob(h, "hash", s_hash, sizeof s_hash);
@@ -73,10 +74,11 @@ static void save(void)
         nvs_erase_key(h, "salt");
         nvs_erase_key(h, "hash");
     }
-    if (s_ndev) nvs_set_blob(h, "dev", s_dev, (size_t)s_ndev * sizeof(dev_rec_t));
+    if (s_ndev) ok = nvs_set_blob(h, "dev", s_dev, (size_t)s_ndev * sizeof(dev_rec_t)) == ESP_OK;
     else nvs_erase_key(h, "dev");
-    nvs_commit(h);
+    if (nvs_commit(h) != ESP_OK) ok = false;
     nvs_close(h);
+    return ok;
 }
 
 static void lock(void)
@@ -311,12 +313,21 @@ int auth_check(const char *method, const char *uri, const char *dev, const char 
             snprintf(s_req_ctr, sizeof s_req_ctr, "%s", ctr);
             s_req_ok = true;
             bool changed = expire(&i);
+            uint64_t old[AUTH_MAX_DEV];
+            for (int j = 0; j < s_ndev; j++) old[j] = s_dev[j].saved;
             if (!s_dev[i].saved || c > s_dev[i].saved + CTR_SAVE_MS) {   // 0 : jamais servi, donc 1er compteur toujours écrit
                 // Écrit avant d'exécuter : après un redémarrage, cette requête reste refusée.
                 for (int j = 0; j < s_ndev; j++) s_dev[j].saved = s_last[j];
                 changed = true;
             }
-            if (changed) save();
+            // Flash en panne : la commande passe (sinon le boîtier ne serait plus commandable), et le compteur
+            // sera réécrit à la commande suivante.
+            if (changed && !save()) {
+                for (int j = 0; j < s_ndev; j++) s_dev[j].saved = old[j];
+                static bool logged;
+                if (!logged) app_event("Compteur des appareils non enregistre (memoire flash)");
+                logged = true;
+            }
         }
     }
     unlock();

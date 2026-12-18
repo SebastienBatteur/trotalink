@@ -189,6 +189,13 @@ void sc_on_sent(stopcheck_t *c, uint32_t now) { c->last_ms = now; }
 
 void sc_hurry(stopcheck_t *c, uint32_t now) { c->last_ms = now - SC_DELAY_MS; }
 
+bool sc_console(stopcheck_t *c, uint32_t now)
+{
+    if (c->on && (int32_t)(now - c->asked_ms) < SC_DELAY_MS) return false;
+    c->on = false;
+    return true;
+}
+
 sc_action_t sc_check(stopcheck_t *c, bool queued, uint32_t now)
 {
     if (!c->on) return SC_NONE;

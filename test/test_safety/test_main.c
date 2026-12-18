@@ -169,6 +169,14 @@ static void test_stopcheck(void)
     // demandé pendant une longue coupure : périmé, jamais renvoyé
     sc_ask(&c, 1, 100000);
     TEST_ASSERT_EQUAL(SC_FAIL, sc_check(&c, false, 121000));
+    // geste à la console, arrêt encore dans la file : un renvoi ancien est abandonné, un STOP récent reste
+    sc_ask(&c, 1, 200000);
+    TEST_ASSERT_FALSE(sc_console(&c, 201000));
+    TEST_ASSERT_TRUE(c.on);
+    TEST_ASSERT_EQUAL(SC_RESEND, sc_check(&c, false, 203600));
+    TEST_ASSERT_TRUE(sc_console(&c, 204000));
+    TEST_ASSERT_EQUAL(SC_NONE, sc_check(&c, false, 209000));
+    TEST_ASSERT_TRUE(sc_console(&c, 210000));   // déjà abandonné : retiré aussi
 }
 
 int main(void)

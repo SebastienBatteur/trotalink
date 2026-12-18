@@ -1228,6 +1228,41 @@ static void test_queued_hr_rise_needs_hr(void)
     TEST_ASSERT_EQUAL_UINT16(1000, sp);
 }
 
+// Limite abaissée puis relevée pendant que la consigne attendait dans la file (envoyée à 6 au lieu de 8) : la
+// hausse est annoncée à nouveau, au lieu de rester à 6.
+static void test_capped_at_send(void)
+{
+    setup(false);
+    start_running(800);
+    TEST_ASSERT_EQUAL_UINT16(800, w.current_cs);
+    wf_set_capped(&w, 600);
+    uint16_t sp = 0;
+    tick_for(4000, 110, &sp);
+    TEST_ASSERT_TRUE(o.warning);
+    TEST_ASSERT_EQUAL_UINT16(0, sp);
+    tick_for(2000, 110, &sp);
+    TEST_ASSERT_EQUAL_UINT16(800, sp);
+}
+
+// FC vieille de plus de 24,8 jours : la différence signée se retourne, elle ne redevient pas récente.
+static void test_very_old_hr_is_stale(void)
+{
+    setup(false);
+    hrlearn_t l;
+    hrl_clear(&l);
+    hrl_record(&l, 125, 1000);
+    wf_set_learn(&w, &l);
+    start_running(600);
+    wf_on_hr(&w, 110, t);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_HR, 120, 130, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    uint16_t sp = 0;
+    tick_for(6000, 110, &sp);
+    TEST_ASSERT_EQUAL_UINT16(1000, sp);
+    TEST_ASSERT_EQUAL_UINT16(1000, wf_check_hr(&w, 1000, t - 200));   // FC notée juste après l'heure lue
+    TEST_ASSERT_EQUAL_UINT16(600, wf_check_hr(&w, 1000, t + 2147483648u));
+}
+
 // Autre montre dont le chrono tourne déjà : ni départ, ni reprise, tant qu'il n'a pas été vu arrêté.
 static void test_change_watch_running_timer(void)
 {
@@ -1378,6 +1413,8 @@ int main(void)
     RUN_TEST(test_aborted_start_then_console);
     RUN_TEST(test_hr_limit_no_windup);
     RUN_TEST(test_free_run_second_link_loss);
+    RUN_TEST(test_capped_at_send);
+    RUN_TEST(test_very_old_hr_is_stale);
     RUN_TEST(test_new_activity_same_step);
     RUN_TEST(test_new_activity_same_step_lost);
     RUN_TEST(test_step_time_runs_while_suspended);

@@ -252,6 +252,13 @@ void runner_on_hr(runner_t *r, uint8_t bpm, uint32_t now)
     if (r->state == RS_RUNNING) hrreg_on_hr(&r->hr, bpm, now);
 }
 
+void runner_set_capped(runner_t *r, uint16_t cs)
+{
+    if (r->state != RS_RUNNING || cs >= r->current_cs) return;
+    r->current_cs = cs;
+    r->pacer.last_sent_cs = cs;
+}
+
 bool runner_active(const runner_t *r)
 {
     return r->state != RS_IDLE && r->state != RS_DONE;

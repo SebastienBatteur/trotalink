@@ -127,7 +127,8 @@ static wf_settings_t wf_cfg(void)
 {
     const profile_t *p = active_prof();
     wf_settings_t c = {p ? p->open_cs : g_app.settings.open_cs, p ? p->hr_min_cs : g_app.settings.hr_min_cs,
-                       p ? p->hr_max_cs : g_app.settings.hr_max_cs, g_app.settings.watch_start, !g_app.settings.learn};
+                       p ? p->hr_max_cs : g_app.settings.hr_max_cs, g_app.settings.watch_start,
+                       !g_app.settings.learn || !p};   // sans profil actif : rien d'appris, rien d'utilisé
     return c;
 }
 
@@ -520,11 +521,11 @@ void control_on_tm_status(const ftms_status_t *s)
     }
     if (ev == SEV_ECHO) {
         ESP_LOGI(TAG, "STATUS %s (echo de notre commande)", ftms_status_name(s->op));
-        if (s->op == FTMS_ST_STOPPED_BY_USER) tm_stop_settled();
+        if (s->op == FTMS_ST_STOPPED_BY_USER) tm_stop_settled(false);
     } else if (ev != SEV_IGNORED) {
         // Arrêt, clé ou départ à la console : plus d'arrêt à renvoyer. Pas pour « + », « − » ou un contrôle perdu : la
         // bande tourne encore.
-        if (ev != SEV_CONSOLE_SPEED && ev != SEV_CONTROL_LOST) tm_stop_settled();
+        if (ev != SEV_CONSOLE_SPEED && ev != SEV_CONTROL_LOST) tm_stop_settled(true);
         app_event("STATUS %s%s", ftms_status_name(s->op),
                   g_app.safety.suspended ? " : commande suspendue" : "");
         if (g_app.mode == MODE_WORKOUT && ev != SEV_CONSOLE_START) runner_suspend(&g_app.runner, now);

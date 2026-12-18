@@ -126,14 +126,15 @@ static void stop_ask(uint8_t kind)
     taskEXIT_CRITICAL(&s_mux);
 }
 
-void tm_stop_settled(void)
+void tm_stop_settled(bool console)
 {
+    uint32_t now = app_now_ms();
     taskENTER_CRITICAL(&s_mux);
     if (!q_has_stop()) {
         sc_done(&s_stop);   // un arrêt encore dans la file n'a pas pu être confirmé
-    } else if (!s_stop.on) {
-        // Arrêt abandonné (signalé au journal) mais encore dans la file, au cas où la bande tournerait toujours :
-        // la console ou la clé a pris le relais, il ne doit plus partir.
+    } else if (console ? sc_console(&s_stop, now) : !s_stop.on) {
+        // Arrêt abandonné, ou renvoi qui attend le contrôle du tapis, encore dans la file : la console ou la clé a
+        // pris le relais, il ne doit plus partir.
         int n = 0;
         for (int i = 0; i < s_qn; i++)
             if (s_q[i].buf[0] != FTMS_OP_STOP_PAUSE) s_q[n++] = s_q[i];
@@ -268,7 +269,11 @@ void tm_pump(uint32_t now)
         uint16_t cs = (uint16_t)(c.buf[1] | (c.buf[2] << 8));
         // La limite a pu être abaissée (réglage, profil d'une autre montre) pendant l'attente dans la file.
         uint16_t max = safety_clamp_speed(&g_app.safety, cs);
-        if (max && max < cs) cs = max;
+        if (max && max < cs) {
+            cs = max;
+            if (g_app.mode == MODE_WATCH) wf_set_capped(&g_app.wf, cs);
+            else if (g_app.mode == MODE_WORKOUT) runner_set_capped(&g_app.runner, cs);
+        }
         // Autre montre : une hausse demandée par la précédente ne part plus ; la suivante sera annoncée.
         uint16_t ref = g_app.cmdcheck.on ? g_app.cmdcheck.cs : g_app.tm_speed_cs;
         if (g_app.mode == MODE_WATCH && g_app.wf.state == WF_RUNNING) {
@@ -637,7 +642,7 @@ static void on_rx(uint16_t handle, const uint8_t *b, int n)
             if (r.result == FTMS_RES_NOT_PERMITTED) T.have_control = false;
             if (r.request_op == FTMS_OP_STOP_PAUSE && (r.result == FTMS_RES_SUCCESS || r.result == FTMS_RES_NOT_SUPPORTED ||
                                                           r.result == FTMS_RES_INVALID_PARAM || g_app.tm_speed_cs == 0))
-                tm_stop_settled();   // répondu (un refus définitif ne changera pas)
+                tm_stop_settled(false);   // répondu (un refus définitif ne changera pas)
             if (r.result != FTMS_RES_SUCCESS)
                 app_event("Tapis : commande 0x%02x refusee (code %u)", r.request_op, r.result);
             if (r.request_op == FTMS_OP_SET_INCLINE &&

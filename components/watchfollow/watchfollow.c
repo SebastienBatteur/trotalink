@@ -55,7 +55,9 @@ static void record(watchfollow_t *w, uint8_t bpm, uint16_t cs)
 
 static bool hr_fresh(const watchfollow_t *w, uint32_t now)
 {
-    return w->hr_seen && (int32_t)(now - w->last_hr_ms) <= HR_STALE_MS;   // signé : FC notée par une autre tâche
+    // FC notée par une autre tâche, parfois juste « après » now ; pas plus, ou une FC vieille de 25 jours passerait.
+    int32_t age = (int32_t)(now - w->last_hr_ms);
+    return w->hr_seen && age >= -1000 && age <= HR_STALE_MS;
 }
 
 // Vitesse apprise pour une étape FC, dans les bornes de la régulation (comme hrreg_start) ; 0 sinon.
@@ -109,6 +111,13 @@ void wf_set_sent(watchfollow_t *w, uint16_t cs)
     w->current_cs = w->hold_cs = cs;
     w->hr_sent_cs = 0;
     pacer_reset(&w->pacer, cs);
+}
+
+void wf_set_capped(watchfollow_t *w, uint16_t cs)
+{
+    if (w->state != WF_RUNNING || cs >= w->current_cs) return;
+    w->current_cs = w->hold_cs = cs;
+    w->pacer.last_sent_cs = cs;
 }
 
 uint16_t wf_check_switch(const watchfollow_t *w, uint16_t cs, uint16_t belt_cs, uint16_t min_cs)

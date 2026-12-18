@@ -121,6 +121,9 @@ void sc_on_sent(stopcheck_t *c, uint32_t now);
 // Tapis de nouveau prêt, file vidée : un arrêt encore attendu part tout de suite.
 void sc_hurry(stopcheck_t *c, uint32_t now);
 static inline void sc_done(stopcheck_t *c) { c->on = false; }
+// Geste à la console alors que l'arrêt attend encore dans la file : true, il est abandonné et ne doit plus partir.
+// Un arrêt demandé depuis moins de SC_DELAY_MS reste : le Status d'un départ arrive parfois après le STOP qui l'a suivi.
+bool sc_console(stopcheck_t *c, uint32_t now);
 // queued : la commande attend encore dans la file, inutile de l'y remettre.
 sc_action_t sc_check(stopcheck_t *c, bool queued, uint32_t now);
 
