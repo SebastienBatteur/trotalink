@@ -179,7 +179,7 @@ static void enter_step(runner_t *r, uint32_t now)
 {
     const wk_step_t *st = &r->w.steps[r->idx];
     if (st->kind == WK_HR) {
-        hrreg_params_t p = {st->hr_bpm, st->hr_start_cs, st->hr_min_cs, st->hr_max_cs};
+        hrreg_params_t p = {st->hr_bpm, st->hr_start_cs, st->hr_min_cs, st->hr_max_cs, 0};
         hrreg_start(&r->hr, &p, now);
     } else {
         hrreg_stop(&r->hr);
