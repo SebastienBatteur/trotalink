@@ -707,7 +707,7 @@ function renderProf(){if(!PR||!PR.l)return;const L=PR.l,act=L.find(p=>p.id===PR.
     const unl=el('button',{className:'sec',textContent:'Oublier les vitesses apprises',onclick:async()=>{if(confirm('Oublier les vitesses apprises de « '+p.n+' » ?')){await api('/api/profile',form({op:'unlearn',id:p.id}));pollProf()}}});
     const del=el('button',{className:'sec',textContent:'Supprimer',onclick:async()=>{if(confirm('Supprimer le profil « '+p.n+' » ? Il sera recréé avec les réglages du boîtier à la prochaine connexion de cette montre.')){await api('/api/profile',form({op:'del',id:p.id}));pollProf()}}});
     return el('div',{className:'prof'},[el('h3',{},[p.n+' ',el('small',{textContent:p.id===PR.act?'actif':''})]),
-      el('div',{className:'row'},[el('label',{},['Nom ',nm])]),el('div',{className:'row'},[lim,op]),limHint,el('div',{className:'row'},[a,b]),
+      el('div',{className:'row'},[el('label',{},['Nom ',nm])]),el('div',{className:'row'},[lim]),limHint,el('div',{className:'row'},[op]),el('div',{className:'row'},[a,b]),
       el('p',{className:'mute',textContent:learnt+(S&&S.set&&S.set.learn===0?' (vitesse apprise coupée dans Vitesse et cardio)':'')}),el('div',{className:'row'},[save,unl,del])])}))}
 $('plock').onchange=async()=>{const j=await api('/api/profile',form({op:'lock',id:$('plock').value}));if(!j.ok&&!j.auth)alert(j.msg||'Refusé');pollProf()};
 $('csave').onclick=async()=>{const nw=$('cnew').value;if(nw!=$('cnew2').value){alert('Les deux codes ne sont pas identiques');return}
