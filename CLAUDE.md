@@ -748,9 +748,14 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
 - Ceinture cardio Bluetooth (quand la montre ne diffuse pas la FC).
 - Profils par montre (2026-12-17) : création du profil « Montre B4313 » à la 1re identification
   **vérifiée le 2026-12-18** sur l'Epix Pro, ainsi que l'activation à la connexion du champ, la limite
-  plafonnée par celle du boîtier (barre d'état, avertissement de la page) et les libellés. Reste à vérifier sur le matériel avec une puis deux
-  montres : vitesse apprise après une étape FC de 5 min, montre suivie et refus du
-  champ d'une autre montre, sauvegarde et restauration des profils.
+  plafonnée par celle du boîtier (barre d'état, avertissement de la page) et les libellés. **Vitesse
+  apprise vérifiée le 2026-12-18** (3 min à 7,1 km/h, 10 min à 130–140 bpm, 2 min à 6 km/h, 5 min à
+  130–140 bpm) : 135 bpm atteints en ~6 min, 10,2 km/h retenus à la fin de l'étape ; 2e étape FC partie
+  droit à 10,2 km/h (consigne 5 s après le changement d'étape, bande à la vitesse en 16 s), FC à 133 bpm
+  ~2 min après, puis jusqu'à 142 (bande ramenée à 10,1) ; rien de réappris, dernière période hors zone
+  morte. La hausse vers une étape FC n'est pas anticipée (`pacer` : cibles d'allure seulement).
+  Reste à vérifier : montre suivie et refus du champ d'une autre montre (deux montres), sauvegarde et
+  restauration des profils.
 - Chiffrer la liaison champ de données ↔ relais (elle est authentifiée par le code montre, pas
   chiffrée ; Connect IQ ne permet pas l'appairage chiffré).
 - Portage sur le Waveshare S3 avec écran.
