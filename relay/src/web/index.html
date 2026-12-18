@@ -346,8 +346,8 @@ async function api(url,body,method,prog){let j=await raw(url,body,method,prog);
   if(j.msg){$('msg').textContent=j.msg;toast(j.msg,j.ok)}return j}
 // Message visible quelques secondes en haut de l'écran (aussi dans la fenêtre du portail captif,
 // où les fenêtres surgissantes ne s'affichent pas).
-let toastT=0;function toast(m,ok){const e=$('toast');e.textContent=m;e.style.background=ok?'#2e7d32':'#c62828';e.style.display='block';
-  clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',4000)}
+let toastT=0;function toast(m,ok,warn){const e=$('toast');e.textContent=m;e.style.background=warn?'#ea580c':ok?'#2e7d32':'#c62828';e.style.display='block';
+  clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',warn?7000:4000)}
 const form=o=>Object.entries(o).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
 // Mot de passe d'origine du point d'accès (public) : commandes refusées tant qu'il n'est pas changé.
 function apdefAlert(){alert('Le point d\'accès « Trotalink » a encore son mot de passe d\'origine, le même pour tous les boîtiers : n\'importe qui à portée pourrait commander le tapis. Changez-le d\'abord (Réglages → Wi-Fi de la maison → Mot de passe du point d\'accès). Le STOP reste toujours disponible.');
@@ -695,11 +695,15 @@ function renderProf(){if(!PR||!PR.l)return;const L=PR.l,act=L.find(p=>p.id===PR.
     const nm=el('input',{value:p.n,maxLength:24});
     const learnt=p.k.length?'Vitesses apprises : '+p.k.map(x=>x[0]+' bpm → '+kmh(x[1])+' km/h').join(' ; '):'Pas encore de vitesse apprise.';
     const v=i=>{const s=String(i.querySelector('input').value).replace(',','.');return s?Math.round(parseFloat(s)*100):0};
-    const save=el('button',{textContent:'Enregistrer',onclick:async()=>{const j=await api('/api/profile',form({op:'edit',id:p.id,name:nm.value,lim:v(lim),open:v(op),hrmin:v(a),hrmax:v(b)}));if(j.ok)pollProf();else if(!j.auth)alert('Profil refusé : '+(j.msg||'pas de réponse'))}});
+    // La limite du boîtier plafonne celle du profil : la plus basse des deux s'applique.
+    const box=S&&S.set?S.set.limit:0;
+    const limHint=el('p',{className:'mute',textContent:box?'Vitesse maximale du boîtier : '+kmh(box)+' km/h. La plus basse des deux s\'applique'+(p.lim>box?' : '+kmh(box)+' km/h pour cette montre.':'.'):''});
+    const save=el('button',{textContent:'Enregistrer',onclick:async()=>{const l=v(lim);const j=await api('/api/profile',form({op:'edit',id:p.id,name:nm.value,lim:l,open:v(op),hrmin:v(a),hrmax:v(b)}));
+      if(j.ok){if(box&&l>box)toast('Profil enregistré, mais plafonné à '+kmh(box)+' km/h par la vitesse maximale du boîtier (carte « Vitesse et cardio »).',true,true);pollProf()}else if(!j.auth)alert('Profil refusé : '+(j.msg||'pas de réponse'))}});
     const unl=el('button',{className:'sec',textContent:'Oublier les vitesses apprises',onclick:async()=>{if(confirm('Oublier les vitesses apprises de « '+p.n+' » ?')){await api('/api/profile',form({op:'unlearn',id:p.id}));pollProf()}}});
     const del=el('button',{className:'sec',textContent:'Supprimer',onclick:async()=>{if(confirm('Supprimer le profil « '+p.n+' » ? Il sera recréé avec les réglages du boîtier à la prochaine connexion de cette montre.')){await api('/api/profile',form({op:'del',id:p.id}));pollProf()}}});
     return el('div',{className:'prof'},[el('h3',{},[p.n+' ',el('small',{textContent:p.id===PR.act?'actif':''})]),
-      el('div',{className:'row'},[el('label',{},['Nom ',nm])]),el('div',{className:'row'},[lim,op]),el('div',{className:'row'},[a,b]),
+      el('div',{className:'row'},[el('label',{},['Nom ',nm])]),el('div',{className:'row'},[lim,op]),limHint,el('div',{className:'row'},[a,b]),
       el('p',{className:'mute',textContent:learnt+(S&&S.set&&S.set.learn===0?' (vitesse apprise coupée dans Vitesse et cardio)':'')}),el('div',{className:'row'},[save,unl,del])])}))}
 $('plock').onchange=async()=>{const j=await api('/api/profile',form({op:'lock',id:$('plock').value}));if(!j.ok&&!j.auth)alert(j.msg||'Refusé');pollProf()};
 $('csave').onclick=async()=>{const nw=$('cnew').value;if(nw!=$('cnew2').value){alert('Les deux codes ne sont pas identiques');return}
