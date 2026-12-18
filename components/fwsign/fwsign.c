@@ -172,7 +172,12 @@ const char *fws_check_partition(const esp_partition_t *part, uint32_t received)
     tl_sha256_final(&c, digest);
     why = "image signee par une cle inconnue";
     for (int i = 0; i < 3; i++) {
-        if (!fws_block(sector, i, &dg, &key, &sig)) continue;
+        if (!fws_block(sector, i, &dg, &key, &sig)) {
+            // En-tête de bloc présent mais CRC faux : bloc abîmé, pas une clé inconnue.
+            const uint8_t *b = sector + i * FWS_BLOCK_LEN;
+            if (b[0] == 0xE7 && b[1] == 0x02 && i == 0) why = "bloc de signature abime (CRC faux)";
+            continue;
+        }
         uint8_t kd[32];
         fws_key_digest(key, kd);
         if (!trusted(kd, have_run ? run_kd : NULL)) continue;
