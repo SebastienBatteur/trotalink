@@ -48,9 +48,35 @@ static size_t s_call_n;
 static uint8_t s_ident[20];
 static volatile bool s_ident_ok;
 
+// HELLO : version, état BLE, étapes reçues, empreinte (8 octets) de cette image, n° de la connexion du
+// champ (octet 13 ; une nouvelle connexion efface l'identification sur la carte principale).
+// Préparé et envoyé sous verrou : un HELLO de la connexion d'avant ne peut pas partir après le nouveau.
+static SemaphoreHandle_t s_hello_lock;
+static uint8_t s_hello_seq;
+
+static void send_hello(bool only_new)
+{
+    xSemaphoreTake(s_hello_lock, portMAX_DELAY);
+    uint8_t seq = g_ble_conn_seq;
+    if (!only_new || seq != s_hello_seq) {
+        uint16_t rx = s_rx_count;
+        uint8_t h[14] = {RELAY_VERSION & 0xFF, RELAY_VERSION >> 8, g_ble_connected ? 1 : 0, (uint8_t)rx,
+                         (uint8_t)(rx >> 8)};
+        memcpy(h + 5, esp_app_get_description()->app_elf_sha256, 8);
+        h[13] = seq;
+        uartlink_send(LINK_HELLO, h, sizeof h);
+        s_hello_seq = seq;
+    }
+    xSemaphoreGive(s_hello_lock);
+}
+
+// Une identification ou une étape d'une nouvelle connexion part toujours après le HELLO qui l'annonce :
+// sinon il effacerait l'identification qui vient d'arriver (étapes ignorées jusqu'à 10 s avec une montre
+// suivie imposée).
 void mainlink_send_ident(const uint8_t *msg, size_t n)
 {
     if (n != sizeof s_ident) return;
+    send_hello(true);
     memcpy(s_ident, msg, n);
     s_ident_ok = true;
     uartlink_send(LINK_IDENT, msg, n);
@@ -61,6 +87,7 @@ void mainlink_forget_ident(void) { s_ident_ok = false; }
 void mainlink_send_step(const uint8_t *msg, size_t n)
 {
     s_rx_count++;
+    send_hello(true);
     uartlink_send(LINK_STEP, msg, n);
 }
 
@@ -269,14 +296,7 @@ static void tick(uint32_t now)
     bool ota = uartlink_ota_sending() || uartlink_ota_receiving();
     if (now - last_hello >= 1000 && !ota) {
         last_hello = now;
-        uint16_t rx = s_rx_count;
-        // HELLO : version, état BLE, étapes reçues, empreinte (8 octets) de cette image.
-        // Octet 13 : n° de la connexion du champ (une nouvelle connexion efface l'identification).
-        uint8_t h[14] = {RELAY_VERSION & 0xFF, RELAY_VERSION >> 8, g_ble_connected ? 1 : 0, (uint8_t)rx,
-                         (uint8_t)(rx >> 8)};
-        memcpy(h + 5, esp_app_get_description()->app_elf_sha256, 8);
-        h[13] = g_ble_conn_seq;
-        uartlink_send(LINK_HELLO, h, sizeof h);
+        send_hello(false);
         static uint8_t k;
         if (s_ident_ok && ++k % 10 == 0) uartlink_send(LINK_IDENT, s_ident, sizeof s_ident);
     }
@@ -301,6 +321,7 @@ void mainlink_start(void)
     if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &st) == ESP_OK && st == ESP_OTA_IMG_PENDING_VERIFY)
         s_pending_verify = true;
     s_call_lock = xSemaphoreCreateMutex();
+    s_hello_lock = xSemaphoreCreateMutex();
     s_call_done = xSemaphoreCreateBinary();
     static const uartlink_cb_t cb = {on_frame, on_msg, ota_allow, tick};
     uartlink_start(&cb, sizeof s_essai);   // le plus long des messages reçus (résultats d'essai)

@@ -1269,7 +1269,7 @@ static bool control_profile_salt(const char *set, char *msg, int n)
     uint8_t cur[16];
     ident_salt(cur);
     if (!memcmp(cur, s, 16)) {
-        snprintf(msg, n, "sel identique");
+        snprintf(msg, n, "sel identique");   // texte lu par la page (bkRestore)
         return true;
     }
     app_lock();

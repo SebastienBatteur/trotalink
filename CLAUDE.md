@@ -304,7 +304,7 @@ Un octet abîmé ne fait perdre qu'une trame.
 | Type | Sens | Contenu |
 |---|---|---|
 | 0x01 STEP | relais → principale | message d'étape (20 octets) |
-| 0x02 HELLO | relais → principale, 1/s | version u16, état BLE u8, messages reçus u16, empreinte 8 octets, n° de connexion du champ u8 (14 octets ; une nouvelle connexion efface l'identification de la montre) |
+| 0x02 HELLO | relais → principale, 1/s et avant le 1er message d'une nouvelle connexion du champ | version u16, état BLE u8, messages reçus u16, empreinte 8 octets, n° de connexion du champ u8 (14 octets ; une nouvelle connexion efface l'identification de la montre) |
 | 0x03 IDENT | relais → principale, 1/10 s | message d'identification de la montre (20 octets), tant qu'elle est connectée |
 | 0x10 PING | principale → relais, 1/s | empreinte 8 octets + version texte (valide une nouvelle image du relais) |
 | 0x20 OTA_BEGIN | l'une → l'autre | taille u32 (le récepteur refuse si la bande tourne : statut 6) |
@@ -452,7 +452,7 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   « Anne · max 10,0 »), car il vaut aussi pour une séance web lancée ensuite par une autre personne.
 - Sauvegarde (2026-12-17) : `prof` = sel d'identification (`op=salt` → 32 hexa dans `msg`, code d'accès) +
   profils de `/api/profiles` (sans la montre suivie). Restauration, avant `/api/restore` (clé de l'appareil
-  encore valable) : `op=salt&set=` (sel différent → profils du boîtier effacés, identifiant recalculé,
+  encore valable) : `op=salt&set=` (sel identique : la page retire les profils absents de la sauvegarde ; sel différent → profils du boîtier effacés, identifiant recalculé,
   refusé si la bande suit une montre), puis un `op=put` par profil (`k` = « bpm:cs,… », `hrl_parse`).
   Le sel remis change aussi l'identifiant `t-` du tapis (rapports d'essai).
 - Montre suivie (page, `op=lock`) : vide = la première connectée ; sinon étapes d'un champ non identifié
@@ -478,7 +478,15 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   ≥ 3 min 45 partie d'une vitesse apprise, à plat → mesure à sa fin même hors zone morte : vitesse de la
   dernière minute − 0,1 km/h par bpm d'écart à la cible. Rien n'est appris si la limite bloque la vitesse voulue
   (`capped`). Partie d'une vitesse apprise, la régulation ne monte pas avant 3 min ; baisses dès 90 s ; séances
-  web et étapes sans vitesse apprise inchangées. **Vérifié le 2026-12-18** (v0.1.9-35, 8 km/h 5 min puis
+  web et étapes sans vitesse apprise inchangées.
+- Règles ajoutées le 2026-12-18 après relecture (tests PC, pas encore sur le tapis) : la bande ne va vers une vitesse
+  apprise (anticipation, changement d'étape, départ) qu'avec une **FC reçue depuis 5 s au plus**, revérifiée
+  jusqu'à l'envoi ; sinon vitesse du moment (au départ : « étape ouverte »), puis hausse annoncée quand la FC
+  revient (`lrn_wait`). Vitesse annoncée relevée pendant l'alerte de départ → 5 s complètes à nouveau. Le temps en
+  pause ou suspendu ne compte pas pour apprendre ; Start à la console relance la régulation comme une reprise.
+  Rien n'est appris dès que la vitesse voulue dépasse la limite, même de 0,1 km/h. Cible changée avant l'index :
+  l'étape finie est mesurée avec sa propre cible, et l'index qui suit (6 s au plus) ne recommence pas l'étape.
+- Essai de la correction en fin d'étape et de l'attente : **vérifié le 2026-12-18** (v0.1.9-35, 8 km/h 5 min puis
   120–130 bpm 5 min) : départ à 9,2 km/h sans aucune correction (FC moyenne par période 121 à 126, pas de
   dépassement). Dans une répétition, la montre change d'abord la cible puis l'index une seconde après (deux
   changements d'étape de suite) : sans effet visible.

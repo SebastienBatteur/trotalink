@@ -207,6 +207,7 @@ static void test_learned_start_and_record(void)
     hrl_record(&l, 125, 800);
     wf_set_learn(&w, &l);
     start_running(500);
+    wf_on_hr(&w, 110, t);
     ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_HR, 120, 130, 600);
     wf_on_msg(&w, &m, 0, t, &o);
     TEST_ASSERT_EQUAL_UINT16(800, w.hr.speed_cs);
@@ -214,6 +215,7 @@ static void test_learned_start_and_record(void)
     uint16_t sp = 0;
     uint32_t t0 = t, sent_at = 0;
     for (; t < t0 + 8000; t += 100) {
+        if (t % 1000 == 0) wf_on_hr(&w, 110, t);
         wf_tick(&w, &s, 0, 500, t, &o);
         if (o.warning) warned = true;
         if (o.cmd_speed && !sent_at) {
@@ -240,6 +242,9 @@ static void test_learned_start_and_record(void)
 
 // Récupération 120 s à `cur` km/h puis étape FC 130–140 (vitesse apprise `learnt`) : instant et vitesse
 // du 1er envoi avant le changement d'étape (0 = aucun), début de l'alerte, envois dans les 10 s après.
+// FC reçue chaque seconde jusqu'à s_hr_until (ms depuis le lancement du chrono).
+static uint32_t s_hr_until = UINT32_MAX;
+
 static void recovery_then_hr(uint16_t cur, uint16_t learnt, bool no_learn, uint32_t *sent_at, uint16_t *sp,
                              uint32_t *warn_at, int *after)
 {
@@ -268,6 +273,7 @@ static void recovery_then_hr(uint16_t cur, uint16_t learnt, bool no_learn, uint3
     *sp = 0;
     *after = 0;
     for (; t < t0 + 120000; t += 100) {
+        if (t % 1000 == 0 && t - t0 < s_hr_until) wf_on_hr(&w, 110, t);
         if ((t - t0) % 5000 == 0) wf_on_msg(&w, &m, 0, t, &o);
         wf_tick(&w, &s, 0, cur, t, &o);
         if (t - t0 < 6000) continue;   // départ de la bande
@@ -280,6 +286,7 @@ static void recovery_then_hr(uint16_t cur, uint16_t learnt, bool no_learn, uint3
     m = msg(WS_TIMER_ON, true, 1, WS_T_HR, 130, 140, 300);
     wf_on_msg(&w, &m, 0, t, &o);
     for (uint32_t e = t + 10000; t < e; t += 100) {
+        if (t % 1000 == 0 && t - t0 < s_hr_until) wf_on_hr(&w, 110, t);
         wf_tick(&w, &s, 0, cur, t, &o);
         if (o.cmd_speed) (*after)++;
     }
@@ -318,6 +325,143 @@ static void test_learned_hr_step_not_anticipated(void)
     recovery_then_hr(900, 800, false, &sent, &sp, &warn, &after);   // baisse : au changement d'étape
     TEST_ASSERT_EQUAL_UINT32(0, sent);
     TEST_ASSERT_EQUAL_INT(1, after);
+}
+
+// Règle de sécurité : sans FC depuis 5 s, la bande ne va pas vers la vitesse apprise (remarque de Copilot sur
+// la demande de fusion 2). L'alerte en cours est abandonnée ; la hausse est annoncée à nouveau au retour de la FC.
+static void test_learned_rise_needs_hr(void)
+{
+    uint32_t sent, warn;
+    uint16_t sp;
+    int after;
+    s_hr_until = 0;                                  // jamais de FC
+    recovery_then_hr(600, 1020, false, &sent, &sp, &warn, &after);
+    TEST_ASSERT_EQUAL_UINT32(0, sent);
+    TEST_ASSERT_EQUAL_UINT32(0, warn);
+    TEST_ASSERT_EQUAL_INT(0, after);
+    s_hr_until = 100000;                             // FC perdue juste avant l'alerte (vers 103,7 s)
+    recovery_then_hr(600, 1020, false, &sent, &sp, &warn, &after);
+    TEST_ASSERT_TRUE(warn > 0);
+    TEST_ASSERT_EQUAL_UINT32(0, sent);
+    TEST_ASSERT_EQUAL_INT(0, after);
+    s_hr_until = UINT32_MAX;
+    // Étape FC en cours, bande toujours à 6 km/h : la FC revient, 5 s d'alerte puis la vitesse apprise.
+    TEST_ASSERT_EQUAL_UINT16(600, w.current_cs);
+    uint32_t t0 = t;
+    for (; t < t0 + 7000; t += 100) {
+        if (t % 1000 == 0) wf_on_hr(&w, 110, t);
+        wf_tick(&w, &s, 0, 600, t, &o);
+        if (o.cmd_speed) {
+            TEST_ASSERT_EQUAL_UINT16(1020, o.speed_cs);
+            TEST_ASSERT_TRUE(t - t0 >= 5000);
+            after++;
+        }
+    }
+    TEST_ASSERT_EQUAL_INT(1, after);
+    TEST_ASSERT_EQUAL_UINT16(1020, w.lrn_cs);        // attente de 3 min et correction gardées
+    TEST_ASSERT_EQUAL_UINT32(HRL_RISE_MS, w.hr.p.rise_hold_ms);
+}
+
+// Même règle au départ : sans FC, la bande part à la vitesse « étape ouverte » (4 km/h). FC arrivée pendant
+// l'alerte de départ : la vitesse annoncée monte, 5 s complètes à nouveau.
+static void test_learned_first_step_needs_hr(void)
+{
+    for (int with_hr = 0; with_hr < 2; with_hr++) {
+        setup(false);
+        hrlearn_t l;
+        hrl_clear(&l);
+        hrl_record(&l, 125, 900);
+        wf_set_learn(&w, &l);
+        ws_msg_t m = msg(WS_TIMER_OFF, true, 0, WS_T_HR, 120, 130, 600);
+        wf_on_msg(&w, &m, 0, t, &o);
+        wf_arm(&w, t);
+        run(1000, NULL, NULL);
+        m.timer = WS_TIMER_ON;
+        wf_on_msg(&w, &m, 0, t, &o);
+        uint32_t t0 = t, started = 0;
+        uint16_t sp = 0;
+        for (; t < t0 + 12000 && !started; t += 100) {
+            if (with_hr && t - t0 >= 4000 && t % 1000 == 0) wf_on_hr(&w, 90, t);
+            wf_tick(&w, &s, 0, 0, t, &o);
+            if (o.cmd_start) {
+                started = t - t0;
+                sp = o.speed_cs;
+            }
+        }
+        TEST_ASSERT_EQUAL_UINT16(with_hr ? 900 : 400, sp);
+        TEST_ASSERT_TRUE(with_hr ? started >= 9000 : started < 5500);
+        sp = 0;
+        run(t + 4000, NULL, &sp);
+        TEST_ASSERT_EQUAL_UINT16(0, sp);
+    }
+}
+
+// Étape FC de `ms` à 125 bpm, vitesse apprise 9 km/h, FC `bpm` ; s'arrête avant la fin de l'étape.
+static void hr_run(uint8_t bpm, uint32_t ms)
+{
+    setup(false);
+    hrlearn_t l;
+    hrl_clear(&l);
+    hrl_record(&l, 125, 900);
+    wf_set_learn(&w, &l);
+    start_running(900);
+    wf_on_hr(&w, bpm, t);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_HR, 120, 130, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    for (uint32_t e = t + ms; t < e; t += 100) {
+        if (t % 1000 == 0) wf_on_hr(&w, bpm, t);
+        if (t % 5000 == 0) wf_on_msg(&w, &m, 0, t, &o);
+        wf_tick(&w, &s, 0, w.current_cs, t, &o);
+    }
+}
+
+// Le temps en pause ne compte pas dans la durée d'une étape FC : 2 min 30 puis 5 min de pause, rien à retenir ;
+// 6 min puis pause et fin : la mesure reste bonne.
+static void test_pause_not_learned(void)
+{
+    uint32_t len[2] = {150000, 360000};
+    for (int i = 0; i < 2; i++) {
+        hr_run(125, len[i]);
+        ws_msg_t m = w.msg;
+        m.timer = WS_TIMER_STOPPED;
+        wf_on_msg(&w, &m, 0, t, &o);
+        run(t + 300000, NULL, NULL);
+        TEST_ASSERT_FALSE(w.learn_dirty);
+        m.timer = WS_TIMER_OFF;
+        wf_on_msg(&w, &m, 0, t, &o);
+        TEST_ASSERT_EQUAL(i == 1, w.learn_dirty);
+    }
+    // Stop puis Start à la console : les moyennes d'avant ne valent plus.
+    hr_run(125, 360000);
+    wf_on_console(&w, SEV_CONSOLE_STOP, 0, t);
+    run(t + 60000, NULL, NULL);
+    wf_on_console(&w, SEV_CONSOLE_START, 100, t);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 2, WS_T_SPEED, 600, 600, 60);
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_FALSE(w.learn_dirty);
+}
+
+// FC → FC : la montre change la cible, puis l'index 1 s après. L'étape finie garde sa cible (125 bpm), et le
+// changement d'index ne recommence pas l'étape.
+static void test_target_changes_before_index(void)
+{
+    hr_run(130, 250000);                             // 5 bpm au-dessus : mesurée par hrreg_settled
+    ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_HR, 140, 150, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_TRUE(w.learn_dirty);
+    TEST_ASSERT_EQUAL_UINT8(125, w.learned_bpm);
+    TEST_ASSERT_TRUE(w.learned_cs <= 900);
+    TEST_ASSERT_EQUAL_UINT8(145, w.hr.p.target_bpm);
+    uint32_t id = w.step_id;
+    run(t + 1000, NULL, NULL);
+    m.index = 2;
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_EQUAL_UINT32(id, w.step_id);
+    // Étape suivante identique, bien plus tard : c'est une vraie nouvelle étape.
+    run(t + 10000, NULL, NULL);
+    m.index = 3;
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_EQUAL_UINT32(id + 1, w.step_id);
 }
 
 // Étape d'allure de 5 min, FC stable : une mesure, gardée pour la droite ; rien en côte ni décoché.
@@ -368,6 +512,7 @@ static void hr_section(uint8_t bpm, uint32_t ms)
     ws_msg_t m = msg(WS_TIMER_ON, true, s_idx, WS_T_SPEED, 600, 600, 60);
     wf_on_msg(&w, &m, 0, t, &o);
     for (uint32_t e = t + 60000; t < e; t += 100) {
+        if (t % 1000 == 0) wf_on_hr(&w, bpm, t);
         if (t % 5000 == 0) wf_on_msg(&w, &m, 0, t, &o);
         wf_tick(&w, &s, 0, 600, t, &o);
     }
@@ -425,7 +570,12 @@ static void test_learned_first_step_keeps_hold(void)
     wf_on_msg(&w, &m, 0, t, &o);
     bool started = false;
     uint16_t sp = 0;
-    run(6200, &started, &sp);
+    run(3000, &started, &sp);
+    wf_on_hr(&w, 90, t);                                // FC vue pendant l'alerte : 5 s à nouveau
+    run(6000, &started, &sp);
+    TEST_ASSERT_FALSE(started);
+    wf_on_hr(&w, 90, t);
+    run(8200, &started, &sp);
     TEST_ASSERT_TRUE(started);
     TEST_ASSERT_EQUAL_UINT16(900, sp);
     TEST_ASSERT_EQUAL(WF_RUNNING, w.state);
@@ -447,17 +597,20 @@ static void test_learned_first_step_keeps_hold(void)
 // Limite plus basse que la vitesse voulue par la FC : rien n'est appris.
 static void test_capped_not_learned(void)
 {
-    setup(false);
-    safety_set_user_limit(&s, 800);
-    hrlearn_t l;
-    hrl_clear(&l);
-    hrl_record(&l, 125, 900);
-    wf_set_learn(&w, &l);
-    s_idx = 0;
-    start_running(600);
-    hr_section(125, 360000);
-    TEST_ASSERT_FALSE(w.learn_dirty);
-    TEST_ASSERT_EQUAL_UINT16(900, w.learn.cs[0]);
+    uint16_t want[2] = {900, 830};                      // y compris pour 0,3 km/h au-dessus de la limite
+    for (int i = 0; i < 2; i++) {
+        setup(false);
+        safety_set_user_limit(&s, 800);
+        hrlearn_t l;
+        hrl_clear(&l);
+        hrl_record(&l, 125, want[i]);
+        wf_set_learn(&w, &l);
+        s_idx = 0;
+        start_running(600);
+        hr_section(125, 360000);
+        TEST_ASSERT_FALSE(w.learn_dirty);
+        TEST_ASSERT_EQUAL_UINT16(want[i], w.learn.cs[0]);
+    }
 }
 
 // Case « Vitesse de départ apprise » décochée : ni lecture ni enregistrement.
@@ -566,6 +719,10 @@ int main(void)
     RUN_TEST(test_learned_start_corrected);
     RUN_TEST(test_learned_first_step_keeps_hold);
     RUN_TEST(test_capped_not_learned);
+    RUN_TEST(test_learned_rise_needs_hr);
+    RUN_TEST(test_learned_first_step_needs_hr);
+    RUN_TEST(test_pause_not_learned);
+    RUN_TEST(test_target_changes_before_index);
     RUN_TEST(test_learned_hr_step_not_anticipated);
     return UNITY_END();
 }

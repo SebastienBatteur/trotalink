@@ -13,6 +13,7 @@ extern "C" {
 #endif
 
 #define WF_LOST_MS 15000
+#define WF_RETARGET_MS 6000   // la montre change la cible, puis l'index environ 1 s après : une seule étape
 #define WF_FLAT_DP 10         // 1 % au plus : compte comme à plat (au-delà, la FC ne vaut plus pour la vitesse)
 #define WF_FLAT_MS 180000     // étape FC : à plat depuis 3 min au moins pour retenir la vitesse
 
@@ -67,7 +68,14 @@ typedef struct {
     uint32_t msgs;
     hrlearn_t learn;          // mesures FC / vitesse (profil de la montre active)
     hrsteady_t steady;        // mesure à allure stable (étapes sans cible FC)
-    uint32_t flat_ms;         // tapis à plat depuis
+    uint32_t flat_ms;         // tapis à plat depuis (bande en marche)
+    bool hr_seen;             // FC reçue au moins une fois…
+    uint32_t last_hr_ms;      // …et quand, pour toute étape
+    bool lrn_wait;            // vitesse apprise pas encore atteinte : sans FC récente, la bande garde sa vitesse
+    uint32_t run_end_ms;      // dernier instant de marche suivie (pause et suspension ne comptent pas)
+    bool retargeted;          // cible changée sans changement d'index…
+    uint32_t retarget_ms;     // …à cet instant
+    uint16_t start_warn_cs;   // vitesse annoncée par l'alerte de départ ou de reprise
     int16_t incline_dp;       // inclinaison lue sur le tapis, 0,1 %
     bool learn_dirty;         // une vitesse vient d'être retenue : à garder dans le profil
     uint8_t learned_bpm;      // dernière vitesse retenue (journal)

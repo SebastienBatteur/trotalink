@@ -200,9 +200,12 @@ void hrl_record(hrlearn_t *l, uint8_t bpm, uint16_t cs)
     l->n++;
 }
 
+// Moyennes de la période qui vient de finir ? (étapes de la montre perdues : la régulation ne tourne plus)
+static bool recent(const hrreg_t *r, uint32_t now) { return now - r->last_corr_ms <= HR_PERIOD_MS + HR_STALE_MS; }
+
 bool hrreg_settled(const hrreg_t *r, uint32_t now, uint16_t *cs)
 {
-    if (!r->active || r->last_avg == 0 || r->prev_avg == 0 || now - r->start_ms < HRL_SETTLED_MS) return false;
+    if (!r->active || !recent(r, now) || r->last_avg == 0 || r->prev_avg == 0 || now - r->start_ms < HRL_SETTLED_MS) return false;
     float over = (float)(r->last_avg + r->prev_avg) / 2.0f - (float)r->p.target_bpm;
     float v = (float)(r->avg_cs + r->prev_cs) / 2.0f - HRL_SLOPE * over;
     if (v < 100 || v > 2500) return false;
@@ -254,7 +257,7 @@ bool hrs_tick(hrsteady_t *h, uint16_t cs, uint32_t now, uint8_t *bpm)
 
 bool hrreg_learnable(const hrreg_t *r, uint32_t now, uint8_t *bpm, uint16_t *cs)
 {
-    if (!r->active || r->last_avg == 0 || (int32_t)(now - r->start_ms) < HRL_MIN_MS) return false;
+    if (!r->active || !recent(r, now) || r->last_avg == 0 || (int32_t)(now - r->start_ms) < HRL_MIN_MS) return false;
     int err = (int)r->last_avg - (int)r->p.target_bpm;
     if (err < -HR_DEADBAND_BPM || err > HR_DEADBAND_BPM || r->last_change_steps != 0) return false;
     *bpm = r->last_avg;
