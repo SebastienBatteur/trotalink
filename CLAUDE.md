@@ -757,8 +757,8 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
   abîmée refusé par la carte principale, motif affiché ; version plus ancienne refusée par la page avant
   l'envoi). Page sur iPhone : champs à 16 px (Safari zoomait en touchant un champ), plus de défilement
   horizontal, vérifié le 2026-12-18.
-- À vérifier sur le matériel : avertissement avant
-  la connexion au Wi-Fi maison (à voir lors d'une prochaine configuration du Wi-Fi). Bascule de la page
+- Avertissement avant la connexion à un autre Wi-Fi maison : **vérifié le 2026-12-18** (Edge, PC ; annulé, réseau
+  inchangé). Bascule de la page
   sur `trotalink.local` (point d'accès et Wi-Fi maison, iPhone et PC) : **vérifiée le 2026-12-18**
   (v0.1.9-17-g9ce3adf).
 
