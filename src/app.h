@@ -106,6 +106,7 @@ void app_unlock(void);
 uint32_t app_now_ms(void);
 // Journal : série + dernier événement affiché sur la page. À appeler sous verrou ou non.
 void app_event(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+void app_event_long(const char *title, const char *text);   // motif d'un échec, en entier
 size_t app_log_json(char *out, size_t n);   // 40 derniers événements, pour la page
 
 // settings.c

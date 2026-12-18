@@ -60,6 +60,28 @@ void app_event(const char *fmt, ...)
     remote_event(b);   // journal de la page (servie par le relais)
 }
 
+// Texte qui peut dépasser une ligne du journal (87 caractères) : motif complet, sur plusieurs lignes.
+void app_event_long(const char *title, const char *text)
+{
+    size_t n = strlen(text);
+    if (strlen(title) + 1 + n <= 87) {
+        app_event("%s %s", title, text);
+        return;
+    }
+    app_event("%s", title);
+    while (n) {
+        size_t k = n;
+        if (k > 87) {
+            for (k = 87; k > 40 && text[k] != ' '; k--) {}
+            if (text[k] != ' ') k = 87;
+        }
+        app_event("%.*s", (int)k, text);
+        text += k;
+        n -= k;
+        while (n && *text == ' ') text++, n--;
+    }
+}
+
 // Journal en JSON, du plus ancien au plus récent : [[t_ms,"texte"],...]
 size_t app_log_json(char *out, size_t n)
 {

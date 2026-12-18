@@ -292,7 +292,7 @@ static void install(void)
             err = why;
         }
         set_state(err);
-        app_event("Mise a jour GitHub echouee : %s", err);
+        app_event_long("Mise a jour GitHub echouee :", err);
         // Le Bluetooth est arrêté : redémarrage, la cause est gardée en NVS et redite au démarrage.
         nvs_handle_t nh;
         if (nvs_open("ghu", NVS_READWRITE, &nh) == ESP_OK) {
@@ -366,7 +366,7 @@ void ghu_start(void)
             char s[64];
             snprintf(s, sizeof s, "echec : %.50s", m);
             set_state(s);
-            app_event("Mise a jour GitHub echouee avant le redemarrage : %s", m);
+            app_event_long("Mise a jour GitHub echouee avant le redemarrage :", m);
             nvs_erase_key(nh, "err");
             nvs_commit(nh);
         }

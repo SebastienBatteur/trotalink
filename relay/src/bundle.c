@@ -152,7 +152,7 @@ const char *bundle_install(bundle_read_fn rd, void *ctx, bool *restart)
         if (h && !relay_new) esp_ota_abort(h);
         if (uartlink_ota_sending()) uartlink_ota_abort();
         status("echec : %s", err, 0);
-        app_event("Mise a jour echouee : %s", err);
+        app_event_long("Mise a jour echouee :", err);
     } else {
         if (relay_new && esp_ota_set_boot_partition(ph) != ESP_OK) err = "partition de demarrage du relais";
         *restart = relay_new && !err;

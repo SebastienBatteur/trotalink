@@ -78,7 +78,7 @@ static void rota_fail(const char *why)
     g_app.ota_busy = false;
     app_unlock();
     printf("ROTA ERREUR %s\n", why);
-    app_event("Mise a jour du relais (PC) echouee : %s", why);
+    app_event_long("Mise a jour du relais (PC) echouee :", why);
 }
 // Échec côté relais : sa raison (signature, version, mise à jour en cours…), ou « pas de reponse ».
 static void rota_fail_ota(const char *what)

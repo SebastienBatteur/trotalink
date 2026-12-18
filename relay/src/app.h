@@ -11,6 +11,7 @@ void app_lock(void);
 void app_unlock(void);
 uint32_t app_now_ms(void);
 void app_event(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+void app_event_long(const char *title, const char *text);   // motif d'un échec, en entier
 void app_event_text(const char *text);       // événement de la carte principale
 size_t app_log_json(char *out, size_t n);    // 40 derniers événements : [[t_ms,"texte"],...]
 uint32_t app_event_seq(void);
