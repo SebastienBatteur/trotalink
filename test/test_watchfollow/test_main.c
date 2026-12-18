@@ -1106,6 +1106,7 @@ static void test_change_watch_between_start_and_speed(void)
     start_running(1000);
     wf_change_watch(&w);
     TEST_ASSERT_EQUAL_UINT16(100, wf_check_switch(&w, 1000, 0, 100));
+    TEST_ASSERT_EQUAL_UINT16(100, wf_check_switch(&w, 1000, 0, 0));   // plage annoncée à partir de 0
     TEST_ASSERT_EQUAL_UINT16(600, wf_check_switch(&w, 1000, 600, 100));
     TEST_ASSERT_EQUAL_UINT16(500, wf_check_switch(&w, 500, 600, 100));
     wf_set_sent(&w, 100);

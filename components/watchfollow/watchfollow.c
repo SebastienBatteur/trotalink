@@ -113,8 +113,8 @@ void wf_set_sent(watchfollow_t *w, uint16_t cs)
 
 uint16_t wf_check_switch(const watchfollow_t *w, uint16_t cs, uint16_t belt_cs, uint16_t min_cs)
 {
-    uint16_t top = belt_cs ? belt_cs : min_cs;
-    return w->state == WF_RUNNING && top && cs > top ? top : cs;
+    uint16_t top = belt_cs ? belt_cs : min_cs ? min_cs : 100;   // tapis qui annonce un minimum de 0 : 1 km/h
+    return w->state == WF_RUNNING && cs > top ? top : cs;
 }
 
 uint16_t wf_check_hr(const watchfollow_t *w, uint16_t cs, uint32_t now)
