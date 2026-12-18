@@ -234,7 +234,7 @@ static void test_learned_start_and_record(void)
     m = msg(WS_TIMER_ON, true, 2, WS_T_SPEED, 600, 600, 60);
     wf_on_msg(&w, &m, 0, t, &o);
     TEST_ASSERT_TRUE(w.learn_dirty);
-    TEST_ASSERT_EQUAL_UINT8(125, w.learned_bpm);
+    TEST_ASSERT_EQUAL_UINT8(126, w.learned_bpm);
     TEST_ASSERT_EQUAL_UINT16(800, hrl_lookup(&w.learn, 125));
 }
 
@@ -318,6 +318,45 @@ static void test_learned_hr_step_not_anticipated(void)
     recovery_then_hr(900, 800, false, &sent, &sp, &warn, &after);   // baisse : au changement d'étape
     TEST_ASSERT_EQUAL_UINT32(0, sent);
     TEST_ASSERT_EQUAL_INT(1, after);
+}
+
+// Étape d'allure de 5 min, FC stable : une mesure, gardée pour la droite ; rien en côte ni décoché.
+static void speed_step(uint16_t cs, int16_t incline, bool no_learn)
+{
+    setup(false);
+    wf_settings_t c = w.cfg;
+    c.no_learn = no_learn;
+    wf_set_settings(&w, &c);
+    wf_set_incline(&w, incline);
+    start_running(cs);
+    for (uint32_t e = t + 300000; t < e; t += 100) {
+        if (t % 1000 == 0) wf_on_hr(&w, 120, t);
+        if (t % 5000 == 0) {
+            ws_msg_t m = w.msg;
+            wf_on_msg(&w, &m, 0, t, &o);
+        }
+        wf_tick(&w, &s, 0, cs, t, &o);
+        TEST_ASSERT_FALSE(o.cmd_speed);            // mesurer ne change jamais la vitesse
+    }
+}
+
+static void test_speed_step_measured(void)
+{
+    speed_step(850, 0, false);
+    TEST_ASSERT_TRUE(w.learn_dirty);
+    TEST_ASSERT_EQUAL(1, w.learn.n);
+    TEST_ASSERT_EQUAL_UINT8(120, w.learned_bpm);
+    TEST_ASSERT_EQUAL_UINT16(850, w.learned_cs);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_HR, 120, 130, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_EQUAL_UINT16(900, w.hr.speed_cs);  // 125 bpm : +5 bpm, +0,5 km/h
+    TEST_ASSERT_EQUAL_UINT8(125, w.lrn_bpm);
+    speed_step(850, 30, false);                    // 3 % : pas à plat
+    TEST_ASSERT_FALSE(w.learn_dirty);
+    speed_step(850, 0, true);                      // réglage décoché
+    TEST_ASSERT_FALSE(w.learn_dirty);
+    speed_step(500, 0, false);                     // marche
+    TEST_ASSERT_FALSE(w.learn_dirty);
 }
 
 // Case « Vitesse de départ apprise » décochée : ni lecture ni enregistrement.
@@ -422,6 +461,7 @@ int main(void)
     RUN_TEST(test_no_learn_keeps_current);
     RUN_TEST(test_learn_switched_off);
     RUN_TEST(test_learned_hr_step_anticipated);
+    RUN_TEST(test_speed_step_measured);
     RUN_TEST(test_learned_hr_step_not_anticipated);
     return UNITY_END();
 }

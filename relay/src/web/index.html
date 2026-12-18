@@ -697,7 +697,8 @@ function renderProf(){if(!PR||!PR.l)return;const L=PR.l,act=L.find(p=>p.id===PR.
   $('plist').replaceChildren(...L.map(p=>{const num=(v,lab)=>el('label',{},[lab+' ',el('input',{type:'number',step:'0.1',inputMode:'decimal',value:v?kmh(v):'',className:'pv'})]);
     const lim=num(p.lim,'Limite personnelle (km/h)'),op=num(p.o,'Étape sans cible (km/h)'),a=num(p.a,'Cible FC : vitesse min (km/h)'),b=num(p.b,'Cible FC : vitesse max (km/h)');
     const nm=el('input',{value:p.n,maxLength:24});
-    const learnt=p.k.length?'Vitesses apprises : '+p.k.map(x=>x[0]+' bpm → '+kmh(x[1])+' km/h').join(' ; '):'Pas encore de vitesse apprise.';
+    const pts=a=>a.map(x=>x[0]+' bpm → '+kmh(x[1])+' km/h').join(' ; ');
+    const learnt=p.k.length?(p.e&&p.e.length?'Vitesses estimées : '+pts(p.e)+'. ':'')+'Mesures : '+pts(p.k)+'.':'Pas encore de vitesse apprise.';
     const v=i=>{const s=String(i.querySelector('input').value).replace(',','.');return s?Math.round(parseFloat(s)*100):0};
     // La limite du boîtier plafonne celle du profil : la plus basse des deux s'applique.
     const box=S&&S.set?S.set.limit:0;

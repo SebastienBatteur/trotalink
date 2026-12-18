@@ -302,7 +302,16 @@
     </ul></li>
   <li>les bornes min et max ne sont jamais dépassées.</li>
 </ol>
-<p><strong>Vitesse de départ apprise</strong> (suivi de la montre, avec un <a href="#profils">profil</a>) : à la fin d'une étape à cible FC d'au moins 5 min où la FC est restée dans la cible (écart de 3 bpm ou moins sur la dernière période), le boîtier retient la vitesse du moment pour cette FC. L'étape FC suivante part de la vitesse apprise au lieu de la vitesse du moment : interpolée entre deux FC retenues, ou tirée de la plus proche à 10 bpm au plus (0,1 km/h par 3 bpm d'écart). Une hausse est <a href="#anticipation">anticipée</a> avant la fin de l'étape précédente ; de 0,5 km/h ou plus, elle garde son alerte de 5 s, et les bornes et la limite s'appliquent toujours. Six FC retenues par profil ; <span class="ui">Oublier les vitesses apprises</span> les efface. Pendant une telle étape, la carte <span class="ui">En cours</span> affiche « Départ appris pour 135 bpm : 9,8 km/h ». Pour ne pas s'en servir : décochez <span class="ui">Vitesse de départ apprise</span> (<span class="ui">Réglages</span> → <span class="ui">Vitesse et cardio</span>).</p>
+<p><strong>Vitesse de départ apprise</strong> (suivi de la montre, avec un <a href="#profils">profil</a>) : à effort modéré, la FC monte à peu près en proportion de la vitesse. Le boîtier retient des mesures « FC → vitesse » et trace la droite qui passe au mieux par elles ; l'étape FC suivante part de la vitesse lue sur cette droite, même pour une FC jamais tenue.</p>
+<ul>
+  <li><strong>Étape à cible FC</strong> d'au moins 5 min : mesure à la fin, si la FC est restée dans la cible (écart de 3 bpm ou moins sur la dernière période).</li>
+  <li><strong>Étape d'allure</strong> d'au moins 4 min, à 7 km/h ou plus : mesure dès que la FC ne bouge plus (2 bpm au plus entre les deux dernières minutes).</li>
+  <li>Tapis à plat (1 % au plus) : en côte, rien n'est retenu.</li>
+  <li>Avec une seule mesure, la pente courante sert : 10 bpm par km/h. Elle s'ajuste à la vôtre quand les mesures sont assez écartées.</li>
+  <li>Chaque nouvelle mesure corrige la droite peu à peu, pour suivre votre forme. Six mesures par profil.</li>
+  <li>À plus de 15 bpm des FC mesurées, la droite ne sert pas : la bande part de la vitesse du moment.</li>
+</ul>
+<p>Ce n'est qu'une vitesse de départ : la régulation corrige ensuite. Une hausse est <a href="#anticipation">anticipée</a> avant la fin de l'étape précédente ; de 0,5 km/h ou plus, elle garde son alerte de 5 s, et les bornes et la limite s'appliquent toujours. Pendant une telle étape, la carte <span class="ui">En cours</span> affiche « Départ appris pour 135 bpm : 9,8 km/h ». Le profil montre les vitesses estimées et les mesures ; <span class="ui">Oublier les vitesses apprises</span> les efface. Pour ne pas s'en servir : décochez <span class="ui">Vitesse de départ apprise</span> (<span class="ui">Réglages</span> → <span class="ui">Vitesse et cardio</span>).</p>
 <p>Si la FC est absente, à 0, incohérente ou vieille de plus de 5 s, la vitesse ne bouge plus. Il faut donc activer la <strong>diffusion de la FC</strong> dans l'activité « Tapis de course » de la montre.</p>
 <p class="mute">Sur l'essai de référence (« Base », 38 min à 135 bpm), la FC moyenne est restée à 137 bpm (entre 132 et 142), sans aller-retour de vitesse.</p>
 

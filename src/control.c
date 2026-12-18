@@ -487,7 +487,7 @@ void control_on_step(const ws_msg_t *m)
         if (o.cmd_pause) s_pending.pause = true;
         if (before != g_app.wf.state) app_event("Montre : %s", wf_state_name(g_app.wf.state));
     }
-    // Vitesse retenue à la fin d'une étape FC : gardée dans le profil actif (rien sans profil).
+    // Mesure FC / vitesse retenue (étape FC tenue, allure stable) : gardée dans le profil actif.
     bool learned = false;
     char pname[PROF_NAME_MAX + 1] = "";
     uint8_t lb = g_app.wf.learned_bpm;
@@ -504,7 +504,7 @@ void control_on_step(const ws_msg_t *m)
     }
     app_unlock();
     if (learned) {
-        app_event("Vitesse apprise : %u bpm a %u.%u km/h (profil '%s')", lb, lc / 100, (lc % 100) / 10, pname);
+        app_event("Mesure retenue : %u bpm a %u.%u km/h (profil '%s')", lb, lc / 100, (lc % 100) / 10, pname);
         save_profiles();
     }
 }
@@ -936,6 +936,7 @@ static void task(void *arg)
         } else if (g_app.mode == MODE_WATCH) {
             wf_out_t o;
             wf_state_t before = g_app.wf.state;
+            wf_set_incline(&g_app.wf, g_app.tm_incline_dp);
             wf_tick(&g_app.wf, &g_app.safety, (float)fp_distance_dm(&g_app.fp) / 10.0f, fp_speed_cs(&g_app.fp), now, &o);
             start = o.cmd_start;
             stop = o.cmd_stop;
@@ -1346,6 +1347,16 @@ int control_profiles_json(char *b, size_t bn, uint16_t *rev)
                       i ? "," : "", p->id, p->name, p->limit_cs, p->open_cs, p->hr_min_cs, p->hr_max_cs);
         for (int j = 0; j < p->learn.n; j++)
             k += snprintf(b + k, bn - (size_t)k, "%s[%u,%u]", j ? "," : "", p->learn.bpm[j], p->learn.cs[j]);
+        // Vitesses sur la droite, tous les 10 bpm (20 si la plage est large) : 8 au plus.
+        k += snprintf(b + k, bn - (size_t)k, "],\"e\":[");
+        if (p->learn.n) {
+            int lo = p->learn.bpm[0] - HRL_REACH_BPM, hi = p->learn.bpm[p->learn.n - 1] + HRL_REACH_BPM;
+            int st = hi - lo >= 80 ? 20 : 10, cnt = 0;
+            for (int x = (lo + st - 1) / st * st; x <= hi && x <= 225 && cnt < 8; x += st) {
+                uint16_t v = hrl_lookup(&p->learn, (uint8_t)x);
+                if (v) k += snprintf(b + k, bn - (size_t)k, "%s[%d,%u]", cnt++ ? "," : "", x, v);
+            }
+        }
         k += snprintf(b + k, bn - (size_t)k, "]}");
     }
     app_unlock();

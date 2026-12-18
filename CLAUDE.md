@@ -456,10 +456,15 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   cas rare, seuils de signal incertains, difficile à expliquer).
 - Cohérence FC (alerte seulement) : bande ≥ 6 km/h depuis 3 min et FC < 75 bpm → journal (FC d'une autre
   montre ?), une fois par course.
-- Vitesse de départ apprise (`hrreg` : `hrl_*`, `hrreg_learnable`) : étape FC d'au moins 5 min finie
-  (changement d'étape ou fin) avec la dernière période dans la zone morte → vitesse retenue (6 FC par
-  profil, même FC à ±2 bpm : moyenne 3/4–1/4). Nouvelle étape FC : vitesse apprise (interpolation sur
-  30 bpm au plus, sinon la plus proche à 10 bpm corrigée de 0,1 km/h par 3 bpm) au lieu de la vitesse du
+- Vitesse de départ apprise (`hrreg` : `hrl_*`, `hrs_*`, `hrreg_learnable`), **droite FC–vitesse** depuis le
+  2026-12-18 : 6 mesures (FC, vitesse) par profil (format en flash et de la sauvegarde inchangé), moindres
+  carrés avec une pente a priori de 10 bpm par km/h (poids `HRL_SLOPE_W` ; bornée à 5–20 cs/bpm). Sources :
+  étape FC d'au moins 5 min finie avec la dernière période dans la zone morte (FC moyenne mesurée, pas la
+  cible ; à plat depuis 3 min), et étape d'allure ≥ 7 km/h, vitesse constante 3 min 30 et FC stable à 2 bpm
+  entre les deux dernières minutes (une mesure par palier, prise tout de suite : la dérive vient après).
+  À plat = 1 % au plus. Nouvelle mesure : même FC à ±2 bpm → moyenne 3/4–1/4 ; voisines à moins de 15 bpm
+  rapprochées du quart de l'écart (dégressif). Marche (< 7 km/h) et course : une droite chacune. Pas
+  d'estimation à plus de 15 bpm des FC mesurées. Nouvelle étape FC : vitesse de la droite au lieu de celle du
   moment ; pas au départ ni à la reprise. Hausse ≥ 0,5 km/h : alerte de 5 s (`pacer`). Seulement le
   suivi de la montre (pas les séances web) et avec un profil actif. Réglage du boîtier `learn` (NVS `tapis`,
   coché par défaut, dans la sauvegarde) : décoché, ni lecture ni enregistrement (`wf_settings_t.no_learn`).
@@ -756,6 +761,8 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
   ~2 min après, puis jusqu'à 142 (bande ramenée à 10,1) ; rien de réappris, dernière période hors zone
   morte. Depuis, la hausse vers une étape FC à vitesse apprise est anticipée (tests PC ; à vérifier sur
   le tapis : pour 6 → 10,2 km/h, alerte ~16 s et consigne ~11 s avant la fin de la récupération).
+  Droite FC–vitesse (tests PC et rejeu de cette séance) : à vérifier sur le tapis, mesure prise vers 3 min 40
+  d'une étape d'allure de 4 min (journal « Mesure retenue »), vitesses estimées dans le profil.
   Reste à vérifier : montre suivie et refus du champ d'une autre montre (deux montres), sauvegarde et
   restauration des profils.
 - Chiffrer la liaison champ de données ↔ relais (elle est authentifiée par le code montre, pas

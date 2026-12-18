@@ -138,11 +138,93 @@ static void test_learn_lookup(void)
     TEST_ASSERT_EQUAL(0, hrl_lookup(&l, 135));
     hrl_record(&l, 135, 984);    // arrondi à 0,1 km/h
     TEST_ASSERT_EQUAL(980, hrl_lookup(&l, 135));
-    TEST_ASSERT_EQUAL(1010, hrl_lookup(&l, 144));   // +9 bpm : +0,3 km/h (pente de hrreg)
-    TEST_ASSERT_EQUAL(0, hrl_lookup(&l, 146));      // trop loin : rien
+    TEST_ASSERT_EQUAL(1070, hrl_lookup(&l, 144));   // une seule mesure : pente courante, 0,1 km/h par bpm
+    TEST_ASSERT_EQUAL(830, hrl_lookup(&l, 120));
+    TEST_ASSERT_EQUAL(0, hrl_lookup(&l, 119));      // trop loin : rien
+    TEST_ASSERT_EQUAL(0, hrl_lookup(&l, 151));
     hrl_record(&l, 155, 1180);
-    TEST_ASSERT_EQUAL(1080, hrl_lookup(&l, 145));   // interpolée entre 135 et 155
+    TEST_ASSERT_EQUAL(1080, hrl_lookup(&l, 145));   // entre les deux
     TEST_ASSERT_TRUE(hrl_valid(&l));
+}
+
+// Mesures écartées : la pente est celle de la personne ; proches : la pente courante l'emporte.
+static void test_learn_slope(void)
+{
+    hrlearn_t l;
+    hrl_clear(&l);
+    hrl_record(&l, 103, 710);    // séance du 2026-12-18 sur le T900D
+    hrl_record(&l, 138, 1020);
+    TEST_ASSERT_UINT16_WITHIN(20, 990, hrl_lookup(&l, 135));
+    TEST_ASSERT_UINT16_WITHIN(20, 900, hrl_lookup(&l, 125));
+    TEST_ASSERT_UINT16_WITHIN(20, 820, hrl_lookup(&l, 115));
+    hrl_clear(&l);
+    hrl_record(&l, 110, 800);    // 14 cs par bpm
+    hrl_record(&l, 160, 1500);
+    TEST_ASSERT_UINT16_WITHIN(20, 1150, hrl_lookup(&l, 135));
+    TEST_ASSERT_UINT16_WITHIN(30, 1480, hrl_lookup(&l, 160));
+    hrl_clear(&l);
+    hrl_record(&l, 135, 1000);   // bruit : plus vite avec une FC plus basse
+    hrl_record(&l, 139, 960);
+    TEST_ASSERT_TRUE(hrl_lookup(&l, 150) > hrl_lookup(&l, 135));
+}
+
+// Forme qui change : mêmes FC, 1 km/h de plus ; la droite monte peu à peu, voisines comprises.
+static void test_learn_follows_form(void)
+{
+    hrlearn_t l;
+    hrl_clear(&l);
+    hrl_record(&l, 125, 900);
+    hrl_record(&l, 135, 1000);
+    uint16_t v0 = hrl_lookup(&l, 130), n0 = l.cs[0];
+    hrl_record(&l, 135, 1100);
+    uint16_t v1 = hrl_lookup(&l, 130);
+    TEST_ASSERT_TRUE(v1 > v0 && v1 < v0 + 50);      // une séance ne fait pas tout basculer
+    TEST_ASSERT_TRUE(l.cs[0] > n0);
+    for (int i = 0; i < 12; i++) hrl_record(&l, 135, 1100);
+    TEST_ASSERT_UINT16_WITHIN(20, 1100, hrl_lookup(&l, 135));
+}
+
+// Marche et course ne se mélangent pas.
+static void test_learn_walk_apart(void)
+{
+    hrlearn_t l;
+    hrl_clear(&l);
+    hrl_record(&l, 135, 1000);
+    hrl_record(&l, 100, 550);
+    TEST_ASSERT_EQUAL(1000, hrl_lookup(&l, 135));
+    TEST_ASSERT_EQUAL(550, hrl_lookup(&l, 100));
+    TEST_ASSERT_EQUAL(850, hrl_lookup(&l, 120));    // droite de course
+    TEST_ASSERT_TRUE(hrl_valid(&l));
+}
+
+// Palier à allure constante : mesure vers 3 min 30 si la FC est stable, une seule fois.
+static bool steady(hrsteady_t *h, uint32_t *t, uint32_t dur, uint16_t cs, float b0, float per_min, uint32_t *at, uint8_t *bpm)
+{
+    bool got = false;
+    uint32_t t0 = *t;
+    for (; *t < t0 + dur; *t += 1000) {
+        hrs_on_hr(h, (uint8_t)(b0 + per_min * (float)(*t - t0) / 60000.0f));
+        if (hrs_tick(h, cs, *t, bpm)) {
+            TEST_ASSERT_FALSE(got);
+            got = true;
+            *at = *t - t0;
+        }
+    }
+    return got;
+}
+
+static void test_steady_measure(void)
+{
+    hrsteady_t h = {0};
+    uint32_t t = 5000, at = 0;
+    uint8_t bpm = 0;
+    TEST_ASSERT_TRUE(steady(&h, &t, 600000, 710, 103, 0, &at, &bpm));
+    TEST_ASSERT_EQUAL_UINT8(103, bpm);
+    TEST_ASSERT_UINT32_WITHIN(2000, 210000, at);
+    TEST_ASSERT_FALSE(steady(&h, &t, 180000, 800, 110, 0, &at, &bpm));   // palier de 3 min : trop court
+    TEST_ASSERT_FALSE(steady(&h, &t, 420000, 900, 110, 5, &at, &bpm));   // la FC monte encore
+    TEST_ASSERT_FALSE(steady(&h, &t, 420000, 1000, 0, 0, &at, &bpm));    // pas de FC
+    TEST_ASSERT_FALSE(steady(&h, &t, 420000, 0, 130, 0, &at, &bpm));     // palier qui ne compte pas
 }
 
 static void test_learn_average_and_full(void)
@@ -152,7 +234,7 @@ static void test_learn_average_and_full(void)
     hrl_record(&l, 135, 1000);
     hrl_record(&l, 136, 1040);   // même FC : 3/4 ancienne + 1/4 nouvelle
     TEST_ASSERT_EQUAL(1, l.n);
-    TEST_ASSERT_EQUAL(1010, l.cs[0]);
+    TEST_ASSERT_UINT16_WITHIN(2, 1007, l.cs[0]);   // 1040 à 136 = 1030 à 135
     for (int b = 100; b <= 170; b += 14) hrl_record(&l, (uint8_t)b, (uint16_t)(b * 7));
     TEST_ASSERT_EQUAL(HRL_N, l.n);
     TEST_ASSERT_TRUE(hrl_valid(&l));
@@ -176,7 +258,7 @@ static void test_learnable_only_when_stable(void)
         hrreg_tick(&r, t);
     }
     TEST_ASSERT_TRUE(hrreg_learnable(&r, t, &bpm, &cs));
-    TEST_ASSERT_EQUAL(135, bpm);
+    TEST_ASSERT_EQUAL(136, bpm);   // FC mesurée, pas la cible
     TEST_ASSERT_EQUAL(900, cs);
     // trop court
     hrreg_start(&r, &p, t);
@@ -201,7 +283,7 @@ static void test_hrl_parse(void)
     hrlearn_t l;
     TEST_ASSERT_TRUE(hrl_parse(&l, "125:800,135:980"));
     TEST_ASSERT_EQUAL(2, l.n);
-    TEST_ASSERT_EQUAL_UINT16(980, hrl_lookup(&l, 135));
+    TEST_ASSERT_EQUAL_UINT16(980, l.cs[1]);
     TEST_ASSERT_TRUE(hrl_parse(&l, ""));
     TEST_ASSERT_EQUAL(0, l.n);
     TEST_ASSERT_FALSE(hrl_parse(&l, "135:980,125:800"));   // pas croissantes
@@ -223,6 +305,10 @@ int main(void)
     RUN_TEST(test_valid_rejects_garbage);
     RUN_TEST(test_remove);
     RUN_TEST(test_learn_lookup);
+    RUN_TEST(test_learn_slope);
+    RUN_TEST(test_learn_follows_form);
+    RUN_TEST(test_learn_walk_apart);
+    RUN_TEST(test_steady_measure);
     RUN_TEST(test_learn_average_and_full);
     RUN_TEST(test_learnable_only_when_stable);
     RUN_TEST(test_hrl_parse);

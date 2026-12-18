@@ -34,6 +34,18 @@ void wf_set_learn(watchfollow_t *w, const hrlearn_t *l)
     w->learn_dirty = false;
 }
 
+void wf_set_incline(watchfollow_t *w, int16_t incline_dp) { w->incline_dp = incline_dp; }
+
+static bool flat(const watchfollow_t *w) { return w->incline_dp >= -WF_FLAT_DP && w->incline_dp <= WF_FLAT_DP; }
+
+static void record(watchfollow_t *w, uint8_t bpm, uint16_t cs)
+{
+    hrl_record(&w->learn, bpm, cs);
+    w->learn_dirty = true;
+    w->learned_bpm = bpm;
+    w->learned_cs = cs;
+}
+
 // Vitesse apprise pour une étape FC, dans les bornes de la régulation (comme hrreg_start) ; 0 sinon.
 static uint16_t learned_start(const watchfollow_t *w, const ws_step_t *st)
 {
@@ -45,15 +57,14 @@ static uint16_t learned_start(const watchfollow_t *w, const ws_step_t *st)
     return v;
 }
 
-// use_learn : nouvelle étape FC, la vitesse apprise pour cette FC (profil de la montre) remplace la
-// vitesse du moment. Pas au départ ni à la reprise : la vitesse est déjà celle de l'étape.
-static void start_hr(watchfollow_t *w, uint32_t now, uint16_t start_cs, bool use_learn)
+// l : vitesse apprise pour cette FC (profil de la montre), qui remplace la vitesse du moment ; 0 : aucune,
+// ou départ et reprise (la vitesse est déjà celle de l'étape).
+static void start_hr(watchfollow_t *w, uint32_t now, uint16_t start_cs, uint16_t l)
 {
     hrreg_params_t p;
     p.target_bpm = ws_hr_mid(&w->msg.cur);
     p.min_cs = w->cfg.hr_min_cs;
     p.max_cs = w->cfg.hr_max_cs;
-    uint16_t l = use_learn ? learned_start(w, &w->msg.cur) : 0;
     p.start_cs = l ? l : start_cs ? start_cs : w->cfg.open_cs;
     w->lrn_bpm = l ? p.target_bpm : 0;
     w->lrn_cs = l;
@@ -65,23 +76,22 @@ static void learn_end(watchfollow_t *w, uint32_t now)
 {
     uint8_t bpm;
     uint16_t cs;
-    if (w->hr_step && !w->cfg.no_learn && hrreg_learnable(&w->hr, now, &bpm, &cs)) {
-        hrl_record(&w->learn, bpm, cs);
-        w->learn_dirty = true;
-        w->learned_bpm = bpm;
-        w->learned_cs = cs;
-    }
+    if (w->hr_step && !w->cfg.no_learn && w->flat_ms >= WF_FLAT_MS && hrreg_learnable(&w->hr, now, &bpm, &cs))
+        record(w, bpm, cs);
 }
 
 static void new_step(watchfollow_t *w, float dist, uint32_t now)
 {
+    // Vitesse lue avant d'ajouter la mesure de l'étape finie : c'est elle que l'anticipation a envoyée.
+    uint16_t l = learned_start(w, &w->msg.cur);
     learn_end(w, now);
+    if (l == 0) l = learned_start(w, &w->msg.cur);
     w->step_id++;
     w->step_elapsed_ms = 0;
     w->step_dist_start_m = dist;
     w->hr_step = w->msg.workout_active && w->msg.cur.type == WS_T_HR && w->msg.cur.lo > 0;
     if (w->hr_step) {
-        start_hr(w, now, w->current_cs, true);
+        start_hr(w, now, w->current_cs, l);
     } else {
         hrreg_stop(&w->hr);
         w->lrn_bpm = 0;
@@ -230,7 +240,9 @@ void wf_on_link_lost(watchfollow_t *w, uint32_t now)
 
 void wf_on_hr(watchfollow_t *w, uint8_t bpm, uint32_t now)
 {
-    if (w->state == WF_RUNNING && w->hr_step) hrreg_on_hr(&w->hr, bpm, now);
+    if (w->state != WF_RUNNING) return;
+    if (w->hr_step) hrreg_on_hr(&w->hr, bpm, now);
+    else hrs_on_hr(&w->steady, bpm);
 }
 
 static uint16_t cur_desired(watchfollow_t *w, const safety_t *s, uint32_t now)
@@ -278,6 +290,8 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
     if (w->have_msg && ws_timer_running(w->msg.timer) && !w->lost &&
         (w->state == WF_RUNNING || w->state == WF_STARTING || w->state == WF_RESUMING))
         w->step_elapsed_ms += dt;
+    w->flat_ms = !flat(w) ? 0 : w->flat_ms < WF_FLAT_MS ? w->flat_ms + dt : w->flat_ms;
+    if (w->state != WF_RUNNING) hrs_tick(&w->steady, 0, now, NULL);   // le palier ne compte plus
 
     switch (w->state) {
     case WF_STARTING:
@@ -291,7 +305,7 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
             out->speed_cs = target;
             w->current_cs = target;
             pacer_reset(&w->pacer, target);
-            if (w->hr_step) start_hr(w, now, target, false);
+            if (w->hr_step) start_hr(w, now, target, 0);
             w->state = w->free_run ? WF_FREE : WF_RUNNING;
         } else {
             out->warning = true;
@@ -332,6 +346,12 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
     out->warning = po.warning;
     out->warning_left_ms = po.warning_left_ms;
     out->warning_cs = po.warning_cs;
+
+    // Étape d'allure (ou sans cible) : vitesse constante et FC stabilisée, une mesure de plus pour la droite.
+    int gap = (int)belt_cs - (int)w->current_cs;
+    bool counts = !w->hr_step && !w->cfg.no_learn && flat(w) && w->current_cs >= HRL_RUN_CS && gap >= -10 && gap <= 10;
+    uint8_t bpm;
+    if (hrs_tick(&w->steady, counts ? w->current_cs : 0, now, &bpm)) record(w, bpm, w->current_cs);
 }
 
 bool wf_controls_belt(const watchfollow_t *w)

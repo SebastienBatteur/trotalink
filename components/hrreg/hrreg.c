@@ -105,67 +105,136 @@ bool hrl_valid(const hrlearn_t *l)
     return true;
 }
 
+static int dist_bpm(uint8_t a, uint8_t b) { return a > b ? a - b : b - a; }
+
+// Droite v = v0 + pente × (FC − x0) par les mesures de course (run) ou de marche. false : aucune mesure
+// à HRL_REACH_BPM au plus de cette FC.
+static bool line_at(const hrlearn_t *l, bool run, uint8_t bpm, float *v, float *slope)
+{
+    float x0 = 0, v0 = 0, sxx = 0, sxy = 0;
+    int n = 0, lo = 255, hi = 0;
+    for (int i = 0; i < l->n; i++) {
+        if ((l->cs[i] >= HRL_RUN_CS) != run) continue;
+        x0 += l->bpm[i];
+        v0 += l->cs[i];
+        if (l->bpm[i] < lo) lo = l->bpm[i];
+        if (l->bpm[i] > hi) hi = l->bpm[i];
+        n++;
+    }
+    if (n == 0 || (int)bpm < lo - HRL_REACH_BPM || (int)bpm > hi + HRL_REACH_BPM) return false;
+    x0 /= (float)n;
+    v0 /= (float)n;
+    for (int i = 0; i < l->n; i++) {
+        if ((l->cs[i] >= HRL_RUN_CS) != run) continue;
+        float dx = (float)l->bpm[i] - x0;
+        sxx += dx * dx;
+        sxy += dx * ((float)l->cs[i] - v0);
+    }
+    // Mesures proches les unes des autres : leur pente ne veut rien dire, la pente courante l'emporte.
+    float k = (sxy + HRL_SLOPE_W * HRL_SLOPE) / (sxx + HRL_SLOPE_W);
+    if (k < HRL_SLOPE_MIN) k = HRL_SLOPE_MIN;
+    if (k > HRL_SLOPE_MAX) k = HRL_SLOPE_MAX;
+    *slope = k;
+    *v = v0 + k * ((float)bpm - x0);
+    return true;
+}
+
+static uint16_t keep_cs(float v, bool run)
+{
+    float lo = run ? HRL_RUN_CS : 100, hi = run ? 2500 : HRL_RUN_CS - 1;
+    return (uint16_t)((v < lo ? lo : v > hi ? hi : v) + 0.5f);
+}
+
 void hrl_record(hrlearn_t *l, uint8_t bpm, uint16_t cs)
 {
     if (!hrreg_valid_bpm(bpm) || cs < 100 || cs > 2500) return;
-    cs = round10(cs);
+    bool run = cs >= HRL_RUN_CS;
+    float v, k = HRL_SLOPE;
+    if (line_at(l, run, bpm, &v, &k)) {
+        // Les mesures voisines suivent la forme du moment : elles se rapprochent du quart de l'écart,
+        // de moins en moins jusqu'à HRL_REACH_BPM.
+        float e = (float)cs - v;
+        for (int i = 0; i < l->n; i++) {
+            int d = dist_bpm(l->bpm[i], bpm);
+            if ((l->cs[i] >= HRL_RUN_CS) != run || d <= HRL_SAME_BPM || d >= HRL_REACH_BPM) continue;
+            l->cs[i] = keep_cs((float)l->cs[i] + e * 0.25f * (float)(HRL_REACH_BPM - d) / HRL_REACH_BPM, run);
+        }
+    }
     int near = -1, dmin = 1000;
     for (int i = 0; i < l->n; i++) {
-        int d = l->bpm[i] > bpm ? l->bpm[i] - bpm : bpm - l->bpm[i];
+        int d = dist_bpm(l->bpm[i], bpm);
         if (d < dmin) {
             dmin = d;
             near = i;
         }
     }
     if (near >= 0 && dmin <= HRL_SAME_BPM) {
-        l->cs[near] = round10((3 * (int)l->cs[near] + (int)cs) / 4);
+        if ((l->cs[near] >= HRL_RUN_CS) == run) {
+            float at = (float)cs + k * ((float)l->bpm[near] - (float)bpm);   // ramenée à la FC retenue
+            l->cs[near] = keep_cs((3.0f * (float)l->cs[near] + at) / 4.0f, run);
+        } else {
+            l->cs[near] = cs;   // même FC en marchant et en courant : la dernière mesure compte
+        }
         return;
     }
-    if (l->n == HRL_N) {   // plein : la FC retenue la plus proche est remplacée
+    if (l->n == HRL_N) {   // plein : la mesure la plus proche est remplacée
         for (int i = near; i + 1 < l->n; i++) {
             l->bpm[i] = l->bpm[i + 1];
             l->cs[i] = l->cs[i + 1];
         }
         l->n--;
     }
-    int k = l->n;
-    while (k > 0 && l->bpm[k - 1] > bpm) {
-        l->bpm[k] = l->bpm[k - 1];
-        l->cs[k] = l->cs[k - 1];
-        k--;
+    int j = l->n;
+    while (j > 0 && l->bpm[j - 1] > bpm) {
+        l->bpm[j] = l->bpm[j - 1];
+        l->cs[j] = l->cs[j - 1];
+        j--;
     }
-    l->bpm[k] = bpm;
-    l->cs[k] = cs;
+    l->bpm[j] = bpm;
+    l->cs[j] = cs;
     l->n++;
 }
 
 uint16_t hrl_lookup(const hrlearn_t *l, uint8_t bpm)
 {
-    int lo = -1, hi = -1;
-    for (int i = 0; i < l->n; i++) {
-        if (l->bpm[i] <= bpm) lo = i;
-        if (l->bpm[i] >= bpm && hi < 0) hi = i;
+    float v, k;
+    if (!line_at(l, true, bpm, &v, &k) && !line_at(l, false, bpm, &v, &k)) return 0;
+    return v < 100 ? 0 : v > 2500 ? 2500 : round10((int)(v + 0.5f));
+}
+
+void hrs_on_hr(hrsteady_t *h, uint8_t bpm)
+{
+    if (h->cs == 0 || h->done || !hrreg_valid_bpm(bpm)) return;
+    h->sum += bpm;
+    h->n++;
+}
+
+bool hrs_tick(hrsteady_t *h, uint16_t cs, uint32_t now, uint8_t *bpm)
+{
+    if (cs != h->cs) {
+        memset(h, 0, sizeof *h);
+        h->cs = cs;
+        h->since_ms = h->period_ms = now;
+        return false;
     }
-    if (lo >= 0 && hi >= 0) {
-        if (lo == hi) return l->cs[lo];
-        int span = l->bpm[hi] - l->bpm[lo];
-        if (span <= HRL_SPAN_BPM) {
-            int v = l->cs[lo] + ((int)l->cs[hi] - (int)l->cs[lo]) * (bpm - l->bpm[lo]) / span;
-            return round10(v);
+    if (cs == 0 || h->done || now - h->period_ms < HR_PERIOD_MS) return false;
+    if (h->n >= HR_MIN_SAMPLES) {
+        if (h->n_avg == 4) {
+            memmove(h->avg, h->avg + 1, 3);
+            h->n_avg = 3;
         }
+        h->avg[h->n_avg++] = (uint8_t)((h->sum + h->n / 2) / h->n);
+    } else {
+        h->n_avg = 0;   // FC absente : il faut à nouveau deux minutes de mesures
     }
-    // Plus proche à HRL_NEAR_BPM au plus, corrigée comme hrreg : 0,1 km/h par 3 bpm d'écart.
-    int best = -1, dmin = HRL_NEAR_BPM + 1;
-    for (int i = 0; i < l->n; i++) {
-        int d = l->bpm[i] > bpm ? l->bpm[i] - bpm : bpm - l->bpm[i];
-        if (d < dmin) {
-            dmin = d;
-            best = i;
-        }
-    }
-    if (best < 0) return 0;
-    int v = (int)l->cs[best] + ((int)bpm - (int)l->bpm[best]) * HR_STEP_CS / HR_BPM_PER_STEP;
-    return v < 100 ? 0 : round10(v);
+    h->sum = h->n = 0;
+    h->period_ms = now;
+    if (h->n_avg < 4 || now - h->since_ms < HRS_MIN_MS) return false;
+    int last = h->avg[2] + h->avg[3], d = last - h->avg[0] - h->avg[1];
+    if (d < -2 * HRS_DRIFT_BPM || d > 2 * HRS_DRIFT_BPM) return false;   // encore en train de bouger
+    *bpm = (uint8_t)((last + 1) / 2);
+    h->done = true;
+    return true;
 }
 
 bool hrreg_learnable(const hrreg_t *r, uint32_t now, uint8_t *bpm, uint16_t *cs)
@@ -173,7 +242,7 @@ bool hrreg_learnable(const hrreg_t *r, uint32_t now, uint8_t *bpm, uint16_t *cs)
     if (!r->active || r->last_avg == 0 || (int32_t)(now - r->start_ms) < HRL_MIN_MS) return false;
     int err = (int)r->last_avg - (int)r->p.target_bpm;
     if (err < -HR_DEADBAND_BPM || err > HR_DEADBAND_BPM || r->last_change_steps != 0) return false;
-    *bpm = r->p.target_bpm;
+    *bpm = r->last_avg;
     *cs = r->speed_cs;
     return true;
 }
