@@ -67,6 +67,7 @@ typedef struct {
     pacer_t pacer;
     hrreg_t hr;
     uint16_t current_cs;
+    uint16_t hr_sent_cs, hr_back_cs;   // dernière consigne si c'est une hausse due à la FC (0 sinon), et vitesse d'avant
     uint32_t msgs;
     hrlearn_t learn;          // mesures FC / vitesse (profil de la montre active)
     hrsteady_t steady;        // mesure à allure stable (étapes sans cible FC)
@@ -96,6 +97,9 @@ void wf_set_learn(watchfollow_t *w, const hrlearn_t *l);
 void wf_forget_measures(watchfollow_t *w, uint32_t now);
 // Dernière consigne pas partie vers le tapis (annulée) : la vitesse du moment redevient cs.
 void wf_set_sent(watchfollow_t *w, uint16_t cs);
+// Juste avant l'envoi au tapis : cs, ou la vitesse d'avant si cs est une hausse décidée avec une FC qui n'est plus
+// récente (la commande a attendu dans la file).
+uint16_t wf_check_hr(const watchfollow_t *w, uint16_t cs, uint32_t now);
 // Une autre montre prend la suite : étape, anticipation et FC de la précédente oubliées. La bande garde sa
 // vitesse jusqu'à la 1re étape de la nouvelle ; un chrono qui tourne déjà ne fait ni partir ni repartir la bande.
 void wf_change_watch(watchfollow_t *w);

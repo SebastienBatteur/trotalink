@@ -69,12 +69,14 @@ static uint32_t s_auth_block_until;   // après 5 codes faux : attente croissant
 static uint8_t s_auth_level;
 
 // Une seule connexion à la fois : un appareil qui n'envoie rien d'utile prendrait la place de la montre.
-// Muet depuis SILENT_MS, ou code montre toujours faux après TRIED_MS : déconnecté.
+// Muet depuis SILENT_MS, code montre toujours faux après TRIED_MS, ou plus aucune étape valide depuis STALE_MS (le
+// champ en envoie une toutes les 5 s) : déconnecté.
 #define SILENT_MS 30000
 #define TRIED_MS 120000
+#define STALE_MS 60000
 enum { HEARD_NONE, HEARD_TRIED, HEARD_OK };
 static volatile uint8_t s_heard;
-static volatile uint32_t s_conn_ms;
+static volatile uint32_t s_conn_ms;   // connexion, ou dernier échange valide (HEARD_OK)
 static volatile uint8_t s_drop_logged;
 
 static void drop_silent(uint32_t now)
@@ -83,7 +85,8 @@ static void drop_silent(uint32_t now)
     uint8_t h = s_heard;
     uint32_t t = s_conn_ms;
     int32_t el = (int32_t)(now - t);
-    if (!s_connected || conn == 0xFFFF || h == HEARD_OK || el < (h == HEARD_TRIED ? TRIED_MS : SILENT_MS)) return;
+    int32_t max = h == HEARD_OK ? STALE_MS : h == HEARD_TRIED ? TRIED_MS : SILENT_MS;
+    if (!s_connected || conn == 0xFFFF || el < max) return;
     // La connexion a pu changer ou la montre se faire reconnaître entre-temps.
     if (!s_connected || s_conn != conn || s_heard != h || s_conn_ms != t) return;
     ble_gap_terminate(conn, BLE_ERR_REM_USER_CONN_TERM);
@@ -120,7 +123,10 @@ static int auth_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt
     if (!watchauth_has_code() || (!blocked && watchauth_check(s_nonce, tag))) {
         if (!s_authed && watchauth_has_code()) app_event("Champ de donnees : code montre correct");
         s_authed = true;
-        if (watchauth_has_code()) s_heard = HEARD_OK;
+        if (watchauth_has_code()) {
+            s_conn_ms = now_ms();
+            s_heard = HEARD_OK;
+        }
         s_auth_level = 0;
         return 0;
     }
@@ -159,6 +165,7 @@ static int step_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt
         ESP_LOGW(TAG, "message invalide (CRC ou format)");
         return BLE_ATT_ERR_UNLIKELY;
     }
+    s_conn_ms = now_ms();
     s_heard = HEARD_OK;
     s_drop_logged = 0;
     s_led_flash_ms = now_ms();

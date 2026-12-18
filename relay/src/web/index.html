@@ -718,7 +718,7 @@ $('save').onclick=async()=>{const j=await api('/api/settings',form({limit:cs('li
 let PR=null,prRev=-1;
 // Révision notée d'après la réponse : le relais peut encore servir l'ancienne liste (ou aucune, sans « act »,
 // après son redémarrage) ; poll() redemande alors jusqu'à recevoir la révision annoncée par l'état.
-async function pollProf(){try{const r=await fetch('/api/profiles',{cache:'no-store'}),j=await r.json();PR=j;prRev=j.act===undefined?-1:j.rev;renderProf()}catch(e){}}
+async function pollProf(){try{const j=await getj('/api/profiles');if(!j)return;PR=j;prRev=j.act===undefined?-1:j.rev;renderProf()}catch(e){}}
 function profEditing(){const a=document.activeElement;return a&&$('plist').contains(a)&&a.tagName=='INPUT'}
 function el(tag,props,kids){const e=document.createElement(tag);Object.assign(e,props||{});(kids||[]).forEach(k=>e.append(k));return e}
 let profOpen=false;$('pmore').onclick=()=>{profOpen=!profOpen;renderProf()};
@@ -801,7 +801,8 @@ function unseal(k,ctr,field,hx){const d=TLA.unhex(hx||''),kk=TLA.unhex(k);
 async function saltCall(o){const b=form(Object.assign({op:'salt'},o));let j=await raw('/api/profile',b);if(j.ctr)j=await raw('/api/profile',b);return j}
 // Liste des profils à jour : le relais garde une copie, acceptée seulement si sa révision est celle de l'état
 // en direct de la carte principale. null sinon (carte muette, copie pas encore reçue).
-async function readProf(){const get=async u=>(await fetch(u,{cache:'no-store'})).json();
+async function readProf(){const get=async u=>{const ab=new AbortController(),to=setTimeout(()=>ab.abort(),8000);
+    try{return await(await fetch(u,{cache:'no-store',signal:ab.signal})).json()}finally{clearTimeout(to)}};
   for(let i=0;i<6;i++){if(i)await new Promise(r=>setTimeout(r,500));
     try{const j=await get('/api/profiles'),s=await get('/api/state');if(j.act!==undefined&&Array.isArray(j.l)&&s.prof&&s.prof.rev===j.rev)return j}catch(e){}}
   return null}

@@ -20,15 +20,12 @@ bool bundle_busy(void) { return s_busy; }
 
 bool bundle_reserve(void)
 {
-    if (uartlink_ota_receiving()) return false;   // image du relais en cours de réception par le fil
+    if (!uartlink_ota_claim()) return false;   // autre installation, image reçue par le fil comprise
     app_lock();
-    bool ok = !s_busy;
-    if (ok) {
-        s_busy = true;
-        snprintf(s_status, sizeof s_status, "preparation");
-    }
+    s_busy = true;
+    snprintf(s_status, sizeof s_status, "preparation");
     app_unlock();
-    return ok;
+    return true;
 }
 
 void bundle_release(void)
@@ -37,6 +34,7 @@ void bundle_release(void)
     if (!strcmp(s_status, "preparation")) s_status[0] = 0;   // refusée avant de commencer
     s_busy = false;
     app_unlock();
+    uartlink_ota_unclaim();
 }
 
 const char *bundle_can_update(void)

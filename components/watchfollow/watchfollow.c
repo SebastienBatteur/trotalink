@@ -55,7 +55,7 @@ static void record(watchfollow_t *w, uint8_t bpm, uint16_t cs)
 
 static bool hr_fresh(const watchfollow_t *w, uint32_t now)
 {
-    return w->hr_seen && now - w->last_hr_ms <= HR_STALE_MS;
+    return w->hr_seen && (int32_t)(now - w->last_hr_ms) <= HR_STALE_MS;   // signé : FC notée par une autre tâche
 }
 
 // Vitesse apprise pour une étape FC, dans les bornes de la régulation (comme hrreg_start) ; 0 sinon.
@@ -107,7 +107,22 @@ void wf_forget_measures(watchfollow_t *w, uint32_t now)
 void wf_set_sent(watchfollow_t *w, uint16_t cs)
 {
     w->current_cs = w->hold_cs = cs;
+    w->hr_sent_cs = 0;
     pacer_reset(&w->pacer, cs);
+}
+
+uint16_t wf_check_hr(const watchfollow_t *w, uint16_t cs, uint32_t now)
+{
+    if (w->state != WF_RUNNING || !w->hr_sent_cs || cs <= w->hr_back_cs || hr_fresh(w, now)) return cs;
+    return w->hr_back_cs;
+}
+
+// Consigne décidée : note si c'est une hausse permise par la FC du moment, et la vitesse à garder sans elle.
+static void note_hr_rise(watchfollow_t *w, bool hr, uint16_t from, uint16_t to, uint32_t now)
+{
+    bool rise = hr && to > from && hr_fresh(w, now);
+    w->hr_sent_cs = rise ? to : 0;
+    w->hr_back_cs = rise ? from : 0;
 }
 
 void wf_change_watch(watchfollow_t *w)
@@ -117,6 +132,7 @@ void wf_change_watch(watchfollow_t *w)
     w->have_msg = false;
     w->lost = true;
     w->hr_seen = false;
+    w->hr_sent_cs = 0;
     hrreg_stop(&w->hr);
     w->hr_step = false;
     w->lrn_bpm = 0;
@@ -416,6 +432,8 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
             out->cmd_speed = !(w->free_run && w->state == WF_RESUMING);
             out->speed_cs = target;
             w->current_cs = w->hold_cs = target;
+            // Départ vers une vitesse apprise : sans FC, ce serait « étape ouverte ». Reprise : vitesse d'avant.
+            note_hr_rise(w, w->hr_step && w->state == WF_STARTING, safety_clamp_speed(s, w->cfg.open_cs), target, now);
             pacer_reset(&w->pacer, target);
             // Départ : la vitesse apprise de l'étape (lrn_cs) garde son attente avant hausse et sa correction en
             // fin d'étape. Reprise après une pause : vitesse du moment.
@@ -440,6 +458,7 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
         if (w->current_cs > max) {
             out->cmd_speed = true;
             out->speed_cs = w->current_cs = w->hold_cs = max;
+            w->hr_sent_cs = 0;
             w->pacer.last_sent_cs = max;
         }
         w->pacer.warn_active = false;                // une hausse annoncée avant la coupure le sera à nouveau
@@ -473,6 +492,7 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
             w->presend_hr = w->msg.next.type == WS_T_HR;
             w->presend_from_cs = w->current_cs;
         }
+        note_hr_rise(w, po.anticipated ? w->msg.next.type == WS_T_HR : w->hr_step, w->current_cs, po.send_cs, now);
         w->current_cs = w->hold_cs = po.send_cs;
     }
     out->warning = po.warning;

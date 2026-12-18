@@ -1098,6 +1098,35 @@ static void test_change_watch_unsent_rise(void)
     TEST_ASSERT_EQUAL_UINT16(1000, sp);
 }
 
+// Hausse due à la FC restée dans la file : revérifiée à l'envoi. Sans FC récente, vitesse d'avant, puis hausse
+// annoncée à nouveau quand la FC revient. Une hausse d'allure ne dépend pas de la FC.
+static void test_queued_hr_rise_needs_hr(void)
+{
+    setup(false);
+    hrlearn_t l;
+    hrl_clear(&l);
+    hrl_record(&l, 125, 1000);
+    wf_set_learn(&w, &l);
+    start_running(600);
+    TEST_ASSERT_EQUAL_UINT16(600, wf_check_hr(&w, 600, t + 60000));
+    wf_on_hr(&w, 110, t);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_HR, 120, 130, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    uint16_t sp = 0;
+    tick_for(6000, 110, &sp);
+    TEST_ASSERT_EQUAL_UINT16(1000, sp);
+    TEST_ASSERT_EQUAL_UINT16(1000, wf_check_hr(&w, 1000, t));
+    TEST_ASSERT_EQUAL_UINT16(600, wf_check_hr(&w, 1000, t + 7000));
+    wf_set_sent(&w, 600);
+    sp = 0;
+    silence(8000, 0, &sp);
+    tick_for(4000, 110, &sp);
+    TEST_ASSERT_TRUE(o.warning);
+    TEST_ASSERT_TRUE(sp <= 600);
+    tick_for(2500, 110, &sp);
+    TEST_ASSERT_EQUAL_UINT16(1000, sp);
+}
+
 // Autre montre dont le chrono tourne déjà : ni départ, ni reprise, tant qu'il n'a pas été vu arrêté.
 static void test_change_watch_running_timer(void)
 {
@@ -1242,6 +1271,7 @@ int main(void)
     RUN_TEST(test_steady_restarts_after_lost);
     RUN_TEST(test_change_watch_forgets_step);
     RUN_TEST(test_change_watch_unsent_rise);
+    RUN_TEST(test_queued_hr_rise_needs_hr);
     RUN_TEST(test_change_watch_running_timer);
     RUN_TEST(test_aborted_start_then_console);
     RUN_TEST(test_hr_limit_no_windup);

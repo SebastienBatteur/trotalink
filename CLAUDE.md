@@ -368,7 +368,9 @@ existe. Les cartes d'avant la signature acceptent n'importe quelle image.
   demandé (boîtier ou console) ; puis le journal dit d'utiliser la console. La page répète aussi son STOP (3 × 3,5 s).
 - Départ impossible au moment de l'envoi (tapis pas prêt, mise à jour en cours) : séance ou suivi remis en
   attente, jamais « en marche » sur une bande arrêtée. Un départ ou une vitesse encore dans la file est jeté si la commande
-  est suspendue entre-temps, et la file est vidée à la reconnexion. `vitesse` et `demarrer` à la console série : 5 s
+  est suspendue entre-temps, et la file est vidée à la reconnexion. Juste avant l'envoi, la vitesse est ramenée à la
+  limite du moment, et une hausse due à la FC (FC de plus de 5 s) ou à la montre précédente est remplacée par la
+  vitesse d'avant. `vitesse` et `demarrer` à la console série : 5 s
   d'alerte comme le reste.
 - Pas de démarrage de la bande sans action explicite : bouton de la page, ou chrono de la
   montre **lancé après l'armement** (un chrono qui tournait déjà ne lance rien, même si le 1er
@@ -584,8 +586,9 @@ orange en cas d'erreur.
   un mandataire doit envoyer l'un de ces noms dans l'en-tête `Host`.
 - Le serveur web n'a qu'une tâche : 5 s au plus par attente de réception, 8 s par commande. Défi inconnu ou périmé : pas
   compté comme un code faux. Une seule mise à jour à la fois (`bundle_reserve`, page et GitHub) ; GitHub demande à
-  la carte principale si c'est permis **avant** d'arrêter le Bluetooth. Appareil Bluetooth muet 30 s (ou sans bon code
-  montre 2 min) : déconnecté, pour laisser la place à la montre.
+  la carte principale si c'est permis **avant** d'arrêter le Bluetooth. Appareil Bluetooth muet 30 s (sans bon code
+  montre 2 min, ou plus d'étape valide depuis 60 s) : déconnecté, pour laisser la place à la montre. Avec une montre
+  suivie imposée, champ non identifié en 40 s : déconnecté (il essaie 5 fois de s'identifier).
 - En-têtes de sécurité sur toutes les réponses (`X-Frame-Options: DENY`, `nosniff`,
   `Referrer-Policy: no-referrer`) et politique de contenu de la page (`'self'` seulement, scripts et
   styles en ligne permis). `CONFIG_HTTPD_MAX_REQ_HDR_LEN=2048` pour les en-têtes signés.

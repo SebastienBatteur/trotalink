@@ -32,3 +32,7 @@ const char *uartlink_ota_error(void);
 
 bool uartlink_ota_sending(void);
 bool uartlink_ota_receiving(void);
+// Réservation de la partition de mise à jour de cette carte : une seule installation à la fois (par le fil, la page
+// ou GitHub). Gardée jusqu'à l'échec ou au redémarrage.
+bool uartlink_ota_claim(void);
+void uartlink_ota_unclaim(void);

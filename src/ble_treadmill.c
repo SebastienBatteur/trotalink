@@ -271,12 +271,13 @@ void tm_pump(uint32_t now)
         if (max && max < cs) cs = max;
         // Autre montre : une hausse demandée par la précédente ne part plus ; la suivante sera annoncée.
         uint16_t ref = g_app.cmdcheck.on ? g_app.cmdcheck.cs : g_app.tm_speed_cs;
-        if (g_app.watch_switched && g_app.mode == MODE_WATCH && g_app.wf.state == WF_RUNNING && ref && cs > ref) {
-            wf_set_sent(&g_app.wf, ref);
-            app_unlock();
-            s_next_is_retry = false;
-            app_event("Tapis : hausse de la montre precedente annulee");
-            return;
+        if (g_app.mode == MODE_WATCH && g_app.wf.state == WF_RUNNING) {
+            uint16_t ok = g_app.watch_switched && ref && cs > ref ? ref : wf_check_hr(&g_app.wf, cs, now);
+            if (ok < cs) {   // la vitesse du moment est renvoyée à la place, le suivi repart d'elle
+                cs = ok;
+                wf_set_sent(&g_app.wf, cs);
+                app_event("Tapis : hausse annulee avant l'envoi (%s)", g_app.watch_switched ? "autre montre" : "plus de FC");
+            }
         }
         ftms_cmd_set_speed(c.buf, cs);
         safety_note_sent_speed(&g_app.safety, cs, now);

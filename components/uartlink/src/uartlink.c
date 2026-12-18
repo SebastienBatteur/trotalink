@@ -91,6 +91,32 @@ static const esp_partition_t *s_ota_part;
 static uint32_t s_ota_off, s_ota_last_ms;
 static volatile bool s_ota_on;
 
+static portMUX_TYPE s_claim_mux = portMUX_INITIALIZER_UNLOCKED;
+static bool s_claimed;
+
+bool uartlink_ota_claim(void)
+{
+    taskENTER_CRITICAL(&s_claim_mux);
+    bool ok = !s_claimed;
+    s_claimed = true;
+    taskEXIT_CRITICAL(&s_claim_mux);
+    return ok;
+}
+
+void uartlink_ota_unclaim(void)
+{
+    taskENTER_CRITICAL(&s_claim_mux);
+    s_claimed = false;
+    taskEXIT_CRITICAL(&s_claim_mux);
+}
+
+// Réception terminée sans redémarrage (échec, refus, abandon).
+static void ota_rx_end(void)
+{
+    s_ota_on = false;
+    uartlink_ota_unclaim();
+}
+
 bool uartlink_ota_receiving(void) { return s_ota_on; }
 bool uartlink_ota_sending(void) { return s_sending; }
 
@@ -117,9 +143,10 @@ static void ota_frame(const link_parser_t *p)
         if (p->len < 4) break;
         if (s_ota_on) {
             esp_ota_abort(s_ota);
-            s_ota_on = false;
+            ota_rx_end();
         }
         const char *busy = s_cb.ota_allow ? s_cb.ota_allow() : NULL;
+        if (!busy && !uartlink_ota_claim()) busy = "une mise a jour est deja en cours";
         if (busy) {
             ack_why(6, 0, busy);
             break;
@@ -129,6 +156,7 @@ static void ota_frame(const link_parser_t *p)
         ESP_LOGI(TAG, "mise a jour recue : %lu octets", (unsigned long)size);
         esp_err_t be = s_ota_part ? esp_ota_begin(s_ota_part, size, &s_ota) : ESP_ERR_NOT_FOUND;
         if (be != ESP_OK) {
+            uartlink_ota_unclaim();
             ack_why(1, 0, esp_err_to_name(be));
             break;
         }
@@ -166,16 +194,16 @@ static void ota_frame(const link_parser_t *p)
         // La bande a pu être lancée à la console depuis le début : pas de redémarrage maintenant.
         const char *late = s_cb.ota_allow ? s_cb.ota_allow() : NULL;
         if (late) {
-            s_ota_on = false;
             esp_ota_abort(s_ota);
+            ota_rx_end();
             ack_why(6, s_ota_off, late);
             break;
         }
-        s_ota_on = false;
-        esp_err_t e = esp_ota_end(s_ota);
+        esp_err_t e = esp_ota_end(s_ota);   // s_ota_on reste vrai pendant la vérification et jusqu'au redémarrage
         const char *why = e != ESP_OK ? esp_err_to_name(e) : fws_check_partition(s_ota_part, s_ota_off);   // signature, version
         if (!why && esp_ota_set_boot_partition(s_ota_part) != ESP_OK) why = "partition de demarrage";
         if (why) {
+            ota_rx_end();
             ESP_LOGW(TAG, "image refusee : %s", why);
             ack_why(5, s_ota_off, why);
             break;
@@ -223,7 +251,7 @@ static void rx_task(void *arg)
         if (s_ota_on && now - s_ota_last_ms > RX_IDLE_ABORT_MS) {
             // L'autre carte a abandonné : on ne reste pas bloqué en mise à jour.
             esp_ota_abort(s_ota);
-            s_ota_on = false;
+            ota_rx_end();
             ESP_LOGW(TAG, "mise a jour abandonnee (plus de donnees depuis 15 s)");
         }
         if (s_cb.tick) s_cb.tick(now);

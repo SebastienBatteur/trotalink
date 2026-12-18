@@ -552,6 +552,11 @@ void control_on_hr(uint8_t bpm)
     app_unlock();
 }
 
+// Montre suivie imposée : délai laissé au champ pour s'identifier (il essaie 5 fois, toutes les 5 s).
+#define NOID_MS 40000
+static uint8_t s_noid_seq;   // n° de connexion surveillée, 0 : aucune
+static uint32_t s_noid_ms;
+
 void control_on_step(const ws_msg_t *m)
 {
     app_lock();
@@ -562,12 +567,28 @@ void control_on_step(const ws_msg_t *m)
     // (pour le suivi, ce sont des étapes perdues : vitesse gardée, reprise quand la bonne revient).
     if (g_app.prof_lock[0] && (g_app.w_id_src != 1 || strcmp(g_app.w_id, g_app.prof_lock) != 0)) {
         static uint32_t last_log;
+        // Champ jamais identifié (message 'I' perdu, champ trop ancien) : il garderait la seule place.
+        bool drop = false;
+        if (g_app.w_id_src != 1 && g_app.relay_conn_seq) {
+            if (s_noid_seq != g_app.relay_conn_seq) {
+                s_noid_seq = g_app.relay_conn_seq;
+                s_noid_ms = now;
+            } else if (now - s_noid_ms > NOID_MS) {
+                s_noid_ms = now;
+                drop = true;
+            }
+        }
         bool log = now - last_log > 60000;
         if (log) last_log = now;
         app_unlock();
         if (log) app_event("Etapes ignorees : ce n'est pas la montre suivie (ou pas encore identifiee)");
+        if (drop) {
+            app_event("Champ non identifie depuis %d s : deconnecte", NOID_MS / 1000);
+            refuse_field();
+        }
         return;
     }
+    s_noid_seq = 0;
     wf_out_t o;
     wf_state_t before = g_app.wf.state;
     bool step_change = !g_app.wf.have_msg || g_app.wf.msg.index != m->index ||

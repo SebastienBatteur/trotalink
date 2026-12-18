@@ -23,7 +23,9 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
     var _chr = null;
     var _auth = null;
     var _ident = null;       // caractéristique d'identification (relais d'avant l'essai : absente)
-    var _identSent = false;  // message 'I' écrit sur cette connexion (une fois, même en cas d'erreur)
+    var _identOk = false;    // message 'I' accepté sur cette connexion
+    var _identTries = 0;     // essais (5 au plus, espacés de 5 s) : un refus ne bloque pas les étapes
+    var _identAt = -100000;  // dernier essai (ms)
     var _authed = false;
     var _code = "";
     var _pending = false;
@@ -128,7 +130,9 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
         _authed = false;
         _authRetryAt = -1;
         _authFails = 0;
-        _identSent = false;
+        _identOk = false;
+        _identTries = 0;
+        _identAt = -100000;
         _writeFails = 0;
         _rescanAt = -1;
         if (cs == BluetoothLowEnergy.CONNECTION_STATE_CONNECTED) {
@@ -203,7 +207,8 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
         var isAuth = characteristic.getUuid().equals(AUTH);
         if (characteristic.getUuid().equals(IDENT)) {
             logLine("identification: " + status);
-            return;   // envoyée une fois par connexion ; un refus ne bloque pas les étapes
+            _identOk = (status == BluetoothLowEnergy.STATUS_SUCCESS);
+            return;
         }
         if (status == BluetoothLowEnergy.STATUS_SUCCESS) {
             if (isAuth) {
@@ -270,8 +275,9 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
         if (_pending || !_authed) {
             return;
         }
-        if (_ident != null && !_identSent) {
-            _identSent = true;
+        if (_ident != null && !_identOk && _identTries < 5 && nowMs - _identAt >= 5000) {
+            _identTries++;
+            _identAt = nowMs;
             try {
                 _ident.requestWrite(watchIdent(), { :writeType => BluetoothLowEnergy.WRITE_TYPE_WITH_RESPONSE });
                 _pending = true;
