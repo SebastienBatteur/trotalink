@@ -32,7 +32,8 @@ Un boîtier qu'on alimente et qu'on oublie, entre la montre et le tapis :
 
 Usage visé : on allume le tapis, on lance un entraînement sur la montre, le tapis suit. Pause,
 STOP ou clé retirée au tapis → la bande s'arrête, le footpod envoie 0, la pause automatique de la
-montre met l'activité en pause (vérifié le 2026-12-16 sur l'Epix Pro, Auto Pause « Si arrêté »).
+montre met l'activité en pause (vérifié le 2026-12-16 sur l'Epix Pro, Auto Pause « Si arrêté »), **sauf pendant un
+entraînement structuré** (voir Montre Epix Pro) : le chrono continue, l'arrêter à la main.
 Relance à la console → l'entraînement reprend. Aucune interaction obligatoire avec le boîtier.
 
 ## Matériel
@@ -226,6 +227,10 @@ Code ESP-IDF partagé par les deux cartes : `uartlink` (sources dans `src/`, hor
   pendant les changements grâce au modèle de rampe. À 4 km/h la montre affiche **15:10** au lieu de
   15:00 (facteur d'étalonnage 100,0) : affichage de la montre aux allures très lentes, le boîtier
   envoie bien 4,00 km/h ; rien à corriger.
+- Auto Pause pendant un **entraînement structuré : ne se déclenche pas** (2026-12-18, étape « retour au calme » :
+  footpod à 0 vu par la montre 28 s puis 30 s, alerte d'allure lente mais pas de pause). Cohérent avec plusieurs
+  messages du forum Garmin (Forerunner, fēnix : coupée dans les entraînements) ; étape active non essayée. Un champ
+  de données ne peut pas mettre l'activité en pause.
 - Auto Pause en activité Tapis de course : **fonctionne** (essai du 2026-12-16) quand le footpod
   tombe à 0 (8,8 s après l'arrêt de la bande depuis 4 km/h).
 - **FC pendant l'activité** : Paramètres Course tapis → Diffusion de la FC → Activé. La FC arrive
@@ -783,8 +788,10 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
   changement ; FC moyenne 120 (max 126) puis 125 (max 131), corrections de 0,1 km/h seulement. Baisse
   9,3 → 6 au changement d'étape. Stop puis Start à la console : suivi suspendu puis repris ; « + » : vitesse
   gardée jusqu'à « Reprendre » ; STOP de la page : bande arrêtée, rien n'est reparti (chrono en marche
-  encore 23 s). Montre : 3 100 m, écart de vitesse 0,02 km/h, FC à 0,5 bpm près. Non faits : pause au chrono,
-  remontée depuis une récupération à 6 km/h.
+  encore 23 s). Montre : 3 100 m, écart de vitesse 0,02 km/h, FC à 0,5 bpm près. Séance de 17 h 48 (relais v0.1.9-44) :
+  pause au chrono → pause de la bande, relance → 5 s d'alerte puis reprise ; « + » puis gros bouton Reprendre ; Stop
+  à la console (bande arrêtée 28 s) puis Start : suivi repris. Non fait : remontée depuis une étape à 6 km/h vers une
+  étape FC (échauffement resté à 8 km/h).
   Sauvegarde et restauration des profils **vérifiées le 2026-12-18** (Chrome, PC ; profil renommé et vitesses
   oubliées, puis restaurés à l'identique, réglages et code compris). Le fichier s'enregistre par un appui direct
   (« Enregistrer le fichier ») : lancé par la page seule, le téléchargement ne donnait rien dans Chrome.
