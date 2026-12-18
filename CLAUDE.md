@@ -736,9 +736,10 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
   (`.prg` dans `GARMIN\APPS`). Choix du 2026-12-17 : **publication sur le Connect IQ Store**
   (préparée : `garmin/stepfield/STORE.md`, paquet `.iq` par `tools\champ_montres.ps1 -Store`) ; dépôt
   à faire avec le compte développeur Garmin, d'abord en app bêta.
-- À vérifier sur le matériel (2026-12-17) : raison d'un refus d'image affichée par la page, bascule
-  de la page sur `trotalink.local` (point d'accès et Wi-Fi maison, iPhone et PC), avertissement avant
-  la connexion au Wi-Fi maison.
+- À vérifier sur le matériel : raison d'un refus d'image affichée par la page ; avertissement avant
+  la connexion au Wi-Fi maison (à voir lors d'une prochaine configuration du Wi-Fi). Bascule de la page
+  sur `trotalink.local` (point d'accès et Wi-Fi maison, iPhone et PC) : **vérifiée le 2026-12-18**
+  (v0.1.9-17-g9ce3adf).
 
 - Ceinture cardio Bluetooth (quand la montre ne diffuse pas la FC).
 - Profils par montre (2026-12-17, code non essayé) : à vérifier sur le matériel avec une puis deux
