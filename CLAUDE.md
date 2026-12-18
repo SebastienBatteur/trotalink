@@ -778,6 +778,13 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
   changement d'étape (2 s + 1 km/h / 0,45), bande à 9,0 avant le changement. La 1re correction de `hrreg` (90 s, FC
   encore en montée : +0,3) fait ensuite dépasser la cible (133 bpm pour 125), comme à la séance du matin ;
   vitesse revenue à 8,8.
+  Séance du 2026-12-18 à 14 h 52 (v0.1.9-37 ; 5 min à 8 km/h, 5 min à 120–130 bpm, 3 min à 8 km/h, 5 min à
+  120–130 bpm, retour au calme à 6 km/h) : les deux étapes FC parties à 9,3 km/h, consigne 5 s avant le
+  changement ; FC moyenne 120 (max 126) puis 125 (max 131), corrections de 0,1 km/h seulement. Baisse
+  9,3 → 6 au changement d'étape. Stop puis Start à la console : suivi suspendu puis repris ; « + » : vitesse
+  gardée jusqu'à « Reprendre » ; STOP de la page : bande arrêtée, rien n'est reparti (chrono en marche
+  encore 23 s). Montre : 3 100 m, écart de vitesse 0,02 km/h, FC à 0,5 bpm près. Non faits : pause au chrono,
+  remontée depuis une récupération à 6 km/h.
   Reste à vérifier : montre suivie et refus du champ d'une autre montre (deux montres), sauvegarde et
   restauration des profils.
 - Chiffrer la liaison champ de données ↔ relais (elle est authentifiée par le code montre, pas
