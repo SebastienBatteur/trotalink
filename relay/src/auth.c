@@ -311,7 +311,7 @@ int auth_check(const char *method, const char *uri, const char *dev, const char 
             snprintf(s_req_ctr, sizeof s_req_ctr, "%s", ctr);
             s_req_ok = true;
             bool changed = expire(&i);
-            if (c > s_dev[i].saved + CTR_SAVE_MS) {
+            if (!s_dev[i].saved || c > s_dev[i].saved + CTR_SAVE_MS) {   // 0 : jamais servi, donc 1er compteur toujours écrit
                 // Écrit avant d'exécuter : après un redémarrage, cette requête reste refusée.
                 for (int j = 0; j < s_ndev; j++) s_dev[j].saved = s_last[j];
                 changed = true;

@@ -94,6 +94,8 @@ void wf_set_learn(watchfollow_t *w, const hrlearn_t *l);
 // Montre identifiée en cours de route : régulation et mesures recommencent avec son profil.
 // Après wf_set_settings et wf_set_learn.
 void wf_forget_measures(watchfollow_t *w, uint32_t now);
+// Dernière consigne pas partie vers le tapis (annulée) : la vitesse du moment redevient cs.
+void wf_set_sent(watchfollow_t *w, uint16_t cs);
 // Une autre montre prend la suite : étape, anticipation et FC de la précédente oubliées. La bande garde sa
 // vitesse jusqu'à la 1re étape de la nouvelle ; un chrono qui tourne déjà ne fait ni partir ni repartir la bande.
 void wf_change_watch(watchfollow_t *w);

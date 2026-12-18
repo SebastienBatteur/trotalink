@@ -68,14 +68,12 @@ static void q_clear(void)
     taskEXIT_CRITICAL(&s_mux);
 }
 
-static void q_push(const uint8_t *b, size_t len, bool front)
+static void q_push_locked(const uint8_t *b, size_t len, bool front)   // sous s_mux
 {
-    taskENTER_CRITICAL(&s_mux);
     if (b[0] == FTMS_OP_SET_SPEED || b[0] == FTMS_OP_SET_INCLINE) {
         for (int i = 0; i < s_qn; i++) {
             if (s_q[i].buf[0] == b[0]) {   // remplace une consigne pas encore partie
                 memcpy(s_q[i].buf, b, len);
-                taskEXIT_CRITICAL(&s_mux);
                 return;
             }
         }
@@ -91,7 +89,23 @@ static void q_push(const uint8_t *b, size_t len, bool front)
         }
         s_qn++;
     }
+}
+
+static void q_push(const uint8_t *b, size_t len, bool front)
+{
+    taskENTER_CRITICAL(&s_mux);
+    q_push_locked(b, len, front);
     taskEXIT_CRITICAL(&s_mux);
+}
+
+bool tm_speed_queued(void)
+{
+    bool r = false;
+    taskENTER_CRITICAL(&s_mux);
+    for (int i = 0; i < s_qn; i++)
+        if (s_q[i].buf[0] == FTMS_OP_SET_SPEED) r = true;
+    taskEXIT_CRITICAL(&s_mux);
+    return r;
 }
 
 // Arrêt ou pause pas encore confirmé par le tapis (stopcheck_t, sous s_mux).
@@ -115,7 +129,16 @@ static void stop_ask(uint8_t kind)
 void tm_stop_settled(void)
 {
     taskENTER_CRITICAL(&s_mux);
-    if (!q_has_stop()) sc_done(&s_stop);   // un arrêt encore dans la file n'a pas pu être confirmé
+    if (!q_has_stop()) {
+        sc_done(&s_stop);   // un arrêt encore dans la file n'a pas pu être confirmé
+    } else if (!s_stop.on) {
+        // Arrêt abandonné (signalé au journal) mais encore dans la file, au cas où la bande tournerait toujours :
+        // la console ou la clé a pris le relais, il ne doit plus partir.
+        int n = 0;
+        for (int i = 0; i < s_qn; i++)
+            if (s_q[i].buf[0] != FTMS_OP_STOP_PAUSE) s_q[n++] = s_q[i];
+        s_qn = n;
+    }
     taskEXIT_CRITICAL(&s_mux);
 }
 
@@ -201,11 +224,13 @@ void tm_pump(uint32_t now)
     taskENTER_CRITICAL(&s_mux);
     sc_action_t sa = sc_check(&s_stop, q_has_stop(), now);
     uint8_t kind = s_stop.kind;
+    if (sa == SC_RESEND) {   // sous le même verrou : un départ à la console ne peut pas s'intercaler
+        uint8_t b[3];
+        q_push_locked(b, ftms_cmd_stop_pause(b, kind), true);
+    }
     taskEXIT_CRITICAL(&s_mux);
     if (sa == SC_RESEND) {
-        uint8_t b[3];
         app_event("Tapis : %s sans reponse, renvoi", kind == FTMS_STOP ? "arret" : "pause");
-        q_push(b, ftms_cmd_stop_pause(b, kind), true);
     } else if (sa == SC_FAIL) {
         app_event("Tapis : arret NON CONFIRME, utilisez la console ou la cle");
     }
@@ -241,6 +266,19 @@ void tm_pump(uint32_t now)
     }
     if (c.buf[0] == FTMS_OP_SET_SPEED) {
         uint16_t cs = (uint16_t)(c.buf[1] | (c.buf[2] << 8));
+        // La limite a pu être abaissée (réglage, profil d'une autre montre) pendant l'attente dans la file.
+        uint16_t max = safety_clamp_speed(&g_app.safety, cs);
+        if (max && max < cs) cs = max;
+        // Autre montre : une hausse demandée par la précédente ne part plus ; la suivante sera annoncée.
+        uint16_t ref = g_app.cmdcheck.on ? g_app.cmdcheck.cs : g_app.tm_speed_cs;
+        if (g_app.watch_switched && g_app.mode == MODE_WATCH && g_app.wf.state == WF_RUNNING && ref && cs > ref) {
+            wf_set_sent(&g_app.wf, ref);
+            app_unlock();
+            s_next_is_retry = false;
+            app_event("Tapis : hausse de la montre precedente annulee");
+            return;
+        }
+        ftms_cmd_set_speed(c.buf, cs);
         safety_note_sent_speed(&g_app.safety, cs, now);
         g_app.last_cmd_cs = cs;
         cc_on_sent_speed(&g_app.cmdcheck, cs, now);

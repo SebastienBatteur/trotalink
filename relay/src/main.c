@@ -81,13 +81,16 @@ static void drop_silent(uint32_t now)
 {
     uint16_t conn = s_conn;
     uint8_t h = s_heard;
-    int32_t el = (int32_t)(now - s_conn_ms);
+    uint32_t t = s_conn_ms;
+    int32_t el = (int32_t)(now - t);
     if (!s_connected || conn == 0xFFFF || h == HEARD_OK || el < (h == HEARD_TRIED ? TRIED_MS : SILENT_MS)) return;
+    // La connexion a pu changer ou la montre se faire reconnaître entre-temps.
+    if (!s_connected || s_conn != conn || s_heard != h || s_conn_ms != t) return;
+    ble_gap_terminate(conn, BLE_ERR_REM_USER_CONN_TERM);
     s_conn_ms = now;   // une seule demande
     // Il peut revenir en boucle : une ligne par motif, jusqu'à la prochaine montre acceptée.
     if (s_drop_logged != h + 1) app_event("Bluetooth : appareil %s, deconnecte", h == HEARD_TRIED ? "sans bon code montre" : "muet");
     s_drop_logged = (uint8_t)(h + 1);
-    ble_gap_terminate(conn, BLE_ERR_REM_USER_CONN_TERM);
 }
 
 bool relay_watch_authed(void) { return s_authed; }

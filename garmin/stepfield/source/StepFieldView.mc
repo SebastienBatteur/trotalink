@@ -22,6 +22,7 @@ class StepFieldView extends WatchUi.DataField {
     var _prevKey = "";
     var _line2 = "";
     var _err = null;
+    var _timerNull = 0;      // lectures vides de suite (1 par seconde)
     var _timer = 0;          // dernier état du chrono lu
 
     function initialize(link) {
@@ -153,6 +154,11 @@ class StepFieldView extends WatchUi.DataField {
         // Chrono illisible un instant : le dernier état connu. « 0 » (absent) arrêterait la bande.
         if (info != null && info.timerState != null) {
             _timer = info.timerState;
+            _timerNull = 0;
+        } else if (_timerNull < 10) {
+            _timerNull++;
+        } else {
+            _timer = 0;   // illisible depuis 10 s : on ne prétend plus que le chrono tourne
         }
         var timer = _timer;
         var c = convert(cur);

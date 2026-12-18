@@ -687,7 +687,8 @@ static esp_err_t h_restore(httpd_req_t *r)
         if (form_get(body, keys[i], v, sizeof v) && v[0])
             k += (size_t)snprintf(set + k, sizeof set - k, "%s%s=%s", k ? "&" : "", keys[i], v);
     char res[200], msg[320] = "configuration restauree";
-    if (k && (!mainlink_call("/api/settings", set, res, sizeof res, 3000) || !strstr(res, "\"ok\":true")))
+    bool eset = k && (!mainlink_call("/api/settings", set, res, sizeof res, 3000) || !strstr(res, "\"ok\":true"));
+    if (eset)
         snprintf(msg, sizeof msg, "restauree, sauf les reglages de vitesse (carte principale)");
     // Tous les champs secrets sont lus AVANT de remettre le code d'accès : sans code, ils arrivent en
     // clair, et secret_field ne les accepte plus en clair dès qu'un code existe.
@@ -716,7 +717,7 @@ static esp_err_t h_restore(httpd_req_t *r)
     app_event("Configuration restauree depuis une sauvegarde");
     char out[440];
     snprintf(out, sizeof out, "{\"ok\":true,\"relogin\":%d,\"part\":%d,\"msg\":\"%s%s\"}", relogin,
-             ewc || eap || ewf || (has_auth && !relogin), msg,
+             eset || ewc || eap || ewf || (has_auth && !relogin), msg,
              wifi || newap ? " ; le Wi-Fi va se reconnecter" : "");
     send_json(r, out);
     vTaskDelay(pdMS_TO_TICKS(500));   // laisser partir la réponse avant de changer le Wi-Fi

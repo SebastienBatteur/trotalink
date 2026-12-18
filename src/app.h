@@ -67,6 +67,7 @@ typedef struct {
     profiles_t profiles;
     int8_t prof_active;            // profil appliqué, -1 : réglages du boîtier
     char prof_lock[PROF_ID_LEN];   // montre suivie imposée par la page, vide : la première connectée
+    bool watch_switched;           // autre montre : une hausse de la précédente peut encore être dans la file
     bool w_foreign;                // le champ connecté n'est pas celui de la montre suivie
     uint16_t prof_rev;             // change à chaque modification (renvoi au relais)
     uint8_t relay_conn_seq;        // n° de connexion du champ au relais (HELLO), 0 : inconnu

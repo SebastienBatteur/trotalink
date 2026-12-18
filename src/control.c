@@ -32,6 +32,14 @@ static struct {
     uint16_t speed_cs;
 } s_pending;
 
+// Commande manuelle (console série) : le départ et toute hausse de 0,5 km/h ou plus attendent l'alerte de 5 s,
+// comme partout ailleurs. Sous verrou.
+static struct {
+    bool on, start;
+    uint16_t cs;
+    uint32_t t0;
+} s_man;
+
 #define LOG_N 40
 static struct {
     uint32_t t_ms;
@@ -367,8 +375,10 @@ void control_on_watch_ident(const ws_ident_t *m)
                 g_app.prof_active = (int8_t)i;
                 activated = true;
                 apply_profile();
-                if (s_followed[0] && strcmp(s_followed, g_app.w_id)) wf_change_watch(&g_app.wf);
-                else wf_forget_measures(&g_app.wf, app_now_ms());
+                if (s_followed[0] && strcmp(s_followed, g_app.w_id)) {
+                    wf_change_watch(&g_app.wf);
+                    g_app.watch_switched = true;   // une hausse de la précédente pas encore partie ne partira pas
+                } else wf_forget_measures(&g_app.wf, app_now_ms());
                 snprintf(s_followed, sizeof s_followed, "%s", g_app.w_id);
             }
             if (i >= 0) memcpy(name, g_app.profiles.p[i].name, sizeof name);
@@ -587,6 +597,7 @@ void control_stop(const char *source)
     app_lock();
     s_pending.stop = true;
     s_pending.start = s_pending.speed = s_pending.pause = false;
+    s_man.on = false;   // tout de suite : « armer » peut suivre avant le prochain tour de la tâche
     safety_suspend(&g_app.safety, SUSP_USER_STOP);
     runner_abort(&g_app.runner);
     g_app.warning = false;
@@ -796,6 +807,8 @@ void control_manual_arm(void)
 {
     app_lock();
     if (g_app.mode == MODE_IDLE || g_app.mode == MODE_MANUAL) {
+        // Un départ demandé avant un STOP, un geste à la console ou une coupure ne vaut plus.
+        if (g_app.mode != MODE_MANUAL || g_app.safety.suspended) s_man.on = false;
         g_app.mode = MODE_MANUAL;
         safety_resume(&g_app.safety);
     }
@@ -803,14 +816,6 @@ void control_manual_arm(void)
     tm_cmd_request_control();
     app_event("Commande manuelle armee");
 }
-
-// Commande manuelle (console série) : le départ et toute hausse de 0,5 km/h ou plus attendent l'alerte de 5 s,
-// comme partout ailleurs. Sous verrou.
-static struct {
-    bool on, start;
-    uint16_t cs;
-    uint32_t t0;
-} s_man;
 
 static void manual_wait(bool start, uint16_t cs)
 {
@@ -996,6 +1001,7 @@ static void task(void *arg)
         app_lock();
         uint32_t now = app_now_ms();   // sous verrou (voir plus haut)
         fp_tick(&g_app.fp, now);
+        if (g_app.watch_switched && !tm_speed_queued()) g_app.watch_switched = false;
         g_app.warning = false;
 
         // Mise à jour de cette carte en cours : elle va redémarrer, la bande ne doit pas partir.

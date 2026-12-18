@@ -344,10 +344,12 @@ function askCode(){return new Promise(ok=>{$('dlg').style.display='flex';$('derr
       if(r.ok&&r.dev)setDev(L.h,ch.nonce,r.dev)}
     if(r.ok&&r.dev){$('dlg').style.display='none';ok(true)}else $('derr').textContent=r.msg||'erreur'}})}
 // body : texte, fichier, ou fonction(compteur) → texte (champs chiffrés liés à la requête).
-// prog(fraction envoyée) : envoi par XMLHttpRequest pour suivre la progression (mise à jour par fichier).
+// prog(fraction envoyée) : envoi par XMLHttpRequest pour suivre la progression (mise à jour par fichier),
+// 11 min au plus (le relais abandonne après 10).
 function xhr(url,method,body,h,prog){return new Promise((ok,ko)=>{const x=new XMLHttpRequest();x.open(method,url);
   for(const k in h)x.setRequestHeader(k,h[k]);x.upload.onprogress=e=>{if(e.lengthComputable)prog(e.loaded/e.total)};
-  x.onload=()=>{try{ok(JSON.parse(x.responseText))}catch(e){ko(e)}};x.onerror=ko;x.send(body)})}
+  x.onload=()=>{try{ok(JSON.parse(x.responseText))}catch(e){ko(e)}};x.onerror=x.onabort=x.ontimeout=ko;
+  x.timeout=660000;x.send(body)})}
 async function raw(url,body,method,prog){method=method||'POST';try{const h={'X-TL':'1'};let c='';
   if(DEV){c=nextCtr();h['X-Dev']=DEV.id}
   if(typeof body==='function')body=body(c);

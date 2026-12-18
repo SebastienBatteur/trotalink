@@ -104,6 +104,12 @@ void wf_forget_measures(watchfollow_t *w, uint32_t now)
     else start_hr(w, now, w->hr.speed_cs, 0);
 }
 
+void wf_set_sent(watchfollow_t *w, uint16_t cs)
+{
+    w->current_cs = w->hold_cs = cs;
+    pacer_reset(&w->pacer, cs);
+}
+
 void wf_change_watch(watchfollow_t *w)
 {
     memset(&w->steady, 0, sizeof w->steady);

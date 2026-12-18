@@ -1080,6 +1080,24 @@ static void test_change_watch_forgets_step(void)
     TEST_ASSERT_EQUAL_UINT16(800, sp);
 }
 
+// Autre montre : la hausse de la précédente n'est pas partie (file vidée). Vitesse du moment corrigée, et la
+// même vitesse demandée par la nouvelle est annoncée 5 s.
+static void test_change_watch_unsent_rise(void)
+{
+    setup(false);
+    start_running(1000);
+    wf_change_watch(&w);
+    wf_set_sent(&w, 600);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 1, WS_T_SPEED, 1000, 1000, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    uint16_t sp = 0;
+    tick_for(4500, 0, &sp);
+    TEST_ASSERT_TRUE(o.warning);
+    TEST_ASSERT_EQUAL_UINT16(0, sp);
+    tick_for(1500, 0, &sp);
+    TEST_ASSERT_EQUAL_UINT16(1000, sp);
+}
+
 // Autre montre dont le chrono tourne déjà : ni départ, ni reprise, tant qu'il n'a pas été vu arrêté.
 static void test_change_watch_running_timer(void)
 {
@@ -1223,6 +1241,7 @@ int main(void)
     RUN_TEST(test_warning_restarts_after_lost);
     RUN_TEST(test_steady_restarts_after_lost);
     RUN_TEST(test_change_watch_forgets_step);
+    RUN_TEST(test_change_watch_unsent_rise);
     RUN_TEST(test_change_watch_running_timer);
     RUN_TEST(test_aborted_start_then_console);
     RUN_TEST(test_hr_limit_no_windup);
