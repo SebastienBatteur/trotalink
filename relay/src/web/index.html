@@ -42,6 +42,8 @@ button:disabled{opacity:.4}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .row>*{flex:1 1 auto;min-width:0}
 input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;min-height:44px}
+/* 16 px au moins : en dessous, Safari (iPhone) agrandit la page quand on touche le champ et la laisse agrandie. */
+input,textarea,select{font-size:16px}
 input[type=checkbox]{width:22px;min-height:22px}
 label{display:block;color:var(--mute);font-size:13px}
 label.chk{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)}
