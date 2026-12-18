@@ -743,8 +743,9 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
 
 - Ceinture cardio Bluetooth (quand la montre ne diffuse pas la FC).
 - Profils par montre (2026-12-17) : création du profil « Montre B4313 » à la 1re identification
-  **vérifiée le 2026-12-18** sur l'Epix Pro. Reste à vérifier sur le matériel avec une puis deux
-  montres : activation, limite, vitesse apprise après une étape FC de 5 min, montre suivie et refus du
+  **vérifiée le 2026-12-18** sur l'Epix Pro, ainsi que l'activation à la connexion du champ, la limite
+  plafonnée par celle du boîtier (barre d'état, avertissement de la page) et les libellés. Reste à vérifier sur le matériel avec une puis deux
+  montres : vitesse apprise après une étape FC de 5 min, montre suivie et refus du
   champ d'une autre montre, sauvegarde et restauration des profils.
 - Chiffrer la liaison champ de données ↔ relais (elle est authentifiée par le code montre, pas
   chiffrée ; Connect IQ ne permet pas l'appairage chiffré).
