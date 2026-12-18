@@ -785,8 +785,10 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
   gardée jusqu'à « Reprendre » ; STOP de la page : bande arrêtée, rien n'est reparti (chrono en marche
   encore 23 s). Montre : 3 100 m, écart de vitesse 0,02 km/h, FC à 0,5 bpm près. Non faits : pause au chrono,
   remontée depuis une récupération à 6 km/h.
-  Reste à vérifier : montre suivie et refus du champ d'une autre montre (deux montres), sauvegarde et
-  restauration des profils.
+  Sauvegarde et restauration des profils **vérifiées le 2026-12-18** (Chrome, PC ; profil renommé et vitesses
+  oubliées, puis restaurés à l'identique, réglages et code compris). Le fichier s'enregistre par un appui direct
+  (« Enregistrer le fichier ») : lancé par la page seule, le téléchargement ne donnait rien dans Chrome.
+  Reste à vérifier : montre suivie et refus du champ d'une autre montre (deux montres).
 - Chiffrer la liaison champ de données ↔ relais (elle est authentifiée par le code montre, pas
   chiffrée ; Connect IQ ne permet pas l'appairage chiffré).
 - Portage sur le Waveshare S3 avec écran.
