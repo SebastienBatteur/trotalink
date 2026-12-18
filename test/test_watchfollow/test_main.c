@@ -441,6 +441,70 @@ static void test_pause_not_learned(void)
     TEST_ASSERT_FALSE(w.learn_dirty);
 }
 
+// Pause après 30 s d'une étape partie d'une vitesse apprise : il reste 2 min 30 d'attente avant une hausse.
+static void test_resume_keeps_rise_hold(void)
+{
+    hr_run(115, 30000);
+    ws_msg_t m = w.msg;
+    m.timer = WS_TIMER_STOPPED;
+    wf_on_msg(&w, &m, 0, t, &o);
+    run(t + 20000, NULL, NULL);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    run(t + 5200, NULL, NULL);
+    TEST_ASSERT_EQUAL(WF_RUNNING, w.state);
+    TEST_ASSERT_UINT32_WITHIN(500, 150000, w.hr.p.rise_hold_ms);
+    uint32_t t0 = t;
+    for (; t < t0 + 200000; t += 100) {
+        if (t % 1000 == 0) wf_on_hr(&w, 115, t);
+        if (t % 5000 == 0) wf_on_msg(&w, &m, 0, t, &o);
+        wf_tick(&w, &s, 0, w.current_cs, t, &o);
+        if (t < t0 + 145000) TEST_ASSERT_EQUAL_UINT16(900, w.hr.speed_cs);
+    }
+    TEST_ASSERT_TRUE(w.hr.speed_cs > 900);
+}
+
+// Case décochée entre la réception de la 1re étape et le départ : vitesse « étape ouverte ».
+static void test_learning_off_before_start(void)
+{
+    setup(false);
+    hrlearn_t l;
+    hrl_clear(&l);
+    hrl_record(&l, 125, 900);
+    wf_set_learn(&w, &l);
+    ws_msg_t m = msg(WS_TIMER_OFF, true, 0, WS_T_HR, 120, 130, 600);
+    wf_on_msg(&w, &m, 0, t, &o);
+    wf_arm(&w, t);
+    wf_settings_t c = w.cfg;
+    c.no_learn = true;
+    wf_set_settings(&w, &c);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    uint16_t sp = 0;
+    for (uint32_t e = t + 5200; t < e; t += 100) {
+        if (t % 1000 == 0) wf_on_hr(&w, 90, t);
+        wf_tick(&w, &s, 0, 0, t, &o);
+        if (o.cmd_speed) sp = o.speed_cs;
+    }
+    TEST_ASSERT_EQUAL_UINT16(400, sp);
+    TEST_ASSERT_EQUAL_UINT16(0, w.lrn_cs);
+}
+
+// FC coupée 10 s avant la fin de l'étape, puis autre montre : rien n'est retenu.
+static void test_stale_or_foreign_not_learned(void)
+{
+    hr_run(125, 360000);
+    run(t + 10000, NULL, NULL);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 2, WS_T_SPEED, 600, 600, 60);
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_FALSE(w.learn_dirty);
+    hr_run(125, 360000);
+    wf_forget_measures(&w, t);
+    TEST_ASSERT_EQUAL_UINT16(900, w.hr.speed_cs);    // la bande ne bouge pas
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_FALSE(w.learn_dirty);
+}
+
 // FC → FC : la montre change la cible, puis l'index 1 s après. L'étape finie garde sa cible (125 bpm), et le
 // changement d'index ne recommence pas l'étape.
 static void test_target_changes_before_index(void)
@@ -723,6 +787,9 @@ int main(void)
     RUN_TEST(test_learned_first_step_needs_hr);
     RUN_TEST(test_pause_not_learned);
     RUN_TEST(test_target_changes_before_index);
+    RUN_TEST(test_resume_keeps_rise_hold);
+    RUN_TEST(test_learning_off_before_start);
+    RUN_TEST(test_stale_or_foreign_not_learned);
     RUN_TEST(test_learned_hr_step_not_anticipated);
     return UNITY_END();
 }

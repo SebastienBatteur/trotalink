@@ -41,10 +41,20 @@ def trust_this_repo(start):
                 dirs += [common, os.path.dirname(common)]
         except OSError:
             pass
-    entries = " ".join("'safe.directory=%s'" % p.replace("\\", "/") for p in dirs)
-    old = os.environ.get("GIT_CONFIG_PARAMETERS", "")
-    if "safe.directory=" not in old:
-        os.environ["GIT_CONFIG_PARAMETERS"] = (old + " " + entries).strip()
+    # Variables GIT_CONFIG_* numérotées (git 2.31) : pas d'apostrophe à échapper, et elles s'ajoutent à
+    # celles déjà présentes (un autre dépôt déjà autorisé ne dispense pas celui-ci).
+    try:
+        n = int(os.environ.get("GIT_CONFIG_COUNT") or 0)
+    except ValueError:
+        return
+    have = {os.environ.get("GIT_CONFIG_VALUE_%d" % i) for i in range(n)
+            if os.environ.get("GIT_CONFIG_KEY_%d" % i) == "safe.directory"}
+    for p in (p.replace("\\", "/") for p in dirs):
+        if p not in have:
+            os.environ["GIT_CONFIG_KEY_%d" % n] = "safe.directory"
+            os.environ["GIT_CONFIG_VALUE_%d" % n] = p
+            n += 1
+    os.environ["GIT_CONFIG_COUNT"] = str(n)
 
 
 trust_this_repo(proj)

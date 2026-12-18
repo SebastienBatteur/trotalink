@@ -41,6 +41,7 @@ void pacer_tick(pacer_t *p, const pacer_in_t *in, uint32_t now, pacer_out_t *out
         if (in->step_id == p->presend_step || (int32_t)(in->step_id - p->presend_step) > 0) {
             p->presend_active = false;     // étape atteinte : on reprend la main normalement
         } else {
+            if (in->max_cs && p->last_sent_cs > in->max_cs) do_send(p, out, in->max_cs);
             return;                        // on tient la consigne anticipée jusqu'au changement
         }
     }

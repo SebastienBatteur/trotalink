@@ -246,16 +246,18 @@ static int gap_cb(struct ble_gap_event *ev, void *arg)
     }
 }
 
-void relay_field_refuse(void)
+void relay_field_refuse(uint8_t seq)
 {
-    if (!s_connected || s_conn == 0xFFFF) return;
+    uint16_t conn = s_conn;   // avant le n° : une connexion arrivée ensuite ne peut pas être prise pour celle-ci
+    if (!s_connected || conn == 0xFFFF) return;
+    if (seq && seq != g_ble_conn_seq) return;   // la montre visée est déjà partie
     struct ble_gap_conn_desc d;
-    if (ble_gap_conn_find(s_conn, &d) == 0) {
+    if (ble_gap_conn_find(conn, &d) == 0) {
         s_refused = d.peer_id_addr;
         s_refused_ms = app_now_ms();
         s_refused_on = true;
     }
-    ble_gap_terminate(s_conn, BLE_ERR_REM_USER_CONN_TERM);
+    ble_gap_terminate(conn, BLE_ERR_REM_USER_CONN_TERM);
     app_event("Champ d'une montre non suivie deconnecte (refuse 60 s)");
 }
 

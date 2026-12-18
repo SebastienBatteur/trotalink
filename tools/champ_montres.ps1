@@ -9,7 +9,7 @@
 # Produit trotalink-champ-<version>-epix2pro47mm.prg (montre essayée) et
 # trotalink-champ-<version>-toutes-montres.zip (un .prg par modèle + LISEZMOI.txt).
 # -Store : produit aussi trotalink-champ-<version>.iq, le paquet à déposer sur le Connect IQ Store
-# (tous les modèles, sans informations de débogage ; voir docs/store-connect-iq.md).
+# (tous les modèles, sans informations de débogage ; voir garmin/stepfield/STORE.md).
 param(
   [Parameter(Mandatory = $true)][string]$Version,
   [string]$Sortie = "$PSScriptRoot\..\garmin\stepfield\bin\release",

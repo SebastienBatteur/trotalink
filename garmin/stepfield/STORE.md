@@ -59,8 +59,8 @@ seulement « recherche ».
 Paramètre facultatif « Code montre » : le code choisi dans la page du boîtier. Avec un code, le
 boîtier n'accepte les étapes que de cette montre.
 
-Sécurité : gardez toujours la clé de sécurité du tapis accrochée. Le boîtier annonce chaque hausse
-de vitesse 5 s à l'avance et cesse de commander le tapis dès un geste sur la console.
+Sécurité : gardez toujours la clé de sécurité du tapis accrochée. Le boîtier annonce 5 s à
+l'avance chaque hausse de vitesse de 0,5 km/h ou plus, et cesse de commander le tapis dès un geste sur la console.
 
 Essayé sur Epix Pro (Gen 2) 47 mm ; les autres modèles sont compilés mais pas encore essayés.
 
@@ -81,8 +81,8 @@ Requires the Trotalink box (open hardware, see trotalink.com). Without it, the f
 Optional "Code montre" (watch code) setting: the code chosen in the box's web page. With a code, the
 box only accepts steps from this watch.
 
-Safety: always keep the treadmill safety key clipped on. The box announces every speed increase 5 s
-ahead and stops controlling the treadmill as soon as you touch its console.
+Safety: always keep the treadmill safety key clipped on. The box announces every speed increase of
+0.5 km/h or more 5 s ahead, and stops controlling the treadmill as soon as you touch its console.
 
 Tested on Epix Pro (Gen 2) 47 mm; other models are built but not yet tested.
 

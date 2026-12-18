@@ -200,8 +200,12 @@ void hrl_record(hrlearn_t *l, uint8_t bpm, uint16_t cs)
     l->n++;
 }
 
-// Moyennes de la période qui vient de finir ? (étapes de la montre perdues : la régulation ne tourne plus)
-static bool recent(const hrreg_t *r, uint32_t now) { return now - r->last_corr_ms <= HR_PERIOD_MS + HR_STALE_MS; }
+// Moyennes de la période qui vient de finir, FC toujours reçue ? (étapes de la montre perdues : la
+// régulation ne tourne plus ; FC coupée : les moyennes ne sont effacées qu'à la période suivante)
+static bool recent(const hrreg_t *r, uint32_t now)
+{
+    return now - r->last_corr_ms <= HR_PERIOD_MS + HR_STALE_MS && hrreg_hr_fresh(r, now);
+}
 
 bool hrreg_settled(const hrreg_t *r, uint32_t now, uint16_t *cs)
 {
@@ -276,7 +280,7 @@ bool hrl_parse(hrlearn_t *l, const char *s)
         if (*s++ != ':') goto bad;
         while (*s >= '0' && *s <= '9' && nc < 5) cs = cs * 10 + (unsigned)(*s++ - '0'), nc++;
         if (*s == ':' && s[1] >= '0' && s[1] <= '3') s += 2;   // sauvegarde de la v0.1.9-35 : compteur ignoré
-        if (!nb || !nc || bpm < 40 || bpm > 230 || cs < 100 || cs > 2500 || l->n >= HRL_N) goto bad;
+        if (!nb || !nc || bpm > 255 || !hrreg_valid_bpm((uint8_t)bpm) || cs < 100 || cs > 2500 || l->n >= HRL_N) goto bad;
         if (l->n && bpm <= l->bpm[l->n - 1]) goto bad;   // croissantes, comme la table
         l->bpm[l->n] = (uint8_t)bpm;
         l->cs[l->n] = (uint16_t)cs;

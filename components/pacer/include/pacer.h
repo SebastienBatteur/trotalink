@@ -20,6 +20,7 @@ typedef struct {
     bool remaining_known;
     uint32_t remaining_ms;     // temps restant dans l'étape en cours
     uint32_t step_total_ms;    // durée totale de l'étape (0 si inconnue)
+    uint16_t max_cs;           // limite du moment (0 : non donnée) : abaissée, elle vaut aussi pour une hausse anticipée
 } pacer_in_t;
 
 typedef struct {

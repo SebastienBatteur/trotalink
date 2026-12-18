@@ -156,13 +156,14 @@ void profiles_load(profiles_t *t, char lock[PROF_ID_LEN])
     nvs_close(h);
 }
 
-void profiles_save(const profiles_t *t, const char *lock)
+bool profiles_save(const profiles_t *t, const char *lock)
 {
     nvs_handle_t h;
-    if (nvs_open(NS_PROF, NVS_READWRITE, &h) != ESP_OK) return;
-    nvs_set_blob(h, "tab", t, sizeof *t);
-    if (lock && lock[0]) nvs_set_str(h, "lock", lock);
-    else nvs_erase_key(h, "lock");
-    nvs_commit(h);
+    if (nvs_open(NS_PROF, NVS_READWRITE, &h) != ESP_OK) return false;
+    esp_err_t a = nvs_set_blob(h, "tab", t, sizeof *t);
+    esp_err_t b = lock && lock[0] ? nvs_set_str(h, "lock", lock) : nvs_erase_key(h, "lock");
+    if (b == ESP_ERR_NVS_NOT_FOUND) b = ESP_OK;   // rien à effacer
+    esp_err_t c = nvs_commit(h);
     nvs_close(h);
+    return a == ESP_OK && b == ESP_OK && c == ESP_OK;
 }

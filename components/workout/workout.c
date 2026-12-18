@@ -299,6 +299,7 @@ void runner_tick(runner_t *r, const safety_t *s, uint32_t now, runner_out_t *out
     pacer_in_t in;
     memset(&in, 0, sizeof in);
     in.step_id = r->step_id;
+    in.max_cs = safety_clamp_speed(s, safety_effective_max(s));
     in.desired_cs = step_cs(r, s, r->idx, now, true);
     if (r->idx + 1 < r->w.n) {
         in.next_valid = true;

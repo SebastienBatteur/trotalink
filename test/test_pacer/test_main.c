@@ -46,6 +46,32 @@ static void test_big_increase_warns_5s(void)
     TEST_ASSERT_EQUAL_UINT16(700, o.send_cs);
 }
 
+// Limite abaissée pendant une hausse anticipée : baisse tout de suite, sans attendre l'étape suivante.
+static void test_presend_follows_lower_limit(void)
+{
+    pacer_t p;
+    pacer_out_t o;
+    pacer_reset(&p, 600);
+    pacer_in_t in = in_step(1, 600);
+    in.next_valid = in.remaining_known = true;
+    in.next_cs = 1020;
+    in.max_cs = 1200;
+    in.step_total_ms = 120000;
+    in.remaining_ms = 10000;
+    pacer_tick(&p, &in, 0, &o);
+    pacer_tick(&p, &in, 5000, &o);
+    TEST_ASSERT_EQUAL_UINT16(1020, o.send_cs);
+    in.max_cs = 1100;                        // toujours au-dessus : rien
+    pacer_tick(&p, &in, 5100, &o);
+    TEST_ASSERT_FALSE(o.send);
+    in.max_cs = in.next_cs = 800;
+    pacer_tick(&p, &in, 5200, &o);
+    TEST_ASSERT_TRUE(o.send);
+    TEST_ASSERT_EQUAL_UINT16(800, o.send_cs);
+    pacer_tick(&p, &in, 5300, &o);
+    TEST_ASSERT_FALSE(o.send);               // tenue jusqu'au changement d'étape
+}
+
 // Répétitions 4 -> 7 km/h : envoi ~8,7 s avant le palier, alerte 5 s avant l'envoi.
 static void test_anticipation(void)
 {
@@ -114,6 +140,7 @@ int main(void)
     RUN_TEST(test_decrease_and_small_increase_immediate);
     RUN_TEST(test_big_increase_warns_5s);
     RUN_TEST(test_anticipation);
+    RUN_TEST(test_presend_follows_lower_limit);
     RUN_TEST(test_lead_capped_half_step);
     RUN_TEST(test_small_anticipation_no_warning);
     return UNITY_END();

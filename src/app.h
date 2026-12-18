@@ -113,7 +113,7 @@ void settings_load(settings_t *s);
 void settings_save(const settings_t *s);
 // Profils par montre et montre suivie, en NVS (espace « prof »).
 void profiles_load(profiles_t *t, char lock[PROF_ID_LEN]);
-void profiles_save(const profiles_t *t, const char *lock);
+bool profiles_save(const profiles_t *t, const char *lock);
 
 // Sel du boîtier (16 octets, tiré au premier démarrage, gardé en NVS, jamais publié).
 void ident_salt(uint8_t salt[16]);

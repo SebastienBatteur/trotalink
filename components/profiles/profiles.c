@@ -153,7 +153,7 @@ bool prof_set_name(profile_t *p, const char *name)
             continue;
         }
         bool whole = true;
-        for (size_t k = 1; k < len; k++)
+        for (size_t k = 1; k < len && whole; k++)   // s'arrête au 0 final d'une séquence coupée
             if ((s[k] & 0xC0) != 0x80) whole = false;
         if (!whole) {
             s++;

@@ -34,5 +34,5 @@ extern volatile bool g_ble_connected;
 // Arrête le Bluetooth pour libérer sa mémoire (mise à jour GitHub, suivie d'un redémarrage).
 void relay_ble_stop(void);
 // Déconnecte le champ connecté et refuse sa reconnexion 60 s (montre non suivie).
-void relay_field_refuse(void);
+void relay_field_refuse(uint8_t seq);   // n° de la connexion visée (0 : celle du moment)
 extern volatile uint8_t g_ble_conn_seq;

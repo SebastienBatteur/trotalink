@@ -89,6 +89,9 @@ void wf_init(watchfollow_t *w, const wf_settings_t *cfg);
 void wf_set_settings(watchfollow_t *w, const wf_settings_t *cfg);
 // Vitesses apprises du profil actif (NULL : aucune). Remet learn_dirty à false.
 void wf_set_learn(watchfollow_t *w, const hrlearn_t *l);
+// Une autre montre prend la suite : la régulation et les mesures en cours ne sont pas les siennes.
+// Après wf_set_settings et wf_set_learn de son profil.
+void wf_forget_measures(watchfollow_t *w, uint32_t now);
 void wf_set_incline(watchfollow_t *w, int16_t incline_dp);
 void wf_arm(watchfollow_t *w, uint32_t now);
 void wf_disarm(watchfollow_t *w);

@@ -142,7 +142,11 @@ static void rota_cmd(char *line)
             rota_fail("ce fichier n'est pas le firmware du relais");
             return;
         }
-        if (s_rota_done + n > s_rota_size || !uartlink_ota_write(buf, n)) {
+        if (s_rota_done + n > s_rota_size) {
+            rota_fail("plus de donnees que la taille annoncee");
+            return;
+        }
+        if (!uartlink_ota_write(buf, n)) {
             rota_fail_ota("transfert vers le relais interrompu");
             return;
         }

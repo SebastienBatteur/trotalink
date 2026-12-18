@@ -277,7 +277,7 @@ static esp_err_t h_index(httpd_req_t *r)
 
 // Gros tampons des pages : le serveur HTTP n'a qu'une tâche et traite les requêtes une par une.
 static union {
-    char state[3072];
+    char state[3328];
     struct {
         hist_point_t pts[200];
         char b[200 * 28 + 64];
@@ -293,10 +293,11 @@ static esp_err_t h_state(httpd_req_t *r)
     if (!guard(r, G_READ)) return ESP_OK;
     char *const b = s_u.state;
     const size_t bn = sizeof s_u.state;
-    size_t n = mainlink_state(b, bn - 900, 3000);
+    size_t n = mainlink_state(b, bn - 1100, 3000);
     if (n) n--;   // retire la '}' finale de l'état de la carte principale
     else n = (size_t)snprintf(b, bn, "{\"main\":0");   // carte principale injoignable
-    char evt[200], last[96], fw[40], upd[64], mver[33] = "";
+    static char last[192], upd[200];   // motif complet d'un refus de mise à jour (une seule tâche : httpd)
+    char evt[200], fw[40], mver[33] = "";
     uint8_t sha[8];
     mainlink_main_image(sha, mver, sizeof mver);
     app_last_event(last, sizeof last);

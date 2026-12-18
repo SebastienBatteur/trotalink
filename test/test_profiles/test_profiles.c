@@ -348,6 +348,9 @@ static void test_hrl_parse(void)
     TEST_ASSERT_EQUAL_UINT16(980, l.cs[1]);
     TEST_ASSERT_TRUE(hrl_parse(&l, "117:800:0,135:1020:2"));   // sauvegarde de la v0.1.9-35
     TEST_ASSERT_EQUAL(1020, l.cs[1]);
+    TEST_ASSERT_TRUE(hrl_parse(&l, "35:850,225:1500"));    // mêmes FC que hrl_record
+    TEST_ASSERT_FALSE(hrl_parse(&l, "34:850"));
+    TEST_ASSERT_FALSE(hrl_parse(&l, "381:850"));           // 381 = 125 + 256
     TEST_ASSERT_TRUE(hrl_parse(&l, ""));
     TEST_ASSERT_EQUAL(0, l.n);
     TEST_ASSERT_FALSE(hrl_parse(&l, "135:980,125:800"));   // pas croissantes

@@ -197,8 +197,8 @@ static void relay_cmd(uint8_t id, const char *cmd)
         snprintf(r, sizeof r, "Wi-Fi maison oublie");
     } else if (!strcmp(cmd, "wifi")) {
         net_status_json(r, sizeof r);
-    } else if (!strcmp(cmd, "champ_refuse")) {   // montre non suivie (profils)
-        relay_field_refuse();
+    } else if (!strncmp(cmd, "champ_refuse", 12)) {   // montre non suivie (profils), suivi du n° de sa connexion
+        relay_field_refuse((uint8_t)atoi(cmd + 12));
         snprintf(r, sizeof r, "champ deconnecte");
     } else {
         snprintf(r, sizeof r, "commande inconnue");

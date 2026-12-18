@@ -79,6 +79,24 @@ static void start_hr(watchfollow_t *w, uint32_t now, uint16_t start_cs, uint16_t
     hrreg_start(&w->hr, &p, now);
 }
 
+// Reprise (chrono relancé, Start à la console) : régulation relancée, les mesures d'avant ne comptent plus. Une
+// vitesse apprise pas encore atteinte reste à atteindre ; sinon l'attente avant une hausse garde ce qui en restait.
+static void resume_hr(watchfollow_t *w, uint32_t now, uint16_t cs)
+{
+    uint32_t held = w->run_end_ms - w->hr.start_ms, hold = w->hr.p.rise_hold_ms;
+    bool wait = w->lrn_wait;
+    start_hr(w, now, cs, wait ? w->lrn_cs : 0);
+    if (!wait && hold > held) w->hr.p.rise_hold_ms = hold - held;
+}
+
+void wf_forget_measures(watchfollow_t *w, uint32_t now)
+{
+    memset(&w->steady, 0, sizeof w->steady);
+    if (!w->hr_step) return;
+    if (w->lrn_wait) start_hr(w, now, w->current_cs, learned_start(w, &w->msg.cur));
+    else start_hr(w, now, w->hr.speed_cs, 0);
+}
+
 // Fin d'une étape FC (ou de l'entraînement) : vitesse retenue si la FC était tenue (hrreg_learnable).
 static void learn_end(watchfollow_t *w, uint32_t now)
 {
@@ -225,8 +243,7 @@ void wf_on_console(watchfollow_t *w, safety_event_t ev, uint16_t belt_cs, uint32
         // démarrage à la console = action explicite : on reprend le suivi depuis la vitesse
         // de la bande ; toute hausse sera annoncée par le pacer.
         if (w->state == WF_SUSPENDED && w->have_msg && ws_timer_running(w->msg.timer)) {
-            // Comme une reprise : régulation relancée à la vitesse d'avant, les mesures d'avant ne comptent plus.
-            if (w->hr_step) start_hr(w, now, w->hr.speed_cs, w->lrn_wait ? w->lrn_cs : 0);
+            if (w->hr_step) resume_hr(w, now, w->hr.speed_cs);
             w->state = w->free_run ? WF_FREE : WF_RUNNING;
             pacer_reset(&w->pacer, belt_cs);
             w->current_cs = belt_cs;
@@ -277,6 +294,8 @@ static uint16_t cur_desired(watchfollow_t *w, const safety_t *s, uint32_t now)
         if (w->msg.cur.type == WS_T_SPEED && ws_speed_mid(&w->msg.cur) > 0) {
             v = safety_clamp_speed(s, ws_speed_mid(&w->msg.cur));
         } else if (w->hr_step && w->hr.active) {
+            // Case « vitesse de départ apprise » décochée avant que la bande y soit : vitesse du moment.
+            if (w->lrn_wait && w->cfg.no_learn) start_hr(w, now, w->current_cs, 0);
             uint16_t want = hrreg_tick(&w->hr, now);
             v = safety_clamp_speed(s, want);
             if (want > safety_effective_max(s)) w->capped = true;
@@ -333,6 +352,8 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
     switch (w->state) {
     case WF_STARTING:
     case WF_RESUMING: {
+        // Avant le départ : réglages, profil et mesures du moment (ils ont pu changer depuis la 1re étape reçue).
+        if (w->state == WF_STARTING && w->hr_step) start_hr(w, now, 0, learned_start(w, &w->msg.cur));
         uint16_t target = w->free_run ? safety_clamp_speed(s, w->cfg.open_cs) : cur_desired(w, s, now);
         // Vitesse annoncée relevée pendant l'alerte (FC arrivée, étape changée) : 5 s complètes à nouveau.
         if (w->start_warn_cs && safety_requires_warning(w->start_warn_cs, target)) w->phase_start_ms = now;
@@ -346,8 +367,9 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
             w->current_cs = target;
             pacer_reset(&w->pacer, target);
             // Départ : la vitesse apprise de l'étape (lrn_cs) garde son attente avant hausse et sa correction en
-            // fin d'étape. Reprise après une pause : vitesse du moment, sans vitesse apprise.
-            if (w->hr_step) start_hr(w, now, target, w->state == WF_STARTING || w->lrn_wait ? w->lrn_cs : 0);
+            // fin d'étape. Reprise après une pause : vitesse du moment.
+            if (w->hr_step && w->state == WF_STARTING) start_hr(w, now, target, w->lrn_cs);
+            else if (w->hr_step) resume_hr(w, now, target);
             w->state = w->free_run ? WF_FREE : WF_RUNNING;
         } else {
             out->warning = true;
@@ -367,6 +389,7 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
     pacer_in_t in;
     memset(&in, 0, sizeof in);
     in.step_id = w->step_id;
+    in.max_cs = safety_clamp_speed(s, safety_effective_max(s));
     in.desired_cs = cur_desired(w, s, now);
     if (w->msg.workout_active && w->msg.next_valid) {
         // Étape suivante à vitesse connue : cible d'allure, ou cible FC dont la vitesse est apprise (FC

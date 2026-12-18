@@ -111,21 +111,70 @@ static void apply_profile(void)
     g_app.prof_rev++;
 }
 
-// Hors verrou : copie de la table puis écriture en flash.
-static void save_profiles(void)
+// Hors verrou : copie de la table puis écriture en flash (une à la fois : UART et tâche de commande).
+// Échec : la table reste en mémoire, nouvel essai toutes les minutes.
+static SemaphoreHandle_t s_save_lock;
+static volatile bool s_prof_unsaved;
+
+static bool save_profiles(void)
 {
     static profiles_t t;
     char lock[PROF_ID_LEN];
+    xSemaphoreTake(s_save_lock, portMAX_DELAY);
     app_lock();
     t = g_app.profiles;
     memcpy(lock, g_app.prof_lock, sizeof lock);
     app_unlock();
-    profiles_save(&t, lock);
+    bool ok = profiles_save(&t, lock), was = s_prof_unsaved;
+    s_prof_unsaved = !ok;
+    xSemaphoreGive(s_save_lock);
+    if (!ok && !was) app_event("Profils non enregistres (memoire flash) : perdus si la carte redemarre");
+    return ok;
+}
+
+// Action de la page : la réponse ne dit « fait » que si la flash a suivi.
+static bool save_profiles_msg(char *msg, int n)
+{
+    if (save_profiles()) return true;
+    snprintf(msg, n, "applique, mais pas enregistre (memoire flash) : perdu si la carte redemarre");
+    return false;
+}
+
+// Mesure FC / vitesse retenue (étape FC tenue, allure stable) : sous verrou, gardée dans le profil actif.
+typedef struct {
+    bool ok;
+    uint8_t bpm;
+    uint16_t cs;
+    char name[PROF_NAME_MAX + 1];
+} learned_t;
+
+static learned_t take_learned(void)
+{
+    learned_t l = {0};
+    if (!g_app.wf.learn_dirty) return l;
+    g_app.wf.learn_dirty = false;
+    int i = g_app.prof_active;
+    if (i < 0 || i >= g_app.profiles.n) return l;
+    g_app.profiles.p[i].learn = g_app.wf.learn;
+    memcpy(l.name, g_app.profiles.p[i].name, sizeof l.name);
+    l.bpm = g_app.wf.learned_bpm;
+    l.cs = g_app.wf.learned_cs;
+    l.ok = true;
+    g_app.prof_rev++;
+    return l;
+}
+
+static void keep_learned(const learned_t *l)   // hors verrou
+{
+    if (!l->ok) return;
+    app_event("Mesure retenue : %u bpm a %u.%u km/h (profil '%s')", l->bpm, l->cs / 100, (l->cs % 100) / 10, l->name);
+    save_profiles();
 }
 
 void control_init(void)
 {
     s_lock = xSemaphoreCreateRecursiveMutex();
+    s_save_lock = xSemaphoreCreateMutex();
     memset(&g_app, 0, sizeof g_app);
     settings_load(&g_app.settings);
     profiles_load(&g_app.profiles, g_app.prof_lock);
@@ -257,8 +306,10 @@ static void hr_check_tick(uint32_t now);   // plus bas, avec les profils
 
 static void refuse_field(void)
 {
-    static const char cmd[] = "champ_refuse";
-    uartlink_send_msg(MSG_CMD, 0, cmd, sizeof cmd - 1);
+    // Avec le n° de la connexion refusée : si un autre champ a pris la place entre-temps, il n'est pas touché.
+    char cmd[20];
+    int k = snprintf(cmd, sizeof cmd, "champ_refuse %u", g_app.relay_conn_seq);
+    uartlink_send_msg(MSG_CMD, 0, cmd, (size_t)k);
 }
 
 void control_on_watch_ident(const ws_ident_t *m)
@@ -286,6 +337,7 @@ void control_on_watch_ident(const ws_ident_t *m)
                 g_app.prof_active = (int8_t)i;
                 activated = true;
                 apply_profile();
+                wf_forget_measures(&g_app.wf, app_now_ms());   // mesures d'une autre montre
             }
             if (i >= 0) memcpy(name, g_app.profiles.p[i].name, sizeof name);
         }
@@ -487,26 +539,9 @@ void control_on_step(const ws_msg_t *m)
         if (o.cmd_pause) s_pending.pause = true;
         if (before != g_app.wf.state) app_event("Montre : %s", wf_state_name(g_app.wf.state));
     }
-    // Mesure FC / vitesse retenue (étape FC tenue, allure stable) : gardée dans le profil actif.
-    bool learned = false;
-    char pname[PROF_NAME_MAX + 1] = "";
-    uint8_t lb = g_app.wf.learned_bpm;
-    uint16_t lc = g_app.wf.learned_cs;
-    if (g_app.wf.learn_dirty) {
-        g_app.wf.learn_dirty = false;
-        int i = g_app.prof_active;
-        if (i >= 0 && i < g_app.profiles.n) {
-            g_app.profiles.p[i].learn = g_app.wf.learn;
-            memcpy(pname, g_app.profiles.p[i].name, sizeof pname);
-            g_app.prof_rev++;
-            learned = true;
-        }
-    }
+    learned_t l = take_learned();
     app_unlock();
-    if (learned) {
-        app_event("Mesure retenue : %u bpm a %u.%u km/h (profil '%s')", lb, lc / 100, (lc % 100) / 10, pname);
-        save_profiles();
-    }
+    keep_learned(&l);
 }
 
 // ---------- commandes utilisateur ----------
@@ -913,6 +948,7 @@ static void task(void *arg)
         uint8_t fp_cad = 0;
         uint32_t fp_dist = 0;
 
+        learned_t learned = {0};
         app_lock();
         fp_tick(&g_app.fp, now);
         g_app.warning = false;
@@ -938,6 +974,7 @@ static void task(void *arg)
             wf_state_t before = g_app.wf.state;
             wf_set_incline(&g_app.wf, g_app.tm_incline_dp);
             wf_tick(&g_app.wf, &g_app.safety, (float)fp_distance_dm(&g_app.fp) / 10.0f, fp_speed_cs(&g_app.fp), now, &o);
+            learned = take_learned();   // allure stable : sans attendre la prochaine étape reçue
             start = o.cmd_start;
             stop = o.cmd_stop;
             pause = o.cmd_pause;
@@ -1064,6 +1101,12 @@ static void task(void *arg)
         tm_pump(now);
         hr_tick(now);
         if (do_fp) fp_notify(fp_speed, fp_cad, fp_dist);
+        static uint32_t last_retry;
+        if (s_prof_unsaved && now - last_retry > 60000) {
+            last_retry = now;
+            save_profiles();
+        }
+        keep_learned(&learned);
 
         // Nouvelle image validée après 20 s de fonctionnement (sinon retour arrière).
         if (!marked_valid && now > 20000) {
@@ -1133,8 +1176,7 @@ bool control_profile_edit(const char *id, const char *name, uint16_t limit_cs, u
         }
     }
     app_unlock();
-    if (ok) save_profiles();
-    return ok;
+    return ok && save_profiles_msg(msg, n);
 }
 
 bool control_profile_unlearn(const char *id, char *msg, int n)
@@ -1148,8 +1190,7 @@ bool control_profile_unlearn(const char *id, char *msg, int n)
     }
     app_unlock();
     snprintf(msg, n, i >= 0 ? "vitesses apprises oubliees" : "profil inconnu");
-    if (i >= 0) save_profiles();
-    return i >= 0;
+    return i >= 0 && save_profiles_msg(msg, n);
 }
 
 bool control_profile_delete(const char *id, char *msg, int n)
@@ -1165,8 +1206,7 @@ bool control_profile_delete(const char *id, char *msg, int n)
     }
     app_unlock();
     snprintf(msg, n, i >= 0 ? "profil supprime (recree a la prochaine connexion de cette montre)" : "profil inconnu");
-    if (i >= 0) save_profiles();
-    return i >= 0;
+    return i >= 0 && save_profiles_msg(msg, n);
 }
 
 // Montre suivie : id d'un profil, ou vide pour « la première connectée ». Refusé si la bande suit
@@ -1189,14 +1229,27 @@ bool control_profile_lock(const char *id, char *msg, int n)
     }
     app_unlock();
     if (refuse) refuse_field();
-    if (ok) save_profiles();
-    return ok;
+    return ok && save_profiles_msg(msg, n);
 }
 
-static uint16_t kv_num(const char *body, const char *key, uint16_t def)
+// Vitesses d'un profil (lim, open, hrmin, hrmax) : entiers de 0 à 65535, vide ou absent = 0. false si l'une
+// est illisible ou trop grande (65536 ne doit pas devenir 0, « limite du boîtier »).
+static bool kv_speeds(const char *body, uint16_t v[4], char *msg, int n)
 {
-    char v[8];
-    return kv_get(body, key, v, sizeof v) && v[0] ? (uint16_t)strtoul(v, NULL, 10) : def;
+    static const char *const key[4] = {"lim", "open", "hrmin", "hrmax"};
+    for (int i = 0; i < 4; i++) {
+        char t[12] = "";
+        kv_get(body, key[i], t, sizeof t);
+        uint32_t x = 0;
+        for (const char *p = t; *p; p++) {
+            if (*p < '0' || *p > '9' || (x = x * 10 + (uint32_t)(*p - '0')) > 65535) {
+                snprintf(msg, n, "valeurs hors limites");
+                return false;
+            }
+        }
+        v[i] = (uint16_t)x;
+    }
+    return true;
 }
 
 // Page : op=edit|unlearn|del|lock, id=m-…, puis pour edit : name, lim (0 : limite du boîtier),
@@ -1226,15 +1279,19 @@ static bool control_profile_put(const char *id, const char *name, uint16_t limit
         prof_set_name(p, v.name);
         p->learn = v.learn;
         g_app.prof_active = act[0] ? prof_find(&g_app.profiles, act) : -1;
-        if (i == g_app.prof_active) apply_profile();
+        if (i == g_app.prof_active || (act[0] && g_app.prof_active < 0)) apply_profile();   // ou actif évincé : boîtier
         else g_app.prof_rev++;
+        // Montre suivie dont le profil vient d'être évincé : comme une suppression, sinon plus aucune ne passerait.
+        if (g_app.prof_lock[0] && prof_find(&g_app.profiles, g_app.prof_lock) < 0) {
+            g_app.prof_lock[0] = 0;
+            g_app.w_foreign = false;
+        }
         snprintf(msg, n, "profil restaure");
     } else {
         snprintf(msg, n, "profil non restaure");
     }
     app_unlock();
-    if (ok) save_profiles();
-    return ok;
+    return ok && save_profiles_msg(msg, n);
 }
 
 static int hexval(char c)
@@ -1287,10 +1344,9 @@ static bool control_profile_salt(const char *set, char *msg, int n)
     g_app.w_foreign = false;
     apply_profile();
     app_unlock();
-    save_profiles();
     app_event("Sel d'identification restaure : profils remplaces par ceux de la sauvegarde");
     snprintf(msg, n, "sel restaure");
-    return true;
+    return save_profiles_msg(msg, n);
 }
 
 bool control_profile(const char *body, char *msg, int n)
@@ -1316,16 +1372,16 @@ bool control_profile(const char *body, char *msg, int n)
     if (!strcmp(op, "del")) return control_profile_delete(id, msg, n);
     if (!strcmp(op, "put")) {
         char name[3 * PROF_NAME_MAX + 1] = "", learn[96] = "";
+        uint16_t v[4];
         kv_get(body, "name", name, sizeof name);
         kv_get(body, "k", learn, sizeof learn);
-        return control_profile_put(id, name, kv_num(body, "lim", 0), kv_num(body, "open", 0), kv_num(body, "hrmin", 0),
-                                   kv_num(body, "hrmax", 0), learn, msg, n);
+        return kv_speeds(body, v, msg, n) && control_profile_put(id, name, v[0], v[1], v[2], v[3], learn, msg, n);
     }
     if (!strcmp(op, "edit")) {
         char name[3 * PROF_NAME_MAX + 1] = "";
+        uint16_t v[4];
         kv_get(body, "name", name, sizeof name);
-        return control_profile_edit(id, name, kv_num(body, "lim", 0), kv_num(body, "open", 0), kv_num(body, "hrmin", 0),
-                                    kv_num(body, "hrmax", 0), msg, n);
+        return kv_speeds(body, v, msg, n) && control_profile_edit(id, name, v[0], v[1], v[2], v[3], msg, n);
     }
     snprintf(msg, n, "action inconnue");
     return false;

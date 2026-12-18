@@ -319,7 +319,7 @@ chemin\0corps, relais → principale), 6 RESULT (`{"ok":..,"msg":..}`), 7 CMD / 
 (commandes de console de la carte principale exécutées par le relais : `code_efface`, `wifi`…),
 9 ESSAI (résultats de l'essai du matériel, principale → relais, à chaque changement et toutes les 10 s),
 10 PROF (profils par montre en JSON, principale → relais, à chaque changement et toutes les 10 s, servis par
-`GET /api/profiles`). Commande 7 `champ_refuse` (principale → relais, sans attente) : le relais déconnecte
+`GET /api/profiles`). Commande 7 `champ_refuse <n° de connexion>` (ignorée si ce champ est déjà parti ; principale → relais, sans attente) : le relais déconnecte
 le champ et refuse son adresse 60 s.
 
 Paquet de mise à jour `trotalink-vX.Y.Z.bin` (`tools/make_bundle.py`) : « TLBUNDL1 », taille
@@ -451,7 +451,7 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   appliqués (`apply_profile`). Affiché dans la barre d'état de l'onglet Course (`prof.pn`, `prof.plim` :
   « Anne · max 10,0 »), car il vaut aussi pour une séance web lancée ensuite par une autre personne.
 - Sauvegarde (2026-12-17) : `prof` = sel d'identification (`op=salt` → 32 hexa dans `msg`, code d'accès) +
-  profils de `/api/profiles` (sans la montre suivie). Restauration, avant `/api/restore` (clé de l'appareil
+  profils de `/api/profiles` et montre suivie (`lock`, remise après les profils). Restauration, avant `/api/restore` (clé de l'appareil
   encore valable) : `op=salt&set=` (sel identique : la page retire les profils absents de la sauvegarde ; sel différent → profils du boîtier effacés, identifiant recalculé,
   refusé si la bande suit une montre), puis un `op=put` par profil (`k` = « bpm:cs,… », `hrl_parse`).
   Le sel remis change aussi l'identifiant `t-` du tapis (rapports d'essai).
@@ -486,6 +486,9 @@ jamais dépassées. Validé : Base 38:00 à 135 bpm, FC moyenne 137 (132–142),
   pause ou suspendu ne compte pas pour apprendre ; Start à la console relance la régulation comme une reprise.
   Rien n'est appris dès que la vitesse voulue dépasse la limite, même de 0,1 km/h. Cible changée avant l'index :
   l'étape finie est mesurée avec sa propre cible, et l'index qui suit (6 s au plus) ne recommence pas l'étape.
+  Reprise : l'attente avant hausse garde ce qui en restait. Autre montre identifiée : régulation et mesures en
+  cours oubliées (`wf_forget_measures`). Limite abaissée pendant une hausse anticipée : appliquée tout de suite
+  (`pacer_in_t.max_cs`). Profils non écrits en flash : la page le dit, nouvel essai toutes les minutes.
 - Essai de la correction en fin d'étape et de l'attente : **vérifié le 2026-12-18** (v0.1.9-35, 8 km/h 5 min puis
   120–130 bpm 5 min) : départ à 9,2 km/h sans aucune correction (FC moyenne par période 121 à 126, pas de
   dépassement). Dans une répétition, la montre change d'abord la cible puis l'index une seconde après (deux
@@ -624,7 +627,7 @@ confiance. Un `sdkconfig.c3mini` qui contient encore `CONFIG_SECURE_SIGNED_ON_UP
 `python tools\make_bundle.py relay\.pio\build\c3mini\firmware.bin .pio\build\c3mini\firmware.bin trotalink-dev.bin`
 Version de l'image : `tools/git_version.py` (« git describe »). Dans un dépôt ou worktree dont le
 propriétaire Windows diffère, git refuse tout (« dubious ownership ») : le script autorise ce dépôt
-seul (`GIT_CONFIG_PARAMETERS`, pour lui et la configuration CMake, rien d'écrit dans la configuration
+seul (`GIT_CONFIG_COUNT` / `KEY_n` / `VALUE_n`, pour lui et la configuration CMake, rien d'écrit dans la configuration
 de git).
 (vérifie le nom de projet, `trotalink_relay` puis `trotalink_main`, pour éviter d'inverser les deux).
 
