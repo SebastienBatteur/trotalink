@@ -761,8 +761,12 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
   ~2 min après, puis jusqu'à 142 (bande ramenée à 10,1) ; rien de réappris, dernière période hors zone
   morte. Depuis, la hausse vers une étape FC à vitesse apprise est anticipée (tests PC ; à vérifier sur
   le tapis : pour 6 → 10,2 km/h, alerte ~16 s et consigne ~11 s avant la fin de la récupération).
-  Droite FC–vitesse (tests PC et rejeu de cette séance) : à vérifier sur le tapis, mesure prise vers 3 min 40
-  d'une étape d'allure de 4 min (journal « Mesure retenue »), vitesses estimées dans le profil.
+  Droite FC–vitesse et anticipation vers une étape FC **vérifiées le 2026-12-18** (v0.1.9-32 ; 5 min à
+  8 km/h puis 5 min à 120–130 bpm) : mesure 117 bpm → 8,0 km/h après 4 min 20 de palier (FC encore en
+  hausse avant), 9,0 km/h estimés pour 125 bpm avec 135 → 10,2 déjà connu, consigne 4 s avant le
+  changement d'étape (2 s + 1 km/h / 0,45), bande à 9,0 avant le changement. La 1re correction de `hrreg` (90 s, FC
+  encore en montée : +0,3) fait ensuite dépasser la cible (133 bpm pour 125), comme à la séance du matin ;
+  vitesse revenue à 8,8.
   Reste à vérifier : montre suivie et refus du champ d'une autre montre (deux montres), sauvegarde et
   restauration des profils.
 - Chiffrer la liaison champ de données ↔ relais (elle est authentifiée par le code montre, pas
