@@ -14,15 +14,15 @@
 <title>Trotalink</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mute:#475569;--line:#e2e8f0;--ok:#15803d;--warn:#c2410c;--bad:#dc2626;--acc:#2563eb;--hr:#e11d48;--soft:#eff6ff;--stopw:0px;--stoph:76px;--resh:0px;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
-/* Page ouverte depuis l'écran d'accueil : pas de barre d'adresse, STOP descend juste au-dessus du trait de l'iPhone. */
-@media (display-mode:standalone),(display-mode:fullscreen){:root{--sab:max(0px,env(safe-area-inset-bottom) - 24px)}}
+/* Page ouverte depuis l'écran d'accueil : pas de barre d'adresse, STOP à 10 px du bas, comme des côtés. */
+@media (display-mode:standalone),(display-mode:fullscreen){:root{--sab:0px}}
 @media (prefers-color-scheme:dark){:root{--bg:#0b1120;--card:#111a2e;--ink:#e2e8f0;--mute:#94a3b8;--line:#233150;--soft:#17223a}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
 /* iPhone : jamais de défilement horizontal de la page (clip garde l'en-tête collant, contrairement à hidden). */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{max-width:100%;overflow-x:clip}
 body{padding:0 calc(var(--stopw) + env(safe-area-inset-right)) calc(var(--stoph) + var(--resh) + 20px + var(--sab)) env(safe-area-inset-left)}
-header{position:sticky;top:0;z-index:3;background:var(--bg);padding:calc(8px + var(--sat)) 10px 0}
+header{position:sticky;top:0;z-index:3;background:var(--bg);padding:max(min(8px + var(--sat),39px),var(--sat) - 8px) 10px 0}   /* iPhone : bulles juste sous l'heure (marge du haut 47 ou 59 px) */
 .dots{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
 .dot{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
 .dot i{width:9px;height:9px;border-radius:50%;background:#94a3b8;display:inline-block}
