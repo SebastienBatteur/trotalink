@@ -18,16 +18,18 @@ les versions suivantes devront être signées par la même clé** : le Store ref
 par une autre. Garder une copie de cette clé hors du PC (gestionnaire de mots de passe, comme les clés
 de signature du firmware).
 
-L'identifiant de l'app (`manifest.xml`, `4f1c2b8e…`) ne doit plus changer après le premier dépôt.
+L'identifiant de l'app (`manifest.xml`, `4f1c2b8e…`) est celui de l'**app bêta** déposée le 2026-12-17
+(version 0.1.9, visible du seul compte du développeur). Il ne doit pas changer tant qu'on met à jour
+cette bêta. **Une app bêta ne peut pas devenir publique** (indiqué par Garmin sur la page de l'app) :
+la version publique sera une nouvelle app, avec un autre identifiant dans `manifest.xml`.
 
 ## 2. Déposer (compte développeur Garmin)
 
 1. Tableau de bord développeur Connect IQ (apps.garmin.com, rubrique développeur), avec le compte
    Garmin du projet.
 2. « Upload an app » : le fichier `.iq`, puis la fiche (textes ci-dessous), l'icône et les captures.
-3. Pour essayer avant d'ouvrir à tous : déposer d'abord en **app bêta** (visible et installable par
-   le seul compte du développeur ; vérifier que l'option est proposée au moment du dépôt). La
-   relecture par Garmin ne concerne que la version publique (quelques jours).
+3. Nouvelle version de la **bêta** : page de l'app, « Upload New Version », même identifiant. Version
+   publique : « Upload an app » avec un nouvel identifiant ; Garmin la relit (quelques jours).
 4. Sur la montre : **supprimer d'abord le champ installé à la main** (`GARMIN\APPS\StepField.prg`,
    même identifiant), puis installer depuis l'app Connect IQ du téléphone et remettre le champ sur
    l'écran de l'activité Tapis de course.
@@ -53,7 +55,7 @@ l'entraînement (cible d'allure ou de fréquence cardiaque, durée) et l'envoie 
 Trotalink, qui règle la vitesse du tapis (tapis Bluetooth FTMS ; essayé sur le Domyos T900D). Il affiche l'état de
 la liaison, la cible convertie et le nombre d'envois.
 
-Nécessite le boîtier Trotalink (matériel libre, voir trotalink.com). Sans boîtier, le champ affiche
+Nécessite le boîtier Trotalink (logiciel libre, à monter soi-même, voir trotalink.com). Sans boîtier, le champ affiche
 seulement « recherche ».
 
 Paramètre facultatif « Code montre » : le code choisi dans la page du boîtier. Avec un code, le
@@ -75,7 +77,7 @@ step (pace or heart-rate target, duration) and sends it over Bluetooth to the Tr
 sets the treadmill speed (Bluetooth FTMS treadmills; tested on the Domyos T900D). It shows the link state, the
 converted target and a send counter. The on-watch text is in French.
 
-Requires the Trotalink box (open hardware, see trotalink.com). Without it, the field only shows
+Requires the Trotalink box (open-source software, build it yourself, see trotalink.com). Without it, the field only shows
 "recherche" (searching).
 
 Optional "Code montre" (watch code) setting: the code chosen in the box's web page. With a code, the

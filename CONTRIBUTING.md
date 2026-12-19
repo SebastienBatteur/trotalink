@@ -100,7 +100,8 @@ cette licence. Les nouveaux fichiers sources commencent par :
 - **Projet générique** : rien de propre à un seul foyer ou à une seule installation (réseau,
   adresse, réglages personnels) ; ce qui varie va dans les réglages de la page.
 - **Documentation à jour** : si le comportement change, mettez à jour `README.md`, le manuel
-  (`docs/`) et `CLAUDE.md` (conception et faits vérifiés).
+  (`docs/`, publié sur https://trotalink.com) et `CLAUDE.md` (conception et faits vérifiés). Nouvelle page du
+  site : titre, description, adresse « canonical » et ligne dans `docs/sitemap.xml`.
 - Commentaires et messages en français, comme le reste du code.
 
 ## Proposer une modification

@@ -3,8 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trotalink — votre montre Garmin pilote votre tapis Domyos</title>
-<meta name="description" content="Trotalink : boîtier libre qui relie une montre Garmin Epix Pro à un tapis Domyos T900D. Allure et distance justes, le tapis suit l'entraînement de la montre.">
+<title>Trotalink : votre montre Garmin pilote un tapis Domyos</title>
+<meta name="description" content="Boîtier ESP32 libre et gratuit entre une montre Garmin et un tapis Domyos T900D : allure et distance justes, et le tapis suit l'entraînement de la montre.">
+<link rel="canonical" href="https://trotalink.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Trotalink : votre montre Garmin pilote un tapis Domyos">
+<meta property="og:description" content="Boîtier ESP32 libre et gratuit entre une montre Garmin et un tapis Domyos T900D : allure et distance justes, et le tapis suit l'entraînement de la montre.">
+<meta property="og:url" content="https://trotalink.com/">
+<meta property="og:image" content="https://trotalink.com/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trotalink : une montre Garmin pilote un tapis de course">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://trotalink.com/#site", "url": "https://trotalink.com/", "name": "Trotalink", "inLanguage": "fr", "description": "Boîtier ESP32 libre et gratuit entre une montre Garmin et un tapis Domyos T900D : allure et distance justes, et le tapis suit l'entraînement de la montre."}, {"@type": "SoftwareSourceCode", "name": "Trotalink", "url": "https://trotalink.com/", "description": "Boîtier ESP32 libre et gratuit entre une montre Garmin et un tapis Domyos T900D : allure et distance justes, et le tapis suit l'entraînement de la montre.", "codeRepository": "https://github.com/SebastienBatteur/trotalink", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "programmingLanguage": ["C", "Monkey C", "JavaScript"], "runtimePlatform": "ESP32-C3 (ESP-IDF)", "image": "https://trotalink.com/img/partage.png", "author": {"@type": "Person", "name": "Sébastien Batteur", "url": "https://github.com/SebastienBatteur"}}]}</script>
 <meta name="theme-color" content="#2563eb">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -13,9 +26,9 @@
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header class="site-header"><div class="wrap">
-  <a class="brand" href="index.html"><img src="icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <a class="brand" href="./"><img src="icon.svg" alt="" width="30" height="30">Trotalink</a>
   <nav class="site-nav" aria-label="Navigation principale">
-    <a href="index.html" aria-current="page">Accueil</a>
+    <a href="./" aria-current="page">Accueil</a>
     <a href="guide.html">Guide</a>
     <a href="manuel.html">Manuel</a>
     <a href="compatibilite.html">Compatibilité</a>
@@ -36,7 +49,7 @@
       <a class="btn sec" href="telechargement.html">Télécharger</a>
     </div>
   </div>
-  <img class="photo" src="img/boitier-ferme.png" width="640" height="427" alt="Le boîtier Trotalink fermé (modèle 3D), vu de trois quarts, avec sa prise USB-C">
+  <img class="photo" src="img/boitier-ferme.png" width="640" height="427" fetchpriority="high" alt="Le boîtier Trotalink fermé (modèle 3D), vu de trois quarts, avec sa prise USB-C">
 </section>
 
 <div class="callout danger">
@@ -58,7 +71,7 @@
   <div class="card feature">
     <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div>
     <h3>Régulation cardio</h3>
-    <p>Avec une cible de fréquence cardiaque, la vitesse est corrigée doucement toutes les 30 s, sans jamais sortir des bornes que vous avez fixées. Le boîtier apprend votre relation entre FC et vitesse au fil des séances, et part directement à la bonne vitesse. Chaque montre du foyer a son profil (limite, bornes, vitesses apprises).</p>
+    <p>Avec une cible de fréquence cardiaque, la vitesse est corrigée doucement toutes les 30 s, sans jamais sortir des bornes que vous avez fixées. Le boîtier apprend votre relation entre FC et vitesse au fil des séances, et s'en sert comme vitesse de départ. Chaque montre du foyer a son profil (limite, bornes, vitesses apprises).</p>
   </div>
   <div class="card feature">
     <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg></div>
@@ -68,12 +81,17 @@
   <div class="card feature">
     <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
     <h3>Prudent par conception</h3>
-    <p>Vitesse plafonnée, toute accélération annoncée 5 s avant, et dès que vous touchez la console, le boîtier vous laisse la main.</p>
+    <p>Vitesse plafonnée, départs et hausses de 0,5 km/h ou plus annoncés 5 s avant, et dès que vous touchez la console, le boîtier vous laisse la main.</p>
   </div>
   <div class="card feature">
     <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg></div>
     <h3>Simple à connecter</h3>
     <p>Point d'accès Wi-Fi avec ouverture automatique de la page, Wi-Fi de la maison réglable depuis l'app gratuite « ESP BLE Provisioning », code d'accès.</p>
+  </div>
+  <div class="card feature">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19l6-10 4 6 3-4 5 8z"/></svg></div>
+    <h3>Parcours réels</h3>
+    <p>Chargez un parcours GPX ou TCX : l'inclinaison du tapis suit son relief, mètre après mètre, si le tapis sait la régler à distance.</p>
   </div>
 </div>
 
@@ -94,7 +112,7 @@
       <li>2 cartes <strong>ESP32-C3 Super Mini</strong> (4 Mo, USB-C) : la carte principale et le relais.</li>
       <li>4 fils entre les deux cartes (5V, GND et deux fils de données croisés).</li>
       <li>Un câble USB-C : port USB de la console du tapis ou chargeur 5 V.</li>
-      <li>Un petit boîtier.</li>
+      <li>Un petit boîtier pour les protéger (celui des images est un modèle 3D, dont les fichiers ne sont pas encore publiés).</li>
     </ul>
   </div>
 </div>
@@ -191,10 +209,24 @@
   <li>Vous allumez le tapis : le boîtier, alimenté par la console, le retrouve tout seul.</li>
   <li>Sur la montre, vous lancez un entraînement dans l'activité « Tapis de course ».</li>
   <li>Au démarrage du chrono, la page (et le voyant) annoncent le départ 5 s avant, puis la bande part.</li>
-  <li>À chaque étape, la bande prend la nouvelle allure. Les hausses sont anticipées pour que la bande soit à la bonne vitesse à temps, et toujours annoncées 5 s avant.</li>
+  <li>À chaque étape, la bande prend la nouvelle allure. Les hausses sont anticipées pour que la bande soit à la bonne vitesse à temps ; celles de 0,5 km/h ou plus sont toujours annoncées 5 s avant.</li>
   <li>Pause sur la montre : la bande se met en pause. Fin de l'entraînement : la bande s'arrête.</li>
 </ol>
 <p>Un geste à la console (« + », « − », Stop, clé retirée) reprend la main : le boîtier suspend sa commande et ne se bat jamais avec vous.</p>
+
+<h2 id="questions">Questions fréquentes</h2>
+<details><summary>Pourquoi l'allure de ma montre est-elle fausse sur tapis de course ?</summary>
+<p>Sans GPS ni capteur, la montre estime l'allure d'après les mouvements du bras. Trotalink lui envoie la vitesse de la bande, comme un capteur de foulée : l'allure et la distance deviennent justes.</p></details>
+<details><summary>Mon tapis de course est-il compatible ?</summary>
+<p>Il doit parler le Bluetooth <strong>FTMS</strong> et accepter les consignes d'une application. Seul le Domyos T900D a été essayé ; la page <a href="compatibilite.html">Compatibilité</a> liste d'autres candidats et explique comment vérifier le vôtre.</p></details>
+<details><summary>Quelles montres Garmin fonctionnent ?</summary>
+<p>L'Epix Pro (Gen 2) 47 mm est confirmée. Le champ de données est aussi compilé pour 61 autres modèles récents (Fenix, Forerunner, Venu…), pas encore essayés : voir la <a href="compatibilite.html#montres-garmin">liste des montres</a>.</p></details>
+<details><summary>Puis-je acheter un boîtier tout fait ?</summary>
+<p>Non. Le logiciel est gratuit, et le boîtier se monte soi-même avec deux cartes ESP32-C3 et quatre fils : voir <a href="telechargement.html#premiere-installation">la première installation</a>.</p></details>
+<details><summary>Faut-il un abonnement ou Internet ?</summary>
+<p>Non. La page est servie par le boîtier lui-même, sur votre réseau. Internet ne sert qu'à chercher une mise à jour.</p></details>
+<details><summary>Puis-je utiliser Zwift ou Kinomap en même temps ?</summary>
+<p>Non sur le T900D : il n'accepte qu'une connexion Bluetooth à la fois. Fermez ces applications, ainsi que l'app Domyos, avant d'utiliser Trotalink.</p></details>
 
 <h2 id="aller-plus-loin">Pour aller plus loin</h2>
 <div class="grid">

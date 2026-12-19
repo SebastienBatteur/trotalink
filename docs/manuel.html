@@ -3,8 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Manuel — Trotalink</title>
-<meta name="description" content="Manuel complet de Trotalink : page web, séances, suivi de la montre, régulation cardio, sécurité, voyants, mises à jour, dépannage.">
+<title>Manuel : séances, cardio et inclinaison du tapis | Trotalink</title>
+<meta name="description" content="Toutes les fonctions de Trotalink : suivi des entraînements Garmin, régulation de la vitesse sur la FC, parcours GPX, sécurité, mises à jour et dépannage.">
+<link rel="canonical" href="https://trotalink.com/manuel.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Manuel : séances, cardio et inclinaison du tapis | Trotalink">
+<meta property="og:description" content="Toutes les fonctions de Trotalink : suivi des entraînements Garmin, régulation de la vitesse sur la FC, parcours GPX, sécurité, mises à jour et dépannage.">
+<meta property="og:url" content="https://trotalink.com/manuel.html">
+<meta property="og:image" content="https://trotalink.com/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trotalink : une montre Garmin pilote un tapis de course">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://trotalink.com/"}, {"@type": "ListItem", "position": 2, "name": "Manuel", "item": "https://trotalink.com/manuel.html"}]}</script>
 <meta name="theme-color" content="#2563eb">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -13,9 +26,9 @@
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header class="site-header"><div class="wrap">
-  <a class="brand" href="index.html"><img src="icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <a class="brand" href="./"><img src="icon.svg" alt="" width="30" height="30">Trotalink</a>
   <nav class="site-nav" aria-label="Navigation principale">
-    <a href="index.html">Accueil</a>
+    <a href="./">Accueil</a>
     <a href="guide.html">Guide</a>
     <a href="manuel.html" aria-current="page">Manuel</a>
     <a href="compatibilite.html">Compatibilité</a>
@@ -38,13 +51,13 @@
     <li><a href="#code">Code d'accès</a></li>
     <li><a href="#page">La page web</a></li>
     <li><a href="#seances">Séances sans la montre</a></li>
-    <li><a href="#montre">Suivre la montre</a></li>
+    <li><a href="#montre">Suivre la montre</a> et <a href="#profils">profils</a></li>
     <li><a href="#anticipation">Anticipation des hausses</a></li>
     <li><a href="#regulation">Régulation cardio</a></li>
     <li><a href="#parcours">Parcours et inclinaison</a></li>
-<li><a href="#footpod">Capteur de foulée</a></li>
+    <li><a href="#footpod">Capteur de foulée</a></li>
     <li><a href="#voyants">Voyants et boutons</a></li>
-    <li><a href="#mises-a-jour">Mises à jour</a></li>
+    <li><a href="#mises-a-jour">Mises à jour</a>, <a href="#sauvegarde">sauvegarde</a>, <a href="#remise-a-zero">remise à zéro</a></li>
     <li><a href="#depannage">Dépannage</a></li>
     <li><a href="#console">Console série</a></li>
     <li><a href="#technique">Caractéristiques techniques</a></li>
@@ -76,8 +89,8 @@
   <li><strong>Fréquence cardiaque douteuse</strong> (absente, à 0, incohérente ou vieille de plus de 5 s) : la vitesse ne bouge plus.</li>
   <li><strong>Liaison avec le tapis perdue</strong> : la séance est suspendue et aucune consigne n'est renvoyée à la reconnexion.</li>
   <li><strong>Consigne non appliquée</strong> par le tapis : elle est renvoyée deux fois, puis la commande est suspendue (et notée dans le journal).</li>
-  <li><strong>STOP</strong> toujours disponible : gros bouton de la page (jamais de code ni de confirmation), bouton BOOT de la carte principale, commande <code>stop</code>, console et clé.</li>
-  <li><strong>Mises à jour refusées</strong> si la bande tourne ou si une séance est en cours.</li>
+  <li><strong>STOP</strong> toujours disponible : gros bouton de la page (jamais de code ni de confirmation), bouton BOOT de la carte principale, commande <code>stop</code>, console et clé. Un arrêt que le tapis ne confirme pas est renvoyé ; si rien n'y fait, le journal vous dit d'utiliser la console.</li>
+  <li><strong>Mises à jour refusées</strong> si la bande tourne, si une séance est en cours, si le fichier n'est pas signé par le projet, ou s'il est plus ancien que la version installée.</li>
 </ul>
 
 <!-- ============================================================ -->
@@ -105,13 +118,13 @@
 <!-- ============================================================ -->
 <h2 id="connexion">4. Se connecter à la page</h2>
 <h3>Point d'accès « Trotalink »</h3>
-<p>Le relais crée toujours au départ un réseau Wi-Fi protégé (WPA2) nommé <span class="ui">Trotalink</span>. Rejoignez-le avec le téléphone (ou scannez le QR code « Wi-Fi » de l'étiquette du boîtier) : <strong>la page s'ouvre toute seule</strong> (portail captif). Sinon, ouvrez <code>http://192.168.4.1</code>. Le téléphone peut signaler que ce réseau n'a pas d'accès Internet : choisissez de rester connecté. Sur iPhone, si la page ne s'ouvre pas pour un réseau déjà enregistré, <strong>oubliez le réseau</strong> (Réglages → Wi-Fi → ⓘ → Oublier ce réseau) puis rejoignez-le à nouveau. Le code d'accès est demandé une fois sur cette adresse, à la première commande.</p>
-<p>Une fois le Wi-Fi de la maison configuré, le point d'accès ne reste allumé qu'environ <strong>1 minute après le démarrage</strong> du boîtier, ou tant qu'un appareil y est connecté, puis s'éteint ; il se rallume tout seul si le Wi-Fi de la maison est perdu plus de 20 s. Pour le rejoindre, éteignez et rallumez le tapis, puis connectez-vous dans la minute.</p>
+<p>Le relais crée au démarrage un réseau Wi-Fi protégé (WPA2) nommé <span class="ui">Trotalink</span>. Rejoignez-le avec le téléphone (ou scannez le QR code « Wi-Fi » de l'étiquette du boîtier) : <strong>la page s'ouvre toute seule</strong> (portail captif). Sinon, ouvrez <code>http://192.168.4.1</code>. Le téléphone peut signaler que ce réseau n'a pas d'accès Internet : choisissez de rester connecté. Sur iPhone, si la page ne s'ouvre pas pour un réseau déjà enregistré, <strong>oubliez le réseau</strong> (Réglages → Wi-Fi → ⓘ → Oublier ce réseau) puis rejoignez-le à nouveau. Au tout premier démarrage, ce réseau n'arrive qu'après 3 min : le relais attend d'abord une configuration par Bluetooth.</p>
+<p>Une fois le Wi-Fi de la maison et un code d'accès configurés, le point d'accès ne reste allumé qu'environ <strong>1 minute après le démarrage</strong> du boîtier, ou tant qu'un appareil y est connecté, puis s'éteint ; il se rallume tout seul si le Wi-Fi de la maison est perdu plus de 20 s. Pour le rejoindre, éteignez et rallumez le tapis, puis connectez-vous dans la minute. Tant qu'aucun code d'accès n'est choisi, il reste allumé.</p>
 <p>Quatre appareils au plus peuvent être connectés en même temps au point d'accès. Son mot de passe se change dans <span class="ui">Réglages</span> → <span class="ui">Wi-Fi de la maison</span> → <span class="ui">Mot de passe du point d'accès « Trotalink »</span> (8 caractères ou plus) ; reconnectez ensuite vos appareils avec le nouveau.</p>
 
 <h3>Wi-Fi de la maison</h3>
 <p>Connecté au Wi-Fi de la maison, le boîtier est joignable depuis tous vos appareils sans changer de réseau, et peut chercher ses mises à jour sur GitHub. Le boîtier ne voit que les réseaux <strong>2,4 GHz</strong>.</p>
-<p><strong>Par la page</strong> : <span class="ui">Réglages</span> → <span class="ui">Wi-Fi de la maison</span>. <span class="ui">Rechercher</span> liste les réseaux visibles (touchez ensuite le champ <span class="ui">Réseau</span>), saisissez le <span class="ui">Mot de passe du Wi-Fi</span>, puis <span class="ui">Connecter</span>. <span class="ui">Oublier</span> efface ce réseau.</p>
+<p><strong>Par la page</strong> (après avoir changé le mot de passe d'origine et choisi un <a href="#code">code d'accès</a>) : <span class="ui">Réglages</span> → <span class="ui">Wi-Fi de la maison</span>. <span class="ui">Rechercher</span> liste les réseaux visibles (touchez ensuite le champ <span class="ui">Réseau</span>), saisissez le <span class="ui">Mot de passe du Wi-Fi</span>, puis <span class="ui">Connecter</span>. <span class="ui">Oublier</span> efface ce réseau.</p>
 <p><strong>Par Bluetooth</strong>, avec l'app gratuite <strong>« ESP BLE Provisioning »</strong> d'Espressif (iPhone et Android) :</p>
 <ol>
   <li>Mettez le relais en mode configuration : il y entre seul pendant <strong>3 min</strong> à son tout premier démarrage sans Wi-Fi de la maison ; sinon, appui court (moins de 2 s) sur le <strong>bouton BOOT du relais</strong> ou bouton <span class="ui">Configurer par Bluetooth…</span> de la page (<strong>5 min</strong>). Le relais redémarre et son voyant bleu clignote deux fois par seconde : tant qu'il ne clignote pas ainsi, l'app ne le trouve pas.
@@ -131,19 +144,21 @@
   <li>Sur le point d'accès : <code>http://192.168.4.1</code>.</li>
 </ul>
 <p><strong>Une seule adresse</strong> : le navigateur garde le code d'accès séparément pour chaque adresse. Ouverte par une adresse IP (<code>192.168.4.1</code> ou celle de la maison), la page passe donc toute seule sur <code>http://trotalink.local</code> quand ce nom répond depuis votre appareil ; sinon elle reste sur l'adresse IP. Le code n'est ainsi demandé qu'une fois par appareil.</p>
-<p>Une fois connecté au Wi-Fi de la maison, le point d'accès s'éteint au bout d'une minute si personne ne l'utilise ; il se rallume si le Wi-Fi de la maison est perdu plus de 20 s. Avant de rejoindre le Wi-Fi de la maison, la page vous prévient : le point d'accès peut couper quelques secondes (le boîtier passe sur le canal de votre box) ; rejoignez ensuite votre Wi-Fi et ouvrez <code>http://trotalink.local</code>. Pour ouvrir la page comme une app, ajoutez-la à l'écran d'accueil du téléphone.</p>
+<p>Avant de rejoindre le Wi-Fi de la maison, la page vous prévient : le point d'accès peut couper quelques secondes (le boîtier passe sur le canal de votre box) ; rejoignez ensuite votre Wi-Fi et ouvrez <code>http://trotalink.local</code>. Pour ouvrir la page comme une app, ajoutez-la à l'écran d'accueil du téléphone.</p>
 
 <!-- ============================================================ -->
 <h2 id="code">5. Code d'accès</h2>
+<div class="callout warn"><p><strong>D'abord le mot de passe du point d'accès.</strong> Avec une version publiée, tant que le mot de passe d'origine (<code>changez-moi</code>) est en place, la page refuse toute commande sauf STOP, y compris le choix du premier code : <a href="#mot-de-passe-ap">changez-le</a>, puis choisissez le code.</p></div>
 <p>Le code protège toutes les commandes de la page (séances, suivi, réglages, Wi-Fi, mises à jour). <strong>STOP et la lecture de l'état restent toujours libres.</strong></p>
 <ul>
-  <li><strong>Sur le Wi-Fi de la maison</strong>, un code est <strong>obligatoire</strong> pour commander la bande : tant qu'il n'y en a pas, la page demande d'en choisir un.</li>
+  <li><strong>Sur le Wi-Fi de la maison</strong>, un code est <strong>obligatoire</strong> pour commander la bande. Le <strong>premier code se choisit seulement depuis le point d'accès</strong> « Trotalink ».</li>
   <li><strong>Sur le point d'accès</strong>, le code n'est demandé que si vous en avez choisi un.</li>
   <li>Chaque appareil ne le saisit qu'une fois (en navigation privée, il peut être redemandé).</li>
 </ul>
-<p>Pour le choisir ou le changer : <span class="ui">Réglages</span> → <span class="ui">Code d'accès</span>, <span class="ui">Code actuel</span> (s'il y en a un), <span class="ui">Nouveau code (4 caractères ou plus)</span>, <span class="ui">Confirmer</span>, puis <span class="ui">Enregistrer le code</span>. Les autres appareils devront saisir le nouveau.</p>
+<p>Pour le choisir ou le changer : <span class="ui">Réglages</span> → <span class="ui">Code d'accès</span>, <span class="ui">Code actuel</span> (s'il y en a un), <span class="ui">Nouveau code (8 caractères ou plus)</span>, <span class="ui">Confirmer</span>, puis <span class="ui">Enregistrer le code</span>. Les autres appareils devront saisir le nouveau.</p>
+<p><span class="ui">Appareils autorisés</span> liste les téléphones et ordinateurs qui ont saisi le code (6 au plus) ; <span class="ui">Oublier</span> retire un appareil perdu ou prêté. Un appareil qui n'a pas servi depuis 90 jours est oublié.</p>
 <h3 id="code-oublie">Code ou mot de passe du point d'accès oublié</h3>
-<p>Tenez le <strong>bouton BOOT du relais</strong> enfoncé <strong>10 secondes</strong>. Le voyant bleu du relais reste allumé 3 s : le code d'accès est effacé et le mot de passe d'origine du point d'accès est rétabli (<code>changez-moi</code> pour une version publiée). Le Wi-Fi de la maison est conservé.</p>
+<p>Tenez le <strong>bouton BOOT du relais</strong> enfoncé <strong>10 secondes</strong>. Le voyant bleu du relais reste allumé 3 s : le code d'accès est effacé et le mot de passe d'origine du point d'accès est rétabli (<code>changez-moi</code> pour une version publiée). Le Wi-Fi de la maison est conservé. Avec le mot de passe d'origine, les commandes sont à nouveau bloquées : changez-le, puis choisissez un nouveau code.</p>
 <p class="mute small">Attention : un appui <em>court</em> sur ce même bouton lance la configuration du Wi-Fi par Bluetooth.</p>
 <h3 id="code-montre">Code montre (liaison champ de données → relais)</h3>
 <p>Sans code montre, tout appareil Bluetooth à portée peut envoyer des étapes au relais (elles restent soumises à la vitesse maximale et à l'alerte de 5 s). Avec un code, le relais envoie un défi aléatoire à chaque connexion ; le champ « Etape tapis » répond avec un calcul HMAC-SHA-256 du code, sans jamais l'envoyer. Les étapes d'un champ non autorisé sont refusées et le journal l'indique.</p>
@@ -153,11 +168,11 @@
   <li>Le champ affiche « connecte (code) » quand c'est bon, « code montre faux » ou « code montre ? » sinon. La carte <span class="ui">Montre</span> de la page dit si le champ connecté est autorisé.</li>
 </ul>
 <h3 id="mot-de-passe-ap">Mot de passe du point d'accès</h3>
-<p>Le mot de passe d'origine des versions publiées est public : <code>changez-moi</code>, commun à tous les boîtiers. Changez-le à la première utilisation (la page le rappelle en orange tant qu'il n'a pas changé). Il sert aussi de code pour la configuration du Wi-Fi par Bluetooth. Après un changement, refaites l'étiquette avec <code>tools/qr.html</code> (ouvert dans un navigateur, rien ne quitte l'ordinateur).</p>
+<p>Le mot de passe d'origine des versions publiées est public : <code>changez-moi</code>, commun à tous les boîtiers. Changez-le à la première utilisation : <span class="ui">Réglages</span> → <span class="ui">Wi-Fi de la maison</span> → <span class="ui">Mot de passe du point d'accès « Trotalink »</span>. Tant qu'il n'a pas changé, la page le rappelle en orange et n'accepte que STOP. Il sert aussi de code pour la configuration du Wi-Fi par Bluetooth. Après un changement, refaites l'étiquette avec <code>tools/qr.html</code> (ouvert dans un navigateur, rien ne quitte l'ordinateur).</p>
 
 <!-- ============================================================ -->
 <h2 id="page">6. La page web</h2>
-<p>En haut, des pastilles résument l'état ; dessous, quatre onglets. Le gros bouton rouge <span class="ui">STOP</span> reste toujours visible (en bas, ou à droite sur un téléphone en paysage). Quand la commande est suspendue, un gros bouton vert <span class="ui">Reprendre</span> apparaît juste au-dessus.</p>
+<p>En haut, des pastilles résument l'état ; dessous, cinq onglets. Le gros bouton rouge <span class="ui">STOP</span> reste toujours visible (en bas, ou à droite sur un téléphone en paysage). Quand la commande est suspendue, un gros bouton vert <span class="ui">Reprendre</span> apparaît juste au-dessus.</p>
 <h3>Pastilles d'état</h3>
 <div class="table-wrap"><table>
   <thead><tr><th>Pastille</th><th>Signification</th></tr></thead>
@@ -174,10 +189,10 @@
 
 <h3>Onglet Course</h3>
 <p>Le tableau de bord : <span class="ui">Vitesse de la bande</span> en grand (avec l'allure, la consigne et la cadence), <span class="ui">Fréquence cardiaque</span> (et la cible), <span class="ui">Distance</span>, la carte <span class="ui">En cours</span> (palier ou étape, temps restant, barre de progression, motif d'une suspension) et le bouton <span class="ui">Reprendre</span> quand la commande est suspendue. Deux graphiques suivent la vitesse (bande et consigne en pointillés) et la fréquence cardiaque.</p>
-<p>Avant chaque hausse de 0,5 km/h ou plus, et avant chaque départ, la page passe en <strong>orange</strong> avec un compte à rebours « Accélération dans 5… », la vitesse visée, des bips et une vibration. Touchez la page une fois après l'avoir ouverte pour autoriser les bips.</p>
+<p>Avant chaque hausse de 0,5 km/h ou plus, et avant chaque départ, la page passe en <strong>orange</strong> avec un compte à rebours « Accélération dans 5 », la vitesse visée, des bips et une vibration. Touchez la page une fois après l'avoir ouverte pour autoriser les bips.</p>
 
 <h3>Onglet Séances</h3>
-<p><span class="ui">Suivre la montre</span> / <span class="ui">Ne plus suivre</span> : voir <a href="#montre">Suivre la montre</a>. La carte <span class="ui">Séance sans la montre</span> : voir <a href="#seances">Séances sans la montre</a>.</p>
+<p><span class="ui">Suivre la montre</span> / <span class="ui">Ne plus suivre</span> : voir <a href="#montre">Suivre la montre</a>. <span class="ui">Parcours (inclinaison)</span> : voir <a href="#parcours">Parcours</a>. <span class="ui">Séance sans la montre</span> : voir <a href="#seances">Séances sans la montre</a>.</p>
 
 <h3>Onglet Réglages</h3>
 <div class="table-wrap"><table>
@@ -192,13 +207,22 @@
     <tr><td rowspan="2">Montres et profils</td><td><span class="ui">Montre suivie</span></td><td>« La première montre connectée », ou une montre précise : le champ d'une autre montre est alors déconnecté et ses étapes ignorées. Voir <a href="#profils">Plusieurs montres</a>.</td></tr>
     <tr><td><span class="ui">Modifier</span> : un bloc par profil</td><td>Avec une seule montre, la carte tient en une ligne ; <span class="ui">Modifier</span> ouvre le profil. Nom, limite personnelle, étape sans cible, bornes FC, vitesses apprises ; <span class="ui">Enregistrer</span>, <span class="ui">Oublier les vitesses apprises</span>, <span class="ui">Supprimer</span>.</td></tr>
     <tr><td>Code d'accès</td><td colspan="2">Voir <a href="#code">Code d'accès</a>.</td></tr>
+    <tr><td>Montre (champ « Etape tapis »)</td><td colspan="2">État du champ connecté et <span class="ui">Code montre</span> : voir <a href="#code-montre">Code montre</a>.</td></tr>
     <tr><td>Wi-Fi de la maison</td><td colspan="2">Réseau, mot de passe, <span class="ui">Configurer par Bluetooth…</span>, mot de passe du point d'accès : voir <a href="#connexion">Se connecter</a>.</td></tr>
-    <tr><td>Entretien</td><td colspan="2">Versions des deux cartes, <span class="ui">Vérifier sur GitHub</span>, <span class="ui">Installer</span>, installation d'un fichier téléchargé : voir <a href="#mises-a-jour">Mises à jour</a>. <span class="ui">Sauvegarder dans un fichier…</span> / <span class="ui">Restaurer</span> : voir <a href="#sauvegarde">Sauvegarde</a>.</td></tr>
+    <tr><td>Entretien</td><td colspan="2">Versions des deux cartes, <span class="ui">Vérifier sur GitHub</span>, <span class="ui">Installer</span>, installation d'un fichier téléchargé : voir <a href="#mises-a-jour">Mises à jour</a>. <span class="ui">Sauvegarder dans un fichier…</span> / <span class="ui">Restaurer</span> : voir <a href="#sauvegarde">Sauvegarde</a>. <span class="ui">Tout effacer…</span> : voir <a href="#remise-a-zero">Remise à zéro</a>.</td></tr>
   </tbody>
 </table></div>
 
 <h3>Onglet Journal</h3>
-<p>Les événements récents avec l'heure depuis le démarrage : connexions, consignes envoyées, suspensions et leur motif, alertes, mises à jour. Joignez-le à tout signalement de problème.</p>
+<p>Les événements récents avec l'heure depuis le démarrage : connexions, consignes envoyées, suspensions et leur motif, alertes, mises à jour. Joignez-le à tout signalement de problème, après en avoir retiré les données personnelles (noms de réseaux, adresses).</p>
+
+<h3 id="essai">Onglet Essai</h3>
+<p>L'assistant <strong>« Essai du matériel »</strong> vérifie, étape par étape, ce que votre tapis (environ 10 min) et votre montre (environ 6 min) savent faire avec Trotalink. Il sert surtout à un matériel qui n'est pas encore dans la page <a href="compatibilite.html">Compatibilité</a>.</p>
+<ul>
+  <li><strong>Bande vide</strong>, clé accrochée, touche Stop de la console à portée, autres applications fermées : la page demande de confirmer ces points avant de commencer.</li>
+  <li>La vitesse ne dépasse pas 4 km/h, chaque départ ou hausse est annoncé 5 s avant, et STOP reste actif. Sans réponse pendant 60 s, ou si la page ne répond plus pendant 15 s, la bande s'arrête.</li>
+  <li>À la fin, <span class="ui">Télécharger le rapport</span>, puis <a href="deposer.html">déposez-le</a> si vous voulez aider les autres. Il ne contient ni adresse Bluetooth ni numéro de série.</li>
+</ul>
 
 <!-- ============================================================ -->
 <h2 id="seances">7. Séances sans la montre</h2>
@@ -263,7 +287,7 @@
   <li><strong>Fin de l'entraînement</strong> ou chrono remis à zéro : la bande s'arrête.</li>
   <li><strong>Course libre</strong> (chrono sans entraînement) : la bande part à la vitesse <span class="ui">Étape sans cible</span>, puis la console règle tout ; le boîtier ne gère plus que la pause et l'arrêt.</li>
   <li><strong>Étapes perdues</strong> plus de 15 s (champ de données fermé, montre trop loin) : la page affiche « ÉTAPES PERDUES », la vitesse est gardée, et le suivi reprend tout seul quand les étapes reviennent.</li>
-  <li><strong>Après une suspension</strong> (geste à la console) : bouton <span class="ui">Reprendre</span>, pause puis reprise du chrono sur la montre, ou démarrage à la console.</li>
+  <li><strong>Après une suspension</strong> (geste à la console) : bouton <span class="ui">Reprendre</span>, pause puis reprise du chrono sur la montre, ou démarrage à la console. <strong>Attention :</strong> au démarrage à la console, le T900D peut remonter de lui-même à son ancienne vitesse, avant toute consigne du boîtier.</li>
 </ul>
 <p>Le champ de données affiche l'état de sa liaison avec le boîtier (« connecte »), l'étape en cours convertie (« 1: 9.5-10.0 km/h », « FC 130-140 » ou « sans cible ») et le nombre d'envois. Il envoie l'étape à chaque changement et toutes les 5 s.</p>
 <p class="mute small">STOP et l'arrêt à la console n'arrêtent que la bande : le boîtier ne peut pas mettre l'activité de la montre en pause. <strong>Pendant un entraînement structuré, arrêtez aussi le chrono à la main</strong> : la pause automatique ne s'y est pas déclenchée lors de nos essais sur l'Epix Pro. Elle a fonctionné une fois activée sur la montre (Auto Pause « Si arrêté » dans l'activité Tapis de course) lors d'un essai précédent. Le plus simple : mettre la montre en pause, la bande s'arrête avec elle.</p>
@@ -306,7 +330,7 @@
 <ul>
   <li><strong>Étape à cible FC</strong> d'au moins 5 min : mesure à la fin, si la FC est restée dans la cible (écart de 3 bpm ou moins sur la dernière période).</li>
   <li><strong>Étape d'allure</strong> d'au moins 4 min, à 7 km/h ou plus : mesure dès que la FC ne bouge plus (2 bpm au plus entre les deux dernières minutes).</li>
-  <li>Tapis à plat (1 % au plus) : en côte, rien n'est retenu.</li>
+  <li>Tapis à plat (1 % au plus) : en côte, rien n'est retenu. Rien non plus quand la vitesse maximale ou une borne FC empêche la bande d'aller à la vitesse voulue.</li>
   <li>Avec une seule mesure, la pente courante sert : 10 bpm par km/h. Elle s'ajuste à la vôtre quand les mesures sont assez écartées.</li>
   <li>Chaque nouvelle mesure corrige la droite peu à peu, pour suivre votre forme. Six mesures par profil.</li>
   <li>À plus de 15 bpm des FC mesurées, la droite ne sert pas : la bande part de la vitesse du moment.</li>
@@ -381,12 +405,15 @@
   <li><strong>Depuis un fichier</strong> (fonctionne aussi sur le point d'accès) : téléchargez <code>trotalink-…bin</code> depuis la page <a href="telechargement.html">Téléchargement</a>, puis <span class="ui">Réglages</span> → <span class="ui">Entretien</span> → <span class="ui">Installer un fichier téléchargé</span> → choisissez le fichier → <span class="ui">Mettre à jour</span>. Ne fermez pas la page pendant l'envoi.</li>
 </ul>
 <p>En cas de refus, la page donne la raison exacte, y compris celle de la carte principale (signature, version plus ancienne, bande en marche…).</p>
-<p>Le relais installe sa partie, puis transmet celle de la carte principale par le fil (voyants bleus rapides, environ 2 min). <strong>Ne coupez pas l'alimentation.</strong> Une nouvelle version n'est gardée qu'après 30 s de bon fonctionnement ; sinon la carte revient d'elle-même à la version précédente.</p>
+<p>Le relais installe sa partie, puis transmet celle de la carte principale par le fil (voyants bleus rapides, environ 2 min). <strong>Ne coupez pas l'alimentation.</strong> Chaque carte vérifie la signature de son image et refuse une version plus ancienne ; pour revenir en arrière volontairement, reprogrammez par USB. Une nouvelle version n'est gardée qu'après 30 s de bon fonctionnement ; sinon la carte revient d'elle-même à la version précédente.</p>
 <p>La <a href="telechargement.html#premiere-installation">première installation</a> se fait par USB.</p>
 
 <h3 id="sauvegarde">Sauvegarde de la configuration</h3>
 <p><span class="ui">Réglages</span> → <span class="ui">Entretien</span> → <span class="ui">Sauvegarder dans un fichier…</span> (code d'accès obligatoire) : un fichier <code>trotalink-config-AAAA-MM-JJ.json</code>, chiffré dans la page par une phrase de passe de 8 caractères au moins, qui ne quitte jamais votre appareil. Quand il est prêt, appuyez sur <span class="ui">Enregistrer le fichier</span> ; si le navigateur le signale comme non sécurisé (page en http), choisissez « Conserver ». Il contient les réglages, le parcours, les <a href="#profils">profils des montres</a> (avec leurs vitesses apprises) et le choix de la montre suivie, le Wi-Fi de la maison, le mot de passe du point d'accès, le code montre et le code d'accès. Il ne contient pas l'appairage de la montre (à refaire après une remise à zéro).</p>
 <p><span class="ui">Restaurer</span> remet tout cela, par exemple après une remise à zéro ou sur un nouveau boîtier ; bande arrêtée. Sur un boîtier au mot de passe d'origine, cela se fait en deux étapes : le mot de passe du point d'accès d'abord, puis, une fois reconnecté, le reste. Les profils restaurés remplacent ceux du boîtier, et chaque montre retrouve le sien.</p>
+
+<h3 id="remise-a-zero">Remise à zéro complète</h3>
+<p>Avant de donner, vendre ou jeter le boîtier : <span class="ui">Réglages</span> → <span class="ui">Entretien</span> → <span class="ui">Remise à zéro complète</span> → <span class="ui">Tout effacer…</span> (ou la commande <code>usine</code> de la console série). Elle efface sur les deux cartes le code d'accès, le Wi-Fi, le mot de passe du point d'accès, le code montre, les réglages, les profils, le parcours et l'appairage de la montre ; le firmware reste. Au redémarrage, comptez 3 min avant le retour du réseau « Trotalink ».</p>
 
 <!-- ============================================================ -->
 <h2 id="depannage">15. Dépannage</h2>
@@ -415,20 +442,23 @@
 <details><summary>« Carte principale injoignable »</summary>
 <p>Le relais ne parle plus à la carte principale : vérifiez le fil entre les cartes et l'alimentation. En attendant, arrêtez la bande avec la console ou la clé.</p></details>
 
+<details><summary>La page refuse toutes les commandes</summary>
+<p>Le point d'accès a encore son mot de passe d'origine : <a href="#mot-de-passe-ap">changez-le</a>, puis choisissez un code d'accès. Sur le Wi-Fi de la maison, un code est obligatoire. STOP reste toujours possible.</p></details>
+
 <details><summary>La bande ne suit plus (« Suspendu »)</summary>
 <p>Un geste à la console, la clé ou une consigne non appliquée a suspendu la commande : c'est voulu. Le motif s'affiche dans la carte <span class="ui">En cours</span> et dans le <span class="ui">Journal</span>. Pour reprendre : <span class="ui">Reprendre</span>, pause puis reprise sur la montre, ou démarrage à la console.</p></details>
 
 <details><summary>La vitesse plafonne</summary>
-<p>La <span class="ui">Vitesse maximale</span> des réglages limite tout (6 km/h au départ). Relevez-la selon votre niveau.</p></details>
+<p>La <span class="ui">Vitesse maximale</span> des réglages limite tout (6 km/h au départ). Le <a href="#profils">profil</a> de la montre peut aussi avoir une limite personnelle plus basse, et sa borne <span class="ui">Cible FC : vitesse max</span> s'applique aux étapes à cible de FC. Relevez la bonne selon votre niveau.</p></details>
 
 <details><summary>Une accélération attendue n'arrive pas</summary>
-<p>En séance cardio, la vitesse ne change que toutes les 30 s, après 90 s de départ, et seulement si la FC est fraîche. Une étape terminée par Lap n'est pas anticipée.</p></details>
+<p>En séance cardio, la vitesse ne change que toutes les 30 s, après 90 s de départ (3 min pour une hausse si la vitesse de départ est apprise), et seulement si la FC est fraîche. Une étape terminée par Lap n'est pas anticipée.</p></details>
 
 <details><summary>Code ou mot de passe du point d'accès oublié</summary>
 <p>Tenez le bouton BOOT du relais 10 s (voir <a href="#code-oublie">Code d'accès</a>).</p></details>
 
 <details><summary>Mise à jour refusée</summary>
-<p>Arrêtez la bande et la séance en cours. Depuis GitHub, le Wi-Fi de la maison est nécessaire ; sinon, installez le fichier téléchargé. Vérifiez que vous avez choisi <code>trotalink-…bin</code> et non un fichier <code>-usb.bin</code>.</p></details>
+<p>Arrêtez la bande et la séance en cours. Depuis GitHub, le Wi-Fi de la maison est nécessaire ; sinon, installez le fichier téléchargé. Vérifiez que vous avez choisi <code>trotalink-…bin</code> et non un fichier <code>-usb.bin</code>. Une version plus ancienne, ou un fichier non signé par le projet, est refusé aussi : la page donne la raison.</p></details>
 
 <details><summary>Le boîtier s'est éteint pendant la course</summary>
 <p>La bande garde sa dernière vitesse : arrêtez-la avec la console ou la clé. Au redémarrage, le boîtier ne renvoie aucune consigne de lui-même.</p></details>
@@ -452,6 +482,7 @@
     <tr><td><code>journal</code></td><td>Affiche le journal</td></tr>
     <tr><td><code>wifi</code> / <code>wifi_oublie</code></td><td>État du Wi-Fi / oublie le Wi-Fi de la maison (transmis au relais)</td></tr>
     <tr><td><code>code_efface</code></td><td>Efface le code d'accès (transmis au relais)</td></tr>
+    <tr><td><code>usine</code></td><td><strong>Remise à zéro complète</strong> des deux cartes, sans confirmation (bande arrêtée)</td></tr>
     <tr><td><code>coupe</code></td><td>Essai : coupe la liaison avec le tapis</td></tr>
   </tbody>
 </table></div>
@@ -467,9 +498,9 @@
     <tr><th>Montre — étapes</th><td>Champ de données Connect IQ → relais, message de 20 octets (version 3, CRC-8) à chaque changement et toutes les 5 s</td></tr>
     <tr><th>Liaison entre cartes</th><td>UART 460 800 bauds 8N1 sur GPIO0/GPIO1, trames <code>A5 5A type len données CRC-16</code></td></tr>
     <tr><th>Wi-Fi</th><td>Point d'accès WPA2 « Trotalink » (192.168.4.1, portail captif, 4 appareils) et Wi-Fi de la maison 2,4 GHz (mDNS <code>trotalink.local</code>)</td></tr>
-    <tr><th>Page</th><td>HTTP local, en-tête anti-falsification, code d'accès ; aucune ressource externe</td></tr>
+    <tr><th>Page</th><td>HTTP local, en-tête anti-falsification, code d'accès, commandes signées par appareil ; aucune ressource externe</td></tr>
     <tr><th>Voyant / bouton</th><td>Voyant bleu GPIO8 ; bouton BOOT GPIO9</td></tr>
-    <tr><th>Mises à jour</th><td>Deux emplacements (ota_0, ota_1), validation après 30 s, retour arrière automatique</td></tr>
+    <tr><th>Mises à jour</th><td>Images signées (RSA-3072), deux emplacements (ota_0, ota_1), validation après 30 s, retour arrière automatique</td></tr>
   </tbody>
 </table></div>
 <p>Pour les détails (formats des messages, architecture, tests), voir les sources et le fichier <code>CLAUDE.md</code> du dépôt.</p>

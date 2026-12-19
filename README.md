@@ -8,9 +8,10 @@ distance justes, et le tapis suit l'entraînement lancé sur la montre.
 
 ![Le boîtier Trotalink (modèle 3D)](docs/img/boitier.png)
 
-Documentation complète (site du projet, dossier [`docs/`](docs/)) :
-[Accueil](docs/index.html) · [Guide de démarrage](docs/guide.html) ·
-[Manuel](docs/manuel.html) · [Téléchargement](docs/telechargement.html)
+**Site et documentation : [trotalink.com](https://trotalink.com/)** (sources dans [`docs/`](docs/)) :
+[Guide de démarrage](https://trotalink.com/guide.html) · [Manuel](https://trotalink.com/manuel.html) ·
+[Compatibilité](https://trotalink.com/compatibilite.html) ·
+[Téléchargement](https://trotalink.com/telechargement.html)
 
 **Soutenir le projet** (facultatif) : [GitHub Sponsors](https://github.com/sponsors/SebastienBatteur).
 
@@ -63,7 +64,8 @@ Deux cartes sont nécessaires : la montre n'accepte qu'une seule liaison Bluetoo
 puce. La carte principale gère le tapis, le capteur de foulée, la FC et la sécurité ; le relais
 gère le Wi-Fi, la page web, les étapes du champ de données et les mises à jour.
 
-D'autres tapis FTMS ou d'autres montres pourraient fonctionner mais n'ont pas été essayés.
+D'autres tapis FTMS ou d'autres montres pourraient fonctionner mais n'ont pas été essayés : voir la page
+[Compatibilité](https://trotalink.com/compatibilite.html).
 
 ## Démarrage rapide
 
@@ -77,15 +79,18 @@ D'autres tapis FTMS ou d'autres montres pourraient fonctionner mais n'ont pas é
    tapis : le voyant bleu de la carte principale clignote une fois par seconde.
 4. Sur la montre : Paramètres → Capteurs et accessoires → Ajouter → Foulée → « Trotalink ».
    Dans l'activité Course tapis : Diffusion de la FC → Activé.
-5. Installez le champ de données « Etape tapis » (`garmin/stepfield/`, à compiler avec le SDK
-   Connect IQ) et ajoutez-le à un écran de l'activité Tapis de course.
-6. Rejoignez le Wi-Fi « Trotalink » avec le téléphone : la page s'ouvre (sinon
-   `http://192.168.4.1`). Choisissez un code d'accès et une vitesse maximale dans Réglages.
+5. Installez le champ de données « Etape tapis » : copiez le fichier `.prg` de la release dans
+   `GARMIN\APPS` sur la montre (Epix Pro 47 mm ; 62 modèles dans le zip « toutes-montres »), puis
+   ajoutez-le à un écran de l'activité Tapis de course.
+6. Rejoignez le Wi-Fi « Trotalink » avec le téléphone (il apparaît après 3 min au tout premier
+   démarrage ; mot de passe d'origine : `changez-moi`) : la page s'ouvre (sinon
+   `http://192.168.4.1`). Dans Réglages, changez d'abord ce mot de passe, sinon toute commande est
+   refusée, puis choisissez un code d'accès (8 caractères ou plus) et une vitesse maximale.
 7. Séances → **Suivre la montre**, puis lancez un entraînement sur la montre, attendez que le champ
    affiche « connecte » (une quinzaine de secondes) et lancez le chrono : 5 s d'alerte, et la bande part.
 8. Pour arrêter : pause ou fin sur la montre, STOP de la page, Stop de la console ou la clé.
 
-Le détail, illustré, est dans le [guide](docs/guide.html).
+Le détail, illustré, est dans le [guide](https://trotalink.com/guide.html).
 
 ## Compiler depuis les sources
 
@@ -111,7 +116,8 @@ Images produites :
 - les releases sont construites par la CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
   à chaque tag `vX.Y.Z` : `trotalink-vX.Y.Z.bin` (mise à jour des deux cartes),
   `principale-vX.Y.Z-usb.bin` et `relais-vX.Y.Z-usb.bin` (première installation à `0x0`),
-  `SHA256SUMS.txt`.
+  `SHA256SUMS.txt` ; le champ de la montre, compilé hors CI, y est ajouté ensuite
+  (`trotalink-champ-vX.Y.Z-….prg` et `.zip`).
 
 Les deux cartes doivent utiliser la même vitesse de liaison UART. Pour reprogrammer le relais
 sans le débrancher, en passant par la carte principale :

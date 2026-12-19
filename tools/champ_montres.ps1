@@ -47,7 +47,8 @@ $m = $m.Replace('<iq:products>', "<iq:products>`n$prod")
 $prg = "$tmp\prg"; New-Item -ItemType Directory -Force $prg | Out-Null
 $echecs = @()
 foreach ($id in $ids) {
-  $o = & "$sdk\bin\monkeyc.bat" -f "$tmp\monkey.jungle" -d $id -o "$prg\$id.prg" -y $cle 2>&1 | Out-String
+  # -r : sans informations de débogage (elles contiennent les chemins du PC).
+  $o = & "$sdk\bin\monkeyc.bat" -r -f "$tmp\monkey.jungle" -d $id -o "$prg\$id.prg" -y $cle 2>&1 | Out-String
   if ($o -notmatch 'BUILD SUCCESSFUL') { $echecs += $id; Write-Host "ÉCHEC $id" }
 }
 $ok = @($ids | Where-Object { $echecs -notcontains $_ })
@@ -73,7 +74,8 @@ $($ok -join "`n")
 New-Item -ItemType Directory -Force $Sortie | Out-Null
 $zip = Join-Path $Sortie "trotalink-champ-$Version-toutes-montres.zip"
 if (Test-Path $zip) { Remove-Item $zip }
-Compress-Archive -Path "$prg\*" -DestinationPath $zip
+# Seulement les .prg et la notice : le compilateur laisse aussi ses fichiers de travail dans ce dossier.
+Compress-Archive -Path "$prg\*.prg", "$prg\LISEZMOI.txt" -DestinationPath $zip
 foreach ($e in $Essayees -split ',') {
   if (Test-Path "$prg\$e.prg") { Copy-Item "$prg\$e.prg" (Join-Path $Sortie "trotalink-champ-$Version-$e.prg") -Force }
 }

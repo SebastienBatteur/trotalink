@@ -3,8 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Compatibilité — Trotalink</title>
-<meta name="description" content="Tapis de course et montres Garmin compatibles avec Trotalink : fonctions Bluetooth FTMS et Connect IQ utilisées, statut confirmé ou à confirmer, et comment ajouter votre matériel.">
+<title>Tapis FTMS et montres Garmin compatibles | Trotalink</title>
+<meta name="description" content="Quels tapis de course Bluetooth FTMS et quelles montres Garmin fonctionnent avec Trotalink : modèles essayés, candidats à confirmer et fonctions utilisées.">
+<link rel="canonical" href="https://trotalink.com/compatibilite.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Tapis FTMS et montres Garmin compatibles | Trotalink">
+<meta property="og:description" content="Quels tapis de course Bluetooth FTMS et quelles montres Garmin fonctionnent avec Trotalink : modèles essayés, candidats à confirmer et fonctions utilisées.">
+<meta property="og:url" content="https://trotalink.com/compatibilite.html">
+<meta property="og:image" content="https://trotalink.com/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trotalink : une montre Garmin pilote un tapis de course">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://trotalink.com/"}, {"@type": "ListItem", "position": 2, "name": "Compatibilité", "item": "https://trotalink.com/compatibilite.html"}]}</script>
 <meta name="theme-color" content="#2563eb">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -13,9 +26,9 @@
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header class="site-header"><div class="wrap">
-  <a class="brand" href="index.html"><img src="icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <a class="brand" href="./"><img src="icon.svg" alt="" width="30" height="30">Trotalink</a>
   <nav class="site-nav" aria-label="Navigation principale">
-    <a href="index.html">Accueil</a>
+    <a href="./">Accueil</a>
     <a href="guide.html">Guide</a>
     <a href="manuel.html">Manuel</a>
     <a href="compatibilite.html" aria-current="page">Compatibilité</a>
@@ -26,14 +39,22 @@
 
 <main id="contenu" class="wrap">
 
-<h1>Matériel compatible</h1>
+<h1>Tapis de course et montres Garmin compatibles</h1>
 <p class="lead">Trotalink a été mis au point avec un tapis <strong>Domyos T900D</strong> et une montre <strong>Garmin Epix Pro (Gen 2) 47 mm</strong>. D'autres tapis et d'autres montres peuvent fonctionner : cette page liste exactement ce que le boîtier leur demande, et ce qui a déjà été essayé.</p>
+
+<div class="card">
+  <ul style="margin:0">
+    <li><strong>Confirmés ensemble</strong> : Domyos T900D et Garmin Epix Pro (Gen 2) 47 mm.</li>
+    <li><strong>Tapis à essayer en priorité</strong> (pilotage FTMS annoncé par leur fabricant) : NoblePro Elite et Connect, Wahoo KICKR RUN, certains Horizon Fitness.</li>
+    <li><strong>Montres</strong> : le champ est aussi compilé pour 61 autres modèles récents (Fenix, Epix, Forerunner, Venu, Vivoactive, Instinct…), pas encore essayés.</li>
+  </ul>
+</div>
 
 <div class="legend" aria-label="Légende">
   <span><span class="badge">Confirmé</span> essayé, ça marche</span>
   <span><span class="badge soft">Probable</span> estimé : même version de Connect IQ qu'une montre confirmée</span>
   <span><span class="badge warn">À confirmer</span> pas encore essayé</span>
-    <span><span class="badge soft">Non testable</span> rien ne permet de le provoquer pendant un essai</span>
+  <span><span class="badge soft">Non testable</span> rien ne permet de le provoquer pendant un essai</span>
   <span><span class="badge bad">Infirmé</span> essayé (ou impossible), ça ne marche pas</span>
 </div>
 
@@ -55,6 +76,7 @@
 <h2 id="tapis">Tapis de course</h2>
 <p>Le boîtier parle au tapis avec le profil Bluetooth standard <strong>FTMS</strong> (Fitness Machine Service). Un tapis sans FTMS (protocole propriétaire seulement) ne peut pas fonctionner. Pour savoir si le vôtre l'a : l'app gratuite <em>nRF Connect</em> doit montrer le service <code>0x1826</code> « Fitness Machine ».</p>
 <p>Le tableau liste <strong>toutes</strong> les fonctions FTMS que Trotalink utilise, et leur statut pour chaque tapis essayé.</p>
+<noscript><p>Les tableaux de cette page demandent JavaScript. Les mêmes données sont dans <a href="https://github.com/SebastienBatteur/trotalink/blob/main/docs/compat-data.js">compat-data.js</a>.</p></noscript>
 <div class="table-wrap"><table id="tapis-table"></table></div>
 <p class="mute small" id="tapis-notes"></p>
 
@@ -80,7 +102,7 @@
   </ul>
 </div>
 <div class="callout">
-  <p><strong>Statut « Probable ».</strong> Les montres d'un même niveau d'API ont la même version de Connect IQ. Quand le champ est confirmé sur l'une d'elles, il est marqué « Probable » sur les autres. C'est une estimation : la documentation de Garmin indique que la lecture des étapes est <em>interdite</em> dans un champ de données, alors qu'elle fonctionne sur l'Epix Pro. Une autre montre ou une future mise à jour pourrait l'interdire. Le capteur de foulée, la diffusion de la FC et la pause automatique dépendent du logiciel de la montre, pas de Connect IQ : ils ne sont jamais estimés. Le champ doit aussi être compilé pour le modèle.</p>
+  <p><strong>Statut « Probable ».</strong> Les montres d'un même niveau d'API ont la même version de Connect IQ. Quand le champ est confirmé sur l'une d'elles, il est marqué « Probable » sur les autres. C'est une estimation : la documentation de Garmin indique que la lecture des étapes est <em>interdite</em> dans un champ de données, alors qu'elle fonctionne sur l'Epix Pro. Une autre montre ou une future mise à jour pourrait l'interdire. Le capteur de foulée, la diffusion de la FC et la pause automatique dépendent du logiciel de la montre, pas de Connect IQ : ils ne sont jamais estimés. </p>
 </div>
 <div class="filters">
   <input type="search" id="q" placeholder="Chercher un modèle (fenix 7, Forerunner 965…)" aria-label="Chercher un modèle">
@@ -93,7 +115,7 @@
   </select>
 </div>
 <div class="callout warn">
-  <p><strong>« Probable » ne veut pas dire installable.</strong> Le champ « Etape tapis » publié n'est compilé que pour l'Epix Pro Gen 2 47 mm (<code>epix2pro47mm</code>). Pour une autre montre, même probable, il faut ajouter son identifiant (colonne « id ») dans <code>garmin/stepfield/manifest.xml</code> et recompiler le champ, ou proposer une pull request qui le fait.</p>
+  <p><strong>« Probable » ne veut pas dire essayé.</strong> Chaque version contient le champ pour l'Epix Pro, et un fichier zip avec le champ compilé pour 62 modèles (Connect IQ 5.2 ou plus) : prenez le fichier qui porte l'identifiant de votre montre, écrit sous son nom ci-dessous (voir <a href="telechargement.html#champ-de-donnees">Téléchargement</a>). Si elle n'y est pas, ajoutez cet identifiant dans <code>garmin/stepfield/manifest.xml</code> et recompilez le champ.</p>
 </div>
 <p class="counts" id="counts" aria-live="polite"></p>
 <div class="table-wrap"><table id="montres"></table></div>
@@ -112,13 +134,12 @@
   <li><h3>Essayez, fonction par fonction</h3>
     <p>Suivez les lignes des tableaux ci-dessus. Le <span class="ui">Journal</span> de la page du boîtier montre les messages du tapis (Status, réponses du Control Point) ; la console série en donne le détail. Pour une montre, le champ écrit son journal dans <code>GARMIN\APPS\LOGS\STEPFIELD.TXT</code>.</p></li>
   <li><h3>Modifiez <code>docs/compat-data.js</code></h3>
-    <p>Ajoutez votre tapis dans <code>tapis</code> ou votre montre dans <code>montres</code> (avec son identifiant Connect IQ, colonne « id » ci-dessus), et mettez chaque statut à <code>"ok"</code>, <code>"ko"</code> ou <code>"tbc"</code>. Dans <code>notes</code> : version du firmware Trotalink, version du firmware du tapis ou de la montre, date, et ce que vous avez observé.</p>
-    <p><a class="btn" id="edit-link" href="#" hidden>Modifier le fichier sur GitHub</a></p></li>
+    <p>Ajoutez votre tapis dans <code>tapis</code> ou votre montre dans <code>montres</code> (avec son identifiant Connect IQ, écrit sous son nom ci-dessus), et mettez chaque statut à <code>"ok"</code>, <code>"ko"</code> ou <code>"tbc"</code>. Dans <code>notes</code> : version du firmware Trotalink, version du firmware du tapis ou de la montre, date, et ce que vous avez observé.</p>
+    <p><a class="btn" id="edit-link" href="https://github.com/SebastienBatteur/trotalink/edit/main/docs/compat-data.js">Modifier le fichier sur GitHub</a></p></li>
   <li><h3>Ouvrez la pull request</h3>
     <p>Choisissez le modèle « Matériel » : il rappelle les points à vérifier. Un tapis qui a réagi de façon inattendue (bande qui part seule, consigne ignorée, arrêt qui ne marche pas) mérite une description précise : c'est une information de sécurité.</p>
-    <p><a class="btn sec" id="pr-link" href="#" hidden>Voir les pull requests</a></p></li>
+    <p><a class="btn sec" id="pr-link" href="https://github.com/SebastienBatteur/trotalink/pulls">Voir les pull requests</a></p></li>
 </ol>
-<p class="mute small" id="repo-note">Les liens vers le dépôt s'affichent quand cette page est ouverte depuis GitHub Pages.</p>
 
 </main>
 
@@ -309,9 +330,8 @@
     base = 'https://github.com/' + encodeURIComponent(m[1]) + '/' + encodeURIComponent(repo);
   }
   if (base) {
-    $('edit-link').href = base + '/edit/main/docs/compat-data.js'; $('edit-link').hidden = false;
-    $('pr-link').href = base + '/pulls'; $('pr-link').hidden = false;
-    $('repo-note').hidden = true;
+    $('edit-link').href = base + '/edit/main/docs/compat-data.js';
+    $('pr-link').href = base + '/pulls';
   }
 })();
 </script>

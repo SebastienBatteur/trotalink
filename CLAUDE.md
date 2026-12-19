@@ -684,6 +684,11 @@ ou plus du SDK (62 modèles, copie temporaire du manifeste ; compteurs et GPS ex
 dans `garmin\stepfield\bin\release` ; seule l'Epix Pro 47 mm est essayée. Les notes de version
 (`tools/release_notes.py`) l'annoncent déjà ; la page Téléchargement le reconnaît (`.prg`).
 
+**Site** (`docs/`, GitHub Pages, branche `main`, https://trotalink.com) : chaque page a son titre, sa description,
+son adresse `canonical` et ses balises de partage ; `sitemap.xml` (mettre `lastmod` à jour), `robots.txt`, `404.html`
+(adresses depuis la racine). `deposer.html` et `404.html` ne sont pas indexées. Image de partage
+`docs/img/partage.png` : capture de `tools/partage.html` (commande dans le fichier).
+
 ## Validation à refaire (code régénéré)
 
 Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**. Constats :
@@ -793,8 +798,8 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
 
 - Code montre : l'app Garmin Connect n'affiche pas les paramètres d'un champ installé à la main
   (`.prg` dans `GARMIN\APPS`). Choix du 2026-12-17 : **publication sur le Connect IQ Store**
-  (préparée : `garmin/stepfield/STORE.md`, paquet `.iq` par `tools\champ_montres.ps1 -Store`) ; dépôt
-  à faire avec le compte développeur Garmin, d'abord en app bêta.
+  (`garmin/stepfield/STORE.md`, paquet `.iq` par `tools\champ_montres.ps1 -Store`). App bêta déposée le
+  2026-12-17 ; une bêta ne peut pas devenir publique : la version publique demandera un nouvel identifiant.
 - Raison d'un refus d'image affichée par la page : **vérifiée le 2026-12-18** (paquet à signature
   abîmée refusé par la carte principale, motif affiché ; version plus ancienne refusée par la page avant
   l'envoi). Page sur iPhone : champs à 16 px (Safari zoomait en touchant un champ), plus de défilement
@@ -838,6 +843,10 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
   à la console. **Vérifié sur le tapis à 23 h 45** (v0.1.9-68, activité arrêtée après 57 s puis relancée, avec une
   pause de 14 s) : consigne de 8 km/h 10 s avant la fin de l'étape. Essai de 23 h 18 : un « arrêt console » 18 s après notre pause a
   annulé la reprise ; appui ou signal du tapis, non établi, pas reproduit à 23 h 27.
+  v0.2.0 publiée le 2026-12-19 (PR n° 2 fusionnée en un seul commit, seule méthode permise par le dépôt) ; même code que
+  v0.1.9-70, essayé sur le tapis le même jour : départ, pause et reprise, Stop puis Start à la console, STOP de la page.
+  Après un Start à la console, la bande est remontée seule à son ancienne vitesse deux fois, et repartie à 1 km/h une
+  fois (cause inconnue).
   Sauvegarde et restauration des profils **vérifiées le 2026-12-18** (Chrome, PC ; profil renommé et vitesses
   oubliées, puis restaurés à l'identique, réglages et code compris). Le fichier s'enregistre par un appui direct
   (« Enregistrer le fichier ») : lancé par la page seule, le téléchargement ne donnait rien dans Chrome.

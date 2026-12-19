@@ -3,8 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Téléchargement — Trotalink</title>
-<meta name="description" content="Télécharger Trotalink : dernière version, première installation par USB depuis le navigateur, champ de données Connect IQ.">
+<title>Télécharger Trotalink : firmware ESP32-C3 et champ Garmin</title>
+<meta name="description" content="Dernière version de Trotalink, installation des deux ESP32-C3 par USB depuis le navigateur, mise à jour et champ de données Connect IQ pour montre Garmin.">
+<link rel="canonical" href="https://trotalink.com/telechargement.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Télécharger Trotalink : firmware ESP32-C3 et champ Garmin">
+<meta property="og:description" content="Dernière version de Trotalink, installation des deux ESP32-C3 par USB depuis le navigateur, mise à jour et champ de données Connect IQ pour montre Garmin.">
+<meta property="og:url" content="https://trotalink.com/telechargement.html">
+<meta property="og:image" content="https://trotalink.com/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trotalink : une montre Garmin pilote un tapis de course">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://trotalink.com/"}, {"@type": "ListItem", "position": 2, "name": "Téléchargement", "item": "https://trotalink.com/telechargement.html"}]}</script>
 <meta name="theme-color" content="#2563eb">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -13,9 +26,9 @@
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header class="site-header"><div class="wrap">
-  <a class="brand" href="index.html"><img src="icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <a class="brand" href="./"><img src="icon.svg" alt="" width="30" height="30">Trotalink</a>
   <nav class="site-nav" aria-label="Navigation principale">
-    <a href="index.html">Accueil</a>
+    <a href="./">Accueil</a>
     <a href="guide.html">Guide</a>
     <a href="manuel.html">Manuel</a>
     <a href="compatibilite.html">Compatibilité</a>
@@ -25,7 +38,7 @@
 </div></header>
 
 <main id="contenu" class="wrap">
-<h1>Téléchargement</h1>
+<h1>Télécharger Trotalink</h1>
 <p class="lead">Les fichiers de chaque version sont publiés sur la page « Releases » du dépôt GitHub. Cette page affiche la dernière version et explique quoi en faire.</p>
 
 <h2 id="derniere-version">Dernière version</h2>
@@ -36,7 +49,7 @@
     <p class="mute small" id="rel-date" style="margin:0 0 12px"></p>
     <div class="assets" id="rel-assets"></div>
   </div>
-  <p id="rel-link" style="margin:12px 0 0" hidden><a class="btn sec" id="rel-a" href="#">Voir toutes les versions sur GitHub</a></p>
+  <p id="rel-link" style="margin:12px 0 0"><a class="btn sec" id="rel-a" href="https://github.com/SebastienBatteur/trotalink/releases/latest">Voir toutes les versions sur GitHub</a></p>
 </div>
 
 <h3>Quel fichier choisir ?</h3>
@@ -46,6 +59,8 @@
     <tr><td><code>trotalink-vX.Y.Z.bin</code></td><td><strong>Mise à jour</strong> par la page (<span class="ui">Réglages</span> → <span class="ui">Entretien</span>) : un seul fichier pour les deux cartes.</td></tr>
     <tr><td><code>principale-vX.Y.Z-usb.bin</code></td><td>Première installation de la <strong>carte principale</strong> par USB (adresse 0x0).</td></tr>
     <tr><td><code>relais-vX.Y.Z-usb.bin</code></td><td>Première installation du <strong>relais</strong> par USB (adresse 0x0).</td></tr>
+    <tr><td><code>trotalink-champ-vX.Y.Z-epix2pro47mm.prg</code></td><td><strong>Champ de la montre</strong> pour l'Epix Pro (Gen 2) 47 mm : voir <a href="#champ-de-donnees">plus bas</a>.</td></tr>
+    <tr><td><code>trotalink-champ-vX.Y.Z-toutes-montres.zip</code></td><td>Le même champ pour 62 modèles de montre (un fichier par modèle).</td></tr>
     <tr><td><code>SHA256SUMS.txt</code></td><td>Empreintes SHA-256, pour vérifier les fichiers téléchargés.</td></tr>
   </tbody>
 </table></div>
@@ -59,7 +74,7 @@
       <li>Avec le Wi-Fi de la maison : <span class="ui">Vérifier sur GitHub</span>, puis <span class="ui">Installer</span>. Rien à télécharger.</li>
       <li>Sinon : téléchargez <code>trotalink-…bin</code> ci-dessus, puis <span class="ui">Installer un fichier téléchargé</span> → choisissez-le → <span class="ui">Mettre à jour</span>.</li>
     </ul></li>
-  <li>Le relais installe sa partie, puis transmet celle de la carte principale par le fil (voyants bleus rapides, environ 2 min). Chaque carte n'est réinstallée que si sa version change. <strong>Ne coupez pas l'alimentation.</strong></li>
+  <li>Le relais installe sa partie, puis transmet celle de la carte principale par le fil (voyants bleus rapides, environ 2 min). Chaque carte n'est réinstallée que si sa version change. Après l'installation, rechargez la page : réglages, code et appairage sont conservés. <strong>Ne coupez pas l'alimentation.</strong></li>
 </ol>
 
 <h2 id="premiere-installation">Première installation par USB</h2>
@@ -75,7 +90,7 @@
   <li>Reliez les deux cartes par leurs quatre fils (voir le <a href="manuel.html#installation">manuel</a>), puis alimentez le boîtier et suivez le <a href="guide.html">guide</a>.</li>
 </ol>
 <div class="callout warn"><p><strong>Ne pas inverser les fichiers.</strong> La carte principale reçoit <code>principale-…</code>, le relais <code>relais-…</code>. Les fichiers <code>-usb.bin</code> ne servent qu'à la première installation ; ensuite, utilisez <code>trotalink-…bin</code> depuis la page.</p></div>
-<div class="callout"><p>Mot de passe d'origine du point d'accès « Trotalink » (versions publiées) : <code>changez-moi</code>. Il est le même pour tous les boîtiers : la page l'affiche en orange tant qu'il n'a pas été changé. Changez-le dès la première connexion : <span class="ui">Réglages</span> → <span class="ui">Wi-Fi de la maison</span> → <span class="ui">Mot de passe du point d'accès « Trotalink »</span>, puis refaites l'étiquette QR avec <code>tools/qr.html</code>.</p></div>
+<div class="callout"><p>Mot de passe d'origine du point d'accès « Trotalink » (versions publiées) : <code>changez-moi</code>. Il est le même pour tous les boîtiers : tant qu'il n'a pas été changé, la page refuse toute commande sauf STOP. Changez-le dès la première connexion : <span class="ui">Réglages</span> → <span class="ui">Wi-Fi de la maison</span> → <span class="ui">Mot de passe du point d'accès « Trotalink »</span>, puis refaites l'étiquette QR avec <code>tools/qr.html</code>.</p></div>
 
 <h2 id="champ-de-donnees">Champ de données de la montre</h2>
 <p>Le champ <span class="ui">Etape tapis</span> transmet les étapes de l'entraînement au boîtier. Il n'est pas encore publié sur le Connect IQ Store (publication en préparation). Installé à la main comme ci-dessous, l'app Garmin Connect n'affiche pas ses paramètres : le « code montre » ne peut pas être saisi. Il fonctionne donc seulement si vous laissez vide le code montre du boîtier (sinon ses étapes sont refusées) ; sans ce code, une autre montre à portée pourrait aussi envoyer des étapes.</p>
@@ -88,9 +103,9 @@
   <li>Débranchez la montre, puis ajoutez le champ à un écran de l'activité « Tapis de course » (voir le <a href="guide.html#champ">guide</a>).</li>
 </ol>
 <h3>Compiler depuis les sources</h3>
-<p>Pour un autre modèle, compilez le champ depuis le dossier <code>garmin/stepfield/</code> du dépôt (le modèle doit être déclaré dans <code>manifest.xml</code>).</p>
+<p>Pour un modèle absent du zip, compilez le champ depuis le dossier <code>garmin/stepfield/</code> du dépôt (le modèle doit être déclaré dans <code>manifest.xml</code>).</p>
 <ol>
-  <li>Installez le <strong>SDK Connect IQ</strong> de Garmin (SDK Manager, compte Garmin requis) et le modèle de montre <code>epix2pro47mm</code>.</li>
+  <li>Installez le <strong>SDK Connect IQ</strong> de Garmin (SDK Manager, compte Garmin requis) et le modèle de votre montre (dans l'exemple : <code>epix2pro47mm</code>).</li>
   <li>Créez une <strong>clé de développeur</strong> (par exemple avec l'extension Monkey C de Visual Studio Code : « Generate a Developer Key »). Gardez-la pour vous : elle ne doit pas être publiée.</li>
   <li>Compilez :
 <pre><code>monkeyc -f garmin/stepfield/monkey.jungle -d epix2pro47mm -o StepField.prg -y developer_key.der</code></pre></li>
@@ -100,7 +115,7 @@
 </ol>
 
 <h2 id="sources">Code source</h2>
-<p>Trotalink est un logiciel libre sous licence GNU AGPL-3.0 ou ultérieure. Le code des deux cartes, du champ de données et de ce site est sur le dépôt GitHub du projet<span id="repo-link-wrap" hidden> : <a id="repo-link" href="#"></a></span>. Pour compiler soi-même, voir le fichier <code>README.md</code> du dépôt.</p>
+<p>Trotalink est un logiciel libre sous licence GNU AGPL-3.0 ou ultérieure. Le code des deux cartes, du champ de données et de ce site est sur le dépôt GitHub du projet : <a id="repo-link" href="https://github.com/SebastienBatteur/trotalink">SebastienBatteur/trotalink</a>. Pour compiler soi-même, voir le fichier <code>README.md</code> du dépôt.</p>
 </main>
 
 <footer class="site-footer"><div class="wrap">
@@ -150,23 +165,21 @@
 
   function showLink(url) {
     $('rel-a').href = url;
-    $('rel-link').hidden = false;
   }
 
   var r = repoFromLocation();
   if (location.protocol === 'file:') {
-    status.textContent = 'Page ouverte depuis un fichier local : la dernière version ne peut pas être affichée ici. Ouvrez la page « Releases » du dépôt GitHub du projet pour télécharger les fichiers.';
+    status.textContent = 'Page ouverte depuis un fichier local : la dernière version ne peut pas être affichée ici. Utilisez le lien ci-dessous.';
     return;
   }
   if (!r) {
-    status.textContent = 'Adresse du dépôt inconnue depuis cette page : ouvrez la page « Releases » du dépôt GitHub du projet.';
+    status.textContent = 'La dernière version ne peut pas être affichée ici. Utilisez le lien ci-dessous.';
     return;
   }
 
   var base = 'https://github.com/' + encodeURIComponent(r.owner) + '/' + encodeURIComponent(r.repo);
   $('repo-link').href = base;
   $('repo-link').textContent = r.owner + '/' + r.repo;
-  $('repo-link-wrap').hidden = false;
   showLink(base + '/releases/latest');
 
   var ctrl = window.AbortController ? new AbortController() : null;

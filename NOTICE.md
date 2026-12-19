@@ -52,6 +52,7 @@ indiquer la compatibilité. **Trotalink n'est ni affilié à, ni approuvé par c
 | ESP-IDF (Espressif), dont NimBLE (Apache Mynewt), lwIP, mbed TLS | Apache-2.0, BSD-3-Clause et autres (voir ESP-IDF) |
 | espressif/mdns | Apache-2.0 |
 | espressif/cjson (cJSON, Dave Gamble) | MIT |
+| espressif/network_provisioning, espressif/json_generator | Apache-2.0 |
 | Unity (tests PC, ThrowTheSwitch) | MIT |
 | Connect IQ SDK (Garmin) — compilation du champ de données | Contrat de licence du SDK Connect IQ |
 

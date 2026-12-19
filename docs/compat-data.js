@@ -70,16 +70,16 @@ tapisFonctions: [
   { id: "reco",    groupe: "Divers", nom: "Reconnexion après une coupure",
     detail: "Aucune consigne n'est renvoyée à la reconnexion." },
   { id: "usb",     groupe: "Divers", nom: "Alimentation par le port USB de la console",
-    detail: "Courant suffisant pour les deux cartes ; coupure en veille ?" }
+    detail: "Courant suffisant pour les deux cartes, sans coupure tant que le tapis est allumé." }
 ],
 
 tapis: [
   { modele: "Domyos T900D", marque: "Decathlon",
-    notes: "Tapis de référence. Plage lue : 1 à 18 km/h, pas 0,1. Essais du 2026-12-13 (firmware régénéré).",
+    notes: "Tapis de référence. Vitesse lue : 1 à 18 km/h, pas 0,1. Inclinaison lue : 0 à 10 %, pas 0,5. Essais du 2026-12-13 au 2026-12-19. Clé retirée bande arrêtée : le tapis n'envoie rien ; bande en marche, l'événement arrive.",
     statut: { svc: "ok", feature: "ok", range: "ok", speed: "ok", hr: "ok", ctrl: "ok", start: "ok",
-              setspd: "ok", stop: "ok", pause: "tbc", stUser: "ok", stKey: "ok", stStart: "tbc",
-              stSpeed: "ok", stLost: "nt", incFeat: "tbc", incRange: "tbc", setinc: "tbc", stIncl: "tbc",
-              reco: "ok", usb: "tbc" } }
+              setspd: "ok", stop: "ok", pause: "ok", stUser: "ok", stKey: "ok", stStart: "ok",
+              stSpeed: "ok", stLost: "nt", incFeat: "ok", incRange: "ok", setinc: "ok", stIncl: "ok",
+              reco: "ok", usb: "ok" } }
   // Ajoutez votre tapis ici (copiez le bloc ci-dessus).
 ],
 
@@ -169,7 +169,7 @@ montreFonctions: [
   { id: "api", nom: "API Connect IQ du champ",
     detail: "Vérifié dans le SDK : champ de données, Connect IQ 3.2 ou plus, BluetoothLowEnergy, Activity.getCurrentWorkoutStep / getNextWorkoutStep, Cryptography (code montre), UserProfile.getHeartRateZones." },
   { id: "field", nom: "Champ « Etape tapis » sur la montre",
-    detail: "Le champ est installé, se connecte au relais et envoie les étapes. Il doit être compilé pour le modèle (garmin/stepfield/manifest.xml)." },
+    detail: "Le champ est installé, se connecte au relais et envoie les étapes. Il doit être compilé pour le modèle (fichiers prêts dans chaque version pour Connect IQ 5.2 ou plus)." },
   { id: "follow", nom: "Le tapis suit l'entraînement",
     detail: "Départ au chrono, cibles d'allure et de FC, pause, fin de l'entraînement." },
   { id: "autopause", nom: "Pause automatique",
