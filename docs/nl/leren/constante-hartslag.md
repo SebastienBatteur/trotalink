@@ -40,7 +40,7 @@ De klassieke fout is te snel bijstellen. Je versnelt omdat je hartslag onder het
 
 ## Wat een automatische regeling oplevert
 
-Trotalink past deze regels vanzelf toe als de stap van het horloge een hartslagdoel heeft. Als het vertrekt van een snelheid die het al heeft geleerd, wacht het zelfs 3 minuten voordat het versnelt. Zonder meting sinds 5 seconden versnelt het niet meer. Bij een test van 38 minuten met een doel van 135 slagen per minuut was het gemiddelde **137**, tussen 132 en 142. Dat is het resultaat van één persoon op één loopband: geen belofte. De details staan in de [handleiding](https://trotalink.com/nl/handleiding.html#regulation).
+Trotalink past deze regels vanzelf toe als de stap van het horloge een hartslagdoel heeft. Als het vertrekt van een snelheid die het al heeft geleerd, wacht het zelfs 3 minuten voordat het versnelt. Komt er 5 seconden lang geen meting binnen, dan versnelt het niet meer. Bij een test van 38 minuten met een doel van 135 slagen per minuut was het gemiddelde **137**, tussen 132 en 142. Dat is het resultaat van één persoon op één loopband: geen belofte. De details staan in de [handleiding](https://trotalink.com/nl/handleiding.html#regulation).
 
 ## Pols of borstband?
 

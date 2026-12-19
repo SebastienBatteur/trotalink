@@ -1,6 +1,6 @@
 # Was passiert, wenn Bluetooth während eines Laufs abbricht?
 
-**Kurz gesagt.** **Verlassen Sie sich nicht darauf, dass ein Verbindungsabbruch das Band anhält.** Auf dem Laufband, das wir gemessen haben, läuft es mit seiner letzten Geschwindigkeit weiter. Stellen Sie die Geschwindigkeit dann an der Konsole ein oder drücken Sie **Stopp**. Befestigen Sie den Sicherheitsschlüssel immer an Ihrer Kleidung: Er hält das Band auch ohne Bluetooth an.
+**Kurz gesagt.** **Verlassen Sie sich nicht darauf, dass ein Verbindungsabbruch das Band anhält.** Bei dem von uns getesteten Laufband läuft es mit der zuletzt eingestellten Geschwindigkeit weiter. Stellen Sie die Geschwindigkeit dann an der Konsole ein oder drücken Sie **Stopp**. Befestigen Sie den Sicherheitsschlüssel immer an Ihrer Kleidung: Er hält das Band auch ohne Bluetooth an.
 
 Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/bluetooth-verbindung-bricht-ab.html
 

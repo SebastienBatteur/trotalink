@@ -366,7 +366,7 @@
 <div class="callout warn"><p>De helling verandert alleen als de band draait. Dat wordt niet 5 s vooraf aangekondigd zoals een verhoging van de snelheid: zorg dat de veiligheidssleutel aan je kleding vast blijft zitten.</p></div>
 <h2 id="footpod">12. Voetsensor</h2>
 <ul>
-  <li><strong>Snelheid</strong>: schatting van de werkelijke snelheid van de band (de loopband stuurt alleen zijn gevraagde snelheid; de band gaat daar met ongeveer 0,45 km/h per seconde naartoe). Zo blijft het tempo ook tijdens veranderingen kloppen.</li>
+  <li><strong>Snelheid</strong>: schatting van de werkelijke snelheid van de band (de loopband stuurt alleen zijn gevraagde snelheid; de band gaat daar met ongeveer 0,45 km/h per seconde naartoe). Het getoonde tempo volgt zo de band terwijl de snelheid verandert.</li>
   <li><strong>Afstand</strong>: door het kastje berekend op basis van die snelheid (de afstand van de loopband zelf, in stappen van 100 m, is te grof).</li>
   <li><strong>Cadans</strong>: geschat, 66 + 9,5 × km/h stappen per minuut (≈ 104 bij 4 km/h, 180 bij 12 km/h).</li>
   <li>Loopband stuurt al 2 s niets: snelheid 0.</li>
@@ -476,7 +476,7 @@
 
 <!-- ============================================================ -->
 <h2 id="console">16. Seriële console</h2>
-<p>Voor nieuwsgierigen en voor tests: sluit de hoofdkaart via USB aan op een computer en open een seriële terminal op 115 200 baud (bijvoorbeeld <code>pio device monitor -p COMx -b 115200</code>).</p>
+<p>Voor nieuwsgierigen en voor tests: sluit de hoofdkaart via USB aan op een computer en open een seriële terminal op 115 200 baud (bijvoorbeeld <code>pio device monitor -p COMx -b 115200</code>). De commando's en de antwoorden zijn in het Frans, welke taal de pagina ook heeft.</p>
 <div class="callout warn"><p><strong>Let op:</strong> sommige programma's starten de kaart opnieuw als ze de poort openen. Bij een herstart blijft de band op zijn laatste snelheid draaien.</p></div>
 <div class="table-wrap"><table>
   <thead><tr><th>Bediening</th><th>Effect</th></tr></thead>

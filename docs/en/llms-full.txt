@@ -181,7 +181,7 @@ By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-1
 | Calibration | Recommended | Not needed if the treadmill is right |
 | Cadence | Measured | Sometimes estimated |
 
-Trotalink belongs to the second family. The cadence it sends is **estimated** from the speed: about 104 steps per minute at 4 km/h and 180 at 12 km/h. Your real cadence can be very different. To know it, you need a sensor that you wear.
+Trotalink belongs to the second family. While the belt speeds up or slows down, it estimates the belt speed, because the treadmill reports the requested speed straight away. The cadence it sends is **estimated** from the speed: about 104 steps per minute at 4 km/h and 180 at 12 km/h. Your real cadence can be very different. To know it, you need a sensor that you wear.
 
 Distance is not always sent: it is optional in the Bluetooth language of foot pods. Trotalink sends it.
 

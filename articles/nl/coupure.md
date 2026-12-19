@@ -4,7 +4,7 @@ theme: connecter
 titre: Wat gebeurt er als bluetooth wegvalt terwijl je loopt?
 titre_seo: Bluetooth valt weg op de loopband: wat gebeurt er?
 desc: Als de bluetoothverbinding wegvalt, kan de loopband op zijn laatste snelheid doorlopen. Wat de band en het horloge doen, wat jij doet en hoe je het vermijdt.
-clair: **Reken er niet op dat de band stopt als de verbinding wegvalt.** Op de loopband die we hebben gemeten, loopt de band door op zijn laatste snelheid. Regel dan de snelheid op de console, of druk op **Stop**. Maak de veiligheidssleutel altijd vast aan je kleding: die stopt de band zonder bluetooth.
+clair: **Reken er niet op dat de band stopt als de verbinding wegvalt.** Bij de loopband die we hebben getest, loopt de band door op zijn laatste snelheid. Regel dan de snelheid op de console, of druk op **Stop**. Maak de veiligheidssleutel altijd vast aan je kleding: die stopt de band zonder bluetooth.
 publie: 2026-12-19
 voir: commander detecter cardio
 ---
@@ -42,7 +42,7 @@ Als een voetsensor wegvalt, gebruikt het horloge dan weer zijn eigen schatting? 
 |---|---|
 | Verbinding met de loopband | De sessie wordt onderbroken. Na 2 seconden zonder nieuws krijgt het horloge een snelheid van 0 |
 | Loopband weer verbonden | Er wordt geen enkele opdracht vanzelf opnieuw verstuurd: je moet op **Hervatten** drukken |
-| Stappen van het horloge, langer dan 15 seconden | De snelheid blijft behouden, daarna gaat het volgen verder zodra de stappen terug zijn |
+| Stappen van het horloge, langer dan 15 seconden | De snelheid blijft gelijk, daarna gaat het volgen verder zodra de stappen terug zijn |
 | Hartslag, langer dan 5 seconden | De regeling verhoogt de snelheid niet meer |
 | Kastje uit | De band houdt zijn laatste snelheid |
 

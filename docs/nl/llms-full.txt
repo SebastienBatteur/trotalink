@@ -1,6 +1,6 @@
 # Waarom tonen het horloge en de loopband een andere afstand?
 
-**Kort gezegd.** Op een loopband kan gps de afstand niet meten, want je blijft op dezelfde plaats: het horloge **schat** ze op basis van je armbewegingen. De loopband berekent de afstand met de snelheid van zijn band. Een goed onderhouden loopband zit vaak dichter bij de werkelijkheid, maar hij kan er ook enkele procenten naast zitten. Wil je dat ze overeenkomen, kalibreer dan het horloge of geef het de snelheid van de loopband door met een [voetsensor](https://trotalink.com/nl/leren/voetsensor.html).
+**Kort gezegd.** Op een loopband kan gps de afstand niet meten, want je blijft op dezelfde plaats: het horloge **schat** de afstand op basis van je armbewegingen. De loopband berekent de afstand met de snelheid van zijn band. Een goed onderhouden loopband zit vaak dichter bij de werkelijkheid, maar hij kan er ook enkele procenten naast zitten. Wil je dat ze overeenkomen, kalibreer dan het horloge of geef het de snelheid van de loopband door met een [voetsensor](https://trotalink.com/nl/leren/voetsensor.html).
 
 Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-19 · https://trotalink.com/nl/leren/afstand-horloge-loopband.html
 
@@ -181,9 +181,9 @@ Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd o
 | Kalibratie | Aanbevolen | Niet nodig als de loopband klopt |
 | Cadans | Gemeten | Soms geschat |
 
-Trotalink hoort bij de tweede soort. De cadans die het verstuurt, is **geschat** op basis van de snelheid: ongeveer 104 passen per minuut bij 4 km/h en 180 bij 12 km/h. Je werkelijke cadans kan heel anders zijn. Om die te kennen, heb je een sensor nodig die je zelf draagt.
+Trotalink hoort bij de tweede soort. Tijdens het versnellen en vertragen schat het de snelheid van de band, want de loopband meldt meteen de gevraagde snelheid. De cadans die het verstuurt, is **geschat** op basis van de snelheid: ongeveer 104 passen per minuut bij 4 km/h en 180 bij 12 km/h. Je werkelijke cadans kan heel anders zijn. Om die te kennen, heb je een sensor nodig die je zelf draagt.
 
-De afstand wordt niet altijd verstuurd: ze is optioneel in de bluetoothtaal van voetsensoren. Trotalink verstuurt ze wel.
+De afstand wordt niet altijd verstuurd: ze is optioneel in het bluetoothprotocol van voetsensoren. Trotalink verstuurt ze wel.
 
 ## Welke Garmin-horloges aanvaarden hem?
 
@@ -397,7 +397,7 @@ Niet helemaal. Op een loopband heb je geen wind en geen bochten. Zie [het effect
 
 # Waarom vindt mijn Garmin-horloge mijn loopband niet?
 
-**Kort gezegd.** Meestal is het **geen defect**. Het horloge zoekt een **voetsensor**, en de meeste loopbanden melden zich niet zo: ze spreken FTMS, een andere bluetoothtaal. Kijk eerst of je loopband een modus ‘sensor’ of ‘horloge’ heeft. Zo niet, kalibreer dan het horloge, of voeg een sensor toe of een kastje dat de vertaling doet.
+**Kort gezegd.** Meestal is het **geen defect**. Het horloge zoekt een **voetsensor**, en de meeste loopbanden melden zich niet zo: ze spreken FTMS, een ander bluetoothprotocol. Kijk eerst of je loopband een modus ‘sensor’ of ‘horloge’ heeft. Zo niet, kalibreer dan het horloge, of voeg een sensor toe of een kastje dat de vertaling doet.
 
 Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-19 · https://trotalink.com/nl/leren/horloge-vindt-loopband-niet.html
 
@@ -641,7 +641,7 @@ In de regel niet. Zwift leest de snelheid van de loopband en laat je personage v
 
 # Wat gebeurt er als bluetooth wegvalt terwijl je loopt?
 
-**Kort gezegd.** **Reken er niet op dat de band stopt als de verbinding wegvalt.** Op de loopband die we hebben gemeten, loopt de band door op zijn laatste snelheid. Regel dan de snelheid op de console, of druk op **Stop**. Maak de veiligheidssleutel altijd vast aan je kleding: die stopt de band zonder bluetooth.
+**Kort gezegd.** **Reken er niet op dat de band stopt als de verbinding wegvalt.** Bij de loopband die we hebben getest, loopt de band door op zijn laatste snelheid. Regel dan de snelheid op de console, of druk op **Stop**. Maak de veiligheidssleutel altijd vast aan je kleding: die stopt de band zonder bluetooth.
 
 Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-19 · https://trotalink.com/nl/leren/bluetooth-valt-weg.html
 
@@ -679,7 +679,7 @@ Als een voetsensor wegvalt, gebruikt het horloge dan weer zijn eigen schatting? 
 |---|---|
 | Verbinding met de loopband | De sessie wordt onderbroken. Na 2 seconden zonder nieuws krijgt het horloge een snelheid van 0 |
 | Loopband weer verbonden | Er wordt geen enkele opdracht vanzelf opnieuw verstuurd: je moet op **Hervatten** drukken |
-| Stappen van het horloge, langer dan 15 seconden | De snelheid blijft behouden, daarna gaat het volgen verder zodra de stappen terug zijn |
+| Stappen van het horloge, langer dan 15 seconden | De snelheid blijft gelijk, daarna gaat het volgen verder zodra de stappen terug zijn |
 | Hartslag, langer dan 5 seconden | De regeling verhoogt de snelheid niet meer |
 | Kastje uit | De band houdt zijn laatste snelheid |
 
@@ -765,7 +765,7 @@ De klassieke fout is te snel bijstellen. Je versnelt omdat je hartslag onder het
 
 ## Wat een automatische regeling oplevert
 
-Trotalink past deze regels vanzelf toe als de stap van het horloge een hartslagdoel heeft. Als het vertrekt van een snelheid die het al heeft geleerd, wacht het zelfs 3 minuten voordat het versnelt. Zonder meting sinds 5 seconden versnelt het niet meer. Bij een test van 38 minuten met een doel van 135 slagen per minuut was het gemiddelde **137**, tussen 132 en 142. Dat is het resultaat van één persoon op één loopband: geen belofte. De details staan in de [handleiding](https://trotalink.com/nl/handleiding.html#regulation).
+Trotalink past deze regels vanzelf toe als de stap van het horloge een hartslagdoel heeft. Als het vertrekt van een snelheid die het al heeft geleerd, wacht het zelfs 3 minuten voordat het versnelt. Komt er 5 seconden lang geen meting binnen, dan versnelt het niet meer. Bij een test van 38 minuten met een doel van 135 slagen per minuut was het gemiddelde **137**, tussen 132 en 142. Dat is het resultaat van één persoon op één loopband: geen belofte. De details staan in de [handleiding](https://trotalink.com/nl/handleiding.html#regulation).
 
 ## Pols of borstband?
 
@@ -798,7 +798,7 @@ Voor korte inspanningen niet: je hart heeft geen tijd om te reageren. Gebruik sn
 
 # Intervaltraining op een loopband
 
-**Kort gezegd.** Op een loopband **heeft de band tijd nodig om van snelheid te veranderen**: 10 seconden van 8 naar 12 km/h op de loopband die we hebben gemeten. Inspanningen van 30 seconden verliezen zo een flink deel van hun duur. Kies liever inspanningen van **1 tot 5 minuten**, en start de versnelling iets voor het begin van de inspanning.
+**Kort gezegd.** Op een loopband **heeft de band tijd nodig om van snelheid te veranderen**: 10 seconden van 8 naar 12 km/h bij de loopband die we hebben getest. Inspanningen van 30 seconden verliezen zo een flink deel van hun duur. Kies liever inspanningen van **1 tot 5 minuten**, en start de versnelling iets voor het begin van de inspanning.
 
 Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-19 · https://trotalink.com/nl/leren/intervaltraining-loopband.html
 
@@ -1233,7 +1233,7 @@ Bestandsformaat van Garmin-horloges. Het bewaart alle metingen van een activitei
 
 ## FTMS (Fitness Machine Service)
 
-Gemeenschappelijke bluetoothtaal voor fitnesstoestellen. Ze geeft de metingen door en, als de fabrikant dat heeft voorzien, de [opdrachten](https://trotalink.com/nl/leren/loopband-aansturen.html).
+Gemeenschappelijk bluetoothprotocol voor fitnesstoestellen. Het geeft de metingen door en, als de fabrikant dat heeft voorzien, de [opdrachten](https://trotalink.com/nl/leren/loopband-aansturen.html).
 
 ## GATT
 

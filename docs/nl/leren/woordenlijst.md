@@ -106,7 +106,7 @@ Bestandsformaat van Garmin-horloges. Het bewaart alle metingen van een activitei
 
 ## FTMS (Fitness Machine Service)
 
-Gemeenschappelijke bluetoothtaal voor fitnesstoestellen. Ze geeft de metingen door en, als de fabrikant dat heeft voorzien, de [opdrachten](https://trotalink.com/nl/leren/loopband-aansturen.html).
+Gemeenschappelijk bluetoothprotocol voor fitnesstoestellen. Het geeft de metingen door en, als de fabrikant dat heeft voorzien, de [opdrachten](https://trotalink.com/nl/leren/loopband-aansturen.html).
 
 ## GATT
 

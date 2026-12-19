@@ -1,6 +1,6 @@
 # Waarom tonen het horloge en de loopband een andere afstand?
 
-**Kort gezegd.** Op een loopband kan gps de afstand niet meten, want je blijft op dezelfde plaats: het horloge **schat** ze op basis van je armbewegingen. De loopband berekent de afstand met de snelheid van zijn band. Een goed onderhouden loopband zit vaak dichter bij de werkelijkheid, maar hij kan er ook enkele procenten naast zitten. Wil je dat ze overeenkomen, kalibreer dan het horloge of geef het de snelheid van de loopband door met een [voetsensor](https://trotalink.com/nl/leren/voetsensor.html).
+**Kort gezegd.** Op een loopband kan gps de afstand niet meten, want je blijft op dezelfde plaats: het horloge **schat** de afstand op basis van je armbewegingen. De loopband berekent de afstand met de snelheid van zijn band. Een goed onderhouden loopband zit vaak dichter bij de werkelijkheid, maar hij kan er ook enkele procenten naast zitten. Wil je dat ze overeenkomen, kalibreer dan het horloge of geef het de snelheid van de loopband door met een [voetsensor](https://trotalink.com/nl/leren/voetsensor.html).
 
 Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-19 · https://trotalink.com/nl/leren/afstand-horloge-loopband.html
 

@@ -28,7 +28,7 @@ Erste Kontaktaufnahme zwischen zwei drahtlosen Geräten: Sie erkennen einander u
 Einstellung, mit der die Uhr Ihre Herzfrequenz an ein anderes Gerät sendet, etwa an ein Laufband oder einen Radcomputer.
 
 ### ftms | FTMS (Fitness Machine Service)
-Gemeinsame Bluetooth-Sprache für Fitnessgeräte. Sie überträgt die Messwerte und, wenn der Hersteller es vorgesehen hat, die [Befehle](art:commander).
+Gemeinsames Bluetooth-Protokoll für Fitnessgeräte. Es überträgt die Messwerte und, wenn der Hersteller es vorgesehen hat, die [Befehle](art:commander).
 
 ### control-point | Steuerpunkt (Control Point)
 Teil von [FTMS](lex:ftms), der die Befehle empfängt: starten, anhalten, Geschwindigkeit oder Steigung ändern. Er hat die Nummer `0x2AD9`.

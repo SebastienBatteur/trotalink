@@ -366,7 +366,7 @@
 <div class="callout warn"><p>The incline only changes while the belt is moving. It is not announced 5 s in advance like speed increases: keep the safety key attached.</p></div>
 <h2 id="footpod">12. Foot pod</h2>
 <ul>
-  <li><strong>Speed</strong>: estimate of the belt's real speed (the treadmill only sends its set speed; the belt catches up with it at about 0.45 km/h per second). The pace stays accurate during changes.</li>
+  <li><strong>Speed</strong>: estimate of the belt's real speed (the treadmill only sends its set speed; the belt catches up with it at about 0.45 km/h per second). The pace shown therefore follows the belt while the speed changes.</li>
   <li><strong>Distance</strong>: calculated by the box from this speed (the treadmill's own distance, in steps of 100 m, is too coarse).</li>
   <li><strong>Cadence</strong>: estimated, 66 + 9.5 × km/h steps per minute (≈ 104 at 4 km/h, 180 at 12 km/h).</li>
   <li>Treadmill silent for 2 s: speed 0.</li>
@@ -476,7 +476,7 @@
 
 <!-- ============================================================ -->
 <h2 id="console">16. Serial console</h2>
-<p>For the curious and for testing: connect the main board to a computer over USB and open a serial terminal at 115 200 baud (for example <code>pio device monitor -p COMx -b 115200</code>).</p>
+<p>For the curious and for testing: connect the main board to a computer over USB and open a serial terminal at 115 200 baud (for example <code>pio device monitor -p COMx -b 115200</code>). The commands and replies are in French, whatever the language of the page.</p>
 <div class="callout warn"><p><strong>Caution:</strong> some software restarts the board when opening the port. A restart leaves the belt running at its last speed.</p></div>
 <div class="table-wrap"><table>
   <thead><tr><th>Control</th><th>Effect</th></tr></thead>

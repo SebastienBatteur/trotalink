@@ -1,6 +1,6 @@
 # Waarom vindt mijn Garmin-horloge mijn loopband niet?
 
-**Kort gezegd.** Meestal is het **geen defect**. Het horloge zoekt een **voetsensor**, en de meeste loopbanden melden zich niet zo: ze spreken FTMS, een andere bluetoothtaal. Kijk eerst of je loopband een modus ‘sensor’ of ‘horloge’ heeft. Zo niet, kalibreer dan het horloge, of voeg een sensor toe of een kastje dat de vertaling doet.
+**Kort gezegd.** Meestal is het **geen defect**. Het horloge zoekt een **voetsensor**, en de meeste loopbanden melden zich niet zo: ze spreken FTMS, een ander bluetoothprotocol. Kijk eerst of je loopband een modus ‘sensor’ of ‘horloge’ heeft. Zo niet, kalibreer dan het horloge, of voeg een sensor toe of een kastje dat de vertaling doet.
 
 Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-19 · https://trotalink.com/nl/leren/horloge-vindt-loopband-niet.html
 

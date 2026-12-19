@@ -102,7 +102,7 @@ Dateiformat der Garmin-Uhren. Es enthält alle Messwerte einer Aktivität oder e
 
 ## FTMS (Fitness Machine Service)
 
-Gemeinsame Bluetooth-Sprache für Fitnessgeräte. Sie überträgt die Messwerte und, wenn der Hersteller es vorgesehen hat, die [Befehle](https://trotalink.com/de/ratgeber/laufband-steuern.html).
+Gemeinsames Bluetooth-Protokoll für Fitnessgeräte. Es überträgt die Messwerte und, wenn der Hersteller es vorgesehen hat, die [Befehle](https://trotalink.com/de/ratgeber/laufband-steuern.html).
 
 ## GATT
 

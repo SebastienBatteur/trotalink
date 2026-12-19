@@ -365,7 +365,7 @@
 <div class="callout warn"><p>L'inclinaison ne change que bande en marche. Elle n'est pas annoncée 5 s à l'avance comme les hausses de vitesse : gardez la clé de sécurité accrochée.</p></div>
 <h2 id="footpod">12. Capteur de foulée</h2>
 <ul>
-  <li><strong>Vitesse</strong> : estimation de la vitesse réelle de la bande (le tapis n'envoie que sa consigne ; la bande la rejoint à environ 0,45 km/h par seconde). L'allure reste juste pendant les changements.</li>
+  <li><strong>Vitesse</strong> : estimation de la vitesse réelle de la bande (le tapis n'envoie que sa consigne ; la bande la rejoint à environ 0,45 km/h par seconde). L'allure affichée suit ainsi la bande pendant les changements de vitesse.</li>
   <li><strong>Distance</strong> : calculée par le boîtier à partir de cette vitesse (celle du tapis, par tranches de 100 m, est trop grossière).</li>
   <li><strong>Cadence</strong> : estimée, 66 + 9,5 × km/h pas par minute (≈ 104 à 4 km/h, 180 à 12 km/h).</li>
   <li>Tapis muet depuis 2 s : vitesse 0.</li>
@@ -475,7 +475,7 @@
 
 <!-- ============================================================ -->
 <h2 id="console">16. Console série</h2>
-<p>Pour les curieux et les essais : branchez la carte principale à un ordinateur par USB et ouvrez un terminal série à 115 200 bauds (par exemple <code>pio device monitor -p COMx -b 115200</code>).</p>
+<p>Pour les curieux et les essais : branchez la carte principale à un ordinateur par USB et ouvrez un terminal série à 115 200 bauds (par exemple <code>pio device monitor -p COMx -b 115200</code>). Les commandes et les réponses sont en français, quelle que soit la langue de la page.</p>
 <div class="callout warn"><p><strong>Attention :</strong> certains logiciels redémarrent la carte en ouvrant le port. Un redémarrage laisse la bande tourner à sa dernière vitesse.</p></div>
 <div class="table-wrap"><table>
   <thead><tr><th>Commande</th><th>Effet</th></tr></thead>

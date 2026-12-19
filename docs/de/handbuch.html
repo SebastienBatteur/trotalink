@@ -109,7 +109,7 @@
 <p>Stellen Sie die Box <strong>auf die Konsole</strong>, ohne etwas Metallisches darüber, und schließen Sie sie an deren USB-Anschluss an. Das Signal des Laufbands ist schwach: In zwei Metern Entfernung sinkt es auf etwa −85 bis −115 dBm, die Verbindung bricht ab und braucht unter Umständen rund fünfzehn Versuche, bis sie wieder steht (das Laufband piept bei jedem Versuch); auf der Konsole bleibt es bei etwa −60 bis −70 dBm, und die Verbindung gelingt auf Anhieb.</p>
 <p>Prüfen Sie den Aufstellort auf der Seite: Die Anzeige <span class="ui">Laufband</span> zeigt das Signal in dBm. Es sollte <strong>über −80 dBm</strong> liegen (−70 ist besser als −80). Unter −85 dBm wird die Anzeige orange: Stellen Sie die Box näher heran oder drehen Sie sie. Das Protokoll hält das Signal bei jeder Verbindung und jeder Unterbrechung fest.</p>
 <h3>Stromversorgung</h3>
-<p>Ein einziges USB-C-Kabel versorgt beide Platinen, am besten über den <strong>USB-Anschluss der Konsole</strong> (am T900D geprüft): Die Box schaltet sich mit dem Laufband ein und aus, hat Strom, solange das Laufband eingeschaltet ist (eine halbe Stunde im Stillstand ohne Unterbrechung), und findet das Laufband etwa eine Minute nach dem Einschalten wieder; die Einstellungen bleiben erhalten. Ein 5-V-Ladegerät geht auch.</p>
+<p>Ein einziges USB-C-Kabel versorgt beide Platinen, am besten über den <strong>USB-Anschluss der Konsole</strong> (am T900D geprüft): Die Box schaltet sich mit dem Laufband ein und aus, hat Strom, solange das Laufband eingeschaltet ist (eine halbe Stunde im Stillstand ohne Unterbrechung), und findet das Laufband etwa eine Minute nach dem Einschalten wieder; die Einstellungen bleiben erhalten. Sie können auch ein 5-V-Ladegerät verwenden.</p>
 <h3>Verkabelung der beiden Platinen</h3>
 <p>Vier Drähte, alle auf derselben Seite der Super-Mini-Platine. Die Datenleitungen sind gekreuzt:</p>
 <div class="table-wrap"><table>
@@ -219,7 +219,7 @@
     <tr><td>Zugangscode</td><td colspan="2">Siehe <a href="#code">Zugangscode</a>.</td></tr>
     <tr><td>Uhr (Datenfeld „Etape tapis“)</td><td colspan="2">Zustand des verbundenen Datenfelds und <span class="ui">Uhrencode</span>: siehe <a href="#code-montre">Uhrencode</a>.</td></tr>
     <tr><td>Heim-WLAN</td><td colspan="2">Netzwerk, Passwort, <span class="ui">Per Bluetooth einrichten…</span>, Passwort des Zugangspunkts: siehe <a href="#connexion">Verbinden</a>.</td></tr>
-    <tr><td>Sprache (language)</td><td colspan="2">Französisch, Englisch, Niederländisch oder Deutsch, für dieses Gerät. Ohne Auswahl übernimmt die Seite die Sprache des Telefons (Englisch, wenn sie nicht in der Liste steht). Die Warnungen und Knöpfe sind übersetzt; das Protokoll bleibt auf Französisch. Das Datenfeld der Uhr richtet sich nach der Sprache der Uhr.</td></tr>
+    <tr><td>Sprache (language)</td><td colspan="2">Französisch, Englisch, Niederländisch oder Deutsch, für dieses Gerät. Ohne Auswahl übernimmt die Seite die Sprache des Telefons (Englisch, wenn sie nicht in der Liste steht). Die Warnungen und Schaltflächen sind übersetzt; das Protokoll bleibt auf Französisch. Das Datenfeld der Uhr richtet sich nach der Sprache der Uhr.</td></tr>
     <tr><td>Wartung</td><td colspan="2">Versionen der beiden Platinen, <span class="ui">Auf GitHub prüfen</span>, <span class="ui">Installieren</span>, Installation einer heruntergeladenen Datei: siehe <a href="#mises-a-jour">Updates</a>. <span class="ui">In eine Datei sichern…</span> / <span class="ui">Wiederherstellen</span>: siehe <a href="#sauvegarde">Sicherung</a>. <span class="ui">Alles löschen…</span>: siehe <a href="#remise-a-zero">Zurücksetzen</a>.</td></tr>
   </tbody>
 </table></div>
@@ -366,7 +366,7 @@
 <div class="callout warn"><p>Die Steigung ändert sich nur bei laufendem Band. Sie wird nicht wie die Erhöhungen der Geschwindigkeit 5 s vorher angekündigt: Lassen Sie den Sicherheitsschlüssel an Ihrer Kleidung befestigt.</p></div>
 <h2 id="footpod">12. Laufsensor</h2>
 <ul>
-  <li><strong>Geschwindigkeit</strong>: Schätzung der tatsächlichen Geschwindigkeit des Bands (das Laufband sendet nur seine Sollgeschwindigkeit; das Band nähert sich ihr mit etwa 0,45 km/h pro Sekunde). Die Pace bleibt auch während der Änderungen richtig.</li>
+  <li><strong>Geschwindigkeit</strong>: Schätzung der tatsächlichen Geschwindigkeit des Bands (das Laufband sendet nur seine Sollgeschwindigkeit; das Band nähert sich ihr mit etwa 0,45 km/h pro Sekunde). So folgt die angezeigte Pace dem Band, während sich die Geschwindigkeit ändert.</li>
   <li><strong>Distanz</strong>: von der Box aus dieser Geschwindigkeit berechnet (die des Laufbands, in Stufen von 100 m, ist zu grob).</li>
   <li><strong>Kadenz</strong>: geschätzt, 66 + 9,5 × km/h Schritte pro Minute (≈ 104 bei 4 km/h, 180 bei 12 km/h).</li>
   <li>Laufband sendet seit 2 s nichts: Geschwindigkeit 0.</li>
@@ -476,7 +476,7 @@
 
 <!-- ============================================================ -->
 <h2 id="console">16. Serielle Konsole</h2>
-<p>Für Neugierige und für Tests: Schließen Sie die Hauptplatine per USB an einen Computer an und öffnen Sie ein serielles Terminal mit 115 200 Baud (zum Beispiel <code>pio device monitor -p COMx -b 115200</code>).</p>
+<p>Für Neugierige und für Tests: Schließen Sie die Hauptplatine per USB an einen Computer an und öffnen Sie ein serielles Terminal mit 115 200 Baud (zum Beispiel <code>pio device monitor -p COMx -b 115200</code>). Die Befehle und Antworten sind auf Französisch, unabhängig von der Sprache der Seite.</p>
 <div class="callout warn"><p><strong>Achtung:</strong> Manche Programme starten die Platine neu, wenn sie den Port öffnen. Bei einem Neustart läuft das Band mit seiner letzten Geschwindigkeit weiter.</p></div>
 <div class="table-wrap"><table>
   <thead><tr><th>Steuerung</th><th>Wirkung</th></tr></thead>

@@ -20,9 +20,9 @@ voir: choisir detecter etalonner
 | Kalibrierung | Empfohlen | Unnötig, wenn das Laufband stimmt |
 | Kadenz | Gemessen | Manchmal geschätzt |
 
-Trotalink gehört zur zweiten Art. Die gesendete Kadenz wird aus der Geschwindigkeit **geschätzt**: etwa 104 Schritte pro Minute bei 4 km/h und 180 bei 12 km/h. Ihre tatsächliche Kadenz kann stark davon abweichen. Um sie zu kennen, brauchen Sie einen Sensor, den Sie am Körper tragen.
+Trotalink gehört zur zweiten Art. Beim Beschleunigen und Abbremsen schätzt es die Geschwindigkeit des Bands, denn das Laufband meldet sofort die angeforderte Geschwindigkeit. Die gesendete Kadenz wird aus der Geschwindigkeit **geschätzt**: etwa 104 Schritte pro Minute bei 4 km/h und 180 bei 12 km/h. Ihre tatsächliche Kadenz kann stark davon abweichen. Um sie zu kennen, brauchen Sie einen Sensor, den Sie am Körper tragen.
 
-Die Distanz wird nicht immer gesendet: In der Bluetooth-Sprache der Laufsensoren ist sie freiwillig. Trotalink sendet sie.
+Die Distanz wird nicht immer gesendet: Im Bluetooth-Protokoll der Laufsensoren ist sie optional. Trotalink sendet sie.
 
 ## Welche Garmin-Uhren nehmen ihn an?
 

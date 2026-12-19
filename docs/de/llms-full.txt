@@ -181,9 +181,9 @@ Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht
 | Kalibrierung | Empfohlen | Unnötig, wenn das Laufband stimmt |
 | Kadenz | Gemessen | Manchmal geschätzt |
 
-Trotalink gehört zur zweiten Art. Die gesendete Kadenz wird aus der Geschwindigkeit **geschätzt**: etwa 104 Schritte pro Minute bei 4 km/h und 180 bei 12 km/h. Ihre tatsächliche Kadenz kann stark davon abweichen. Um sie zu kennen, brauchen Sie einen Sensor, den Sie am Körper tragen.
+Trotalink gehört zur zweiten Art. Beim Beschleunigen und Abbremsen schätzt es die Geschwindigkeit des Bands, denn das Laufband meldet sofort die angeforderte Geschwindigkeit. Die gesendete Kadenz wird aus der Geschwindigkeit **geschätzt**: etwa 104 Schritte pro Minute bei 4 km/h und 180 bei 12 km/h. Ihre tatsächliche Kadenz kann stark davon abweichen. Um sie zu kennen, brauchen Sie einen Sensor, den Sie am Körper tragen.
 
-Die Distanz wird nicht immer gesendet: In der Bluetooth-Sprache der Laufsensoren ist sie freiwillig. Trotalink sendet sie.
+Die Distanz wird nicht immer gesendet: Im Bluetooth-Protokoll der Laufsensoren ist sie optional. Trotalink sendet sie.
 
 ## Welche Garmin-Uhren nehmen ihn an?
 
@@ -397,7 +397,7 @@ Nicht ganz. Auf dem Laufband gibt es weder Wind noch Kurven. Siehe [die Wirkung 
 
 # Warum findet meine Garmin-Uhr mein Laufband nicht?
 
-**Kurz gesagt.** Meistens ist das **kein Defekt**. Die Uhr sucht einen **Laufsensor**, und die meisten Laufbänder geben sich nicht als solcher aus: Sie sprechen FTMS, eine andere Bluetooth-Sprache. Prüfen Sie zuerst, ob Ihr Laufband einen Modus „Sensor“ oder „Uhr“ hat. Wenn nicht, kalibrieren Sie die Uhr, oder nehmen Sie einen Sensor oder eine Box dazu, die übersetzt.
+**Kurz gesagt.** Meistens ist das **kein Defekt**. Die Uhr sucht einen **Laufsensor**, und die meisten Laufbänder geben sich nicht als solcher aus: Sie sprechen FTMS, ein anderes Bluetooth-Protokoll. Prüfen Sie zuerst, ob Ihr Laufband einen Modus „Sensor“ oder „Uhr“ hat. Wenn nicht, kalibrieren Sie die Uhr, oder nehmen Sie einen Sensor oder eine Box dazu, die übersetzt.
 
 Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/uhr-findet-laufband-nicht.html
 
@@ -641,7 +641,7 @@ In der Regel nicht. Zwift liest die Geschwindigkeit des Laufbands und lässt Ihr
 
 # Was passiert, wenn Bluetooth während eines Laufs abbricht?
 
-**Kurz gesagt.** **Verlassen Sie sich nicht darauf, dass ein Verbindungsabbruch das Band anhält.** Auf dem Laufband, das wir gemessen haben, läuft es mit seiner letzten Geschwindigkeit weiter. Stellen Sie die Geschwindigkeit dann an der Konsole ein oder drücken Sie **Stopp**. Befestigen Sie den Sicherheitsschlüssel immer an Ihrer Kleidung: Er hält das Band auch ohne Bluetooth an.
+**Kurz gesagt.** **Verlassen Sie sich nicht darauf, dass ein Verbindungsabbruch das Band anhält.** Bei dem von uns getesteten Laufband läuft es mit der zuletzt eingestellten Geschwindigkeit weiter. Stellen Sie die Geschwindigkeit dann an der Konsole ein oder drücken Sie **Stopp**. Befestigen Sie den Sicherheitsschlüssel immer an Ihrer Kleidung: Er hält das Band auch ohne Bluetooth an.
 
 Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/bluetooth-verbindung-bricht-ab.html
 
@@ -798,7 +798,7 @@ Bei kurzen Belastungen nicht: Das Herz hat keine Zeit zu reagieren. Nutzen Sie G
 
 # Intervalltraining auf dem Laufband
 
-**Kurz gesagt.** Auf dem Laufband **braucht das Band Zeit, um die Geschwindigkeit zu ändern**: 10 Sekunden von 8 auf 12 km/h bei dem Laufband, das wir gemessen haben. Belastungen von 30 Sekunden verlieren dadurch einen guten Teil ihrer Dauer. Wählen Sie lieber Belastungen von **1 bis 5 Minuten**, und starten Sie die Beschleunigung etwas vor Beginn der Belastung.
+**Kurz gesagt.** Auf dem Laufband **braucht das Band Zeit, um die Geschwindigkeit zu ändern**: 10 Sekunden von 8 auf 12 km/h bei dem von uns getesteten Laufband. Bei Belastungen von 30 Sekunden geht dadurch ein guter Teil der Zeit für die Beschleunigung verloren. Wählen Sie lieber Belastungen von **1 bis 5 Minuten**, und starten Sie die Beschleunigung etwas vor Beginn der Belastung.
 
 Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/intervalltraining-laufband.html
 
@@ -872,7 +872,7 @@ Die Uhr glättet die Pace, damit sie lesbar ist. Während eines Tempowechsels ze
 ## Quellen
 
 - Von Trotalink an einem Domyos T900D gemessene Zeiten, Dezember 2026
-- [Trotalink: Erhöhungen im Voraus](https://trotalink.com/de/handbuch.html#anticipation)
+- [Trotalink: Vorausschauende Erhöhungen](https://trotalink.com/de/handbuch.html#anticipation)
 - [Decathlon: Support zum Laufband T900D (auf Französisch)](https://support.decathlon.fr/t900d)
 
 ---
@@ -1229,7 +1229,7 @@ Dateiformat der Garmin-Uhren. Es enthält alle Messwerte einer Aktivität oder e
 
 ## FTMS (Fitness Machine Service)
 
-Gemeinsame Bluetooth-Sprache für Fitnessgeräte. Sie überträgt die Messwerte und, wenn der Hersteller es vorgesehen hat, die [Befehle](https://trotalink.com/de/ratgeber/laufband-steuern.html).
+Gemeinsames Bluetooth-Protokoll für Fitnessgeräte. Es überträgt die Messwerte und, wenn der Hersteller es vorgesehen hat, die [Befehle](https://trotalink.com/de/ratgeber/laufband-steuern.html).
 
 ## GATT
 

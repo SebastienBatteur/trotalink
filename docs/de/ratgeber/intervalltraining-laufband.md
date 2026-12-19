@@ -1,6 +1,6 @@
 # Intervalltraining auf dem Laufband
 
-**Kurz gesagt.** Auf dem Laufband **braucht das Band Zeit, um die Geschwindigkeit zu ändern**: 10 Sekunden von 8 auf 12 km/h bei dem Laufband, das wir gemessen haben. Belastungen von 30 Sekunden verlieren dadurch einen guten Teil ihrer Dauer. Wählen Sie lieber Belastungen von **1 bis 5 Minuten**, und starten Sie die Beschleunigung etwas vor Beginn der Belastung.
+**Kurz gesagt.** Auf dem Laufband **braucht das Band Zeit, um die Geschwindigkeit zu ändern**: 10 Sekunden von 8 auf 12 km/h bei dem von uns getesteten Laufband. Bei Belastungen von 30 Sekunden geht dadurch ein guter Teil der Zeit für die Beschleunigung verloren. Wählen Sie lieber Belastungen von **1 bis 5 Minuten**, und starten Sie die Beschleunigung etwas vor Beginn der Belastung.
 
 Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/intervalltraining-laufband.html
 
@@ -74,5 +74,5 @@ Die Uhr glättet die Pace, damit sie lesbar ist. Während eines Tempowechsels ze
 ## Quellen
 
 - Von Trotalink an einem Domyos T900D gemessene Zeiten, Dezember 2026
-- [Trotalink: Erhöhungen im Voraus](https://trotalink.com/de/handbuch.html#anticipation)
+- [Trotalink: Vorausschauende Erhöhungen](https://trotalink.com/de/handbuch.html#anticipation)
 - [Decathlon: Support zum Laufband T900D (auf Französisch)](https://support.decathlon.fr/t900d)

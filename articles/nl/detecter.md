@@ -4,7 +4,7 @@ theme: connecter
 titre: Waarom vindt mijn Garmin-horloge mijn loopband niet?
 titre_seo: Garmin-horloge vindt de loopband niet: wat kun je doen?
 desc: Je loopband heeft bluetooth, maar je Garmin-horloge vindt hem niet? De meest voorkomende reden, de controles op volgorde en de mogelijke oplossingen.
-clair: Meestal is het **geen defect**. Het horloge zoekt een **voetsensor**, en de meeste loopbanden melden zich niet zo: ze spreken FTMS, een andere bluetoothtaal. Kijk eerst of je loopband een modus ‘sensor’ of ‘horloge’ heeft. Zo niet, kalibreer dan het horloge, of voeg een sensor toe of een kastje dat de vertaling doet.
+clair: Meestal is het **geen defect**. Het horloge zoekt een **voetsensor**, en de meeste loopbanden melden zich niet zo: ze spreken FTMS, een ander bluetoothprotocol. Kijk eerst of je loopband een modus ‘sensor’ of ‘horloge’ heeft. Zo niet, kalibreer dan het horloge, of voeg een sensor toe of een kastje dat de vertaling doet.
 publie: 2026-12-19
 voir: choisir bluetooth commander
 ---

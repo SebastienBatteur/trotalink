@@ -16,9 +16,9 @@ Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd o
 | Kalibratie | Aanbevolen | Niet nodig als de loopband klopt |
 | Cadans | Gemeten | Soms geschat |
 
-Trotalink hoort bij de tweede soort. De cadans die het verstuurt, is **geschat** op basis van de snelheid: ongeveer 104 passen per minuut bij 4 km/h en 180 bij 12 km/h. Je werkelijke cadans kan heel anders zijn. Om die te kennen, heb je een sensor nodig die je zelf draagt.
+Trotalink hoort bij de tweede soort. Tijdens het versnellen en vertragen schat het de snelheid van de band, want de loopband meldt meteen de gevraagde snelheid. De cadans die het verstuurt, is **geschat** op basis van de snelheid: ongeveer 104 passen per minuut bij 4 km/h en 180 bij 12 km/h. Je werkelijke cadans kan heel anders zijn. Om die te kennen, heb je een sensor nodig die je zelf draagt.
 
-De afstand wordt niet altijd verstuurd: ze is optioneel in de bluetoothtaal van voetsensoren. Trotalink verstuurt ze wel.
+De afstand wordt niet altijd verstuurd: ze is optioneel in het bluetoothprotocol van voetsensoren. Trotalink verstuurt ze wel.
 
 ## Welke Garmin-horloges aanvaarden hem?
 

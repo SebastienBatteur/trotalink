@@ -4,7 +4,7 @@ theme: connecter
 titre: Warum findet meine Garmin-Uhr mein Laufband nicht?
 titre_seo: Garmin-Uhr findet das Laufband nicht: Was tun?
 desc: Ihr Laufband hat Bluetooth, aber die Garmin-Uhr findet es nicht? Der häufigste Grund, die Prüfungen der Reihe nach und die möglichen Lösungen.
-clair: Meistens ist das **kein Defekt**. Die Uhr sucht einen **Laufsensor**, und die meisten Laufbänder geben sich nicht als solcher aus: Sie sprechen FTMS, eine andere Bluetooth-Sprache. Prüfen Sie zuerst, ob Ihr Laufband einen Modus „Sensor“ oder „Uhr“ hat. Wenn nicht, kalibrieren Sie die Uhr, oder nehmen Sie einen Sensor oder eine Box dazu, die übersetzt.
+clair: Meistens ist das **kein Defekt**. Die Uhr sucht einen **Laufsensor**, und die meisten Laufbänder geben sich nicht als solcher aus: Sie sprechen FTMS, ein anderes Bluetooth-Protokoll. Prüfen Sie zuerst, ob Ihr Laufband einen Modus „Sensor“ oder „Uhr“ hat. Wenn nicht, kalibrieren Sie die Uhr, oder nehmen Sie einen Sensor oder eine Box dazu, die übersetzt.
 publie: 2026-12-19
 voir: choisir bluetooth commander
 ---

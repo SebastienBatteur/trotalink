@@ -16,7 +16,7 @@ Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026
 | Étalonnage | Conseillé | Inutile si le tapis est juste |
 | Cadence | Mesurée | Parfois estimée |
 
-Trotalink fait partie de la deuxième famille. La cadence qu'il envoie est **estimée** d'après la vitesse : environ 104 pas par minute à 4 km/h et 180 à 12 km/h. Votre cadence réelle peut être très différente. Pour la connaître, il faut un capteur porté sur vous.
+Trotalink fait partie de la deuxième famille. Pendant les accélérations et les ralentissements, il estime la vitesse de la bande, car le tapis annonce tout de suite la vitesse demandée. La cadence qu'il envoie est **estimée** d'après la vitesse : environ 104 pas par minute à 4 km/h et 180 à 12 km/h. Votre cadence réelle peut être très différente. Pour la connaître, il faut un capteur porté sur vous.
 
 La distance n'est pas toujours envoyée : elle est facultative dans le langage Bluetooth des capteurs de foulée. Trotalink l'envoie.
 

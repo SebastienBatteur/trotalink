@@ -28,7 +28,7 @@ Eerste kennismaking tussen twee draadloze apparaten: ze herkennen elkaar en bewa
 Instelling waarmee het horloge je hartslag naar een ander apparaat stuurt, zoals een loopband of een fietscomputer.
 
 ### ftms | FTMS (Fitness Machine Service)
-Gemeenschappelijke bluetoothtaal voor fitnesstoestellen. Ze geeft de metingen door en, als de fabrikant dat heeft voorzien, de [opdrachten](art:commander).
+Gemeenschappelijk bluetoothprotocol voor fitnesstoestellen. Het geeft de metingen door en, als de fabrikant dat heeft voorzien, de [opdrachten](art:commander).
 
 ### control-point | Bedieningspunt (Control Point)
 Deel van [FTMS](lex:ftms) dat de opdrachten ontvangt: starten, stoppen, de snelheid of de helling wijzigen. Het heeft nummer `0x2AD9`.
