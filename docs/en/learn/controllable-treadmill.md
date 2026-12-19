@@ -57,7 +57,7 @@ The control point does not guarantee that speed **and** incline can both be set:
 
 This last point is the most important: remote control never replaces the safety key.
 
-## The rules of a careful test
+## How to test safely
 
 - Safety key clipped to your clothes, console within reach.
 - First test with **nobody** on the belt, at the minimum speed.

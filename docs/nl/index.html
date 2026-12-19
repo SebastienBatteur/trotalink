@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Een Garmin-horloge verbinden met een Domyos-loopband | Trotalink</title>
-<meta name="description" content="Verbind een Garmin-horloge met een Domyos T900D-loopband: het horloge krijgt de snelheid van de loopband, en de loopband volgt je training. Open ESP32-kastje om te bouwen.">
+<meta name="description" content="Verbind een Garmin-horloge met een Domyos T900D-loopband: het horloge ontvangt de snelheid van de loopband, en de loopband volgt je training. Open-source ESP32-kastje om zelf te bouwen.">
 <link rel="canonical" href="https://trotalink.com/nl/">
 <!--hreflang-->
 <link rel="alternate" hreflang="fr" href="https://trotalink.com/">
@@ -18,14 +18,14 @@
 <meta property="og:site_name" content="Trotalink">
 <meta property="og:locale" content="nl_NL">
 <meta property="og:title" content="Een Garmin-horloge verbinden met een Domyos-loopband | Trotalink">
-<meta property="og:description" content="Verbind een Garmin-horloge met een Domyos T900D-loopband: het horloge krijgt de snelheid van de loopband, en de loopband volgt je training. Open ESP32-kastje om te bouwen.">
+<meta property="og:description" content="Verbind een Garmin-horloge met een Domyos T900D-loopband: het horloge ontvangt de snelheid van de loopband, en de loopband volgt je training. Open-source ESP32-kastje om zelf te bouwen.">
 <meta property="og:url" content="https://trotalink.com/nl/">
 <meta property="og:image" content="https://trotalink.com/img/partage.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Trotalink: een Garmin-horloge stuurt een loopband">
+<meta property="og:image:alt" content="Trotalink: een Garmin-horloge bestuurt een loopband">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://trotalink.com/#site", "url": "https://trotalink.com/nl/", "name": "Trotalink", "inLanguage": "nl", "description": "Verbind een Garmin-horloge met een Domyos T900D-loopband: het horloge krijgt de snelheid van de loopband, en de loopband volgt je training. Open ESP32-kastje om te bouwen."}, {"@type": "SoftwareSourceCode", "name": "Trotalink", "url": "https://trotalink.com/nl/", "description": "Verbind een Garmin-horloge met een Domyos T900D-loopband: het horloge krijgt de snelheid van de loopband, en de loopband volgt je training. Open ESP32-kastje om te bouwen.", "codeRepository": "https://github.com/SebastienBatteur/trotalink", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "programmingLanguage": ["C", "Monkey C", "JavaScript"], "runtimePlatform": "ESP32-C3 (ESP-IDF)", "image": "https://trotalink.com/img/partage.png", "author": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "url": "https://trotalink.com/a-propos.html", "sameAs": ["https://github.com/SebastienBatteur"]}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://trotalink.com/#site", "url": "https://trotalink.com/nl/", "name": "Trotalink", "inLanguage": "nl", "description": "Verbind een Garmin-horloge met een Domyos T900D-loopband: het horloge ontvangt de snelheid van de loopband, en de loopband volgt je training. Open-source ESP32-kastje om zelf te bouwen."}, {"@type": "SoftwareSourceCode", "name": "Trotalink", "url": "https://trotalink.com/nl/", "description": "Verbind een Garmin-horloge met een Domyos T900D-loopband: het horloge ontvangt de snelheid van de loopband, en de loopband volgt je training. Open-source ESP32-kastje om zelf te bouwen.", "codeRepository": "https://github.com/SebastienBatteur/trotalink", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "programmingLanguage": ["C", "Monkey C", "JavaScript"], "runtimePlatform": "ESP32-C3 (ESP-IDF)", "image": "https://trotalink.com/img/partage.png", "author": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "url": "https://trotalink.com/a-propos.html", "sameAs": ["https://github.com/SebastienBatteur"]}}]}</script>
 <meta name="theme-color" content="#2563eb">
 <link rel="stylesheet" href="../style.css">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -52,8 +52,8 @@
 <section class="hero">
   <div>
     <span class="tag">Vrije software · AGPL-3.0</span>
-    <h1>Je Garmin-horloge stuurt je Domyos-loopband</h1>
-    <p class="lead">Trotalink is een klein kastje tussen een <strong>Garmin Epix Pro</strong>-horloge en een <strong>Domyos T900D</strong>-loopband. Je sluit het aan en vergeet het: het horloge krijgt de snelheid van de loopband, en de loopband volgt de training die je op het horloge start.</p>
+    <h1>Je Garmin-horloge bestuurt je Domyos-loopband</h1>
+    <p class="lead">Trotalink is een klein kastje tussen een <strong>Garmin Epix Pro</strong>-horloge en een <strong>Domyos T900D</strong>-loopband. Je sluit het aan en hebt er geen omkijken meer naar: het horloge ontvangt de snelheid van de loopband, en de loopband volgt de training die je op het horloge start.</p>
     <div class="actions">
       <a class="btn" href="gids.html">Beginnen met de gids</a>
       <a class="btn sec" href="download.html">Downloaden</a>
@@ -128,7 +128,7 @@
 </div>
 
 <h2 id="fonctionnement">Hoe het werkt</h2>
-<p>In het kastje zitten twee kleine kaarten. De <strong>hoofdkaart</strong> praat met de loopband en het horloge, en regelt alles wat met veiligheid te maken heeft. Het <strong>relais</strong> levert de webpagina en ontvangt de trainingsstappen van het horloge. Er zijn er twee nodig omdat het horloge maar één bluetoothverbinding met dezelfde chip aanvaardt.</p>
+<p>In het kastje zitten twee kleine kaarten. De <strong>hoofdkaart</strong> praat met de loopband en het horloge, en regelt alles wat met veiligheid te maken heeft. Het <strong>relais</strong> toont de webpagina en ontvangt de trainingsstappen van het horloge. Er zijn er twee nodig omdat het horloge maar één bluetoothverbinding met dezelfde chip aanvaardt.</p>
 
 <figure>
 <svg class="diagram only-wide" viewBox="0 0 780 400" role="img" aria-labelledby="dg-t dg-d">
@@ -211,7 +211,7 @@
   <path d="M274 314C262 326 230 339 184 339" class="s-wire" marker-end="url(#ah2)"/>
   <text x="246" y="358" text-anchor="middle" class="s-ts">stappen</text>
 </svg>
-<figcaption>De veiligheid hangt nooit af van het relais: zonder relais valt de pagina stil, maar de console, de sleutel en de knop van het kastje stoppen de band altijd.</figcaption>
+<figcaption>De veiligheid hangt nooit af van het relais: zonder relais reageert de pagina niet meer, maar de console, de sleutel en de knop van het kastje stoppen de band altijd.</figcaption>
 </figure>
 
 <h3>Een typische sessie</h3>

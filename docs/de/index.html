@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Garmin-Uhr mit einem Domyos-Laufband verbinden | Trotalink</title>
-<meta name="description" content="Verbinden Sie eine Garmin-Uhr mit dem Laufband Domyos T900D: Die Uhr erhält die Geschwindigkeit des Laufbands, das Laufband folgt dem Training. Freie ESP32-Box zum Selbstbauen.">
+<meta name="description" content="Verbinden Sie eine Garmin-Uhr mit dem Laufband Domyos T900D: Die Uhr erhält die Geschwindigkeit des Laufbands, das Laufband folgt dem Training. ESP32-Box mit freier Software zum Selbstbauen.">
 <link rel="canonical" href="https://trotalink.com/de/">
 <!--hreflang-->
 <link rel="alternate" hreflang="fr" href="https://trotalink.com/">
@@ -18,14 +18,14 @@
 <meta property="og:site_name" content="Trotalink">
 <meta property="og:locale" content="de_DE">
 <meta property="og:title" content="Garmin-Uhr mit einem Domyos-Laufband verbinden | Trotalink">
-<meta property="og:description" content="Verbinden Sie eine Garmin-Uhr mit dem Laufband Domyos T900D: Die Uhr erhält die Geschwindigkeit des Laufbands, das Laufband folgt dem Training. Freie ESP32-Box zum Selbstbauen.">
+<meta property="og:description" content="Verbinden Sie eine Garmin-Uhr mit dem Laufband Domyos T900D: Die Uhr erhält die Geschwindigkeit des Laufbands, das Laufband folgt dem Training. ESP32-Box mit freier Software zum Selbstbauen.">
 <meta property="og:url" content="https://trotalink.com/de/">
 <meta property="og:image" content="https://trotalink.com/img/partage.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Trotalink: Eine Garmin-Uhr steuert ein Laufband">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://trotalink.com/#site", "url": "https://trotalink.com/de/", "name": "Trotalink", "inLanguage": "de", "description": "Verbinden Sie eine Garmin-Uhr mit dem Laufband Domyos T900D: Die Uhr erhält die Geschwindigkeit des Laufbands, das Laufband folgt dem Training. Freie ESP32-Box zum Selbstbauen."}, {"@type": "SoftwareSourceCode", "name": "Trotalink", "url": "https://trotalink.com/de/", "description": "Verbinden Sie eine Garmin-Uhr mit dem Laufband Domyos T900D: Die Uhr erhält die Geschwindigkeit des Laufbands, das Laufband folgt dem Training. Freie ESP32-Box zum Selbstbauen.", "codeRepository": "https://github.com/SebastienBatteur/trotalink", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "programmingLanguage": ["C", "Monkey C", "JavaScript"], "runtimePlatform": "ESP32-C3 (ESP-IDF)", "image": "https://trotalink.com/img/partage.png", "author": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "url": "https://trotalink.com/a-propos.html", "sameAs": ["https://github.com/SebastienBatteur"]}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://trotalink.com/#site", "url": "https://trotalink.com/de/", "name": "Trotalink", "inLanguage": "de", "description": "Verbinden Sie eine Garmin-Uhr mit dem Laufband Domyos T900D: Die Uhr erhält die Geschwindigkeit des Laufbands, das Laufband folgt dem Training. ESP32-Box mit freier Software zum Selbstbauen."}, {"@type": "SoftwareSourceCode", "name": "Trotalink", "url": "https://trotalink.com/de/", "description": "Verbinden Sie eine Garmin-Uhr mit dem Laufband Domyos T900D: Die Uhr erhält die Geschwindigkeit des Laufbands, das Laufband folgt dem Training. ESP32-Box mit freier Software zum Selbstbauen.", "codeRepository": "https://github.com/SebastienBatteur/trotalink", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "programmingLanguage": ["C", "Monkey C", "JavaScript"], "runtimePlatform": "ESP32-C3 (ESP-IDF)", "image": "https://trotalink.com/img/partage.png", "author": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "url": "https://trotalink.com/a-propos.html", "sameAs": ["https://github.com/SebastienBatteur"]}}]}</script>
 <meta name="theme-color" content="#2563eb">
 <link rel="stylesheet" href="../style.css">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -53,7 +53,7 @@
   <div>
     <span class="tag">Freie Software · AGPL-3.0</span>
     <h1>Ihre Garmin-Uhr steuert Ihr Domyos-Laufband</h1>
-    <p class="lead">Trotalink ist eine kleine Box zwischen einer <strong>Garmin Epix Pro</strong> und einem Laufband <strong>Domyos T900D</strong>. Einstecken und vergessen: Die Uhr erhält die Geschwindigkeit des Laufbands, und das Laufband folgt dem auf der Uhr gestarteten Training.</p>
+    <p class="lead">Trotalink ist eine kleine Box zwischen einer <strong>Garmin Epix Pro</strong> und einem Laufband <strong>Domyos T900D</strong>. Einfach anschließen: Die Uhr erhält die Geschwindigkeit des Laufbands, und das Laufband folgt dem auf der Uhr gestarteten Training.</p>
     <div class="actions">
       <a class="btn" href="anleitung.html">Mit der Anleitung beginnen</a>
       <a class="btn sec" href="download.html">Herunterladen</a>
@@ -63,7 +63,7 @@
 </section>
 
 <div class="callout danger">
-  <p><strong>Ein Laufband kann Verletzungen verursachen.</strong> Trotalink steuert die Geschwindigkeit des Bands. Tragen Sie den <strong>Sicherheitsschlüssel immer an sich befestigt</strong>: Wenn die Box ausgeht, behält das Band seine letzte Geschwindigkeit, und nur die Konsole und der Schlüssel halten es an. Stellen Sie eine Höchstgeschwindigkeit ein, die zu Ihrem Niveau passt. Dies ist kein Medizinprodukt.</p>
+  <p><strong>Ein Laufband kann Verletzungen verursachen.</strong> Trotalink steuert die Geschwindigkeit des Bands. Befestigen Sie den <strong>Sicherheitsschlüssel immer an Ihrer Kleidung</strong>: Wenn die Box ausgeht, behält das Band seine letzte Geschwindigkeit, und nur die Konsole und der Schlüssel halten es an. Stellen Sie eine Höchstgeschwindigkeit ein, die zu Ihrem Niveau passt. Dies ist kein Medizinprodukt.</p>
 </div>
 
 <h2 id="fonctions">Was die Box macht</h2>
@@ -211,7 +211,7 @@
   <path d="M274 314C262 326 230 339 184 339" class="s-wire" marker-end="url(#ah2)"/>
   <text x="246" y="358" text-anchor="middle" class="s-ts">Schritte</text>
 </svg>
-<figcaption>Die Sicherheit hängt nie vom Relais ab: Ohne es verstummt die Seite, aber die Konsole, der Schlüssel und die Taste der Box halten das Band immer an.</figcaption>
+<figcaption>Die Sicherheit hängt nie vom Relais ab: Ohne es reagiert die Seite nicht mehr, aber die Konsole, der Schlüssel und die Taste der Box halten das Band immer an.</figcaption>
 </figure>
 
 <h3>Eine typische Einheit</h3>
@@ -265,7 +265,7 @@
 
 <footer class="site-footer"><div class="wrap">
   <p><a href="../en/about.html">Über das Projekt und die Methode</a></p>
-  <p>Trotalink ist freie Software unter der Lizenz <a href="https://www.gnu.org/licenses/agpl-3.0.de.html">GNU AGPL-3.0 oder neuer</a>, <strong>ohne jede Garantie</strong>. Benutzung auf eigene Gefahr: Tragen Sie den Sicherheitsschlüssel des Laufbands immer befestigt. Trotalink ist kein Medizinprodukt. Kostenlos, ohne gesperrte Funktionen: <a href="https://github.com/sponsors/SebastienBatteur">das Projekt unterstützen</a> (freiwillig).</p>
+  <p>Trotalink ist freie Software unter der Lizenz <a href="https://www.gnu.org/licenses/agpl-3.0.de.html">GNU AGPL-3.0 oder neuer</a>, <strong>ohne jede Garantie</strong>. Benutzung auf eigene Gefahr: Befestigen Sie den Sicherheitsschlüssel des Laufbands immer an Ihrer Kleidung. Trotalink ist kein Medizinprodukt. Kostenlos, ohne gesperrte Funktionen: <a href="https://github.com/sponsors/SebastienBatteur">das Projekt unterstützen</a> (freiwillig).</p>
   <p>Garmin, Connect IQ und Epix sind Marken von Garmin Ltd.; Decathlon und Domyos sind Marken von Decathlon SE; Bluetooth ist eine Marke von Bluetooth SIG, Inc. Diese Namen geben nur die Kompatibilität an: Trotalink ist mit diesen Unternehmen weder verbunden noch von ihnen anerkannt.</p>
 </div></footer>
 </body>

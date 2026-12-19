@@ -2,8 +2,8 @@
 slug: watch-cannot-find-treadmill
 theme: connecter
 titre: Why can't my Garmin watch find my treadmill?
-titre_seo: Garmin watch cannot find the treadmill: what to do
-desc: Your treadmill has Bluetooth but the Garmin watch cannot find it? The most common reason, the checks to make in order, and the possible solutions.
+titre_seo: Garmin watch not detecting your treadmill? What to do
+desc: Your treadmill has Bluetooth but the Garmin watch cannot find it? The most common reason, the checks to make step by step, and the possible solutions.
 clair: Most of the time, this is **not a fault**. The watch looks for a **foot pod**, and most treadmills do not present themselves that way: they speak FTMS, another Bluetooth language. First check whether your treadmill has a "sensor" or "watch" mode. If not, calibrate the watch, or add a sensor or a box that does the translation.
 publie: 2026-12-19
 voir: choisir bluetooth commander
@@ -20,7 +20,7 @@ The watch and the treadmill both have Bluetooth, but they do not expect the same
 
 An app such as Zwift can therefore find a treadmill that the watch does not see. The details are in [Bluetooth, ANT+ and FTMS](art:bluetooth).
 
-## The checks, in order
+## Step-by-step checks
 
 1. **The treadmill's manual.** Look for "foot pod", "footpod", "RSC" or "watch". On some treadmills, this mode is turned on in the settings.
 2. **The watch.** Does it accept Bluetooth sensors? Not all of them do. See the [Compatibility](site:compatibilite.html#montres-garmin) page.
@@ -39,7 +39,7 @@ A free app such as **nRF Connect** shows a device's Bluetooth services. With the
 - `0x1826` only: a translator is needed between the two;
 - neither: the treadmill probably uses its brand's own language.
 
-Look only, do not write anything. The full method is in [the article on controllable treadmills](art:commander).
+Only look at the data; do not send any command. The full method is in [the article on controllable treadmills](art:commander).
 
 ## The solutions
 

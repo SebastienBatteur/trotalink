@@ -1,6 +1,6 @@
 # What happens if Bluetooth drops during a treadmill run?
 
-**In short.** **Do not count on a lost connection to stop the belt.** On the treadmill we measured, it keeps its last speed. Set the speed on the console, or press **Stop**. Always keep the safety key clipped on: it stops the belt without Bluetooth.
+**In short.** **Do not count on a lost connection to stop the belt.** On the treadmill we measured, it keeps running at its last speed. Set the speed on the console, or press **Stop**. Always keep the safety key clipped on: it stops the belt without Bluetooth.
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/bluetooth-drops-during-run.html
 
@@ -44,7 +44,7 @@ When a foot pod disappears, does the watch go back to its own estimate? User rep
 
 Receiving 0 does not mean that the belt has stopped. The watch may then pause while you are still running. In our test, the box found the treadmill again in 6 seconds. The details are in [the manual](https://trotalink.com/en/manual.html#securite).
 
-## What to do at that moment
+## What to do if the connection drops
 
 1. Keep running, do not reach for your phone.
 2. Lower the speed or press Stop **on the console**.

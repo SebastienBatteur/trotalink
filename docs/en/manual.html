@@ -80,12 +80,12 @@
   <li>the <strong>relay</strong> receives the workout steps sent by the watch's “Etape tapis” data field, serves the web page (Wi-Fi), holds the access code, the log and the history, and installs updates.</li>
 </ul>
 <p>Two boards are needed: the watch accepts only one Bluetooth connection with any given chip. The foot pod takes up the main board's, so the data field has to talk to another chip.</p>
-<p>Without the relay, the page goes silent, but the console, the safety key and the main board's BOOT button always stop the belt.</p>
+<p>Without the relay, the page stops responding, but the console, the safety key and the main board's BOOT button always stop the belt.</p>
 
 <!-- ============================================================ -->
 <h2 id="securite">2. Safety rules</h2>
 <div class="callout danger">
-  <p><strong>Always keep the safety key attached.</strong> If the box switches off or restarts, the belt <strong>keeps its last speed</strong>: only the console and the safety key can then stop it. Stay within reach of the Stop button on the console. Do not use the box with children or animals near the treadmill.</p>
+  <p><strong>Always keep the safety key attached.</strong> If the box switches off or restarts, the belt <strong>keeps running at its last speed</strong>: only the console and the safety key can then stop it. Stay within reach of the Stop button on the console. Do not use the box with children or animals near the treadmill.</p>
   <p>Trotalink is not a medical device: heart rate is used to adjust the pace, not to monitor your health. Software supplied without any warranty, use at your own risk.</p>
 </div>
 <p>The firmware applies these rules at all times, whatever the source of the command (page, watch, serial console):</p>
@@ -470,7 +470,7 @@
 <p>Stop the belt and the current session. From GitHub, the home Wi-Fi is required; otherwise, install the downloaded file. Check that you chose <code>trotalink-…bin</code> and not a <code>-usb.bin</code> file. An older version, or a file not signed by the project, is also refused: the page gives the reason.</p></details>
 
 <details><summary>The box switched off during the run</summary>
-<p>The belt keeps its last speed: stop it with the console or the safety key. When it restarts, the box does not send any command by itself.</p></details>
+<p>The belt keeps running at its last speed: stop it with the console or the safety key. When it restarts, the box does not send any command by itself.</p></details>
 
 <!-- ============================================================ -->
 <h2 id="console">16. Serial console</h2>

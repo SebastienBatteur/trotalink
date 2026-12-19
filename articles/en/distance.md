@@ -2,8 +2,8 @@
 slug: watch-treadmill-distance
 theme: mesurer
 titre: Why do your watch and your treadmill show different distances?
-titre_seo: Watch and treadmill show different distances: why?
-desc: The watch guesses the distance from your arms, the treadmill counts belt turns. How to tell which one is right, and how to make them agree.
+titre_seo: Why does my Garmin watch show a different treadmill distance?
+desc: The watch estimates distance from your arm movements, the treadmill counts belt turns. How to tell which one is right, and how to make them match.
 clair: On a treadmill, GPS cannot measure distance, because you stay in one place: the watch **estimates** it from the movement of your arm. The treadmill works out distance from the speed of its belt. A well-maintained treadmill is often closer to the truth, but it can also be a few per cent off. To make them agree, calibrate the watch or give it the treadmill's speed through a [foot pod](art:footpod).
 publie: 2026-12-19
 voir: etalonner footpod allure
@@ -56,7 +56,7 @@ Measure with nobody on the belt, then, if possible, with a runner: weight and fo
 
 > [!warn] Never touch the moving belt, do not put objects on it and keep children away. Make this measurement with the safety key within reach.
 
-## Making the two agree
+## Getting your watch and treadmill to match
 
 - **Without extra equipment:** [calibrate the watch](art:etalonner) at the end of a run, using the treadmill's distance.
 - **With a foot pod:** it measures the foot rather than the arm. The gap shrinks, especially at a steady pace.

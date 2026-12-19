@@ -16,7 +16,7 @@ The watch and the treadmill both have Bluetooth, but they do not expect the same
 
 An app such as Zwift can therefore find a treadmill that the watch does not see. The details are in [Bluetooth, ANT+ and FTMS](https://trotalink.com/en/learn/bluetooth-ant-ftms.html).
 
-## The checks, in order
+## Step-by-step checks
 
 1. **The treadmill's manual.** Look for "foot pod", "footpod", "RSC" or "watch". On some treadmills, this mode is turned on in the settings.
 2. **The watch.** Does it accept Bluetooth sensors? Not all of them do. See the [Compatibility](https://trotalink.com/en/compatibility.html#montres-garmin) page.
@@ -35,7 +35,7 @@ A free app such as **nRF Connect** shows a device's Bluetooth services. With the
 - `0x1826` only: a translator is needed between the two;
 - neither: the treadmill probably uses its brand's own language.
 
-Look only, do not write anything. The full method is in [the article on controllable treadmills](https://trotalink.com/en/learn/controllable-treadmill.html).
+Only look at the data; do not send any command. The full method is in [the article on controllable treadmills](https://trotalink.com/en/learn/controllable-treadmill.html).
 
 ## The solutions
 

@@ -2,7 +2,7 @@
 slug: treadmill-power-consumption
 theme: electricite
 titre: How much electricity does a treadmill use?
-titre_seo: Treadmill electricity use: watts and running cost
+titre_seo: How much electricity does a treadmill use? Watts and cost
 desc: Measured power, the cost of a session and of a year, the effect of speed and body weight, and how to measure your own treadmill with a plug-in meter.
 clair: A treadmill usually draws between **300 and 900 watts** while you run, far less than the power written on the motor. One hour therefore costs about **€0.10 to €0.30** with electricity at €0.30/kWh. For three 45-minute sessions a week, expect roughly €10 to €33 a year.
 publie: 2026-12-19

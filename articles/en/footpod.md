@@ -2,7 +2,7 @@
 slug: foot-pod
 theme: mesurer
 titre: What is a foot pod for?
-titre_seo: Foot pod on a treadmill: what is it for?
+titre_seo: What is a foot pod, and do you need one on a treadmill?
 desc: What a foot pod measures, why it helps most on a treadmill, which Garmin watches accept one over Bluetooth, and how to add it to your watch.
 clair: A **foot pod** sends your speed, your cadence and, depending on the model, your distance to the watch. It is most useful where GPS is no help: on a treadmill. It can be a small sensor attached to the shoe, or a device that sends the **speed reported by the treadmill** by presenting itself as a foot pod.
 publie: 2026-12-19

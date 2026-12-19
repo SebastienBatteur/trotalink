@@ -10,7 +10,7 @@ voir: fractionne etalonner inclinaison
 ---
 > [!warn] This article explains a technique. It is neither a training plan nor medical advice. Ask a doctor before taking up sport again, or if you have heart disease, take medication or feel pain. A watch is not a medical device.
 
-## Why the heart does not follow the speed
+## Why heart rate lags behind changes in speed
 
 ![At a constant speed, heart rate first rises quickly, then keeps drifting slowly.](cardio)
 
@@ -27,7 +27,7 @@ Zones are often based on maximum heart rate. The formula "220 minus age" is well
 
 These are **averages**. Your true maximum can be quite different. The zones of your watch, set with your own measurements, are a better starting point. They can also be based on heart rate reserve or on threshold: see the [glossary](lex:fc-reserve).
 
-## Doing it by hand
+## Adjusting your speed by hand
 
 These numbers are Trotalink's settings, chosen after our tests. They are not standards.
 

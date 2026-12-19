@@ -52,7 +52,7 @@ Measure with nobody on the belt, then, if possible, with a runner: weight and fo
 
 > Never touch the moving belt, do not put objects on it and keep children away. Make this measurement with the safety key within reach.
 
-## Making the two agree
+## Getting your watch and treadmill to match
 
 - **Without extra equipment:** [calibrate the watch](https://trotalink.com/en/learn/calibrate-garmin-watch.html) at the end of a run, using the treadmill's distance.
 - **With a foot pod:** it measures the foot rather than the arm. The gap shrinks, especially at a steady pace.

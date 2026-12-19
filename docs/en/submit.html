@@ -154,6 +154,43 @@
     return /*x*/'Essai : ' + t + ' + ' + w;
   }
 
+  // Messages de essai-verif.js (français, les mêmes que l'action GitHub) : traduits ici, à l'affichage seulement.
+  // “” s'écrit \u00ab \u00bb dans les motifs : tools/langues.py change les guillemets des pages traduites.
+  var MESSAGES = [
+    [/^rapport trop gros : (\d+) octets \((\d+) au plus\)$/, 'report too large: {1} bytes ({2} at most)'],
+    [/^JSON illisible : (.*)$/, 'invalid JSON: {1}'],
+    [/^(.+?) : type attendu (.*)$/, '{1}: expected type {2}'],
+    [/^(.+?) : valeur attendue (.*)$/, '{1}: expected value {2}'],
+    [/^(.+?) : valeur non permise (.*)$/, '{1}: value not allowed {2}'],
+    [/^(.+?) : trop court \((\d+) .*$/, '{1}: too short (at least {2} character(s))'],
+    [/^(.+?) : trop long \((\d+) .*$/, '{1}: too long (at most {2} characters)'],
+    [/^(.+?) : format non valide$/, '{1}: invalid format'],
+    [/^(.+?) : inférieur à (.*)$/, '{1}: less than {2}'],
+    [/^(.+?) : supérieur à (.*)$/, '{1}: greater than {2}'],
+    [/^(.+?) : champ obligatoire manquant \u00ab (.*) \u00bb$/, '{1}: missing required field “{2}”'],
+    [/^(.+?) : champ non permis \u00ab (.*) \u00bb$/, '{1}: field not allowed “{2}”'],
+    [/^(.+?) : (\d+) élément\(s\) au moins$/, '{1}: at least {2} item(s)'],
+    [/^(.+?) : (\d+) éléments au plus$/, '{1}: at most {2} items'],
+    [/^(.+?) : \u00ab (.*) \u00bb en double$/, '{1}: duplicate “{2}”'],
+    [/^(.+?) : ressemble à une adresse Bluetooth ou MAC$/, '{1}: looks like a Bluetooth or MAC address'],
+    [/^(.+?) : longue suite hexadécimale .*$/, '{1}: long hexadecimal string (raw identifier, salt or key?)'],
+    [/^(.+?) : il faut au moins (.*)$/, '{1}: at least one of these is required: {2}'],
+    [/^(.+?) : test \u00ab (.*) \u00bb sans \u00ab (.*) \u00bb$/, '{1}: test “{2}” without “{3}”'],
+    [/^(.+?) : \u00ab (.*) \u00bb ne correspond pas à la pièce (.*)$/, '{1}: “{2}” does not match part number {3}']
+  ];
+  var OU = ' or ', NOM_CHAMP = ' (field name)';
+  function message(e) {
+    for (var i = 0; i < MESSAGES.length; i++) {
+      var m = e.match(MESSAGES[i][0]);
+      if (!m) continue;
+      return MESSAGES[i][1].replace(/\{(\d)\}/g, function (_, n) {
+        return n === '1' ? m[1].replace(/*x*/' (nom de champ)', NOM_CHAMP)
+          : / : (type attendu|il faut au moins) /.test(e) ? m[n].split(/*x*/' ou ').join(OU) : m[n];
+      });
+    }
+    return e;
+  }
+
   function verifier() {
     valide = texteValide = null;
     $('apercu').hidden = true;
@@ -163,7 +200,7 @@
     var res = TLEssai.verifier(texte, schema);
     if (!res.rapport) {
       $('resultat').innerHTML = '<div class="callout danger"><p><strong>Report refused.</strong> Correct these points (or run the box\'s assistant again):</p><ul>' +
-        res.erreurs.slice(0, 50).map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></div>';
+        res.erreurs.slice(0, 50).map(function (e) { return '<li>' + esc(message(e)) + '</li>'; }).join('') + '</ul></div>';
       return;
     }
     valide = res.rapport; texteValide = texte;

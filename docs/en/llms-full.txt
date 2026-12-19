@@ -52,7 +52,7 @@ Measure with nobody on the belt, then, if possible, with a runner: weight and fo
 
 > Never touch the moving belt, do not put objects on it and keep children away. Make this measurement with the safety key within reach.
 
-## Making the two agree
+## Getting your watch and treadmill to match
 
 - **Without extra equipment:** [calibrate the watch](https://trotalink.com/en/learn/calibrate-garmin-watch.html) at the end of a run, using the treadmill's distance.
 - **With a foot pod:** it measures the foot rather than the arm. The gap shrinks, especially at a steady pace.
@@ -413,7 +413,7 @@ The watch and the treadmill both have Bluetooth, but they do not expect the same
 
 An app such as Zwift can therefore find a treadmill that the watch does not see. The details are in [Bluetooth, ANT+ and FTMS](https://trotalink.com/en/learn/bluetooth-ant-ftms.html).
 
-## The checks, in order
+## Step-by-step checks
 
 1. **The treadmill's manual.** Look for "foot pod", "footpod", "RSC" or "watch". On some treadmills, this mode is turned on in the settings.
 2. **The watch.** Does it accept Bluetooth sensors? Not all of them do. See the [Compatibility](https://trotalink.com/en/compatibility.html#montres-garmin) page.
@@ -432,7 +432,7 @@ A free app such as **nRF Connect** shows a device's Bluetooth services. With the
 - `0x1826` only: a translator is needed between the two;
 - neither: the treadmill probably uses its brand's own language.
 
-Look only, do not write anything. The full method is in [the article on controllable treadmills](https://trotalink.com/en/learn/controllable-treadmill.html).
+Only look at the data; do not send any command. The full method is in [the article on controllable treadmills](https://trotalink.com/en/learn/controllable-treadmill.html).
 
 ## The solutions
 
@@ -607,7 +607,7 @@ The control point does not guarantee that speed **and** incline can both be set:
 
 This last point is the most important: remote control never replaces the safety key.
 
-## The rules of a careful test
+## How to test safely
 
 - Safety key clipped to your clothes, console within reach.
 - First test with **nobody** on the belt, at the minimum speed.
@@ -641,7 +641,7 @@ As a rule, no. Zwift reads the treadmill's speed and moves your character forwar
 
 # What happens if Bluetooth drops during a treadmill run?
 
-**In short.** **Do not count on a lost connection to stop the belt.** On the treadmill we measured, it keeps its last speed. Set the speed on the console, or press **Stop**. Always keep the safety key clipped on: it stops the belt without Bluetooth.
+**In short.** **Do not count on a lost connection to stop the belt.** On the treadmill we measured, it keeps running at its last speed. Set the speed on the console, or press **Stop**. Always keep the safety key clipped on: it stops the belt without Bluetooth.
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/bluetooth-drops-during-run.html
 
@@ -685,7 +685,7 @@ When a foot pod disappears, does the watch go back to its own estimate? User rep
 
 Receiving 0 does not mean that the belt has stopped. The watch may then pause while you are still running. In our test, the box found the treadmill again in 6 seconds. The details are in [the manual](https://trotalink.com/en/manual.html#securite).
 
-## What to do at that moment
+## What to do if the connection drops
 
 1. Keep running, do not reach for your phone.
 2. Lower the speed or press Stop **on the console**.
@@ -731,7 +731,7 @@ By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-1
 
 > This article explains a technique. It is neither a training plan nor medical advice. Ask a doctor before taking up sport again, or if you have heart disease, take medication or feel pain. A watch is not a medical device.
 
-## Why the heart does not follow the speed
+## Why heart rate lags behind changes in speed
 
 *At a constant speed, heart rate first rises quickly, then keeps drifting slowly.*
 
@@ -748,7 +748,7 @@ Zones are often based on maximum heart rate. The formula "220 minus age" is well
 
 These are **averages**. Your true maximum can be quite different. The zones of your watch, set with your own measurements, are a better starting point. They can also be based on heart rate reserve or on threshold: see the [glossary](https://trotalink.com/en/learn/glossary.html#fc-reserve).
 
-## Doing it by hand
+## Adjusting your speed by hand
 
 These numbers are Trotalink's settings, chosen after our tests. They are not standards.
 
