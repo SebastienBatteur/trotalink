@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<!-- Fabriqué par tools/langues.py site : modifier articles/en/ -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can an app control my treadmill over Bluetooth?</title>
+<meta name="description" content="&quot;Connected&quot; does not mean &quot;controllable&quot;. Three checks, from the manual to a look over Bluetooth, to find out whether an app can set the speed.">
+<link rel="canonical" href="https://trotalink.com/en/learn/controllable-treadmill.html">
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/apprendre/tapis-commandable.html">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/learn/controllable-treadmill.html">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/learn/controllable-treadmill.html">
+<link rel="alternate" type="text/markdown" href="controllable-treadmill.md">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Can an app control my treadmill over Bluetooth?">
+<meta property="og:description" content="&quot;Connected&quot; does not mean &quot;controllable&quot;. Three checks, from the manual to a look over Bluetooth, to find out whether an app can set the speed.">
+<meta property="og:url" content="https://trotalink.com/en/learn/controllable-treadmill.html">
+<meta property="og:image" content="https://trotalink.com/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://trotalink.com/en/learn/controllable-treadmill.html#article", "headline": "How to tell whether an app can control your treadmill", "description": "\"Connected\" does not mean \"controllable\". Three checks, from the manual to a look over Bluetooth, to find out whether an app can set the speed.", "abstract": "A \"connected\" treadmill almost always sends its speed, but does not always take commands. To find out: search the manual for \"FTMS\" and \"speed control\", look at a compatibility list, then check over Bluetooth that the service `0x1826` contains the control point `0x2AD9`. Only a careful test confirms it.", "inLanguage": "en", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "mainEntityOfPage": "https://trotalink.com/en/learn/controllable-treadmill.html", "articleSection": "Connecting: watch, sensors, treadmill", "image": "https://trotalink.com/img/partage.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "url": "https://github.com/SebastienBatteur", "sameAs": ["https://sbg-energy.com/a-propos/"]}, "publisher": {"@type": "Organization", "@id": "https://trotalink.com/#editeur", "name": "Trotalink", "url": "https://trotalink.com/", "logo": {"@type": "ImageObject", "url": "https://trotalink.com/apple-touch-icon.png"}}, "citation": ["https://support.runna.com/en/articles/18489877-how-to-record-a-treadmill-workout", "https://github.com/cagnulein/qdomyos-zwift/wiki/Equipment-Compatibility", "https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://trotalink.com/en/"}, {"@type": "ListItem", "position": 2, "name": "Learn", "item": "https://trotalink.com/en/learn/"}, {"@type": "ListItem", "position": 3, "name": "How to tell whether an app can control your treadmill", "item": "https://trotalink.com/en/learn/controllable-treadmill.html"}]}]}</script>
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#contenu">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="../"><img src="../../icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="../">Home</a>
+    <a href="../guide.html">Guide</a>
+    <a href="../manual.html">Manual</a>
+    <a href="../compatibility.html">Compatibility</a>
+    <a href="../download.html">Download</a>
+    <a href="./" aria-current="page">Learn</a>
+  </nav>
+  <span class="langs" role="group" aria-label="Language"><a href="../../apprendre/tapis-commandable.html" hreflang="fr" lang="fr" title="Français">FR</a><a href="controllable-treadmill.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a></span>
+  <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Support Trotalink on GitHub Sponsors (optional)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Support</span></a>
+</div></header>
+
+<main id="contenu" class="wrap">
+<nav class="fil" aria-label="Breadcrumb"><a href="../">Home</a> › <a href="./">Learn</a> › <span>How to tell whether an app can control your treadmill</span></nav>
+<article class="texte">
+<h1>How to tell whether an app can control your treadmill</h1>
+<p class="mute small">By <a href="https://sbg-energy.com/a-propos/" rel="author">Sébastien Batteur</a> · Published <time datetime="2026-12-19">19 December 2026</time></p>
+<div class="callout clair"><p><strong>In short</strong></p><p>A "connected" treadmill almost always sends its speed, but <strong>does not always take commands</strong>. To find out: search the manual for "FTMS" and "speed control", look at a compatibility list, then check over Bluetooth that the service <code>0x1826</code> contains the control point <code>0x2AD9</code>. Only a careful test confirms it.</p></div>
+<nav class="toc" aria-labelledby="toc-t"><h2 id="toc-t">Contents</h2><ol><li><a href="#three-levels-of-connected">Three levels of "connected"</a></li><li><a href="#check-1-the-manual">Check 1: the manual</a></li><li><a href="#check-2-the-lists">Check 2: the lists</a></li><li><a href="#check-3-looking-over-bluetooth">Check 3: looking over Bluetooth</a></li><li><a href="#why-a-test-is-still-needed">Why a test is still needed</a></li><li><a href="#the-rules-of-a-careful-test">The rules of a careful test</a></li><li><a href="#frequently-asked-questions">Frequently asked questions</a></li><li><a href="#sources">Sources</a></li></ol></nav>
+<h2 id="three-levels-of-connected">Three levels of "connected"</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Level</th><th scope="col">What the app can do</th><th scope="col">Example of use</th></tr></thead>
+<tbody>
+<tr><td>No standard data</td><td>Nothing, except the brand's own app</td><td>Music, the brand's coaching</td></tr>
+<tr><td>Data only</td><td>Read speed and distance</td><td>Moving forward in Zwift</td></tr>
+<tr><td>Data and commands</td><td>Set the speed, sometimes the incline</td><td>A session that changes speed by itself</td></tr>
+</tbody></table></div>
+<p>The Runna app says it plainly: not all FTMS treadmills support full control, some only share their data.</p>
+<h2 id="check-1-the-manual">Check 1: the manual</h2>
+<p>Look for these words: <strong>FTMS</strong>, "automatic control", "compatible with Zwift, Kinomap or Runna". Be careful: "Zwift compatible" often means that Zwift <strong>reads</strong> the speed, not that it sets it.</p>
+<h2 id="check-2-the-lists">Check 2: the lists</h2>
+<ul>
+<li>Our <a href="../compatibility.html#tapis">Compatibility</a> page: treadmills that are tested, announced or still to be checked.</li>
+<li>The QZ project's list: the widest one, but it mixes FTMS and proprietary protocols.</li>
+</ul>
+<p>Check the <strong>exact</strong> model name. Two treadmills from the same range can have different consoles.</p>
+<h2 id="check-3-looking-over-bluetooth">Check 3: looking over Bluetooth</h2>
+<p>With a free diagnostic app such as <strong>nRF Connect</strong>:</p>
+<ol>
+<li>Close every app connected to the treadmill.</li>
+<li>Switch the treadmill on, belt stopped, nobody on it.</li>
+<li>Look for the device and connect.</li>
+<li>Find the <strong>Fitness Machine</strong> service (<code>0x1826</code>).</li>
+<li>See whether it contains <strong>Fitness Machine Control Point</strong> (<code>0x2AD9</code>).</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Item</th><th scope="col">Number</th><th scope="col">If it is missing</th></tr></thead>
+<tbody>
+<tr><td>Treadmill Data</td><td><code>0x2ACD</code></td><td>No speed over FTMS</td></tr>
+<tr><td>Control Point</td><td><code>0x2AD9</code></td><td>No control</td></tr>
+<tr><td>Supported Speed Range</td><td><code>0x2AD4</code></td><td>Speed range unknown</td></tr>
+<tr><td>Supported Inclination Range</td><td><code>0x2AD5</code></td><td>Incline probably not controllable</td></tr>
+</tbody></table></div>
+<div class="callout warn"><p>Look only. Do not write anything to these items with a diagnostic app: a command could start the belt.</p></div>
+<h2 id="why-a-test-is-still-needed">Why a test is still needed</h2>
+<p>A control point that is present can still refuse commands. And every treadmill has its habits. Here is what we measured on the <strong>Domyos T900D</strong>:</p>
+<ul>
+<li>it accepts a speed of 1 to 18 km/h and an incline of 0 to 10%;</li>
+<li>a speed command sent while the belt is stopped is accepted, but <strong>the belt does not start</strong>: a start command is needed first;</li>
+<li>it accepts only one connection at a time;</li>
+<li>if the controlling device switches off, <strong>the belt keeps its last speed</strong>.</li>
+</ul>
+<p>This last point is the most important: remote control never replaces the safety key.</p>
+<h2 id="the-rules-of-a-careful-test">The rules of a careful test</h2>
+<ul>
+<li>Safety key clipped to your clothes, console within reach.</li>
+<li>First test with <strong>nobody</strong> on the belt, at the minimum speed.</li>
+<li>A low speed limit in the app.</li>
+<li>Try the Stop button on the console before any session.</li>
+</ul>
+<p>Trotalink's test assistant follows this order and produces a <a href="../submit.html">report to share</a>.</p>
+<h2 id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 id="why-do-makers-limit-control">Why do makers limit control?</h3>
+<p>A belt that speeds up without warning can make you fall. Some brands therefore keep control for their own apps or for partners.</p>
+<h3 id="can-a-treadmill-without-bluetooth-become-controllable">Can a treadmill without Bluetooth become controllable?</h3>
+<p>Not simply. You would have to work on the console's electronics, which we advise against: you lose the warranty and the original safety features.</p>
+<h3 id="can-zwift-set-the-speed-of-my-treadmill">Can Zwift set the speed of my treadmill?</h3>
+<p>As a rule, no. Zwift reads the treadmill's speed and moves your character forward.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://support.runna.com/en/articles/18489877-how-to-record-a-treadmill-workout">Runna: FTMS treadmills with control or data only</a></li>
+<li><a href="https://github.com/cagnulein/qdomyos-zwift/wiki/Equipment-Compatibility">QZ: compatibility list</a></li>
+<li><a href="https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/">Bluetooth SIG: Fitness Machine Service 1.0</a></li>
+<li>Trotalink measurements on a Domyos T900D, December 2026</li>
+</ul>
+<h2 id="suite">Read next</h2>
+<ul><li><a href="bluetooth-ant-ftms.html">Bluetooth, ANT+ and FTMS explained simply</a></li><li><a href="incline-real-route.html">Setting the incline and running a real route on a treadmill</a></li><li><a href="treadmill-intervals.html">Interval training on a treadmill</a></li></ul>
+<p class="mute small">Not sure about a term? <a href="glossary.html">Glossary</a> · <a href="controllable-treadmill.md">Text version (Markdown)</a></p>
+</article>
+<section class="card bas"><h2>Trotalink in two sentences</h2>
+<p>A free, open-source box you build yourself: it gives a Garmin watch the speed of the treadmill and makes the treadmill follow the watch's workout. Tested on a Domyos T900D and an Epix Pro. <a href="../guide.html">See the getting started guide</a>.</p></section>
+<section class="auteur"><h2>By the same author</h2>
+<ul>
+  <li><a href="https://sbg-energy.com/">SBG Energy</a>: solar self-consumption, batteries and the power grid in Wallonia, with a free simulator (in French).</li>
+  <li><a href="https://ampliplan.org/en/">Ampliplan</a>: free single-line diagrams and checks against the Belgian wiring rules, with articles on home electricity.</li>
+</ul></section>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p>Trotalink is free software distributed under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL-3.0 licence or later</a>, <strong>without any warranty</strong>. Use at your own risk: always keep the treadmill's safety key attached. Trotalink is not a medical device. Free, with no paid features: <a href="https://github.com/sponsors/SebastienBatteur">support the project</a> (optional).</p>
+  <p>Garmin, Connect IQ and Epix are trademarks of Garmin Ltd.; Decathlon and Domyos are trademarks of Decathlon SE; Bluetooth is a trademark of Bluetooth SIG, Inc. These names only indicate compatibility: Trotalink is neither affiliated with nor endorsed by these companies.</p>
+</div></footer>
+</body>
+</html>

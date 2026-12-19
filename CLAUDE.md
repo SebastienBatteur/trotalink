@@ -556,6 +556,17 @@ orange en cas d'erreur.
   vérifier sur le matériel** : page servie par le relais, changement de langue, champ sur la montre. Relecture par un
   néerlandophone et un germanophone souhaitée. À publier ensemble : version 0.3.0 et site (il cite les libellés traduits).
 
+## Articles « Apprendre » (2026-12-19)
+
+- Sources `articles/fr|en/<clé>.md` (même clé dans les deux langues) et `articles/figures/*.svg` (textes `{français|english}`).
+  `tools/articles.py`, appelé par `tools/langues.py site`, écrit `docs/apprendre/`, `docs/en/learn/` (page HTML + copie `.md`,
+  sommaire, lexique), `docs/[en/]llms.txt`, `llms-full.txt` et le sitemap (générés, dans git, ne pas modifier à la main).
+- Ajouter un article : les deux fichiers, la clé dans `THEMES` de `tools/articles.py`, puis `site` et `verifier` (mêmes blocs,
+  nombres et liens dans les deux langues, sources obligatoires). Liens : `art:clé#ancre` (ancre du titre français),
+  `lex:clé`, `site:page.html#ancre`. Pas d'article nl / de : leurs menus mènent aux articles anglais.
+- Contenu : réponse courte « En clair » d'abord, chiffres sourcés ou mesurés, ni plan d'entraînement ni conseil médical,
+  jamais « retirer le différentiel ». `publie` / `maj` : à mettre à la date réelle de publication.
+
 ## Réglages et accès
 
 - Wi-Fi : point d'accès « Trotalink », WPA2, http://192.168.4.1. Mot de passe dans

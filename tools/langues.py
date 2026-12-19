@@ -2,6 +2,7 @@
 """Traductions : page du boîtier et site. Le français est la seule source.
 
   python tools/langues.py site        fabrique docs/en, docs/nl, docs/de, les liens de langue et sitemap.xml
+                                       et la rubrique « Apprendre » (tools/articles.py, sources dans articles/)
   python tools/langues.py page        fabrique relay/src/web/gen/index_<langue>.html.gz (fait aussi à la compilation)
   python tools/langues.py verifier    textes manquants ou périmés, nombres, balises, libellés de la page ; code 1 si défaut
   python tools/langues.py manquants en page|site   liste JSON des textes à traduire
@@ -19,6 +20,8 @@ import os
 import re
 import sys
 from collections import Counter
+
+import articles
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGS = ["en", "nl", "de"]
@@ -358,6 +361,8 @@ def liens(t, lang):
         base, sep, anc = re.match(r"([^#?]*)([#?]?)(.*)", u).groups()
         if base in ("./", "index.html"):
             return a + rel("index.html", lang, lang) + sep + anc + q
+        if base.startswith("apprendre/"):
+            return a + articles.lien_depuis_site(base, lang) + sep + anc + q
         if base in PAGES:
             g = lang if lang in PAGES[base] else "en"
             return a + rel(base, g, lang) + sep + anc + q
@@ -410,6 +415,14 @@ def script_site(s, lang, jeu):
     return "// Fabriqué par tools/langues.py : modifier docs/%s et traductions/%s/site.json\n" % (s, lang) + t
 
 
+def adresse_article(p, lang, absolu):
+    """Lien d'une page de docs/apprendre/ (fr) ou docs/en/learn/ (en) vers une page du site."""
+    return url(p, lang) if absolu else "../" + ("" if p == "index.html" else rel(p, lang, lang))
+
+
+ERREURS = []   # défauts de la rubrique « Apprendre », relevés par faire_site
+
+
 def faire_site(ecrit=True):
     out, jeux = {}, {}
     for p in PAGES:
@@ -432,6 +445,10 @@ def faire_site(ecrit=True):
         alt += '<xhtml:link rel="alternate" hreflang="x-default" href="%s"/>' % url(p, "en")
         for g in langues_de(p):
             x.append("  <url><loc>%s</loc><lastmod>%s</lastmod>%s</url>" % (url(p, g), date, alt))
+    plan, ERREURS[:] = articles.fabriquer(out, adresse_article, NOMS)
+    for u, d, alts in plan:
+        x.append("  <url><loc>%s</loc><lastmod>%s</lastmod>%s</url>" % (
+            u, d, "".join('<xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % y for y in alts)))
     out["docs/sitemap.xml"] = "\n".join(x + ["</urlset>", ""])
     if ecrit:
         for p, t in out.items():
@@ -501,6 +518,7 @@ def verifier():
     c_src = sources_c()
     ign = ignorer()
     out, jeux = faire_site(False)
+    err += ["articles : " + e for e in ERREURS]
     for g in LANGS:
         pd = dico(g, "page")
         jp = Jeu(pd, ign)

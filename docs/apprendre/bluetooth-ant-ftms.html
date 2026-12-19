@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<!-- Fabriqué par tools/langues.py site : modifier articles/fr/ -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bluetooth, ANT+ et FTMS : comprendre son tapis connecté</title>
+<meta name="description" content="Bluetooth et ANT+ transportent les données, FTMS est la langue des appareils de fitness. Qui parle à qui entre le tapis, la montre et le téléphone.">
+<link rel="canonical" href="https://trotalink.com/apprendre/bluetooth-ant-ftms.html">
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/apprendre/bluetooth-ant-ftms.html">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/learn/bluetooth-ant-ftms.html">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/learn/bluetooth-ant-ftms.html">
+<link rel="alternate" type="text/markdown" href="bluetooth-ant-ftms.md">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Bluetooth, ANT+ et FTMS : comprendre son tapis connecté">
+<meta property="og:description" content="Bluetooth et ANT+ transportent les données, FTMS est la langue des appareils de fitness. Qui parle à qui entre le tapis, la montre et le téléphone.">
+<meta property="og:url" content="https://trotalink.com/apprendre/bluetooth-ant-ftms.html">
+<meta property="og:image" content="https://trotalink.com/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://trotalink.com/apprendre/bluetooth-ant-ftms.html#article", "headline": "Bluetooth, ANT+ et FTMS expliqués simplement", "description": "Bluetooth et ANT+ transportent les données, FTMS est la langue des appareils de fitness. Qui parle à qui entre le tapis, la montre et le téléphone.", "abstract": "Bluetooth et ANT+ sont deux façons de transporter des données sans fil. FTMS est une langue commune, parlée par-dessus le Bluetooth, qui permet à un tapis de donner sa vitesse et parfois de recevoir des ordres. Une montre Garmin lit un capteur de foulée, mais une activité de course ne commande pas un tapis FTMS : il faut un intermédiaire.", "inLanguage": "fr", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "mainEntityOfPage": "https://trotalink.com/apprendre/bluetooth-ant-ftms.html", "articleSection": "Connecter : montre, capteurs, tapis", "image": "https://trotalink.com/img/partage.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "url": "https://github.com/SebastienBatteur", "sameAs": ["https://sbg-energy.com/a-propos/"]}, "publisher": {"@type": "Organization", "@id": "https://trotalink.com/#editeur", "name": "Trotalink", "url": "https://trotalink.com/", "logo": {"@type": "ImageObject", "url": "https://trotalink.com/apple-touch-icon.png"}}, "citation": ["https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/", "https://www.bluetooth.com/specifications/specs/running-speed-and-cadence-service-1-0/", "https://github.com/Decathlon/domyos-developers", "https://github.com/cagnulein/qdomyos-zwift"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://trotalink.com/"}, {"@type": "ListItem", "position": 2, "name": "Apprendre", "item": "https://trotalink.com/apprendre/"}, {"@type": "ListItem", "position": 3, "name": "Bluetooth, ANT+ et FTMS expliqués simplement", "item": "https://trotalink.com/apprendre/bluetooth-ant-ftms.html"}]}]}</script>
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="../"><img src="../icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <nav class="site-nav" aria-label="Navigation principale">
+    <a href="../">Accueil</a>
+    <a href="../guide.html">Guide</a>
+    <a href="../manuel.html">Manuel</a>
+    <a href="../compatibilite.html">Compatibilité</a>
+    <a href="../telechargement.html">Téléchargement</a>
+    <a href="./" aria-current="page">Apprendre</a>
+  </nav>
+  <span class="langs" role="group" aria-label="Language"><a href="bluetooth-ant-ftms.html" hreflang="fr" lang="fr" title="Français" aria-current="true">FR</a><a href="../en/learn/bluetooth-ant-ftms.html" hreflang="en" lang="en" title="English">EN</a></span>
+  <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Soutenir Trotalink sur GitHub Sponsors (facultatif)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Soutenir</span></a>
+</div></header>
+
+<main id="contenu" class="wrap">
+<nav class="fil" aria-label="Fil d'Ariane"><a href="../">Accueil</a> › <a href="./">Apprendre</a> › <span>Bluetooth, ANT+ et FTMS expliqués simplement</span></nav>
+<article class="texte">
+<h1>Bluetooth, ANT+ et FTMS expliqués simplement</h1>
+<p class="mute small">Par <a href="https://sbg-energy.com/a-propos/" rel="author">Sébastien Batteur</a> · Publié le <time datetime="2026-12-19">19 décembre 2026</time></p>
+<div class="callout clair"><p><strong>En clair</strong></p><p><strong>Bluetooth</strong> et <strong>ANT+</strong> sont deux façons de transporter des données sans fil. <strong>FTMS</strong> est une langue commune, parlée par-dessus le Bluetooth, qui permet à un tapis de donner sa vitesse et parfois de recevoir des ordres. Une montre Garmin lit un capteur de foulée, mais une activité de course ne commande pas un tapis FTMS : il faut un intermédiaire.</p></div>
+<nav class="toc" aria-labelledby="toc-t"><h2 id="toc-t">Sommaire</h2><ol><li><a href="#le-transport-bluetooth-ou-ant">Le transport : Bluetooth ou ANT+</a></li><li><a href="#la-langue-les-profils-bluetooth">La langue : les profils Bluetooth</a></li><li><a href="#ce-que-ftms-permet">Ce que FTMS permet</a></li><li><a href="#pourquoi-la-montre-ne-voit-pas-le-tapis">Pourquoi la montre ne voit pas le tapis</a></li><li><a href="#les-protocoles-proprietaires">Les protocoles propriétaires</a></li><li><a href="#questions-frequentes">Questions fréquentes</a></li><li><a href="#sources">Sources</a></li></ol></nav>
+<h2 id="le-transport-bluetooth-ou-ant">Le transport : Bluetooth ou ANT+</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col"></th><th scope="col">Bluetooth basse consommation</th><th scope="col">ANT+</th></tr></thead>
+<tbody>
+<tr><td>Présent sur les téléphones</td><td>Oui, presque tous</td><td>Rarement</td></tr>
+<tr><td>Présent sur les montres Garmin</td><td>Oui</td><td>Oui, sur la plupart</td></tr>
+<tr><td>Nombre de récepteurs</td><td>Limité par l'appareil, souvent un seul</td><td>Plusieurs en même temps</td></tr>
+<tr><td>Usage courant</td><td>Tapis, montres, ceintures cardio</td><td>Capteurs de sport</td></tr>
+</tbody></table></div>
+<p>La différence la plus gênante est le <strong>nombre de connexions</strong>. Beaucoup de tapis n'acceptent qu'une seule application Bluetooth à la fois. Si l'application du fabricant est ouverte, une autre ne trouvera pas le tapis.</p>
+<h2 id="la-langue-les-profils-bluetooth">La langue : les profils Bluetooth</h2>
+<p>Être connecté ne suffit pas : les deux appareils doivent se comprendre. Le Bluetooth définit pour cela des <strong>services</strong>, chacun avec un numéro.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Service</th><th scope="col">Numéro</th><th scope="col">Ce qu'il transporte</th></tr></thead>
+<tbody>
+<tr><td>FTMS (Fitness Machine)</td><td><code>0x1826</code></td><td>Vitesse, distance, inclinaison du tapis, et les commandes</td></tr>
+<tr><td>RSC (Running Speed and Cadence)</td><td><code>0x1814</code></td><td>Vitesse et cadence d'un capteur de foulée</td></tr>
+<tr><td>Heart Rate</td><td><code>0x180D</code></td><td>Fréquence cardiaque</td></tr>
+</tbody></table></div>
+<figure>
+<svg class="diagram petit" role="img" aria-labelledby="f-roles" viewBox="0 0 360 290" xmlns="http://www.w3.org/2000/svg">
+<title id="f-roles">Le tapis parle FTMS à une passerelle, qui parle à la montre comme un capteur de foulée</title>
+<defs><marker id="fr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-accf"/></marker></defs>
+<rect x="60" y="8" width="240" height="56" rx="12" class="s-box"/>
+<text x="180" y="32" text-anchor="middle" class="s-t">Tapis</text>
+<text x="180" y="52" text-anchor="middle" class="s-ts">donne sa vitesse, reçoit des ordres</text>
+<path d="M180 68V112" class="s-wire" marker-start="url(#fr)" marker-end="url(#fr)"/>
+<text x="192" y="95" class="s-ta">FTMS · 0x1826</text>
+<rect x="60" y="116" width="240" height="56" rx="12" class="s-acc"/>
+<text x="180" y="140" text-anchor="middle" class="s-t">Passerelle</text>
+<text x="180" y="160" text-anchor="middle" class="s-ts">traduit</text>
+<path d="M180 176V220" class="s-wire" marker-end="url(#fr)"/>
+<text x="192" y="203" class="s-ta">RSC · 0x1814</text>
+<rect x="60" y="224" width="240" height="56" rx="12" class="s-box"/>
+<text x="180" y="248" text-anchor="middle" class="s-t">Montre</text>
+<text x="180" y="268" text-anchor="middle" class="s-ts">croit lire un capteur de foulée</text>
+</svg>
+<figcaption>Le tapis parle FTMS, la montre attend un capteur de foulée (RSC) : il faut un traducteur entre les deux.</figcaption>
+</figure>
+<h2 id="ce-que-ftms-permet">Ce que FTMS permet</h2>
+<ul>
+<li><strong>Lire :</strong> vitesse, distance, inclinaison, parfois la fréquence cardiaque.</li>
+<li><strong>Commander :</strong> démarrer, arrêter, changer la vitesse ou l'inclinaison.</li>
+</ul>
+<p>Le deuxième point est <strong>facultatif</strong>. Un tapis peut annoncer « compatible FTMS » et refuser toutes les commandes. Voir <a href="tapis-commandable.html">comment savoir si son tapis peut être commandé</a>.</p>
+<h2 id="pourquoi-la-montre-ne-voit-pas-le-tapis">Pourquoi la montre ne voit pas le tapis</h2>
+<p>Une montre Garmin cherche des capteurs : cardio, foulée, vélo. Un tapis FTMS ne se présente pas comme un capteur de foulée, donc il n'apparaît pas dans la liste. Quelques tapis savent faire les deux. Pour les autres, il faut un appareil qui lit le FTMS d'un côté et se présente comme un capteur de l'autre. C'est le rôle de <a href="../">Trotalink</a>.</p>
+<h2 id="les-protocoles-proprietaires">Les protocoles propriétaires</h2>
+<p>Avant FTMS, chaque marque avait sa propre langue, et certaines la gardent : anciens Domyos, iFit (NordicTrack, ProForm), WalkingPad, Echelon. Ces tapis fonctionnent avec l'application de la marque. Le projet libre <strong>QZ (qdomyos-zwift)</strong> en fait parler beaucoup à d'autres applications.</p>
+<h2 id="questions-frequentes">Questions fréquentes</h2>
+<h3 id="mon-tapis-a-le-bluetooth-est-il-ftms">Mon tapis a le Bluetooth : est-il FTMS ?</h3>
+<p>Pas forcément. Le Bluetooth peut servir seulement à la musique ou à l'application du fabricant. Cherchez le mot « FTMS » dans la notice, ou le service <code>0x1826</code> avec une application de diagnostic.</p>
+<h3 id="l-ant-peut-il-commander-un-tapis">L'ANT+ peut-il commander un tapis ?</h3>
+<p>Nous n'avons trouvé aucun tapis dont la vitesse se commande ainsi. La variante FE-C sert surtout aux home-trainers.</p>
+<h3 id="le-bluetooth-est-il-dangereux-pour-la-securite-du-tapis">Le Bluetooth est-il dangereux pour la sécurité du tapis ?</h3>
+<p>Une commande à distance reste une commande : il faut la clé de sécurité accrochée et la console à portée de main. Préférez un système protégé par un code.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/">Bluetooth SIG : Fitness Machine Service 1.0</a></li>
+<li><a href="https://www.bluetooth.com/specifications/specs/running-speed-and-cadence-service-1-0/">Bluetooth SIG : Running Speed and Cadence Service 1.0</a></li>
+<li><a href="https://github.com/Decathlon/domyos-developers">Decathlon : informations pour les développeurs Domyos</a></li>
+<li><a href="https://github.com/cagnulein/qdomyos-zwift">QZ (qdomyos-zwift) : projet libre et liste d'appareils</a></li>
+</ul>
+<h2 id="suite">À lire aussi</h2>
+<ul><li><a href="tapis-commandable.html">Comment savoir si son tapis peut être commandé par une application</a></li><li><a href="capteur-de-foulee.html">Le capteur de foulée (footpod) : à quoi ça sert</a></li><li><a href="frequence-cardiaque-constante.html">Courir à fréquence cardiaque constante sur tapis</a></li></ul>
+<p class="mute small">Un terme vous échappe ? <a href="lexique.html">Lexique</a> · <a href="bluetooth-ant-ftms.md">Version texte (Markdown)</a></p>
+</article>
+<section class="card bas"><h2>Trotalink, en deux mots</h2>
+<p>Un boîtier libre et gratuit, à monter soi-même, qui donne à une montre Garmin la vitesse du tapis et fait suivre au tapis l'entraînement de la montre. Essayé sur un Domyos T900D et une Epix Pro. <a href="../guide.html">Voir le guide de démarrage</a>.</p></section>
+<section class="auteur"><h2>Du même auteur</h2>
+<ul>
+  <li><a href="https://sbg-energy.com/">SBG Energy</a> : autoconsommation, batteries et réseau électrique en Wallonie, avec un simulateur gratuit.</li>
+  <li><a href="https://ampliplan.org/">Ampliplan</a> : schéma unifilaire et contrôle RGIE gratuits, et des articles pour comprendre l'électricité de la maison.</li>
+</ul></section>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p>Trotalink est un logiciel libre distribué sous licence <a href="https://www.gnu.org/licenses/agpl-3.0.fr.html">GNU AGPL-3.0 ou ultérieure</a>, <strong>sans aucune garantie</strong>. Usage à vos risques : gardez toujours la clé de sécurité du tapis accrochée. Trotalink n'est pas un appareil médical. Gratuit, sans fonction réservée : <a href="https://github.com/sponsors/SebastienBatteur">soutenir le projet</a> (facultatif).</p>
+  <p>Garmin, Connect IQ et Epix sont des marques de Garmin Ltd. ; Decathlon et Domyos sont des marques de Decathlon SE ; Bluetooth est une marque de Bluetooth SIG, Inc. Ces noms indiquent seulement la compatibilité : Trotalink n'est ni affilié à, ni approuvé par ces sociétés.</p>
+</div></footer>
+</body>
+</html>
