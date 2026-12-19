@@ -314,16 +314,18 @@ class Site:
             {"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, _, u) in enumerate(tous)]}
         return '<nav class="fil" aria-label="%s">%s</nav>' % ("Fil d'Ariane" if self.lang == "fr" else "Breadcrumb", " › ".join(h)), ld
 
-    def bas(self):
+    def bas(self, corps=""):
+        """Bas de page ; « Du même auteur » : seulement les sites que le texte cite."""
         t = self.t
+        cites = [x for x in t["auteur"] if x[0].split("/")[2] in corps]
         l = "".join('\n  <li><a href="%s">%s</a> : %s</li>' % (u, n, d) if self.lang == "fr" else
-                    '\n  <li><a href="%s">%s</a>: %s</li>' % (u, n, d) for u, n, d in t["auteur"])
-        return ('<section class="card bas"><h2>%s</h2>\n<p>%s <a href="%s">%s</a>.</p></section>\n'
-                '<section class="auteur"><h2>%s</h2>\n<ul>%s\n</ul></section>') % (
-            t["trota_titre"], t["trota"], self.lien(t["trota_lien"][0]), t["trota_lien"][1], t["auteur_titre"], l)
+                    '\n  <li><a href="%s">%s</a>: %s</li>' % (u, n, d) for u, n, d in cites)
+        s = '<section class="card bas"><h2>%s</h2>\n<p>%s <a href="%s">%s</a>.</p></section>' % (
+            t["trota_titre"], t["trota"], self.lien(t["trota_lien"][0]), t["trota_lien"][1])
+        return s + ('\n<section class="auteur"><h2>%s</h2>\n<ul>%s\n</ul></section>' % (t["auteur_titre"], l) if cites else "")
 
     def signature(self, a):
-        s = '<p class="mute small">%s <a href="https://sbg-energy.com/a-propos/" rel="author">Sébastien Batteur</a> · %s %s' % (
+        s = '<p class="mute small">%s <a href="https://github.com/SebastienBatteur" rel="author">Sébastien Batteur</a> · %s %s' % (
             self.t["par"], self.t["publie"], self.date(a["publie"]))
         return s + (" · %s %s" % (self.t["maj"], self.date(a["maj"])) if a["maj"] != a["publie"] else "") + "</p>"
 
@@ -341,7 +343,7 @@ class Site:
         c = '%s\n<article class="texte">\n<h1>%s</h1>\n%s\n<div class="callout clair"><p><strong>%s</strong></p><p>%s</p></div>\n%s%s\n' % (
             fil, html.escape(a["titre"]), self.signature(a), t["clair"], self.ligne(a["clair"]), toc, corps)
         c += '<h2 id="suite">%s</h2>\n<ul>%s</ul>\n<p class="mute small">%s <a href="%s">%s</a> · <a href="%s">%s</a></p>\n</article>\n%s' % (
-            t["voir"], voir, t["sans_lexique"], self.fichier("lexique"), t["lexique"], self.fichier(cle).replace(".html", ".md"), t["md"], self.bas())
+            t["voir"], voir, t["sans_lexique"], self.fichier("lexique"), t["lexique"], self.fichier(cle).replace(".html", ".md"), t["md"], self.bas(a["corps"]))
         ld = [{"@type": "TechArticle", "@id": self.url(cle) + "#article", "headline": a["titre"], "description": a["desc"],
                "abstract": re.sub(r"\[([^\]]+)\]\([^)]+\)|\*\*", lambda m: m.group(1) or "", a["clair"]), "inLanguage": self.lang,
                "datePublished": a["publie"], "dateModified": a["maj"], "mainEntityOfPage": self.url(cle), "articleSection": t["themes"][theme][0],
@@ -362,7 +364,7 @@ class Site:
         corps = "\n".join('<h2 id="l-%s">%s</h2>\n<dl class="lexique">\n%s\n</dl>' % (x.lower(), x, "\n".join(par[x])) for x in lettres)
         nav = '<p class="lettres">%s</p>' % " ".join('<a href="#l-%s">%s</a>' % (x.lower(), x) for x in lettres)
         c = '%s\n<article class="texte">\n<h1>%s</h1>\n%s\n<p class="lead">%s</p>\n%s\n%s\n</article>\n%s' % (
-            fil, html.escape(a["titre"]), self.signature(a), self.ligne(a["clair"]), nav, corps, self.bas())
+            fil, html.escape(a["titre"]), self.signature(a), self.ligne(a["clair"]), nav, corps, self.bas(self.arts["lexique"]["corps"]))
         brut = lambda d: re.sub(r"\s+", " ", re.sub(r"\[([^\]]+)\]\([^)]+\)|\*\*|`", lambda m: m.group(1) or "", d)).strip()
         ld = [{"@type": "DefinedTermSet", "@id": self.url("lexique") + "#lexique", "name": a["titre"], "description": a["desc"],
                "inLanguage": self.lang, "url": self.url("lexique"), "hasDefinedTerm": [
@@ -396,7 +398,7 @@ class Site:
             c = "\n\n".join("## %s\n\n%s" % (n, d) for _, n, d in self.termes)
         c = re.sub(r"^!\[(.*?)\]\(\w+\)$", r"*\1*", c, flags=re.M | re.S)
         c = re.sub(r"^> \[!\w+\]\s*", "> ", c, flags=re.M)
-        c = "# %s\n\n**%s.** %s\n\n%s [Sébastien Batteur](https://sbg-energy.com/a-propos/) · %s %s · %s\n\n%s\n" % (
+        c = "# %s\n\n**%s.** %s\n\n%s [Sébastien Batteur](https://github.com/SebastienBatteur) · %s %s · %s\n\n%s\n" % (
             a["titre"], t["clair"], a["clair"], t["par"], t["publie"], a["publie"], self.url(cle), c)
         return re.sub(r"\]\(((?:art|lex|site):[^)]+)\)", lambda m: "](%s)" % self.lien(m.group(1), True), c)
 

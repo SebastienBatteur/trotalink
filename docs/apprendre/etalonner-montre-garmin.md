@@ -2,7 +2,7 @@
 
 **En clair.** Courez au moins **1,5 km** sur le tapis, arrêtez l'activité, choisissez **Étalon. + enregistr.**, puis saisissez la distance affichée par la console. Refaites-le si vous changez de tapis ou nettement d'allure. Avec un capteur qui envoie la vitesse de la bande, n'étalonnez pas : la mesure est déjà la bonne.
 
-Par [Sébastien Batteur](https://sbg-energy.com/a-propos/) · Publié le 2026-12-19 · https://trotalink.com/apprendre/etalonner-montre-garmin.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/etalonner-montre-garmin.html
 
 ## Les étapes
 

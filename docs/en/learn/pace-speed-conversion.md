@@ -2,7 +2,7 @@
 
 **In short.** The treadmill shows **km/h**, the watch shows **minutes per kilometre**. To go from one to the other: **60 ÷ speed = pace** in minutes. At 10 km/h, 60 ÷ 10 = 6 minutes per kilometre. At 12 km/h, 60 ÷ 12 = 5 minutes per kilometre.
 
-By [Sébastien Batteur](https://sbg-energy.com/a-propos/) · Published 2026-12-19 · https://trotalink.com/en/learn/pace-speed-conversion.html
+By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/pace-speed-conversion.html
 
 ## The table
 

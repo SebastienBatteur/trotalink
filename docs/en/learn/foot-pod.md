@@ -2,7 +2,7 @@
 
 **In short.** A **foot pod** sends your speed, distance and cadence to the watch. It is most useful where GPS is no help: on a treadmill. It can be a small sensor attached to the shoe, or a device that sends the **belt speed** by presenting itself as a foot pod.
 
-By [Sébastien Batteur](https://sbg-energy.com/a-propos/) · Published 2026-12-19 · https://trotalink.com/en/learn/foot-pod.html
+By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/foot-pod.html
 
 ## Two families of sensors
 

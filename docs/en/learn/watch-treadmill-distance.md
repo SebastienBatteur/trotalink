@@ -2,7 +2,7 @@
 
 **In short.** On a treadmill, the watch has no GPS: it **estimates** distance from the movement of your arm. The treadmill works out distance from the speed of its belt. The treadmill is usually closer to the truth, but it can also be a few per cent off. To make them agree, calibrate the watch or give it the belt speed through a [foot pod](https://trotalink.com/en/learn/foot-pod.html).
 
-By [Sébastien Batteur](https://sbg-energy.com/a-propos/) · Published 2026-12-19 · https://trotalink.com/en/learn/watch-treadmill-distance.html
+By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/watch-treadmill-distance.html
 
 ## Two devices, two methods
 

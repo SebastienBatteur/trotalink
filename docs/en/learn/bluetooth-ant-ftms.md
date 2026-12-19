@@ -2,7 +2,7 @@
 
 **In short.** **Bluetooth** and **ANT+** are two ways of carrying data without wires. **FTMS** is a common language, spoken on top of Bluetooth, that lets a treadmill give its speed and sometimes take commands. A Garmin watch reads a foot pod, but a running activity does not control an FTMS treadmill: something has to sit in between.
 
-By [Sébastien Batteur](https://sbg-energy.com/a-propos/) · Published 2026-12-19 · https://trotalink.com/en/learn/bluetooth-ant-ftms.html
+By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/bluetooth-ant-ftms.html
 
 ## The transport: Bluetooth or ANT+
 

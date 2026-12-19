@@ -2,7 +2,7 @@
 
 **En clair.** Regardez d'abord **ce qui a sauté**. Si c'est le **disjoncteur**, le circuit est trop chargé ou le moteur demande trop de courant. Si c'est le **différentiel**, du courant s'échappe vers la terre, dans le tapis ou ailleurs. Essayez le tapis seul sur une prise murale. Si le différentiel saute encore, débranchez le tapis et contactez le service après-vente. **Ne retirez jamais le différentiel.**
 
-Par [Sébastien Batteur](https://sbg-energy.com/a-propos/) · Publié le 2026-12-19 · https://trotalink.com/apprendre/tapis-fait-sauter-le-courant.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/tapis-fait-sauter-le-courant.html
 
 > N'ouvrez pas le capot du moteur et ne travaillez pas dans le tableau électrique. Si vous sentez un picotement en touchant le tapis, coupez le courant au tableau, débranchez l'appareil et ne l'utilisez plus.
 

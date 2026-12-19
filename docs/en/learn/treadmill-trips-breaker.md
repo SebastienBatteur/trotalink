@@ -2,7 +2,7 @@
 
 **In short.** First look at **what has tripped**. If it is the **circuit breaker**, the circuit is overloaded or the motor draws too much current. If it is the **residual current device (RCD)**, current is escaping to earth, in the treadmill or elsewhere. Try the treadmill alone on a wall socket. If the RCD trips again, unplug the treadmill and contact customer service. **Never remove the RCD.**
 
-By [Sébastien Batteur](https://sbg-energy.com/a-propos/) · Published 2026-12-19 · https://trotalink.com/en/learn/treadmill-trips-breaker.html
+By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/treadmill-trips-breaker.html
 
 > Do not open the motor cover and do not work inside the electrical panel. If you feel a tingle when touching the treadmill, cut the power at the panel, unplug the machine and stop using it.
 

@@ -2,7 +2,7 @@
 
 **In short.** The words you come across in the watch's menus, the treadmill's manual and the apps, explained in a sentence or two, with a link to the article that covers them.
 
-By [Sébastien Batteur](https://sbg-energy.com/a-propos/) · Published 2026-12-19 · https://trotalink.com/en/learn/glossary.html
+By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/glossary.html
 
 ## Accelerometer
 

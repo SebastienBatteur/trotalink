@@ -2,7 +2,7 @@
 
 **En clair.** À vitesse constante, la fréquence cardiaque **monte peu à peu**. Pour rester dans une zone, il faut donc ralentir légèrement pendant la séance. La bonne méthode : attendre au moins **90 secondes** après un changement, regarder la moyenne sur 30 secondes plutôt que le chiffre du moment, et corriger par petits pas de 0,1 à 0,4 km/h.
 
-Par [Sébastien Batteur](https://sbg-energy.com/a-propos/) · Publié le 2026-12-19 · https://trotalink.com/apprendre/frequence-cardiaque-constante.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/frequence-cardiaque-constante.html
 
 > Cet article explique une technique, pas un programme d'entraînement ni un conseil médical. Demandez l'avis d'un médecin avant de reprendre le sport, en cas de maladie du cœur, de traitement ou de douleur. Une montre n'est pas un appareil médical.
 

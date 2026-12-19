@@ -565,7 +565,7 @@ orange en cas d'erreur.
   nombres et liens dans les deux langues, sources obligatoires). Liens : `art:clé#ancre` (ancre du titre français),
   `lex:clé`, `site:page.html#ancre`. Pas d'article nl / de : leurs menus mènent aux articles anglais.
 - Contenu : réponse courte « En clair » d'abord, chiffres sourcés ou mesurés, ni plan d'entraînement ni conseil médical,
-  jamais « retirer le différentiel ». `publie` / `maj` : à mettre à la date réelle de publication.
+  jamais « retirer le différentiel ». SBG Energy et Ampliplan : liens seulement dans les articles qui les citent. `publie` / `maj` : à mettre à la date réelle de publication.
 
 ## Réglages et accès
 

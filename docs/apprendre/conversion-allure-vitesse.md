@@ -2,7 +2,7 @@
 
 **En clair.** Le tapis affiche des **km/h**, la montre des **minutes par kilomètre**. Pour passer de l'un à l'autre : **60 ÷ vitesse = allure** en minutes. À 10 km/h, 60 ÷ 10 = 6 minutes par kilomètre. À 12 km/h, 60 ÷ 12 = 5 minutes par kilomètre.
 
-Par [Sébastien Batteur](https://sbg-energy.com/a-propos/) · Publié le 2026-12-19 · https://trotalink.com/apprendre/conversion-allure-vitesse.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/conversion-allure-vitesse.html
 
 ## Le tableau
 
