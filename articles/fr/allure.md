@@ -24,7 +24,7 @@ Dans l'autre sens, pour 5 min 30 s : 30 ÷ 60 = 0,5, donc 5,5 minutes. Puis 60 �
 
 Passer de 8 à 8,5 km/h fait gagner 26 secondes par kilomètre. Passer de 16 à 16,5 km/h n'en fait gagner que 7. C'est pour cela qu'une allure paraît très sensible quand on marche, et presque immobile quand on court vite.
 
-La même raison explique un affichage surprenant. À 4 km/h, notre montre indique 15:10 au lieu de 15:00, alors qu'elle reçoit bien 4,0 km/h. À 12 km/h, elle affiche exactement 5:00.
+La montre peut aussi arrondir ou lisser l'allure. À 4 km/h, la nôtre indique 15:10 au lieu de 15:00, alors qu'elle reçoit bien 4,0 km/h ; à 12 km/h, elle affiche exactement 5:00. Nous ne savons pas d'où vient cet écart, sans doute d'un calcul interne de la montre.
 
 ## Et les tapis en miles par heure ?
 
@@ -46,5 +46,5 @@ Pas exactement. Sur un tapis, il n'y a ni vent ni virage. Voir [l'effet d'une pe
 
 ## Sources
 
-- Calculs : allure = 60 ÷ vitesse ; 1 mile = 1,609 km ; semi-marathon = 21,1 km
+- Calculs : allure = 60 ÷ vitesse ; 1 mile = 1,609 km ; semi-marathon = 21,1 km (21 097,5 m)
 - Affichages relevés par Trotalink sur une Garmin Epix Pro, décembre 2026

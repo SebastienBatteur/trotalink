@@ -1,10 +1,22 @@
 # Your treadmill trips the power: what to do
 
-**In short.** First look at **what has tripped**. If it is the **circuit breaker**, the circuit is overloaded or the motor draws too much current. If it is the **residual current device (RCD)**, current is escaping to earth, in the treadmill or elsewhere. Try the treadmill alone on a wall socket. If the RCD trips again, unplug the treadmill and contact customer service. **Never remove the RCD.**
+**In short.** First look at **what has tripped**. If it is the **circuit breaker**, there is too much current: overloaded circuit, jammed motor or short circuit. If it is the **residual current device (RCD)**, current is escaping to earth, in the treadmill or elsewhere. If there is no smell, sign of heat or damp, try the treadmill alone on a wall socket, **once only**. If it trips again, unplug the treadmill and contact customer service. **Never remove the RCD.**
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/treadmill-trips-breaker.html
 
 > Do not open the motor cover and do not work inside the electrical panel. If you feel a tingle when touching the treadmill, cut the power at the panel, unplug the machine and stop using it.
+
+## When to stop at once
+
+| What you notice | What to do |
+|---|---|
+| Burning smell, smoke, black mark | Cut the power at the panel, unplug, stop using it |
+| Socket, plug or cable hot or damaged | Stop using the socket and the treadmill |
+| Wet treadmill or socket, damp room | Cut the power at the panel before touching anything |
+| Tingle when touching it | Cut the power at the panel and unplug |
+| The protection trips a second time | Do not reset it again with the treadmill plugged in |
+
+In all these cases, have the installation checked by an electrician, or the treadmill by customer service, **before** using it again. If there is a fire, get out and call the emergency services.
 
 ## Circuit breaker or RCD?
 
@@ -17,13 +29,15 @@ By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-1
 
 Ampliplan describes the full method, with diagrams: [the circuit breaker trips](https://ampliplan.org/en/apprendre/disjoncteur-qui-saute.html) and [the RCD trips](https://ampliplan.org/en/apprendre/differentiel-qui-saute.html).
 
+Be careful, a single device can do both: it is called an **RCBO**. It shows both a number of amps and a sensitivity in mA. The marking alone then does not tell you why it tripped: if in doubt, treat the fault as a current leak.
+
 ## If it is the circuit breaker
 
-A 16 A circuit at 230 V can supply about 3,680 W. The treadmill alone [needs much less](https://trotalink.com/en/learn/treadmill-power-consumption.html). But with a heater or a tumble dryer on the same circuit, the limit is quickly reached.
+A 16 A circuit at 230 V can supply about 3,680 W to a simple appliance such as a heater. With a motor and its electronics, it is slightly less. The treadmill alone [needs much less](https://trotalink.com/en/learn/treadmill-power-consumption.html). But with a heater or a tumble dryer on the same circuit, the limit is quickly reached.
 
 1. Unplug the other appliances on the same circuit.
 2. Plug the treadmill straight into a wall socket, with no extension lead or power strip.
-3. If the breaker trips as soon as you switch on, the motor or its board may be at fault.
+3. If the breaker trips as soon as you switch on, do not keep trying. The cause may be the inrush current, a brief peak at start-up, but also a short circuit, the motor or its board.
 4. If the treadmill struggles or slows down, check the belt: too tight or too dry, it makes the motor work hard.
 
 On the T900D, code **E5** on the console means exactly that: too much current in the motor. Decathlon asks you to switch off for a minute, then to contact support if the code comes back.
@@ -34,18 +48,18 @@ A treadmill contains an electronic motor drive and a filter. This filter lets a 
 
 1. Unplug the treadmill and reset the RCD. If it trips again, the problem is elsewhere.
 2. Unplug the other appliances in the same area, then try the treadmill alone.
-3. Try it once on a socket on another circuit.
-4. If the RCD still trips with the treadmill alone, **the treadmill is suspect**: stop there and call customer service.
-5. If it only trips when everything is plugged in, ask an electrician to spread out the circuits.
+3. If the RCD still trips with the treadmill alone, **the treadmill is suspect**: stop there and call customer service.
+4. If it only trips when everything is plugged in, ask an electrician to spread out the circuits.
 
-Think about the place too: a treadmill in a damp cellar or garage can start to leak current.
+Think about the place too: a treadmill in a damp cellar or garage can develop an insulation fault. Current then flows where it should not, for example into the metal parts. This is the danger that the RCD cuts off.
 
 ## The manual says "no GFCI outlet"
 
-Some American manuals say it outright, for example Spirit and Sole: never use a **GFCI** outlet. Do not apply that sentence at home without thinking.
+Some American manuals say it outright, for example the one for the Spirit CT800: never use a **GFCI** outlet. Do not apply that sentence at home without thinking.
 
+- These manuals are written for the American grid: Spirit's mentions 120 V and a dedicated 20 A circuit.
 - In the United States, these outlets react to a leakage of about 5 mA. In Europe, 30 mA is mostly used, which is far less sensitive.
-- In Belgium, an RCD is mandatory in every home installation. See [what an RCD does](https://ampliplan.org/en/apprendre/differentiel.html).
+- In Belgium, an RCD is mandatory in every home installation. The rules vary from one country to another: an electrician knows yours. See [what an RCD does](https://ampliplan.org/en/apprendre/differentiel.html).
 
 The right reflex is to find the leak, not to remove the protection. An electrician can fit a more suitable RCD or a dedicated circuit for the treadmill.
 
@@ -73,4 +87,3 @@ Avoid it. If the manual allows one, choose a short lead with thick wires, fully 
 - [Ampliplan: the circuit breaker trips, what to do](https://ampliplan.org/en/apprendre/disjoncteur-qui-saute.html)
 - [Decathlon: T900D treadmill error codes (in French)](https://support.decathlon.fr/t900d)
 - [Spirit CT800: owner's manual, electrical connection](https://www.spiritfitness.com/pub/media/wysiwyg/products/pdfs/CT800_OwnersManual_2020_20200603.pdf)
-- [Sole F80 and F85: owner's manual, electrical connection](https://www.servicedocuments.com/pdfs/_0005_SOLE/_0005_SOLE_01_Treadmills/003_OwnersManuals/2012_SOLE/F80_F85_OM_20120907.pdf)

@@ -38,10 +38,12 @@ Avec une application gratuite de diagnostic comme **nRF Connect** :
 3. Cherchez l'appareil et connectez-vous.
 4. Trouvez le service **Fitness Machine** (`0x1826`).
 5. Regardez s'il contient **Fitness Machine Control Point** (`0x2AD9`).
+6. Lisez **Fitness Machine Feature** (`0x2ACC`) : le tapis y annonce ce qu'il sait faire. Certaines applications traduisent cette valeur en clair.
 
 | Élément | Numéro | S'il est absent |
 |---|---|---|
 | Treadmill Data | `0x2ACD` | Pas de vitesse en FTMS |
+| Fitness Machine Feature | `0x2ACC` | Fonctions du tapis inconnues |
 | Control Point | `0x2AD9` | Pas de commande |
 | Supported Speed Range | `0x2AD4` | Plage de vitesse inconnue |
 | Supported Inclination Range | `0x2AD5` | Inclinaison sans doute non commandable |
@@ -50,12 +52,12 @@ Avec une application gratuite de diagnostic comme **nRF Connect** :
 
 ## Pourquoi un essai reste nécessaire
 
-Un point de commande présent peut tout de même refuser les ordres. Et chaque tapis a ses habitudes. Voici ce que nous avons mesuré sur le **Domyos T900D** :
+Le point de commande ne garantit pas que la vitesse **et** l'inclinaison se règlent : un tapis peut n'en accepter qu'une, ou refuser les ordres. Ce qu'il annonce n'est pas toujours ce qu'il fait. Et chaque tapis a ses habitudes. Voici ce que nous avons mesuré sur le **Domyos T900D** :
 
 - il accepte une vitesse de 1 à 18 km/h et une inclinaison de 0 à 10 % ;
 - une consigne de vitesse envoyée bande arrêtée est acceptée, mais **la bande ne part pas** : il faut d'abord un ordre de départ ;
 - il n'accepte qu'une connexion à la fois ;
-- si l'appareil qui commande s'éteint, **la bande garde sa dernière vitesse**.
+- si l'appareil qui commande s'éteint ou si le Bluetooth se coupe, **la bande garde sa dernière vitesse**.
 
 Ce dernier point est le plus important : la commande à distance ne remplace jamais la clé de sécurité.
 

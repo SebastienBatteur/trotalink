@@ -71,8 +71,9 @@
 <tr><td>5 km</td><td>100 m</td><td>250 m</td><td>400 m</td></tr>
 </tbody></table></div>
 <p>Le tapis ne vous élève pas vraiment : c'est le dénivelé qu'aurait une route de même pente. Garmin ne l'ajoute pas toujours à l'activité.</p>
+<p>En toute rigueur, la pente se calcule avec la distance horizontale, pas avec celle de la bande. À 10 %, la différence n'est que d'environ 0,5 % : la formule suffit.</p>
 <h2 id="refaire-un-parcours-reel">Refaire un parcours réel</h2>
-<p>Un fichier <strong>GPX</strong> contient les points du parcours et leur altitude. Il faut ensuite :</p>
+<p>Un fichier <strong>GPX</strong> contient les points du parcours et, le plus souvent, leur altitude. Sans altitude, il ne permet pas de retrouver les pentes. Il faut ensuite :</p>
 <ol>
 <li>mesurer la distance entre les points ;</li>
 <li>lisser l'altitude, car elle saute d'un point à l'autre ;</li>
@@ -87,13 +88,14 @@
 <li><strong>Les descentes.</strong> Beaucoup de tapis ne descendent pas sous 0 %. Les descentes restent alors à plat.</li>
 <li><strong>Les pas.</strong> Le T900D que nous avons mesuré va de 0 à 10 %, par pas de 0,5 %.</li>
 <li><strong>La lenteur.</strong> Le plateau met plusieurs secondes à bouger. Les petites bosses disparaissent.</li>
+<li><strong>Le total.</strong> Après lissage et limitation des pentes, la montée faite sur le tapis est en général plus petite que celle du parcours.</li>
 </ul>
 <div class="callout warn"><p>L'inclinaison augmente fortement l'effort. Montez par petits pas, gardez la clé de sécurité accrochée et ne vous suspendez pas aux barres.</p></div>
 <h2 id="questions-frequentes">Questions fréquentes</h2>
 <h3 id="marcher-en-pente-est-ce-utile">Marcher en pente, est-ce utile ?</h3>
 <p>C'est une façon de travailler plus sans courir. L'effort monte vite : commencez par une pente faible et surveillez votre <a href="frequence-cardiaque-constante.html">fréquence cardiaque</a>.</p>
 <h3 id="10-d-inclinaison-est-ce-10-degres">10 % d'inclinaison, est-ce 10 degrés ?</h3>
-<p>Non. 10 % signifie 10 m de montée pour 100 m. Cela fait environ 5,7 degrés.</p>
+<p>Non. 10 % signifie 10 m de montée pour 100 m à l'horizontale. Cela fait environ 5,7 degrés.</p>
 <h3 id="pourquoi-ma-montre-affiche-t-elle-une-autre-altitude">Pourquoi ma montre affiche-t-elle une autre altitude ?</h3>
 <p>En salle, la montre ne connaît pas la pente. Certaines utilisent un baromètre, qui ne voit pas la pente d'un tapis.</p>
 <h2 id="sources">Sources</h2>
@@ -107,7 +109,7 @@
 <p class="mute small">Un terme vous échappe ? <a href="lexique.html">Lexique</a> · <a href="inclinaison-parcours-reel.md">Version texte (Markdown)</a></p>
 </article>
 <section class="card bas"><h2>Trotalink, en deux mots</h2>
-<p>Un boîtier libre et gratuit, à monter soi-même, qui donne à une montre Garmin la vitesse du tapis et fait suivre au tapis l'entraînement de la montre. Essayé sur un Domyos T900D et une Epix Pro. <a href="../guide.html">Voir le guide de démarrage</a>.</p></section>
+<p>Un projet libre, à monter soi-même (logiciel gratuit, matériel à acheter), qui donne à une montre Garmin la vitesse du tapis et fait suivre au tapis l'entraînement de la montre. Essayé sur un Domyos T900D et une Epix Pro. <a href="../guide.html">Voir le guide de démarrage</a>.</p></section>
 </main>
 
 <footer class="site-footer"><div class="wrap">

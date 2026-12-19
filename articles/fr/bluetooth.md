@@ -19,6 +19,12 @@ voir: commander footpod cardio
 
 La différence la plus gênante est le **nombre de connexions**. Beaucoup de tapis n'acceptent qu'une seule application Bluetooth à la fois. Si l'application du fabricant est ouverte, une autre ne trouvera pas le tapis.
 
+Trois choses à ne pas confondre :
+
+- **Bluetooth classique et basse consommation.** Le premier sert surtout au son. Les capteurs de sport utilisent le second. Un tapis qui joue votre musique n'envoie donc pas forcément sa vitesse.
+- **Connexion et appairage.** La connexion est le lien du moment. L'appairage ajoute des clés, gardées pour la fois suivante. Tous les appareils ne le demandent pas.
+- **Relier la montre au téléphone et lui ajouter un capteur.** Une montre peut faire le premier en Bluetooth sans accepter le second.
+
 ## La langue : les profils Bluetooth
 
 Être connecté ne suffit pas : les deux appareils doivent se comprendre. Le Bluetooth définit pour cela des **services**, chacun avec un numéro.
@@ -26,7 +32,7 @@ La différence la plus gênante est le **nombre de connexions**. Beaucoup de tap
 | Service | Numéro | Ce qu'il transporte |
 |---|---|---|
 | FTMS (Fitness Machine) | `0x1826` | Vitesse, distance, inclinaison du tapis, et les commandes |
-| RSC (Running Speed and Cadence) | `0x1814` | Vitesse et cadence d'un capteur de foulée |
+| RSC (Running Speed and Cadence) | `0x1814` | Vitesse et cadence d'un capteur de foulée, parfois la distance |
 | Heart Rate | `0x180D` | Fréquence cardiaque |
 
 ![Le tapis parle FTMS, la montre attend un capteur de foulée (RSC) : il faut un traducteur entre les deux.](roles)

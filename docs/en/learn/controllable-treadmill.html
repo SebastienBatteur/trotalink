@@ -75,23 +75,25 @@
 <li>Look for the device and connect.</li>
 <li>Find the <strong>Fitness Machine</strong> service (<code>0x1826</code>).</li>
 <li>See whether it contains <strong>Fitness Machine Control Point</strong> (<code>0x2AD9</code>).</li>
+<li>Read <strong>Fitness Machine Feature</strong> (<code>0x2ACC</code>): there the treadmill announces what it can do. Some apps translate this value into plain words.</li>
 </ol>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Item</th><th scope="col">Number</th><th scope="col">If it is missing</th></tr></thead>
 <tbody>
 <tr><td>Treadmill Data</td><td><code>0x2ACD</code></td><td>No speed over FTMS</td></tr>
+<tr><td>Fitness Machine Feature</td><td><code>0x2ACC</code></td><td>Treadmill functions unknown</td></tr>
 <tr><td>Control Point</td><td><code>0x2AD9</code></td><td>No control</td></tr>
 <tr><td>Supported Speed Range</td><td><code>0x2AD4</code></td><td>Speed range unknown</td></tr>
 <tr><td>Supported Inclination Range</td><td><code>0x2AD5</code></td><td>Incline probably not controllable</td></tr>
 </tbody></table></div>
 <div class="callout warn"><p>Look only. Do not write anything to these items with a diagnostic app: a command could start the belt.</p></div>
 <h2 id="why-a-test-is-still-needed">Why a test is still needed</h2>
-<p>A control point that is present can still refuse commands. And every treadmill has its habits. Here is what we measured on the <strong>Domyos T900D</strong>:</p>
+<p>The control point does not guarantee that speed <strong>and</strong> incline can both be set: a treadmill may accept only one, or refuse commands. What it announces is not always what it does. And every treadmill has its habits. Here is what we measured on the <strong>Domyos T900D</strong>:</p>
 <ul>
 <li>it accepts a speed of 1 to 18 km/h and an incline of 0 to 10%;</li>
 <li>a speed command sent while the belt is stopped is accepted, but <strong>the belt does not start</strong>: a start command is needed first;</li>
 <li>it accepts only one connection at a time;</li>
-<li>if the controlling device switches off, <strong>the belt keeps its last speed</strong>.</li>
+<li>if the controlling device switches off or Bluetooth drops, <strong>the belt keeps its last speed</strong>.</li>
 </ul>
 <p>This last point is the most important: remote control never replaces the safety key.</p>
 <h2 id="the-rules-of-a-careful-test">The rules of a careful test</h2>
@@ -121,7 +123,7 @@
 <p class="mute small">Not sure about a term? <a href="glossary.html">Glossary</a> · <a href="controllable-treadmill.md">Text version (Markdown)</a></p>
 </article>
 <section class="card bas"><h2>Trotalink in two sentences</h2>
-<p>A free, open-source box you build yourself: it gives a Garmin watch the speed of the treadmill and makes the treadmill follow the watch's workout. Tested on a Domyos T900D and an Epix Pro. <a href="../guide.html">See the getting started guide</a>.</p></section>
+<p>An open-source project you build yourself (free software, hardware to buy): it gives a Garmin watch the speed of the treadmill and makes the treadmill follow the watch's workout. Tested on a Domyos T900D and an Epix Pro. <a href="../guide.html">See the getting started guide</a>.</p></section>
 </main>
 
 <footer class="site-footer"><div class="wrap">

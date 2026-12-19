@@ -1,6 +1,6 @@
 # Le capteur de foulée (footpod) : à quoi ça sert
 
-**En clair.** Un capteur de foulée, ou **footpod**, envoie à la montre votre vitesse, votre distance et votre cadence. Il est surtout utile là où le GPS ne sert à rien : sur un tapis. Il peut être un petit capteur fixé à la chaussure, ou un appareil qui transmet la **vitesse de la bande** en se présentant comme un capteur de foulée.
+**En clair.** Un capteur de foulée, ou **footpod**, envoie à la montre votre vitesse, votre distance et votre cadence. Il est surtout utile là où le GPS ne sert à rien : sur un tapis. Il peut être un petit capteur fixé à la chaussure, ou un appareil qui transmet la **vitesse annoncée par le tapis** en se présentant comme un capteur de foulée.
 
 Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/capteur-de-foulee.html
 
@@ -8,21 +8,23 @@ Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026
 
 *La montre reçoit les mêmes informations dans les deux cas ; seule l'origine de la vitesse change.*
 
-| | Capteur sur la chaussure | Vitesse de la bande |
+| | Capteur sur la chaussure | Vitesse du tapis |
 |---|---|---|
-| Ce qui est mesuré | Le mouvement du pied | La vitesse du tapis |
+| Origine de la vitesse | Le mouvement du pied | Le chiffre annoncé par le tapis |
 | Marche dehors | Oui | Non |
 | Dépend de votre foulée | Oui, un peu | Non |
 | Étalonnage | Conseillé | Inutile si le tapis est juste |
 | Cadence | Mesurée | Parfois estimée |
 
-Trotalink fait partie de la deuxième famille. La cadence qu'il envoie est **estimée** d'après la vitesse : environ 104 pas par minute à 4 km/h et 180 à 12 km/h. Si vous voulez votre vraie cadence, il faut un capteur porté sur vous.
+Trotalink fait partie de la deuxième famille. La cadence qu'il envoie est **estimée** d'après la vitesse : environ 104 pas par minute à 4 km/h et 180 à 12 km/h. Votre cadence réelle peut être très différente. Pour la connaître, il faut un capteur porté sur vous.
+
+La distance n'est pas toujours envoyée : elle est facultative dans le langage Bluetooth des capteurs de foulée. Trotalink l'envoie.
 
 ## Quelles montres Garmin l'acceptent ?
 
-Les montres Garmin parlent deux langages sans fil : **ANT+** et **Bluetooth**. Un capteur Bluetooth demande une montre qui accepte les capteurs Bluetooth, ce qui n'est pas le cas de toutes.
+Selon les modèles, les montres Garmin lisent des capteurs **ANT+**, **Bluetooth**, ou les deux. Un capteur Bluetooth demande une montre qui accepte les capteurs Bluetooth, ce qui n'est pas le cas de toutes.
 
-- **Les modèles sortis depuis 2018** l'acceptent le plus souvent. Nous l'avons vérifié sur une seule montre, l'Epix Pro (Gen 2) 47 mm.
+- **Les modèles sortis depuis 2018** l'acceptent le plus souvent, d'après les manuels et les témoignages réunis pour notre page Compatibilité. Nous l'avons vérifié sur une seule montre, l'Epix Pro (Gen 2) 47 mm.
 - **Le Forerunner 165 sans musique** n'accepte aucun capteur Bluetooth : c'est écrit dans son manuel. La version Music les accepte.
 - **Les modèles plus anciens** n'acceptent souvent que l'ANT+.
 
@@ -40,7 +42,7 @@ Si la montre accepte plusieurs capteurs de foulée, désactivez celui que vous n
 ## Les problèmes courants
 
 - **La montre ne trouve pas le capteur.** Un capteur Bluetooth déjà relié à un téléphone peut devenir invisible. Fermez les autres applications.
-- **La cadence est doublée.** Certains tapis envoient les pas des deux jambes, alors que la montre attend ceux d'une seule et double la valeur. Seul le fabricant du tapis peut le corriger.
+- **La cadence est doublée.** Certains tapis envoient les pas des deux jambes, alors que la montre attend ceux d'une seule et double la valeur. La correction doit se faire du côté du tapis, par une mise à jour du fabricant, ou dans un appareil placé entre les deux.
 - **L'allure est fausse d'un pourcentage fixe.** Vérifiez le [facteur d'étalonnage](https://trotalink.com/apprendre/etalonner-montre-garmin.html#avec-un-capteur-de-foulee).
 
 ## Questions fréquentes

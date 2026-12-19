@@ -1,6 +1,6 @@
 # Why your watch and your treadmill show different distances
 
-**In short.** On a treadmill, the watch has no GPS: it **estimates** distance from the movement of your arm. The treadmill works out distance from the speed of its belt. The treadmill is usually closer to the truth, but it can also be a few per cent off. To make them agree, calibrate the watch or give it the belt speed through a [foot pod](https://trotalink.com/en/learn/foot-pod.html).
+**In short.** On a treadmill, GPS cannot measure distance, because you stay in one place: the watch **estimates** it from the movement of your arm. The treadmill works out distance from the speed of its belt. A well-maintained treadmill is often closer to the truth, but it can also be a few per cent off. To make them agree, calibrate the watch or give it the treadmill's speed through a [foot pod](https://trotalink.com/en/learn/foot-pod.html).
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/watch-treadmill-distance.html
 
@@ -10,7 +10,7 @@ By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-1
 |---|---|---|
 | Watch alone | The rhythm and size of your arm movements | Hands on the rails, a changing stride, an unusual speed |
 | Watch with a foot pod | The movement of the foot, or the speed of the belt | Poor calibration, weak battery |
-| Treadmill | The speed of the belt, so the distance the belt has covered | Slipping belt, wrong roller diameter setting, wear |
+| Treadmill | The turns of the motor or roller, from which it works out speed and distance | Slipping belt, wrong roller diameter setting, wear |
 
 Outdoors, the watch follows its position by satellite. Indoors, that reference disappears. It counts your steps and gives them an average length, learned from your runs or calibrations. If you run differently from usual, the estimate drifts away.
 
@@ -28,6 +28,16 @@ No. One study measured the speed of four treadmills while people walked and ran:
 
 At home, a loose or poorly maintained belt can slip and move more slowly than the display says.
 
+So there are three different speeds:
+
+| Speed | What it is |
+|---|---|
+| Requested | The setting that you or an app give the treadmill |
+| Reported | The number the treadmill shows and sends over Bluetooth |
+| Real | The movement of the belt under your feet |
+
+A device that reads the treadmill over Bluetooth receives the **reported** speed. If it is wrong, the device passes the same error on to the watch.
+
 ## Measuring the real belt speed
 
 1. With the treadmill **switched off and unplugged**, measure the full length of the belt: make a mark, then move the belt by hand, carrying the tape measure along, until the mark comes back.
@@ -36,7 +46,9 @@ At home, a loose or poorly maintained belt can slip and move more slowly than th
 4. On the video, count 30 turns and note the time.
 5. Work it out: speed (km/h) = length (m) × turns ÷ time (s) × 3.6.
 
-Example: a 3 m belt makes 30 turns in 32.4 s. It has covered 90 m, or 2.78 m/s, so **10 km/h**.
+Example: a 3 m belt makes 30 turns in 32.4 s. It has covered 90 m, or 2.78 m/s, so **10 km/h**. If the console shows 10.2 km/h, it reports 2% too much.
+
+Measure with nobody on the belt, then, if possible, with a runner: weight and footfalls slow the belt down slightly.
 
 > Never touch the moving belt, do not put objects on it and keep children away. Make this measurement with the safety key within reach.
 
@@ -44,15 +56,15 @@ Example: a 3 m belt makes 30 turns in 32.4 s. It has covered 90 m, or 2.78 m/s, 
 
 - **Without extra equipment:** [calibrate the watch](https://trotalink.com/en/learn/calibrate-garmin-watch.html) at the end of a run, using the treadmill's distance.
 - **With a foot pod:** it measures the foot rather than the arm. The gap shrinks, especially at a steady pace.
-- **With the belt speed:** some treadmills send it to the watch, and a box like Trotalink does exactly that. The watch and the treadmill then use the same source.
+- **With the treadmill's speed:** some treadmills send it to the watch, and a box like Trotalink does exactly that. The watch and the treadmill then use the same source.
 
-In our tests, a session followed by Trotalink gave 3,100 m on the watch, with an average speed difference of 0.02 km/h from the belt.
+In our tests, a session followed by Trotalink gave 3,100 m on the watch, with an average difference of 0.02 km/h between the speed recorded by the watch and the one worked out by the box. This proves that the speed is passed on correctly, not that the treadmill is accurate: we did not measure the belt itself.
 
 ## Frequently asked questions
 
 ### Which distance should I keep in my log?
 
-The treadmill's, if you have not checked its belt: it is usually closer to the truth than the estimate from your arm. What matters is always using the same method, so you can compare your sessions.
+The treadmill's, as a rule, unless you have noticed that its belt slips or its display is wrong. What matters is always using the same method, so you can compare your sessions.
 
 ### Why is the watch right at 10 km/h and wrong at 14?
 
@@ -65,7 +77,7 @@ No. Choose the "Treadmill" activity: it turns off GPS, which would only add erro
 ## Sources
 
 - [Willwacher et al., 2021, Scientific Reports: belt speed variations on four treadmills](https://pubmed.ncbi.nlm.nih.gov/33500528/)
-- [Garmin: calibrating the treadmill distance](https://www8.garmin.com/manuals/webhelp/forerunner935/EN-US/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
+- [Garmin: calibrating the treadmill distance](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/EN-US/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
 - [Decathlon: T900D treadmill support, in French (loose belt, speed dropping)](https://support.decathlon.fr/t900d)
 - Trotalink measurements on a Domyos T900D and a Garmin Epix Pro, December 2026
 
@@ -73,19 +85,26 @@ No. Choose the "Treadmill" activity: it turns off GPS, which would only add erro
 
 # Calibrating a Garmin watch on a treadmill
 
-**In short.** Run at least **1.5 km** on the treadmill, stop the activity, choose **Calibrate & Save**, then enter the distance shown on the console. Do it again if you change treadmill or run at a clearly different pace. With a sensor that sends the belt speed, do not calibrate: the measurement is already the right one.
+**In short.** Run until **the watch** shows at least **2.4 km** (1.5 km on older models), stop the activity, choose **Calibrate & Save**, then enter the distance shown on the console. Do it again if you change treadmill or run at a clearly different pace. With a sensor that sends the belt speed, do not calibrate: the watch directly uses the speed reported by the treadmill.
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/calibrate-garmin-watch.html
 
 ## The steps
 
 1. Open the **Treadmill** activity and start the timer at the same moment as the belt.
-2. Run at least 1.5 km at your usual pace, without holding the rails.
+2. Run at your usual pace, without holding the rails, until you reach the minimum distance **on the watch**.
 3. Stop the timer.
 4. The first time, choose **Save**: the watch offers the calibration. After that, choose **Calibrate & Save**.
 5. Read the distance on the treadmill console and enter it on the watch.
 
-These steps come from the Garmin manual. The exact words vary slightly between models.
+These steps come from the Garmin manual. The exact words vary slightly between models and languages: on a Forerunner 935 set to French, for example, the menu is abbreviated to **Étalon. + enregistr.**
+
+| Watch | Minimum distance |
+|---|---|
+| Epix (Gen 2) and Epix Pro, fēnix 7, Forerunner 955, Enduro 2 | 2.4 km |
+| Forerunner 745 and 935, fēnix 6 | 1.5 km |
+
+For another model, look for "Calibrating the Treadmill Distance" in its manual.
 
 > Write down the treadmill's distance **before** switching the console off: some erase it as soon as they stop.
 
@@ -117,13 +136,16 @@ If the sensor sends the belt speed, any factor other than 100 adds an error. Thi
 
 ## The calibration option has disappeared
 
-This is often normal with a foot pod: the watch no longer offers to correct a distance that it did not estimate itself. Several users describe this on the Garmin forum. The manual is not clear about it.
+Garmin's support page gives two causes:
+
+- **The watch has not reached the minimum distance.** Its own distance counts, not the treadmill's. If the treadmill shows 2.5 km and the watch 2.2 km, the option does not appear: run a little longer.
+- **A sensor already provides pace and distance.** The watch then uses its data and no longer offers calibration. This is normal. To calibrate the watch alone, turn the sensor off before you run.
 
 ## Frequently asked questions
 
 ### How long does calibration take?
 
-The time to run 1.5 km, which is 9 minutes at 10 km/h, plus a few seconds to enter the distance.
+The time to run the minimum distance, plus a few seconds to enter the distance. At 10 km/h, 2.4 km takes 14 minutes and 24 seconds.
 
 ### Can I calibrate while walking?
 
@@ -135,15 +157,15 @@ Outdoors, the watch uses GPS first. Treadmill calibration is for indoor activiti
 
 ## Sources
 
-- [Garmin: calibrating the treadmill distance](https://www8.garmin.com/manuals/webhelp/forerunner935/EN-US/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
+- [Garmin Epix (Gen 2) and Epix Pro: calibrating the treadmill distance](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/EN-US/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
 - [Garmin: foot pod speed and distance (Indoor or Always)](https://www8.garmin.com/manuals/webhelp/GUID-A298EB1C-21D9-430F-8D06-A2CC74E5D5E9/EN-US/GUID-ECD3DF02-17CF-48E7-9B93-FCED901BBB22.html)
-- [Garmin forum: no calibration option after a run with a sensor](https://forums.garmin.com/sports-fitness/running-multisport/f/forerunner-935/208393/no-calibrate-save-option-after-treadmill-run)
+- [Garmin support: treadmill activity, minimum distance and missing option](https://support.garmin.com/en-US/?faq=bpO2rljrqH2yUG1wSG73s9)
 
 ---
 
 # What is a foot pod for?
 
-**In short.** A **foot pod** sends your speed, distance and cadence to the watch. It is most useful where GPS is no help: on a treadmill. It can be a small sensor attached to the shoe, or a device that sends the **belt speed** by presenting itself as a foot pod.
+**In short.** A **foot pod** sends your speed, distance and cadence to the watch. It is most useful where GPS is no help: on a treadmill. It can be a small sensor attached to the shoe, or a device that sends the **speed reported by the treadmill** by presenting itself as a foot pod.
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/foot-pod.html
 
@@ -151,21 +173,23 @@ By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-1
 
 *The watch receives the same information in both cases; only the origin of the speed changes.*
 
-| | Sensor on the shoe | Belt speed |
+| | Sensor on the shoe | Treadmill speed |
 |---|---|---|
-| What is measured | The movement of the foot | The speed of the treadmill |
+| Where the speed comes from | The movement of the foot | The number reported by the treadmill |
 | Works outdoors | Yes | No |
 | Depends on your stride | Yes, a little | No |
 | Calibration | Recommended | Not needed if the treadmill is right |
 | Cadence | Measured | Sometimes estimated |
 
-Trotalink belongs to the second family. The cadence it sends is **estimated** from the speed: about 104 steps per minute at 4 km/h and 180 at 12 km/h. If you want your true cadence, you need a sensor that you wear.
+Trotalink belongs to the second family. The cadence it sends is **estimated** from the speed: about 104 steps per minute at 4 km/h and 180 at 12 km/h. Your real cadence can be very different. To know it, you need a sensor that you wear.
+
+Distance is not always sent: it is optional in the Bluetooth language of foot pods. Trotalink sends it.
 
 ## Which Garmin watches accept one?
 
-Garmin watches speak two wireless languages: **ANT+** and **Bluetooth**. A Bluetooth sensor needs a watch that accepts Bluetooth sensors, and not all of them do.
+Depending on the model, Garmin watches read **ANT+** sensors, **Bluetooth** sensors, or both. A Bluetooth sensor needs a watch that accepts Bluetooth sensors, and not all of them do.
 
-- **Models released since 2018** usually accept one. We have checked this on a single watch, the Epix Pro (Gen 2) 47 mm.
+- **Models released since 2018** usually accept one, according to the manuals and user reports gathered for our Compatibility page. We have checked this on a single watch, the Epix Pro (Gen 2) 47 mm.
 - **The Forerunner 165 without music** accepts no Bluetooth sensor: its manual says so. The Music version does accept them.
 - **Older models** often accept ANT+ only.
 
@@ -183,7 +207,7 @@ If the watch has several foot pods, turn off the one you are not using. Otherwis
 ## Common problems
 
 - **The watch does not find the sensor.** A Bluetooth sensor already connected to a phone can become invisible. Close the other apps.
-- **The cadence is doubled.** Some treadmills send the steps of both legs, while the watch expects those of one leg and doubles the value. Only the treadmill maker can fix this.
+- **The cadence is doubled.** Some treadmills send the steps of both legs, while the watch expects those of one leg and doubles the value. The fix has to be made on the treadmill side, through an update from the maker, or in a device placed between the two.
 - **The pace is off by a fixed percentage.** Check the [calibration factor](https://trotalink.com/en/learn/calibrate-garmin-watch.html#with-a-foot-pod).
 
 ## Frequently asked questions
@@ -255,7 +279,7 @@ The other way round, for 5 min 30 s: 30 ÷ 60 = 0.5, so 5.5 minutes. Then 60 ÷ 
 
 Going from 8 to 8.5 km/h saves 26 seconds per kilometre. Going from 16 to 16.5 km/h saves only 7. That is why pace seems very sensitive when you walk, and almost frozen when you run fast.
 
-The same reason explains a surprising display. At 4 km/h, our watch shows 15:10 instead of 15:00, even though it does receive 4.0 km/h. At 12 km/h, it shows exactly 5:00.
+The watch may also round or smooth the pace. At 4 km/h, ours shows 15:10 instead of 15:00, even though it does receive 4.0 km/h; at 12 km/h, it shows exactly 5:00. We do not know where this gap comes from, probably from a calculation inside the watch.
 
 ## What about treadmills in miles per hour?
 
@@ -277,7 +301,7 @@ Not exactly. On a treadmill there is no wind and no corner. See [the effect of a
 
 ## Sources
 
-- Calculations: pace = 60 ÷ speed; 1 mile = 1.609 km; half marathon = 21.1 km
+- Calculations: pace = 60 ÷ speed; 1 mile = 1.609 km; half marathon = 21.1 km (21,097.5 m)
 - Displays noted by Trotalink on a Garmin Epix Pro, December 2026
 
 ---
@@ -299,6 +323,12 @@ By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-1
 
 The most annoying difference is the **number of connections**. Many treadmills accept only one Bluetooth app at a time. If the maker's app is open, another one will not find the treadmill.
 
+Three things that are easy to confuse:
+
+- **Classic Bluetooth and Bluetooth Low Energy.** The first is mainly for sound. Sports sensors use the second. A treadmill that plays your music therefore does not necessarily send its speed.
+- **Connecting and pairing.** A connection is the link of the moment. Pairing adds keys, kept for next time. Not every device asks for it.
+- **Linking the watch to the phone and adding a sensor to it.** A watch can do the first over Bluetooth without accepting the second.
+
 ## The language: Bluetooth profiles
 
 Being connected is not enough: the two devices must understand each other. For this, Bluetooth defines **services**, each with a number.
@@ -306,7 +336,7 @@ Being connected is not enough: the two devices must understand each other. For t
 | Service | Number | What it carries |
 |---|---|---|
 | FTMS (Fitness Machine) | `0x1826` | Treadmill speed, distance and incline, plus commands |
-| RSC (Running Speed and Cadence) | `0x1814` | Speed and cadence of a foot pod |
+| RSC (Running Speed and Cadence) | `0x1814` | Speed and cadence of a foot pod, sometimes distance |
 | Heart Rate | `0x180D` | Heart rate |
 
 *The treadmill speaks FTMS, the watch expects a foot pod (RSC): a translator is needed between them.*
@@ -385,10 +415,12 @@ With a free diagnostic app such as **nRF Connect**:
 3. Look for the device and connect.
 4. Find the **Fitness Machine** service (`0x1826`).
 5. See whether it contains **Fitness Machine Control Point** (`0x2AD9`).
+6. Read **Fitness Machine Feature** (`0x2ACC`): there the treadmill announces what it can do. Some apps translate this value into plain words.
 
 | Item | Number | If it is missing |
 |---|---|---|
 | Treadmill Data | `0x2ACD` | No speed over FTMS |
+| Fitness Machine Feature | `0x2ACC` | Treadmill functions unknown |
 | Control Point | `0x2AD9` | No control |
 | Supported Speed Range | `0x2AD4` | Speed range unknown |
 | Supported Inclination Range | `0x2AD5` | Incline probably not controllable |
@@ -397,12 +429,12 @@ With a free diagnostic app such as **nRF Connect**:
 
 ## Why a test is still needed
 
-A control point that is present can still refuse commands. And every treadmill has its habits. Here is what we measured on the **Domyos T900D**:
+The control point does not guarantee that speed **and** incline can both be set: a treadmill may accept only one, or refuse commands. What it announces is not always what it does. And every treadmill has its habits. Here is what we measured on the **Domyos T900D**:
 
 - it accepts a speed of 1 to 18 km/h and an incline of 0 to 10%;
 - a speed command sent while the belt is stopped is accepted, but **the belt does not start**: a start command is needed first;
 - it accepts only one connection at a time;
-- if the controlling device switches off, **the belt keeps its last speed**.
+- if the controlling device switches off or Bluetooth drops, **the belt keeps its last speed**.
 
 This last point is the most important: remote control never replaces the safety key.
 
@@ -440,7 +472,7 @@ As a rule, no. Zwift reads the treadmill's speed and moves your character forwar
 
 # Running at a constant heart rate on a treadmill
 
-**In short.** At a constant speed, heart rate **climbs little by little**. To stay in a zone, you therefore have to slow down slightly during the session. The right method: wait at least **90 seconds** after a change, look at the average over 30 seconds rather than the number of the moment, and correct in small steps of 0.1 to 0.4 km/h.
+**In short.** During a long effort at a constant speed, heart rate **often climbs little by little**. To stay in a zone, you then have to slow down slightly. Our method: hold the starting speed for at least **90 seconds**, then look at the average over 30 seconds rather than the number of the moment, and correct in small steps of 0.1 to 0.4 km/h.
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/constant-heart-rate.html
 
@@ -453,30 +485,34 @@ By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-1
 Two things happen when you speed up:
 
 1. **A delay.** The heart takes one to several minutes to adapt to the new effort. The number you read after 20 seconds means almost nothing.
-2. **A drift.** Even at a constant speed, the rate keeps climbing. Researchers call this **cardiovascular drift**; it usually appears after 10 to 20 minutes of effort.
+2. **A drift.** Even at a constant speed, the rate often keeps climbing. Researchers call this **cardiovascular drift**; it usually appears after 10 to 20 minutes of effort. Its size depends on the person and the conditions.
 
-Heat makes it stronger. In a room with no air movement, a fan really helps.
+Heat and lack of water make it stronger. In a room with no air movement, a fan really helps.
 
 ## Choosing your target
 
 Zones are often based on maximum heart rate. The formula "220 minus age" is well known, but a large analysis of 351 studies suggests **208 − 0.7 × age** instead. At 40, both formulas give 180 beats per minute. At 60, the second gives 166 instead of 160.
 
-These are **averages**. Your true maximum can be quite different. The zones of your watch, set with your own measurements, are a better starting point.
+These are **averages**. Your true maximum can be quite different. The zones of your watch, set with your own measurements, are a better starting point. They can also be based on heart rate reserve or on threshold: see the [glossary](https://trotalink.com/en/learn/glossary.html#fc-reserve).
 
 ## Doing it by hand
 
+These numbers are Trotalink's settings, chosen after our tests. They are not standards.
+
 1. Warm up, then set a comfortable speed.
-2. Wait at least 90 seconds without touching anything.
+2. Hold that speed for at least 90 seconds, without touching anything.
 3. Look at the average over 30 seconds.
 4. Gap of 3 beats or less: change nothing.
 5. Larger gap: change by 0.1 km/h for every 3 beats, at most 0.4 km/h at a time.
-6. Repeat every 30 seconds at most.
+6. Look at the average again after 30 seconds. These corrections are small: there is no need to wait another 90 seconds.
 
-The classic mistake is correcting too soon. You speed up because the rate is low, it then climbs too high, you slow down too much, and so on.
+> If the reading disappears, jumps or looks absurd, **never speed up**: keep the speed or slow down, and check the sensor.
+
+The classic mistake is correcting too soon. You speed up because the rate is below the target, it then climbs too high, you slow down too much, and so on.
 
 ## What automatic control achieves
 
-Trotalink applies these rules by itself when the watch's step has a heart rate target. In a 38-minute test with a target of 135 beats per minute, the average was **137**, between 132 and 142. That is the result of one person on one treadmill, not a promise. The details are in the [manual](https://trotalink.com/en/manual.html#regulation).
+Trotalink applies these rules by itself when the watch's step has a heart rate target. When it starts from a speed it has already learned, it even waits 3 minutes before going faster. With no reading for 5 seconds, it stops speeding up. In a 38-minute test with a target of 135 beats per minute, the average was **137**, between 132 and 142. That is the result of one person on one treadmill, not a promise. The details are in the [manual](https://trotalink.com/en/manual.html#regulation).
 
 ## Wrist or chest strap?
 
@@ -556,7 +592,7 @@ Total time: 39 minutes. This is an example of how to build a session, not a trai
 3. Avoid steps that end with the Lap button: nobody can know when the next one begins.
 4. Send the workout to the watch.
 
-Without extra equipment, the watch announces the step and you set the treadmill. With a system that controls the belt, the treadmill follows. Trotalink starts the rise **early** so that the belt is at the right speed when the step begins, and warns you 5 seconds before.
+Without extra equipment, the watch announces the step and you set the treadmill. With a system that controls the belt, the treadmill follows. Trotalink starts the rise **early** so that the belt is at the right speed when the step begins, and warns you 5 seconds before. In return, the end of the recovery is slightly shorter: a few seconds less at the slow speed. The slowdown starts when the step changes.
 
 ## Staying safe
 
@@ -619,9 +655,11 @@ Elevation gain (m) = distance (m) × slope (%) ÷ 100
 
 The treadmill does not really lift you: this is the climb that a road of the same slope would have. Garmin does not always add it to the activity.
 
+Strictly speaking, slope is worked out from the horizontal distance, not the belt distance. At 10%, the difference is only about 0.5%: the formula is good enough.
+
 ## Running a real route
 
-A **GPX** file holds the points of the route and their altitude. You then need to:
+A **GPX** file holds the points of the route and, in most cases, their altitude. Without altitude, the slopes cannot be worked out. You then need to:
 
 1. measure the distance between the points;
 2. smooth the altitude, because it jumps from one point to the next;
@@ -638,6 +676,7 @@ Trotalink does this from a GPX or TCX file. See [the manual](https://trotalink.c
 - **Descents.** Many treadmills do not go below 0%. Descents then stay flat.
 - **Steps.** The T900D we measured goes from 0 to 10%, in steps of 0.5%.
 - **Slowness.** The deck takes several seconds to move. Small bumps disappear.
+- **The total.** After smoothing and limiting the slopes, the climbing done on the treadmill is usually less than on the route.
 
 > Incline makes the effort much harder. Go up in small steps, keep the safety key clipped on and do not hang from the rails.
 
@@ -649,7 +688,7 @@ It is a way to work harder without running. The effort rises quickly: start with
 
 ### Is a 10% incline the same as 10 degrees?
 
-No. 10% means 10 m of climbing for every 100 m. That is about 5.7 degrees.
+No. 10% means 10 m of climbing for every 100 m measured horizontally. That is about 5.7 degrees.
 
 ### Why does my watch show a different altitude?
 
@@ -671,9 +710,9 @@ By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-1
 
 ## Measured watts, not horsepower
 
-The motor's power, in horsepower (HP), is a maximum. During a normal run, the treadmill asks for much less. A Slate article reports a test of five leading brands: from **280 to 928 watts**. The lowest figure is for walking at 5.6 km/h.
+The motor's power, in horsepower (HP), tells you what it can deliver: continuously, or only at its peak, depending on the advert. The power in watts on the label is the most the appliance may ask for. During a normal run, the treadmill asks for much less. A Slate article reports, in 2010, a test of five leading brands: from **280 to 928 watts**. The lowest figure is for walking at 5.6 km/h.
 
-We have not measured the Domyos T900D yet. These figures are therefore rough guides, not its own.
+We have not measured the Domyos T900D yet. These figures are therefore rough guides, not its own, and recent treadmills may be different.
 
 ## What changes the consumption
 
@@ -699,10 +738,11 @@ For comparison: an eco cycle in a washing machine takes about 0.5 kWh. SBG Energ
 
 ## Measuring your own treadmill
 
-1. Get a plug-in energy meter rated for **16 A**.
+1. Get a plug-in energy meter rated for **16 A** and for appliances with a motor. Check that the treadmill's manual does not forbid it.
 2. Plug it straight into the wall socket, with no power strip.
 3. Run for 10 minutes at your usual speed.
 4. Read the energy in kWh and multiply by 6 to get one hour.
+5. Measure standby too, with the treadmill on but stopped, for a few hours.
 
 Look at the energy rather than the watts: the power jumps with every stride.
 
@@ -730,7 +770,7 @@ It is not recommended: manuals usually ask for a wall socket, sometimes on its o
 
 ### Does the Trotalink box use much?
 
-No. It is powered by the USB port of the console and switches off with the treadmill.
+We have not measured it. The USB port of the console is enough to power it, so very little next to the motor. On our T900D, it switches off with the treadmill.
 
 ## Sources
 
@@ -742,11 +782,23 @@ No. It is powered by the USB port of the console and switches off with the tread
 
 # Your treadmill trips the power: what to do
 
-**In short.** First look at **what has tripped**. If it is the **circuit breaker**, the circuit is overloaded or the motor draws too much current. If it is the **residual current device (RCD)**, current is escaping to earth, in the treadmill or elsewhere. Try the treadmill alone on a wall socket. If the RCD trips again, unplug the treadmill and contact customer service. **Never remove the RCD.**
+**In short.** First look at **what has tripped**. If it is the **circuit breaker**, there is too much current: overloaded circuit, jammed motor or short circuit. If it is the **residual current device (RCD)**, current is escaping to earth, in the treadmill or elsewhere. If there is no smell, sign of heat or damp, try the treadmill alone on a wall socket, **once only**. If it trips again, unplug the treadmill and contact customer service. **Never remove the RCD.**
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/treadmill-trips-breaker.html
 
 > Do not open the motor cover and do not work inside the electrical panel. If you feel a tingle when touching the treadmill, cut the power at the panel, unplug the machine and stop using it.
+
+## When to stop at once
+
+| What you notice | What to do |
+|---|---|
+| Burning smell, smoke, black mark | Cut the power at the panel, unplug, stop using it |
+| Socket, plug or cable hot or damaged | Stop using the socket and the treadmill |
+| Wet treadmill or socket, damp room | Cut the power at the panel before touching anything |
+| Tingle when touching it | Cut the power at the panel and unplug |
+| The protection trips a second time | Do not reset it again with the treadmill plugged in |
+
+In all these cases, have the installation checked by an electrician, or the treadmill by customer service, **before** using it again. If there is a fire, get out and call the emergency services.
 
 ## Circuit breaker or RCD?
 
@@ -759,13 +811,15 @@ By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-1
 
 Ampliplan describes the full method, with diagrams: [the circuit breaker trips](https://ampliplan.org/en/apprendre/disjoncteur-qui-saute.html) and [the RCD trips](https://ampliplan.org/en/apprendre/differentiel-qui-saute.html).
 
+Be careful, a single device can do both: it is called an **RCBO**. It shows both a number of amps and a sensitivity in mA. The marking alone then does not tell you why it tripped: if in doubt, treat the fault as a current leak.
+
 ## If it is the circuit breaker
 
-A 16 A circuit at 230 V can supply about 3,680 W. The treadmill alone [needs much less](https://trotalink.com/en/learn/treadmill-power-consumption.html). But with a heater or a tumble dryer on the same circuit, the limit is quickly reached.
+A 16 A circuit at 230 V can supply about 3,680 W to a simple appliance such as a heater. With a motor and its electronics, it is slightly less. The treadmill alone [needs much less](https://trotalink.com/en/learn/treadmill-power-consumption.html). But with a heater or a tumble dryer on the same circuit, the limit is quickly reached.
 
 1. Unplug the other appliances on the same circuit.
 2. Plug the treadmill straight into a wall socket, with no extension lead or power strip.
-3. If the breaker trips as soon as you switch on, the motor or its board may be at fault.
+3. If the breaker trips as soon as you switch on, do not keep trying. The cause may be the inrush current, a brief peak at start-up, but also a short circuit, the motor or its board.
 4. If the treadmill struggles or slows down, check the belt: too tight or too dry, it makes the motor work hard.
 
 On the T900D, code **E5** on the console means exactly that: too much current in the motor. Decathlon asks you to switch off for a minute, then to contact support if the code comes back.
@@ -776,18 +830,18 @@ A treadmill contains an electronic motor drive and a filter. This filter lets a 
 
 1. Unplug the treadmill and reset the RCD. If it trips again, the problem is elsewhere.
 2. Unplug the other appliances in the same area, then try the treadmill alone.
-3. Try it once on a socket on another circuit.
-4. If the RCD still trips with the treadmill alone, **the treadmill is suspect**: stop there and call customer service.
-5. If it only trips when everything is plugged in, ask an electrician to spread out the circuits.
+3. If the RCD still trips with the treadmill alone, **the treadmill is suspect**: stop there and call customer service.
+4. If it only trips when everything is plugged in, ask an electrician to spread out the circuits.
 
-Think about the place too: a treadmill in a damp cellar or garage can start to leak current.
+Think about the place too: a treadmill in a damp cellar or garage can develop an insulation fault. Current then flows where it should not, for example into the metal parts. This is the danger that the RCD cuts off.
 
 ## The manual says "no GFCI outlet"
 
-Some American manuals say it outright, for example Spirit and Sole: never use a **GFCI** outlet. Do not apply that sentence at home without thinking.
+Some American manuals say it outright, for example the one for the Spirit CT800: never use a **GFCI** outlet. Do not apply that sentence at home without thinking.
 
+- These manuals are written for the American grid: Spirit's mentions 120 V and a dedicated 20 A circuit.
 - In the United States, these outlets react to a leakage of about 5 mA. In Europe, 30 mA is mostly used, which is far less sensitive.
-- In Belgium, an RCD is mandatory in every home installation. See [what an RCD does](https://ampliplan.org/en/apprendre/differentiel.html).
+- In Belgium, an RCD is mandatory in every home installation. The rules vary from one country to another: an electrician knows yours. See [what an RCD does](https://ampliplan.org/en/apprendre/differentiel.html).
 
 The right reflex is to find the leak, not to remove the protection. An electrician can fit a more suitable RCD or a dedicated circuit for the treadmill.
 
@@ -815,7 +869,6 @@ Avoid it. If the manual allows one, choose a short lead with thick wires, fully 
 - [Ampliplan: the circuit breaker trips, what to do](https://ampliplan.org/en/apprendre/disjoncteur-qui-saute.html)
 - [Decathlon: T900D treadmill error codes (in French)](https://support.decathlon.fr/t900d)
 - [Spirit CT800: owner's manual, electrical connection](https://www.spiritfitness.com/pub/media/wysiwyg/products/pdfs/CT800_OwnersManual_2020_20200603.pdf)
-- [Sole F80 and F85: owner's manual, electrical connection](https://www.servicedocuments.com/pdfs/_0005_SOLE/_0005_SOLE_01_Treadmills/003_OwnersManuals/2012_SOLE/F80_F85_OM_20120907.pdf)
 
 ---
 
@@ -836,6 +889,10 @@ Low-power wireless link used by sports sensors. Several devices can listen to th
 ## Auto Pause
 
 Setting that stops the timer when you are no longer moving. On a treadmill, the watch has to know the speed.
+
+## Bluetooth characteristic
+
+One specific piece of data in a service: it can be read, received or sometimes written. The treadmill's speed is one.
 
 ## Bluetooth Low Energy (BLE)
 
@@ -891,7 +948,7 @@ Small box on a watch screen that shows one piece of information during the activ
 
 ## dBm
 
-Unit that measures the strength of a radio signal. It is negative: −60 dBm is a good signal, −90 dBm a very weak one.
+Unit that measures the strength of a radio signal. For a received signal, it is almost always negative: −60 dBm is a good signal, −90 dBm a very weak one.
 
 ## Deck
 
@@ -917,13 +974,21 @@ Variant of [ANT+](https://trotalink.com/en/learn/glossary.html#ant) used to cont
 
 Software stored inside a device: watch, treadmill console, box. It is updated to fix or add features.
 
+## FIT
+
+File format of Garmin watches. It holds all the measurements of an activity, or a workout to follow.
+
 ## Foot pod
 
-Sensor that gives the watch speed, distance and cadence without GPS. See [what it is for](https://trotalink.com/en/learn/foot-pod.html).
+Sensor that gives the watch speed and cadence, and often distance, without GPS. See [what it is for](https://trotalink.com/en/learn/foot-pod.html).
 
 ## FTMS (Fitness Machine Service)
 
 Bluetooth's common language for fitness machines. It carries the measurements and, if the maker has planned for it, the [commands](https://trotalink.com/en/learn/controllable-treadmill.html).
+
+## GATT
+
+The way a [BLE](https://trotalink.com/en/learn/glossary.html#ble) device organises its data: services, which contain [characteristics](https://trotalink.com/en/learn/glossary.html#caracteristique).
 
 ## GPS
 
@@ -931,7 +996,7 @@ Satellite system that gives your position. It does not work properly indoors and
 
 ## GPX
 
-File format that describes a route: a series of points with their position and altitude.
+File format that describes a route: a series of points with their position and, in most cases, their altitude.
 
 ## Heart rate broadcasting
 
@@ -940,6 +1005,10 @@ Setting that lets the watch send your heart rate to another device, such as a tr
 ## Heart rate (HR)
 
 Number of heartbeats per minute, written bpm. See [running at a constant heart rate](https://trotalink.com/en/learn/constant-heart-rate.html).
+
+## Heart rate reserve
+
+Gap between the [maximum rate](https://trotalink.com/en/learn/glossary.html#fc-max) and the resting rate. Some methods use it to work out the zones.
 
 ## Heart rate strap
 
@@ -951,7 +1020,11 @@ Range of heartbeats that matches a level of effort, from very easy to very hard.
 
 ## Incline
 
-Slope of the treadmill, in per cent. 5% means 5 m of climbing for every 100 m. See [setting the incline](https://trotalink.com/en/learn/incline-real-route.html).
+Slope of the treadmill, in per cent. 5% means 5 m of climbing for every 100 m measured horizontally. See [setting the incline](https://trotalink.com/en/learn/incline-real-route.html).
+
+## Inrush current
+
+Brief peak of current when a motor or a power supply starts.
 
 ## Intervals
 
@@ -965,6 +1038,18 @@ Unit of energy, the one on your bill. A 1,000 W appliance used for 1 hour consum
 
 Button on the watch that marks a lap or moves to the next step of a workout.
 
+## Latency
+
+Delay between an event and the moment it is shown or takes effect.
+
+## Leakage current
+
+Current that escapes to earth. A very small one is normal with a filter; a larger one points to a fault and trips the [RCD](https://trotalink.com/en/learn/glossary.html#differentiel).
+
+## MAS (maximal aerobic speed)
+
+Lowest speed at which the body uses as much oxygen as it can. It is used to set interval speeds.
+
 ## Maximum heart rate
 
 The highest rate your heart reaches during effort. Formulas based on age give an average, not your own value.
@@ -973,13 +1058,17 @@ The highest rate your heart reaches during effort. Formulas based on age give an
 
 American unit of speed. 1 mph is about 1.6 km/h. Worth checking in the settings of an imported treadmill.
 
+## Over-the-air update (OTA)
+
+Replacing the [firmware](https://trotalink.com/en/learn/glossary.html#firmware) over Wi-Fi or Bluetooth, without plugging in a cable.
+
 ## Pace
 
 The time it takes to run one kilometre, in minutes and seconds. It is the inverse of speed: the smaller the pace, the faster you go. See [the conversion table](https://trotalink.com/en/learn/pace-speed-conversion.html).
 
 ## Pairing
 
-The first meeting between two wireless devices: they recognise each other and keep their keys. After that, they find each other on their own.
+The first meeting between two wireless devices: they recognise each other and usually keep keys so they can find each other on their own later. A simple connection can do without it.
 
 ## Proprietary protocol
 
@@ -988,6 +1077,10 @@ Language invented by a brand for its own products. Another app does not understa
 ## Ramp
 
 Time the belt takes to go from one speed to another. See [treadmill intervals](https://trotalink.com/en/learn/treadmill-intervals.html).
+
+## Rated power
+
+Power written on an appliance's label. The real consumption is often lower.
 
 ## Recovery
 
@@ -1000,6 +1093,10 @@ Protection that cuts the power when current escapes to earth, for example throug
 ## RSC (Running Speed and Cadence)
 
 Bluetooth service used by foot pods. It carries speed, cadence and sometimes distance. Its number is `0x1814`.
+
+## RSSI
+
+Strength of the received radio signal, given in [dBm](https://trotalink.com/en/learn/glossary.html#dbm). It helps to tell whether a device is too far away.
 
 ## Running belt
 
@@ -1017,6 +1114,10 @@ Share of your solar panels' production that you use on site. SBG Energy explains
 
 Speed or slope requested from the treadmill. The belt gets there gradually: the setpoint and the real speed differ during the [ramp](https://trotalink.com/en/learn/glossary.html#rampe).
 
+## Smoothing
+
+Calculation that evens out the small variations of a measurement to make it readable. In return, the display reacts a little later.
+
 ## Speed
 
 The distance covered in one hour, in km/h. This is what the treadmill shows. 60 divided by the speed gives the [pace](https://trotalink.com/en/learn/glossary.html#allure).
@@ -1027,7 +1128,7 @@ In everyday use, one running step. Strictly speaking, it is the full cycle of on
 
 ## Structured workout
 
-Session split into steps, each with a duration and a target. The watch announces the steps one by one.
+Session split into steps, each with an end (time, distance or Lap button) and, if you like, a target. The watch announces the steps one by one.
 
 ## Target
 
@@ -1039,11 +1140,15 @@ Garmin file format for an activity or a route. It can hold distance, altitude an
 
 ## Threshold pace
 
-Hard pace that you can hold for a long time with effort, between easy running and fast intervals. Its exact definition varies between authors.
+Hard pace beyond which fatigue builds much faster. A trained runner holds it for about an hour. The exact definition varies between authors.
 
 ## UUID
 
 Number that identifies a service or a measurement in Bluetooth. For example, `0x1826` stands for [FTMS](https://trotalink.com/en/learn/glossary.html#ftms).
+
+## VO₂ max
+
+The most oxygen the body can use during effort. The watch gives an estimate, not a measurement.
 
 ## Warm-up
 

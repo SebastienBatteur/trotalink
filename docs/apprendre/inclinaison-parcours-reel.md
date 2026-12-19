@@ -29,9 +29,11 @@ Dénivelé (m) = distance (m) × pente (%) ÷ 100
 
 Le tapis ne vous élève pas vraiment : c'est le dénivelé qu'aurait une route de même pente. Garmin ne l'ajoute pas toujours à l'activité.
 
+En toute rigueur, la pente se calcule avec la distance horizontale, pas avec celle de la bande. À 10 %, la différence n'est que d'environ 0,5 % : la formule suffit.
+
 ## Refaire un parcours réel
 
-Un fichier **GPX** contient les points du parcours et leur altitude. Il faut ensuite :
+Un fichier **GPX** contient les points du parcours et, le plus souvent, leur altitude. Sans altitude, il ne permet pas de retrouver les pentes. Il faut ensuite :
 
 1. mesurer la distance entre les points ;
 2. lisser l'altitude, car elle saute d'un point à l'autre ;
@@ -48,6 +50,7 @@ Trotalink fait ce travail à partir d'un GPX ou d'un TCX. Voir [le manuel](https
 - **Les descentes.** Beaucoup de tapis ne descendent pas sous 0 %. Les descentes restent alors à plat.
 - **Les pas.** Le T900D que nous avons mesuré va de 0 à 10 %, par pas de 0,5 %.
 - **La lenteur.** Le plateau met plusieurs secondes à bouger. Les petites bosses disparaissent.
+- **Le total.** Après lissage et limitation des pentes, la montée faite sur le tapis est en général plus petite que celle du parcours.
 
 > L'inclinaison augmente fortement l'effort. Montez par petits pas, gardez la clé de sécurité accrochée et ne vous suspendez pas aux barres.
 
@@ -59,7 +62,7 @@ C'est une façon de travailler plus sans courir. L'effort monte vite : commencez
 
 ### 10 % d'inclinaison, est-ce 10 degrés ?
 
-Non. 10 % signifie 10 m de montée pour 100 m. Cela fait environ 5,7 degrés.
+Non. 10 % signifie 10 m de montée pour 100 m à l'horizontale. Cela fait environ 5,7 degrés.
 
 ### Pourquoi ma montre affiche-t-elle une autre altitude ?
 

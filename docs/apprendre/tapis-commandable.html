@@ -75,23 +75,25 @@
 <li>Cherchez l'appareil et connectez-vous.</li>
 <li>Trouvez le service <strong>Fitness Machine</strong> (<code>0x1826</code>).</li>
 <li>Regardez s'il contient <strong>Fitness Machine Control Point</strong> (<code>0x2AD9</code>).</li>
+<li>Lisez <strong>Fitness Machine Feature</strong> (<code>0x2ACC</code>) : le tapis y annonce ce qu'il sait faire. Certaines applications traduisent cette valeur en clair.</li>
 </ol>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Élément</th><th scope="col">Numéro</th><th scope="col">S'il est absent</th></tr></thead>
 <tbody>
 <tr><td>Treadmill Data</td><td><code>0x2ACD</code></td><td>Pas de vitesse en FTMS</td></tr>
+<tr><td>Fitness Machine Feature</td><td><code>0x2ACC</code></td><td>Fonctions du tapis inconnues</td></tr>
 <tr><td>Control Point</td><td><code>0x2AD9</code></td><td>Pas de commande</td></tr>
 <tr><td>Supported Speed Range</td><td><code>0x2AD4</code></td><td>Plage de vitesse inconnue</td></tr>
 <tr><td>Supported Inclination Range</td><td><code>0x2AD5</code></td><td>Inclinaison sans doute non commandable</td></tr>
 </tbody></table></div>
 <div class="callout warn"><p>Regardez seulement. N'écrivez rien dans ces éléments avec une application de diagnostic : une commande pourrait lancer la bande.</p></div>
 <h2 id="pourquoi-un-essai-reste-necessaire">Pourquoi un essai reste nécessaire</h2>
-<p>Un point de commande présent peut tout de même refuser les ordres. Et chaque tapis a ses habitudes. Voici ce que nous avons mesuré sur le <strong>Domyos T900D</strong> :</p>
+<p>Le point de commande ne garantit pas que la vitesse <strong>et</strong> l'inclinaison se règlent : un tapis peut n'en accepter qu'une, ou refuser les ordres. Ce qu'il annonce n'est pas toujours ce qu'il fait. Et chaque tapis a ses habitudes. Voici ce que nous avons mesuré sur le <strong>Domyos T900D</strong> :</p>
 <ul>
 <li>il accepte une vitesse de 1 à 18 km/h et une inclinaison de 0 à 10 % ;</li>
 <li>une consigne de vitesse envoyée bande arrêtée est acceptée, mais <strong>la bande ne part pas</strong> : il faut d'abord un ordre de départ ;</li>
 <li>il n'accepte qu'une connexion à la fois ;</li>
-<li>si l'appareil qui commande s'éteint, <strong>la bande garde sa dernière vitesse</strong>.</li>
+<li>si l'appareil qui commande s'éteint ou si le Bluetooth se coupe, <strong>la bande garde sa dernière vitesse</strong>.</li>
 </ul>
 <p>Ce dernier point est le plus important : la commande à distance ne remplace jamais la clé de sécurité.</p>
 <h2 id="les-regles-d-un-essai-prudent">Les règles d'un essai prudent</h2>
@@ -121,7 +123,7 @@
 <p class="mute small">Un terme vous échappe ? <a href="lexique.html">Lexique</a> · <a href="tapis-commandable.md">Version texte (Markdown)</a></p>
 </article>
 <section class="card bas"><h2>Trotalink, en deux mots</h2>
-<p>Un boîtier libre et gratuit, à monter soi-même, qui donne à une montre Garmin la vitesse du tapis et fait suivre au tapis l'entraînement de la montre. Essayé sur un Domyos T900D et une Epix Pro. <a href="../guide.html">Voir le guide de démarrage</a>.</p></section>
+<p>Un projet libre, à monter soi-même (logiciel gratuit, matériel à acheter), qui donne à une montre Garmin la vitesse du tapis et fait suivre au tapis l'entraînement de la montre. Essayé sur un Domyos T900D et une Epix Pro. <a href="../guide.html">Voir le guide de démarrage</a>.</p></section>
 </main>
 
 <footer class="site-footer"><div class="wrap">

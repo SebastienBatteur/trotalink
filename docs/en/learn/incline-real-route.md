@@ -29,9 +29,11 @@ Elevation gain (m) = distance (m) × slope (%) ÷ 100
 
 The treadmill does not really lift you: this is the climb that a road of the same slope would have. Garmin does not always add it to the activity.
 
+Strictly speaking, slope is worked out from the horizontal distance, not the belt distance. At 10%, the difference is only about 0.5%: the formula is good enough.
+
 ## Running a real route
 
-A **GPX** file holds the points of the route and their altitude. You then need to:
+A **GPX** file holds the points of the route and, in most cases, their altitude. Without altitude, the slopes cannot be worked out. You then need to:
 
 1. measure the distance between the points;
 2. smooth the altitude, because it jumps from one point to the next;
@@ -48,6 +50,7 @@ Trotalink does this from a GPX or TCX file. See [the manual](https://trotalink.c
 - **Descents.** Many treadmills do not go below 0%. Descents then stay flat.
 - **Steps.** The T900D we measured goes from 0 to 10%, in steps of 0.5%.
 - **Slowness.** The deck takes several seconds to move. Small bumps disappear.
+- **The total.** After smoothing and limiting the slopes, the climbing done on the treadmill is usually less than on the route.
 
 > Incline makes the effort much harder. Go up in small steps, keep the safety key clipped on and do not hang from the rails.
 
@@ -59,7 +62,7 @@ It is a way to work harder without running. The effort rises quickly: start with
 
 ### Is a 10% incline the same as 10 degrees?
 
-No. 10% means 10 m of climbing for every 100 m. That is about 5.7 degrees.
+No. 10% means 10 m of climbing for every 100 m measured horizontally. That is about 5.7 degrees.
 
 ### Why does my watch show a different altitude?
 

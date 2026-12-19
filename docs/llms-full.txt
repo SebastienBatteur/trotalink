@@ -1,6 +1,6 @@
 # Pourquoi la montre et le tapis n'affichent pas la même distance
 
-**En clair.** Sur un tapis, la montre n'a pas de GPS : elle **estime** la distance d'après les mouvements du bras. Le tapis, lui, calcule la distance avec la vitesse de sa bande. Le tapis est en général plus proche de la réalité, mais il peut aussi se tromper de quelques pour cent. Pour les mettre d'accord, étalonnez la montre ou donnez-lui la vitesse de la bande avec un [capteur de foulée](https://trotalink.com/apprendre/capteur-de-foulee.html).
+**En clair.** Sur un tapis, le GPS ne peut pas mesurer la distance, car vous restez sur place : la montre l'**estime** d'après les mouvements du bras. Le tapis, lui, calcule la distance avec la vitesse de sa bande. Un tapis bien entretenu est souvent plus proche de la réalité, mais il peut aussi se tromper de quelques pour cent. Pour les mettre d'accord, étalonnez la montre ou donnez-lui la vitesse du tapis avec un [capteur de foulée](https://trotalink.com/apprendre/capteur-de-foulee.html).
 
 Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/distance-montre-tapis.html
 
@@ -10,7 +10,7 @@ Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026
 |---|---|---|
 | Montre seule | Le rythme et l'ampleur des mouvements du bras | Mains sur les barres, foulée qui change, vitesse inhabituelle |
 | Montre avec capteur de foulée | Le mouvement du pied, ou la vitesse de la bande | Mauvais étalonnage, pile faible |
-| Tapis | La vitesse de la bande, donc la distance parcourue par la bande | Bande qui patine, diamètre de rouleau mal réglé, usure |
+| Tapis | Les tours du moteur ou du rouleau, d'où il tire la vitesse et la distance | Bande qui patine, diamètre de rouleau mal réglé, usure |
 
 Dehors, la montre suit sa position par satellite. En salle, ce repère disparaît. Elle compte vos pas et leur donne une longueur moyenne, apprise pendant vos sorties ou vos étalonnages. Si vous courez autrement que d'habitude, l'estimation s'écarte.
 
@@ -28,6 +28,16 @@ Non. Une étude a mesuré la vitesse de quatre tapis pendant que des personnes m
 
 Chez soi, une bande détendue ou mal entretenue peut patiner et avancer moins vite que l'affichage.
 
+Il faut donc distinguer trois vitesses :
+
+| Vitesse | Ce que c'est |
+|---|---|
+| Demandée | La consigne que vous ou une application donnez au tapis |
+| Annoncée | Le chiffre que le tapis affiche et envoie en Bluetooth |
+| Réelle | Le déplacement de la bande sous vos pieds |
+
+Un appareil qui lit le tapis en Bluetooth reçoit la vitesse **annoncée**. Si elle est fausse, il transmet la même erreur à la montre.
+
 ## Mesurer la vraie vitesse de la bande
 
 1. Tapis **éteint et débranché**, mesurez la longueur totale de la bande : faites une marque, puis avancez la bande à la main en reportant le mètre, jusqu'au retour de la marque.
@@ -36,7 +46,9 @@ Chez soi, une bande détendue ou mal entretenue peut patiner et avancer moins vi
 4. Sur la vidéo, comptez 30 tours et notez la durée.
 5. Calculez : vitesse (km/h) = longueur (m) × tours ÷ durée (s) × 3,6.
 
-Exemple : une bande de 3 m fait 30 tours en 32,4 s. Elle a parcouru 90 m, soit 2,78 m/s, donc **10 km/h**.
+Exemple : une bande de 3 m fait 30 tours en 32,4 s. Elle a parcouru 90 m, soit 2,78 m/s, donc **10 km/h**. Si la console affiche 10,2 km/h, elle annonce 2 % de trop.
+
+Faites la mesure à vide, puis, si possible, avec un coureur : le poids et les appuis ralentissent un peu la bande.
 
 > Ne touchez jamais la bande en marche, ne posez pas d'objet dessus et tenez les enfants à l'écart. Faites cette mesure avec la clé de sécurité à portée de main.
 
@@ -44,15 +56,15 @@ Exemple : une bande de 3 m fait 30 tours en 32,4 s. Elle a parcouru 90 m, soit 2
 
 - **Sans matériel :** [étalonnez la montre](https://trotalink.com/apprendre/etalonner-montre-garmin.html) à la fin d'une course, avec la distance du tapis.
 - **Avec un capteur de foulée :** il mesure le pied plutôt que le bras. L'écart diminue, surtout à allure régulière.
-- **Avec la vitesse de la bande :** certains tapis l'envoient à la montre, et un boîtier comme Trotalink sert à cela. La montre et le tapis utilisent alors la même source.
+- **Avec la vitesse du tapis :** certains tapis l'envoient à la montre, et un boîtier comme Trotalink sert à cela. La montre et le tapis utilisent alors la même source.
 
-Dans nos essais, une séance suivie par Trotalink a donné 3 100 m sur la montre, avec 0,02 km/h d'écart de vitesse en moyenne avec la bande.
+Dans nos essais, une séance suivie par Trotalink a donné 3 100 m sur la montre, avec 0,02 km/h d'écart moyen entre la vitesse enregistrée par la montre et celle calculée par le boîtier. Cela prouve que la vitesse est bien transmise, pas que le tapis est exact : nous n'avons pas mesuré la bande elle-même.
 
 ## Questions fréquentes
 
 ### Quelle distance faut-il garder dans son journal ?
 
-Celle du tapis, si vous n'avez pas vérifié sa bande : elle est en général plus proche de la réalité que l'estimation du bras. L'important est de garder toujours la même méthode, pour comparer vos séances entre elles.
+Celle du tapis, en général, sauf si vous avez constaté que sa bande patine ou que son affichage est faux. L'important est de garder toujours la même méthode, pour comparer vos séances entre elles.
 
 ### Pourquoi la montre est-elle juste à 10 km/h et fausse à 14 ?
 
@@ -65,7 +77,7 @@ Non. Choisissez l'activité « Tapis de course » : elle coupe le GPS, qui ne fe
 ## Sources
 
 - [Willwacher et al., 2021, Scientific Reports : variations de vitesse de la bande sur quatre tapis](https://pubmed.ncbi.nlm.nih.gov/33500528/)
-- [Garmin : étalonnage de la distance sur tapis de course](https://www8.garmin.com/manuals/webhelp/forerunner935/FR-FR/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
+- [Garmin : étalonnage de la distance sur tapis de course](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/FR-FR/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
 - [Decathlon : support du tapis T900D (bande détendue, vitesse qui ralentit)](https://support.decathlon.fr/t900d)
 - Mesures de Trotalink sur un Domyos T900D et une Garmin Epix Pro, décembre 2026
 
@@ -73,19 +85,26 @@ Non. Choisissez l'activité « Tapis de course » : elle coupe le GPS, qui ne fe
 
 # Étalonner sa montre Garmin sur un tapis de course
 
-**En clair.** Courez au moins **1,5 km** sur le tapis, arrêtez l'activité, choisissez **Étalon. + enregistr.**, puis saisissez la distance affichée par la console. Refaites-le si vous changez de tapis ou nettement d'allure. Avec un capteur qui envoie la vitesse de la bande, n'étalonnez pas : la mesure est déjà la bonne.
+**En clair.** Courez jusqu'à ce que **la montre** affiche au moins **2,4 km** (1,5 km sur les modèles plus anciens), arrêtez l'activité, choisissez **Étalonner et enr.**, puis saisissez la distance affichée par la console. Refaites-le si vous changez de tapis ou nettement d'allure. Avec un capteur qui envoie la vitesse de la bande, n'étalonnez pas : la montre reprend directement la vitesse annoncée par le tapis.
 
 Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/etalonner-montre-garmin.html
 
 ## Les étapes
 
 1. Ouvrez l'activité **Tapis de course** et démarrez le chrono en même temps que la bande.
-2. Courez au moins 1,5 km, à votre allure habituelle, sans tenir les barres.
+2. Courez à votre allure habituelle, sans tenir les barres, jusqu'à la distance minimale **sur la montre**.
 3. Arrêtez le chrono.
-4. La première fois, choisissez **Enregistrer** : la montre propose l'étalonnage. Les fois suivantes, choisissez **Étalon. + enregistr.**
+4. La première fois, choisissez **Enregistrer** : la montre propose l'étalonnage. Les fois suivantes, choisissez **Étalonner et enr.**
 5. Lisez la distance sur la console du tapis et saisissez-la sur la montre.
 
-Ces étapes viennent du manuel Garmin. Les mots exacts changent un peu selon les modèles.
+Ces étapes viennent du manuel Garmin. Les mots exacts changent un peu selon les modèles : sur le Forerunner 935, le menu dit **Étalon. + enregistr.**
+
+| Montre | Distance minimale |
+|---|---|
+| Epix (Gen 2) et Epix Pro, fēnix 7, Forerunner 955, Enduro 2 | 2,4 km |
+| Forerunner 745 et 935, fēnix 6 | 1,5 km |
+
+Pour un autre modèle, regardez « Étalonnage de la distance sur tapis de course » dans son manuel.
 
 > Notez la distance du tapis **avant** de couper la console : certaines l'effacent dès l'arrêt.
 
@@ -117,13 +136,16 @@ Si le capteur envoie la vitesse de la bande, un facteur différent de 100 ajoute
 
 ## L'option d'étalonnage a disparu
 
-C'est souvent normal avec un capteur de foulée : la montre ne propose plus de corriger une distance qu'elle n'a pas estimée elle-même. Plusieurs utilisateurs le décrivent sur le forum Garmin. Le manuel n'en parle pas clairement.
+L'aide de Garmin donne deux causes :
+
+- **La montre n'a pas atteint la distance minimale.** C'est sa distance qui compte, pas celle du tapis. Si le tapis affiche 2,5 km et la montre 2,2 km, l'option n'apparaît pas : courez un peu plus longtemps.
+- **Un capteur donne déjà l'allure et la distance.** La montre utilise alors ses données et ne propose plus l'étalonnage. C'est normal. Pour étalonner la montre seule, désactivez le capteur avant de courir.
 
 ## Questions fréquentes
 
 ### Combien de temps dure l'étalonnage ?
 
-Le temps de courir 1,5 km, soit 9 minutes à 10 km/h, plus quelques secondes pour saisir la distance.
+Le temps de courir la distance minimale, plus quelques secondes pour saisir la distance. À 10 km/h, 2,4 km demandent 14 minutes et 24 secondes.
 
 ### Peut-on étalonner en marchant ?
 
@@ -135,15 +157,15 @@ Dehors, la montre utilise d'abord le GPS. L'étalonnage du tapis sert aux activi
 
 ## Sources
 
-- [Garmin : étalonnage de la distance sur tapis de course](https://www8.garmin.com/manuals/webhelp/forerunner935/FR-FR/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
+- [Garmin Epix (Gen 2) et Epix Pro : étalonnage de la distance sur tapis de course](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/FR-FR/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
 - [Garmin : vitesse et distance du capteur de foulée (Intérieur ou Toujours)](https://www8.garmin.com/manuals/webhelp/GUID-A298EB1C-21D9-430F-8D06-A2CC74E5D5E9/EN-US/GUID-ECD3DF02-17CF-48E7-9B93-FCED901BBB22.html)
-- [Forum Garmin : pas d'option d'étalonnage après une course avec capteur](https://forums.garmin.com/sports-fitness/running-multisport/f/forerunner-935/208393/no-calibrate-save-option-after-treadmill-run)
+- [Aide Garmin (en anglais) : activité tapis, distance minimale et option absente](https://support.garmin.com/en-US/?faq=bpO2rljrqH2yUG1wSG73s9)
 
 ---
 
 # Le capteur de foulée (footpod) : à quoi ça sert
 
-**En clair.** Un capteur de foulée, ou **footpod**, envoie à la montre votre vitesse, votre distance et votre cadence. Il est surtout utile là où le GPS ne sert à rien : sur un tapis. Il peut être un petit capteur fixé à la chaussure, ou un appareil qui transmet la **vitesse de la bande** en se présentant comme un capteur de foulée.
+**En clair.** Un capteur de foulée, ou **footpod**, envoie à la montre votre vitesse, votre distance et votre cadence. Il est surtout utile là où le GPS ne sert à rien : sur un tapis. Il peut être un petit capteur fixé à la chaussure, ou un appareil qui transmet la **vitesse annoncée par le tapis** en se présentant comme un capteur de foulée.
 
 Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/capteur-de-foulee.html
 
@@ -151,21 +173,23 @@ Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026
 
 *La montre reçoit les mêmes informations dans les deux cas ; seule l'origine de la vitesse change.*
 
-| | Capteur sur la chaussure | Vitesse de la bande |
+| | Capteur sur la chaussure | Vitesse du tapis |
 |---|---|---|
-| Ce qui est mesuré | Le mouvement du pied | La vitesse du tapis |
+| Origine de la vitesse | Le mouvement du pied | Le chiffre annoncé par le tapis |
 | Marche dehors | Oui | Non |
 | Dépend de votre foulée | Oui, un peu | Non |
 | Étalonnage | Conseillé | Inutile si le tapis est juste |
 | Cadence | Mesurée | Parfois estimée |
 
-Trotalink fait partie de la deuxième famille. La cadence qu'il envoie est **estimée** d'après la vitesse : environ 104 pas par minute à 4 km/h et 180 à 12 km/h. Si vous voulez votre vraie cadence, il faut un capteur porté sur vous.
+Trotalink fait partie de la deuxième famille. La cadence qu'il envoie est **estimée** d'après la vitesse : environ 104 pas par minute à 4 km/h et 180 à 12 km/h. Votre cadence réelle peut être très différente. Pour la connaître, il faut un capteur porté sur vous.
+
+La distance n'est pas toujours envoyée : elle est facultative dans le langage Bluetooth des capteurs de foulée. Trotalink l'envoie.
 
 ## Quelles montres Garmin l'acceptent ?
 
-Les montres Garmin parlent deux langages sans fil : **ANT+** et **Bluetooth**. Un capteur Bluetooth demande une montre qui accepte les capteurs Bluetooth, ce qui n'est pas le cas de toutes.
+Selon les modèles, les montres Garmin lisent des capteurs **ANT+**, **Bluetooth**, ou les deux. Un capteur Bluetooth demande une montre qui accepte les capteurs Bluetooth, ce qui n'est pas le cas de toutes.
 
-- **Les modèles sortis depuis 2018** l'acceptent le plus souvent. Nous l'avons vérifié sur une seule montre, l'Epix Pro (Gen 2) 47 mm.
+- **Les modèles sortis depuis 2018** l'acceptent le plus souvent, d'après les manuels et les témoignages réunis pour notre page Compatibilité. Nous l'avons vérifié sur une seule montre, l'Epix Pro (Gen 2) 47 mm.
 - **Le Forerunner 165 sans musique** n'accepte aucun capteur Bluetooth : c'est écrit dans son manuel. La version Music les accepte.
 - **Les modèles plus anciens** n'acceptent souvent que l'ANT+.
 
@@ -183,7 +207,7 @@ Si la montre accepte plusieurs capteurs de foulée, désactivez celui que vous n
 ## Les problèmes courants
 
 - **La montre ne trouve pas le capteur.** Un capteur Bluetooth déjà relié à un téléphone peut devenir invisible. Fermez les autres applications.
-- **La cadence est doublée.** Certains tapis envoient les pas des deux jambes, alors que la montre attend ceux d'une seule et double la valeur. Seul le fabricant du tapis peut le corriger.
+- **La cadence est doublée.** Certains tapis envoient les pas des deux jambes, alors que la montre attend ceux d'une seule et double la valeur. La correction doit se faire du côté du tapis, par une mise à jour du fabricant, ou dans un appareil placé entre les deux.
 - **L'allure est fausse d'un pourcentage fixe.** Vérifiez le [facteur d'étalonnage](https://trotalink.com/apprendre/etalonner-montre-garmin.html#avec-un-capteur-de-foulee).
 
 ## Questions fréquentes
@@ -255,7 +279,7 @@ Dans l'autre sens, pour 5 min 30 s : 30 ÷ 60 = 0,5, donc 5,5 minutes. Puis 60 �
 
 Passer de 8 à 8,5 km/h fait gagner 26 secondes par kilomètre. Passer de 16 à 16,5 km/h n'en fait gagner que 7. C'est pour cela qu'une allure paraît très sensible quand on marche, et presque immobile quand on court vite.
 
-La même raison explique un affichage surprenant. À 4 km/h, notre montre indique 15:10 au lieu de 15:00, alors qu'elle reçoit bien 4,0 km/h. À 12 km/h, elle affiche exactement 5:00.
+La montre peut aussi arrondir ou lisser l'allure. À 4 km/h, la nôtre indique 15:10 au lieu de 15:00, alors qu'elle reçoit bien 4,0 km/h ; à 12 km/h, elle affiche exactement 5:00. Nous ne savons pas d'où vient cet écart, sans doute d'un calcul interne de la montre.
 
 ## Et les tapis en miles par heure ?
 
@@ -277,7 +301,7 @@ Pas exactement. Sur un tapis, il n'y a ni vent ni virage. Voir [l'effet d'une pe
 
 ## Sources
 
-- Calculs : allure = 60 ÷ vitesse ; 1 mile = 1,609 km ; semi-marathon = 21,1 km
+- Calculs : allure = 60 ÷ vitesse ; 1 mile = 1,609 km ; semi-marathon = 21,1 km (21 097,5 m)
 - Affichages relevés par Trotalink sur une Garmin Epix Pro, décembre 2026
 
 ---
@@ -299,6 +323,12 @@ Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026
 
 La différence la plus gênante est le **nombre de connexions**. Beaucoup de tapis n'acceptent qu'une seule application Bluetooth à la fois. Si l'application du fabricant est ouverte, une autre ne trouvera pas le tapis.
 
+Trois choses à ne pas confondre :
+
+- **Bluetooth classique et basse consommation.** Le premier sert surtout au son. Les capteurs de sport utilisent le second. Un tapis qui joue votre musique n'envoie donc pas forcément sa vitesse.
+- **Connexion et appairage.** La connexion est le lien du moment. L'appairage ajoute des clés, gardées pour la fois suivante. Tous les appareils ne le demandent pas.
+- **Relier la montre au téléphone et lui ajouter un capteur.** Une montre peut faire le premier en Bluetooth sans accepter le second.
+
 ## La langue : les profils Bluetooth
 
 Être connecté ne suffit pas : les deux appareils doivent se comprendre. Le Bluetooth définit pour cela des **services**, chacun avec un numéro.
@@ -306,7 +336,7 @@ La différence la plus gênante est le **nombre de connexions**. Beaucoup de tap
 | Service | Numéro | Ce qu'il transporte |
 |---|---|---|
 | FTMS (Fitness Machine) | `0x1826` | Vitesse, distance, inclinaison du tapis, et les commandes |
-| RSC (Running Speed and Cadence) | `0x1814` | Vitesse et cadence d'un capteur de foulée |
+| RSC (Running Speed and Cadence) | `0x1814` | Vitesse et cadence d'un capteur de foulée, parfois la distance |
 | Heart Rate | `0x180D` | Fréquence cardiaque |
 
 *Le tapis parle FTMS, la montre attend un capteur de foulée (RSC) : il faut un traducteur entre les deux.*
@@ -385,10 +415,12 @@ Avec une application gratuite de diagnostic comme **nRF Connect** :
 3. Cherchez l'appareil et connectez-vous.
 4. Trouvez le service **Fitness Machine** (`0x1826`).
 5. Regardez s'il contient **Fitness Machine Control Point** (`0x2AD9`).
+6. Lisez **Fitness Machine Feature** (`0x2ACC`) : le tapis y annonce ce qu'il sait faire. Certaines applications traduisent cette valeur en clair.
 
 | Élément | Numéro | S'il est absent |
 |---|---|---|
 | Treadmill Data | `0x2ACD` | Pas de vitesse en FTMS |
+| Fitness Machine Feature | `0x2ACC` | Fonctions du tapis inconnues |
 | Control Point | `0x2AD9` | Pas de commande |
 | Supported Speed Range | `0x2AD4` | Plage de vitesse inconnue |
 | Supported Inclination Range | `0x2AD5` | Inclinaison sans doute non commandable |
@@ -397,12 +429,12 @@ Avec une application gratuite de diagnostic comme **nRF Connect** :
 
 ## Pourquoi un essai reste nécessaire
 
-Un point de commande présent peut tout de même refuser les ordres. Et chaque tapis a ses habitudes. Voici ce que nous avons mesuré sur le **Domyos T900D** :
+Le point de commande ne garantit pas que la vitesse **et** l'inclinaison se règlent : un tapis peut n'en accepter qu'une, ou refuser les ordres. Ce qu'il annonce n'est pas toujours ce qu'il fait. Et chaque tapis a ses habitudes. Voici ce que nous avons mesuré sur le **Domyos T900D** :
 
 - il accepte une vitesse de 1 à 18 km/h et une inclinaison de 0 à 10 % ;
 - une consigne de vitesse envoyée bande arrêtée est acceptée, mais **la bande ne part pas** : il faut d'abord un ordre de départ ;
 - il n'accepte qu'une connexion à la fois ;
-- si l'appareil qui commande s'éteint, **la bande garde sa dernière vitesse**.
+- si l'appareil qui commande s'éteint ou si le Bluetooth se coupe, **la bande garde sa dernière vitesse**.
 
 Ce dernier point est le plus important : la commande à distance ne remplace jamais la clé de sécurité.
 
@@ -440,7 +472,7 @@ En règle générale, non. Zwift lit la vitesse du tapis et fait avancer votre p
 
 # Courir à fréquence cardiaque constante sur tapis
 
-**En clair.** À vitesse constante, la fréquence cardiaque **monte peu à peu**. Pour rester dans une zone, il faut donc ralentir légèrement pendant la séance. La bonne méthode : attendre au moins **90 secondes** après un changement, regarder la moyenne sur 30 secondes plutôt que le chiffre du moment, et corriger par petits pas de 0,1 à 0,4 km/h.
+**En clair.** Pendant un effort prolongé à vitesse constante, la fréquence cardiaque **monte souvent peu à peu**. Pour rester dans une zone, il faut alors ralentir légèrement. Notre méthode : tenir la vitesse de départ au moins **90 secondes**, puis regarder la moyenne sur 30 secondes plutôt que le chiffre du moment, et corriger par petits pas de 0,1 à 0,4 km/h.
 
 Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/frequence-cardiaque-constante.html
 
@@ -453,30 +485,34 @@ Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026
 Deux choses se passent quand vous accélérez :
 
 1. **Un retard.** Le cœur met une à plusieurs minutes pour s'adapter au nouvel effort. Le chiffre lu après 20 secondes ne veut presque rien dire.
-2. **Une dérive.** Même à vitesse constante, la fréquence continue de monter. Les chercheurs parlent de **dérive cardiovasculaire** ; elle apparaît en général après 10 à 20 minutes d'effort.
+2. **Une dérive.** Même à vitesse constante, la fréquence continue souvent de monter. Les chercheurs parlent de **dérive cardiovasculaire** ; elle apparaît en général après 10 à 20 minutes d'effort. Son importance change selon la personne et les conditions.
 
-La chaleur l'accentue. Dans une pièce sans vent, un ventilateur aide vraiment.
+La chaleur et le manque d'eau l'accentuent. Dans une pièce sans vent, un ventilateur aide vraiment.
 
 ## Choisir sa cible
 
 Les zones partent souvent de la fréquence maximale. La formule « 220 moins l'âge » est connue, mais une grande analyse de 351 études propose plutôt **208 − 0,7 × âge**. À 40 ans, cela donne 180 battements par minute avec les deux formules. À 60 ans, la seconde donne 166 au lieu de 160.
 
-Ce sont des **moyennes**. Votre vrai maximum peut s'en écarter nettement. Les zones de la montre, réglées avec vos propres mesures, sont un meilleur point de départ.
+Ce sont des **moyennes**. Votre vrai maximum peut s'en écarter nettement. Les zones de la montre, réglées avec vos propres mesures, sont un meilleur point de départ. Elles peuvent aussi partir de la fréquence de réserve ou du seuil : voir le [lexique](https://trotalink.com/apprendre/lexique.html#fc-reserve).
 
 ## La méthode à la main
 
+Ces chiffres sont les réglages de Trotalink, choisis après nos essais. Ce ne sont pas des normes.
+
 1. Échauffez-vous, puis réglez une vitesse confortable.
-2. Attendez au moins 90 secondes sans rien toucher.
+2. Tenez cette vitesse au moins 90 secondes, sans rien toucher.
 3. Regardez la moyenne sur 30 secondes.
 4. Écart de 3 battements ou moins : ne changez rien.
 5. Écart plus grand : changez de 0,1 km/h par tranche de 3 battements, au plus 0,4 km/h à la fois.
-6. Recommencez toutes les 30 secondes au plus.
+6. Regardez de nouveau la moyenne après 30 secondes. Ces corrections sont petites : il n'est pas nécessaire d'attendre encore 90 secondes.
 
-L'erreur classique est de corriger trop vite. On accélère parce que le cœur est bas, il monte ensuite trop haut, on ralentit trop, et ainsi de suite.
+> Si la mesure disparaît, saute ou paraît absurde, **n'accélérez jamais** : gardez la vitesse ou ralentissez, et vérifiez le capteur.
+
+L'erreur classique est de corriger trop vite. On accélère parce que la fréquence est sous la cible, elle monte ensuite trop haut, on ralentit trop, et ainsi de suite.
 
 ## Ce que donne une régulation automatique
 
-Trotalink applique ces règles tout seul quand l'étape de la montre vise une fréquence cardiaque. Lors d'un essai de 38 minutes avec une cible de 135 battements par minute, la moyenne a été de **137**, entre 132 et 142. C'est le résultat d'une personne, sur un tapis : pas une promesse. Le détail est dans le [manuel](https://trotalink.com/manuel.html#regulation).
+Trotalink applique ces règles tout seul quand l'étape de la montre vise une fréquence cardiaque. Quand il part d'une vitesse déjà apprise, il attend même 3 minutes avant d'augmenter. Sans mesure depuis 5 secondes, il n'accélère plus. Lors d'un essai de 38 minutes avec une cible de 135 battements par minute, la moyenne a été de **137**, entre 132 et 142. C'est le résultat d'une personne, sur un tapis : pas une promesse. Le détail est dans le [manuel](https://trotalink.com/manuel.html#regulation).
 
 ## Poignet ou ceinture ?
 
@@ -556,7 +592,7 @@ Durée totale : 39 minutes. C'est un exemple de construction, pas un programme. 
 3. Évitez les étapes terminées par le bouton Lap : personne ne peut savoir quand la suivante commence.
 4. Envoyez l'entraînement à la montre.
 
-Sans matériel, la montre annonce l'étape et vous réglez le tapis. Avec un système qui commande la bande, le tapis suit. Trotalink lance la hausse **en avance** pour que la bande soit à la bonne vitesse au début de l'étape, et prévient 5 secondes avant.
+Sans matériel, la montre annonce l'étape et vous réglez le tapis. Avec un système qui commande la bande, le tapis suit. Trotalink lance la hausse **en avance** pour que la bande soit à la bonne vitesse au début de l'étape, et prévient 5 secondes avant. En contrepartie, la fin de la récupération est un peu plus courte : quelques secondes à vitesse lente en moins. La baisse, elle, part au changement d'étape.
 
 ## Rester en sécurité
 
@@ -619,9 +655,11 @@ Dénivelé (m) = distance (m) × pente (%) ÷ 100
 
 Le tapis ne vous élève pas vraiment : c'est le dénivelé qu'aurait une route de même pente. Garmin ne l'ajoute pas toujours à l'activité.
 
+En toute rigueur, la pente se calcule avec la distance horizontale, pas avec celle de la bande. À 10 %, la différence n'est que d'environ 0,5 % : la formule suffit.
+
 ## Refaire un parcours réel
 
-Un fichier **GPX** contient les points du parcours et leur altitude. Il faut ensuite :
+Un fichier **GPX** contient les points du parcours et, le plus souvent, leur altitude. Sans altitude, il ne permet pas de retrouver les pentes. Il faut ensuite :
 
 1. mesurer la distance entre les points ;
 2. lisser l'altitude, car elle saute d'un point à l'autre ;
@@ -638,6 +676,7 @@ Trotalink fait ce travail à partir d'un GPX ou d'un TCX. Voir [le manuel](https
 - **Les descentes.** Beaucoup de tapis ne descendent pas sous 0 %. Les descentes restent alors à plat.
 - **Les pas.** Le T900D que nous avons mesuré va de 0 à 10 %, par pas de 0,5 %.
 - **La lenteur.** Le plateau met plusieurs secondes à bouger. Les petites bosses disparaissent.
+- **Le total.** Après lissage et limitation des pentes, la montée faite sur le tapis est en général plus petite que celle du parcours.
 
 > L'inclinaison augmente fortement l'effort. Montez par petits pas, gardez la clé de sécurité accrochée et ne vous suspendez pas aux barres.
 
@@ -649,7 +688,7 @@ C'est une façon de travailler plus sans courir. L'effort monte vite : commencez
 
 ### 10 % d'inclinaison, est-ce 10 degrés ?
 
-Non. 10 % signifie 10 m de montée pour 100 m. Cela fait environ 5,7 degrés.
+Non. 10 % signifie 10 m de montée pour 100 m à l'horizontale. Cela fait environ 5,7 degrés.
 
 ### Pourquoi ma montre affiche-t-elle une autre altitude ?
 
@@ -671,9 +710,9 @@ Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026
 
 ## Des watts mesurés, pas des chevaux
 
-La puissance du moteur, en chevaux (CV ou HP), est un maximum. Pendant une course normale, le tapis en demande beaucoup moins. Un article de Slate rapporte un test de cinq grandes marques : de **280 à 928 watts**. Le chiffre le plus bas correspond à une marche à 5,6 km/h.
+La puissance du moteur, en chevaux (CV ou HP), dit ce qu'il peut fournir : en continu, ou seulement en pointe selon la publicité. La puissance en watts de l'étiquette est celle que l'appareil peut demander au plus. Pendant une course normale, le tapis en demande beaucoup moins. Un article de Slate rapporte, en 2010, un test de cinq grandes marques : de **280 à 928 watts**. Le chiffre le plus bas correspond à une marche à 5,6 km/h.
 
-Nous n'avons pas encore mesuré le Domyos T900D. Ces chiffres sont donc des ordres de grandeur, pas les siens.
+Nous n'avons pas encore mesuré le Domyos T900D. Ces chiffres sont donc des ordres de grandeur, pas les siens, et les tapis récents peuvent être différents.
 
 ## Ce qui fait varier la consommation
 
@@ -699,10 +738,11 @@ Pour comparer : un cycle éco de machine à laver demande environ 0,5 kWh. SBG E
 
 ## Mesurer son propre tapis
 
-1. Prenez une prise wattmètre prévue pour **16 A**.
+1. Prenez une prise wattmètre prévue pour **16 A** et pour les appareils à moteur. Vérifiez que la notice du tapis ne l'interdit pas.
 2. Branchez-la directement dans la prise murale, sans multiprise.
 3. Courez 10 minutes à votre vitesse habituelle.
 4. Lisez l'énergie en kWh et multipliez par 6 pour obtenir une heure.
+5. Mesurez aussi la veille, tapis allumé mais arrêté, pendant quelques heures.
 
 Regardez l'énergie plutôt que les watts : la puissance saute à chaque foulée.
 
@@ -730,7 +770,7 @@ C'est déconseillé : les notices demandent en général une prise murale, parfo
 
 ### Le boîtier Trotalink consomme-t-il beaucoup ?
 
-Non. Il est alimenté par le port USB de la console et s'éteint avec le tapis.
+Nous ne l'avons pas mesuré. Le port USB de la console suffit à l'alimenter, donc très peu à côté du moteur. Sur notre T900D, il s'éteint avec le tapis.
 
 ## Sources
 
@@ -742,11 +782,23 @@ Non. Il est alimenté par le port USB de la console et s'éteint avec le tapis.
 
 # Le tapis de course fait sauter le courant : que faire ?
 
-**En clair.** Regardez d'abord **ce qui a sauté**. Si c'est le **disjoncteur**, le circuit est trop chargé ou le moteur demande trop de courant. Si c'est le **différentiel**, du courant s'échappe vers la terre, dans le tapis ou ailleurs. Essayez le tapis seul sur une prise murale. Si le différentiel saute encore, débranchez le tapis et contactez le service après-vente. **Ne retirez jamais le différentiel.**
+**En clair.** Regardez d'abord **ce qui a sauté**. Si c'est le **disjoncteur**, il y a trop de courant : circuit trop chargé, moteur bloqué ou court-circuit. Si c'est le **différentiel**, du courant s'échappe vers la terre, dans le tapis ou ailleurs. Sans odeur, trace de chaleur ni humidité, essayez **une seule fois** le tapis seul sur une prise murale. S'il saute encore, débranchez le tapis et contactez le service après-vente. **Ne retirez jamais le différentiel.**
 
 Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/tapis-fait-sauter-le-courant.html
 
 > N'ouvrez pas le capot du moteur et ne travaillez pas dans le tableau électrique. Si vous sentez un picotement en touchant le tapis, coupez le courant au tableau, débranchez l'appareil et ne l'utilisez plus.
+
+## Quand s'arrêter tout de suite
+
+| Ce que vous remarquez | Que faire |
+|---|---|
+| Odeur de brûlé, fumée, trace noire | Couper le courant au tableau, débrancher, ne plus utiliser |
+| Prise, fiche ou câble chaud ou abîmé | Ne plus utiliser la prise ni le tapis |
+| Tapis ou prise mouillés, pièce humide | Couper au tableau avant de toucher quoi que ce soit |
+| Picotement au toucher | Couper au tableau et débrancher |
+| La protection saute une deuxième fois | Ne plus la relever avec le tapis branché |
+
+Dans tous ces cas, faites contrôler l'installation par un électricien ou le tapis par le service après-vente **avant** de le réutiliser. En cas de feu, sortez et appelez les secours.
 
 ## Disjoncteur ou différentiel ?
 
@@ -759,13 +811,15 @@ Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026
 
 Ampliplan décrit la démarche complète, schéma à l'appui : [le disjoncteur saute](https://ampliplan.org/apprendre/disjoncteur-qui-saute.html) et [le différentiel saute](https://ampliplan.org/apprendre/differentiel-qui-saute.html).
 
+Attention, un même boîtier peut faire les deux : on l'appelle **disjoncteur différentiel**. Il porte à la fois un nombre d'ampères et une sensibilité en mA. La marque seule ne dit alors pas pourquoi il a sauté : dans le doute, traitez la panne comme une fuite de courant.
+
 ## Si c'est le disjoncteur
 
-Un circuit de 16 A sous 230 V peut fournir environ 3 680 W. Le tapis seul [en demande beaucoup moins](https://trotalink.com/apprendre/consommation-electrique-tapis.html). Mais avec un radiateur ou un sèche-linge sur le même circuit, la limite est vite atteinte.
+Un circuit de 16 A sous 230 V peut fournir environ 3 680 W à un appareil simple comme un radiateur. Avec un moteur et son électronique, c'est un peu moins. Le tapis seul [en demande beaucoup moins](https://trotalink.com/apprendre/consommation-electrique-tapis.html). Mais avec un radiateur ou un sèche-linge sur le même circuit, la limite est vite atteinte.
 
 1. Débranchez les autres appareils du même circuit.
 2. Branchez le tapis directement dans une prise murale, sans rallonge ni multiprise.
-3. Si le disjoncteur saute dès la mise en marche, le moteur ou sa carte peut être en cause.
+3. Si le disjoncteur saute dès la mise en marche, n'insistez pas. La cause peut être le courant d'appel, un bref pic au démarrage, mais aussi un court-circuit, le moteur ou sa carte.
 4. Si le tapis force ou ralentit, vérifiez la bande : trop tendue ou trop sèche, elle fait travailler le moteur.
 
 Sur le T900D, le code **E5** de la console signale justement trop de courant dans le moteur. Decathlon demande d'éteindre une minute, puis de contacter le support si le code revient.
@@ -776,18 +830,18 @@ Un tapis contient un variateur électronique et un filtre. Ce filtre laisse pass
 
 1. Débranchez le tapis et relevez le différentiel. S'il saute encore, le problème est ailleurs.
 2. Débranchez les autres appareils de la même zone, puis essayez le tapis seul.
-3. Essayez-le une fois sur une prise d'un autre circuit.
-4. Si le différentiel saute encore avec le tapis seul, **le tapis est suspect** : arrêtez là et appelez le service après-vente.
-5. S'il ne saute que lorsque tout est branché, demandez à un électricien de répartir les circuits.
+3. Si le différentiel saute encore avec le tapis seul, **le tapis est suspect** : arrêtez là et appelez le service après-vente.
+4. S'il ne saute que lorsque tout est branché, demandez à un électricien de répartir les circuits.
 
-Pensez aussi à l'endroit : un tapis dans une cave ou un garage humide peut se mettre à fuir.
+Pensez aussi à l'endroit : un tapis dans une cave ou un garage humide peut avoir un défaut d'isolement. Le courant passe alors là où il ne devrait pas, par exemple dans les parties en métal. C'est ce danger que le différentiel coupe.
 
 ## La notice dit « pas de prise à différentiel »
 
-Certaines notices américaines l'écrivent en toutes lettres, par exemple Spirit et Sole : jamais de prise **GFCI**. N'appliquez pas cette phrase chez vous sans réfléchir.
+Certaines notices américaines l'écrivent en toutes lettres, par exemple celle du Spirit CT800 : jamais de prise **GFCI**. N'appliquez pas cette phrase chez vous sans réfléchir.
 
+- Ces notices visent le réseau américain : celle de Spirit parle de 120 V et d'un circuit réservé de 20 A.
 - Aux États-Unis, ces prises réagissent à une fuite d'environ 5 mA. En Europe, on utilise surtout 30 mA, bien moins sensible.
-- En Belgique, le différentiel est obligatoire dans toute installation domestique. Voir [le rôle du différentiel](https://ampliplan.org/apprendre/differentiel.html).
+- En Belgique, le différentiel est obligatoire dans toute installation domestique. Les règles changent d'un pays à l'autre : un électricien connaît celles du vôtre. Voir [le rôle du différentiel](https://ampliplan.org/apprendre/differentiel.html).
 
 Le bon réflexe est de trouver la fuite, pas de supprimer la protection. Un électricien peut installer un différentiel mieux adapté ou un circuit réservé au tapis.
 
@@ -815,7 +869,6 @@ Non pour ce problème. Elle contient parfois un filtre qui ajoute sa propre fuit
 - [Ampliplan : le disjoncteur saute, que faire](https://ampliplan.org/apprendre/disjoncteur-qui-saute.html)
 - [Decathlon : codes d'erreur du tapis T900D](https://support.decathlon.fr/t900d)
 - [Spirit CT800 : notice (en anglais), branchement électrique](https://www.spiritfitness.com/pub/media/wysiwyg/products/pdfs/CT800_OwnersManual_2020_20200603.pdf)
-- [Sole F80 et F85 : notice (en anglais), branchement électrique](https://www.servicedocuments.com/pdfs/_0005_SOLE/_0005_SOLE_01_Treadmills/003_OwnersManuals/2012_SOLE/F80_F85_OM_20120907.pdf)
 
 ---
 
@@ -835,7 +888,7 @@ Le temps qu'il faut pour courir un kilomètre, en minutes et secondes. C'est l'i
 
 ## Allure au seuil
 
-Allure soutenue que l'on tient longtemps avec effort, entre l'endurance et le fractionné rapide. Sa définition exacte varie selon les auteurs.
+Allure soutenue au-delà de laquelle la fatigue monte beaucoup plus vite. Un coureur entraîné la tient environ une heure. La définition exacte varie selon les auteurs.
 
 ## ANT+
 
@@ -843,7 +896,7 @@ Liaison sans fil de faible puissance, utilisée par les capteurs de sport. Plusi
 
 ## Appairage
 
-Première rencontre entre deux appareils sans fil : ils se reconnaissent et gardent leurs clés. Ensuite, ils se retrouvent tout seuls.
+Première rencontre entre deux appareils sans fil : ils se reconnaissent et, le plus souvent, gardent des clés pour se retrouver seuls ensuite. Une simple connexion peut s'en passer.
 
 ## Autoconsommation
 
@@ -867,7 +920,11 @@ Nombre de pas par minute. Beaucoup de capteurs comptent une seule jambe ; la mon
 
 ## Capteur de foulée (footpod)
 
-Capteur qui donne à la montre la vitesse, la distance et la cadence sans GPS. Voir [à quoi il sert](https://trotalink.com/apprendre/capteur-de-foulee.html).
+Capteur qui donne à la montre la vitesse et la cadence, et souvent la distance, sans GPS. Voir [à quoi il sert](https://trotalink.com/apprendre/capteur-de-foulee.html).
+
+## Caractéristique Bluetooth
+
+Une donnée précise dans un service : on peut la lire, la recevoir ou parfois l'écrire. La vitesse du tapis en est une.
 
 ## Ceinture cardio
 
@@ -897,9 +954,17 @@ Vitesse ou pente demandée au tapis. La bande la rejoint peu à peu : la consign
 
 Tableau de commande du tapis : écran, boutons de vitesse et d'inclinaison, bouton Stop.
 
+## Courant d'appel
+
+Bref pic de courant au moment où un moteur ou une alimentation démarre.
+
+## Courant de fuite
+
+Courant qui s'échappe vers la terre. Un très petit courant est normal avec un filtre ; un courant plus fort signale un défaut et fait sauter le [différentiel](https://trotalink.com/apprendre/lexique.html#differentiel).
+
 ## dBm
 
-Unité qui mesure la force d'un signal radio. Elle est négative : −60 dBm est un bon signal, −90 dBm un signal très faible.
+Unité qui mesure la force d'un signal radio. Pour un signal reçu, elle est presque toujours négative : −60 dBm est un bon signal, −90 dBm un signal très faible.
 
 ## Dénivelé positif (D+)
 
@@ -931,7 +996,7 @@ Course facile que l'on peut tenir longtemps, en parlant encore sans peine.
 
 ## Entraînement structuré
 
-Séance découpée en étapes, avec une durée et une cible pour chacune. La montre annonce les étapes une par une.
+Séance découpée en étapes, chacune avec une fin (durée, distance ou bouton Lap) et, si on veut, une cible. La montre annonce les étapes une par une.
 
 ## ESP32
 
@@ -953,6 +1018,10 @@ Variante de l'[ANT+](https://trotalink.com/apprendre/lexique.html#ant) qui perme
 
 Logiciel enregistré dans un appareil : montre, console de tapis, boîtier. On le met à jour pour corriger ou ajouter des fonctions.
 
+## FIT
+
+Format de fichier des montres Garmin. Il garde toutes les mesures d'une activité, ou un entraînement à suivre.
+
 ## Foulée
 
 Dans l'usage courant, un pas de course. En toute rigueur, c'est le cycle complet d'une jambe, donc deux pas.
@@ -960,6 +1029,10 @@ Dans l'usage courant, un pas de course. En toute rigueur, c'est le cycle complet
 ## Fractionné
 
 Séance qui alterne des efforts rapides et des récupérations. Voir [le fractionné sur tapis](https://trotalink.com/apprendre/fractionne-sur-tapis.html).
+
+## Fréquence cardiaque de réserve
+
+Écart entre la [fréquence maximale](https://trotalink.com/apprendre/lexique.html#fc-max) et la fréquence au repos. Certaines méthodes calculent les zones avec elle.
 
 ## Fréquence cardiaque (FC)
 
@@ -973,17 +1046,21 @@ Le rythme le plus élevé que votre cœur atteint à l'effort. Les formules d'ap
 
 Langue commune du Bluetooth pour les appareils de fitness. Elle transporte les mesures et, si le fabricant l'a prévu, les [commandes](https://trotalink.com/apprendre/tapis-commandable.html).
 
+## GATT
+
+Façon dont un appareil [BLE](https://trotalink.com/apprendre/lexique.html#ble) range ses données : des services, qui contiennent des [caractéristiques](https://trotalink.com/apprendre/lexique.html#caracteristique).
+
 ## GPS
 
 Système de satellites qui donne la position. Il ne fonctionne pas correctement en intérieur et ne voit pas la vitesse d'une bande.
 
 ## GPX
 
-Format de fichier qui décrit un parcours : une suite de points avec leur position et leur altitude.
+Format de fichier qui décrit un parcours : une suite de points avec leur position et, le plus souvent, leur altitude.
 
 ## Inclinaison
 
-Pente du tapis, en pour cent. 5 % signifie 5 m de montée pour 100 m. Voir [régler l'inclinaison](https://trotalink.com/apprendre/inclinaison-parcours-reel.html).
+Pente du tapis, en pour cent. 5 % signifie 5 m de montée pour 100 m à l'horizontale. Voir [régler l'inclinaison](https://trotalink.com/apprendre/inclinaison-parcours-reel.html).
 
 ## Kilowattheure (kWh)
 
@@ -992,6 +1069,18 @@ Unité d'énergie, celle de la facture. Un appareil de 1 000 W utilisé pendant 
 ## Lap (tour)
 
 Bouton de la montre qui marque un tour ou passe à l'étape suivante d'un entraînement.
+
+## Latence
+
+Retard entre un événement et le moment où il s'affiche ou agit.
+
+## Lissage
+
+Calcul qui atténue les petites variations d'une mesure pour la rendre lisible. En échange, l'affichage réagit un peu plus tard.
+
+## Mise à jour sans fil (OTA)
+
+Remplacement du [firmware](https://trotalink.com/apprendre/lexique.html#firmware) par Wi-Fi ou Bluetooth, sans brancher de câble.
 
 ## mph (miles par heure)
 
@@ -1017,6 +1106,10 @@ Partie du [FTMS](https://trotalink.com/apprendre/lexique.html#ftms) qui reçoit 
 
 Langue inventée par une marque pour ses propres produits. Une autre application ne la comprend pas, sauf si quelqu'un l'a étudiée.
 
+## Puissance nominale
+
+Puissance inscrite sur l'étiquette d'un appareil. La consommation réelle est souvent plus basse.
+
 ## Rampe
 
 Temps que met la bande pour passer d'une vitesse à une autre. Voir [le fractionné sur tapis](https://trotalink.com/apprendre/fractionne-sur-tapis.html).
@@ -1033,6 +1126,10 @@ Fin de séance lente, qui laisse la fréquence cardiaque redescendre peu à peu.
 
 Service Bluetooth des capteurs de foulée. Il transporte la vitesse, la cadence et parfois la distance. Son numéro est `0x1814`.
 
+## RSSI
+
+Force du signal radio reçu, donnée en [dBm](https://trotalink.com/apprendre/lexique.html#dbm). Elle aide à savoir si un appareil est trop loin.
+
 ## TCX
 
 Format de fichier de Garmin pour une activité ou un parcours. Il peut contenir la distance, l'altitude et la fréquence cardiaque.
@@ -1044,6 +1141,14 @@ Numéro qui identifie un service ou une mesure en Bluetooth. Par exemple, `0x182
 ## Vitesse
 
 La distance parcourue en une heure, en km/h. C'est ce qu'affiche le tapis. 60 divisé par la vitesse donne l'[allure](https://trotalink.com/apprendre/lexique.html#allure).
+
+## VMA (vitesse maximale aérobie)
+
+Vitesse la plus basse à laquelle le corps consomme le plus d'oxygène possible. On s'en sert pour régler le fractionné.
+
+## VO₂ max
+
+Quantité maximale d'oxygène que le corps peut utiliser à l'effort. La montre en donne une estimation, pas une mesure.
 
 ## Watt (W)
 

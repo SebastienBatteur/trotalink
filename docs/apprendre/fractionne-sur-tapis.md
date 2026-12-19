@@ -47,7 +47,7 @@ Durée totale : 39 minutes. C'est un exemple de construction, pas un programme. 
 3. Évitez les étapes terminées par le bouton Lap : personne ne peut savoir quand la suivante commence.
 4. Envoyez l'entraînement à la montre.
 
-Sans matériel, la montre annonce l'étape et vous réglez le tapis. Avec un système qui commande la bande, le tapis suit. Trotalink lance la hausse **en avance** pour que la bande soit à la bonne vitesse au début de l'étape, et prévient 5 secondes avant.
+Sans matériel, la montre annonce l'étape et vous réglez le tapis. Avec un système qui commande la bande, le tapis suit. Trotalink lance la hausse **en avance** pour que la bande soit à la bonne vitesse au début de l'étape, et prévient 5 secondes avant. En contrepartie, la fin de la récupération est un peu plus courte : quelques secondes à vitesse lente en moins. La baisse, elle, part au changement d'étape.
 
 ## Rester en sécurité
 

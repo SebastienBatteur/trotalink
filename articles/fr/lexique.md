@@ -22,7 +22,7 @@ Liaison sans fil de faible puissance, utilisée par les capteurs de sport. Plusi
 La forme du Bluetooth qu'utilisent les montres, les capteurs et la plupart des tapis connectés. Elle envoie peu de données et consomme peu.
 
 ### appairage | Appairage
-Première rencontre entre deux appareils sans fil : ils se reconnaissent et gardent leurs clés. Ensuite, ils se retrouvent tout seuls.
+Première rencontre entre deux appareils sans fil : ils se reconnaissent et, le plus souvent, gardent des clés pour se retrouver seuls ensuite. Une simple connexion peut s'en passer.
 
 ### diffusion-fc | Diffusion de la fréquence cardiaque
 Réglage qui permet à la montre d'envoyer votre fréquence cardiaque à un autre appareil, comme un tapis ou un compteur de vélo.
@@ -39,6 +39,12 @@ Variante de l'[ANT+](lex:ant) qui permet de commander des appareils de fitness, 
 ### rsc | RSC (Running Speed and Cadence)
 Service Bluetooth des capteurs de foulée. Il transporte la vitesse, la cadence et parfois la distance. Son numéro est `0x1814`.
 
+### gatt | GATT
+Façon dont un appareil [BLE](lex:ble) range ses données : des services, qui contiennent des [caractéristiques](lex:caracteristique).
+
+### caracteristique | Caractéristique Bluetooth
+Une donnée précise dans un service : on peut la lire, la recevoir ou parfois l'écrire. La vitesse du tapis en est une.
+
 ### uuid | UUID
 Numéro qui identifie un service ou une mesure en Bluetooth. Par exemple, `0x1826` désigne le [FTMS](lex:ftms).
 
@@ -54,11 +60,23 @@ Petite puce bon marché avec Wi-Fi et Bluetooth, très utilisée dans les projet
 ### firmware | Firmware
 Logiciel enregistré dans un appareil : montre, console de tapis, boîtier. On le met à jour pour corriger ou ajouter des fonctions.
 
+### ota | Mise à jour sans fil (OTA)
+Remplacement du [firmware](lex:firmware) par Wi-Fi ou Bluetooth, sans brancher de câble.
+
+### latence | Latence
+Retard entre un événement et le moment où il s'affiche ou agit.
+
+### lissage | Lissage
+Calcul qui atténue les petites variations d'une mesure pour la rendre lisible. En échange, l'affichage réagit un peu plus tard.
+
+### rssi | RSSI
+Force du signal radio reçu, donnée en [dBm](lex:dbm). Elle aide à savoir si un appareil est trop loin.
+
 ### dbm | dBm
-Unité qui mesure la force d'un signal radio. Elle est négative : −60 dBm est un bon signal, −90 dBm un signal très faible.
+Unité qui mesure la force d'un signal radio. Pour un signal reçu, elle est presque toujours négative : −60 dBm est un bon signal, −90 dBm un signal très faible.
 
 ### footpod | Capteur de foulée (footpod)
-Capteur qui donne à la montre la vitesse, la distance et la cadence sans GPS. Voir [à quoi il sert](art:footpod).
+Capteur qui donne à la montre la vitesse et la cadence, et souvent la distance, sans GPS. Voir [à quoi il sert](art:footpod).
 
 ### accelerometre | Accéléromètre
 Petit composant qui mesure les mouvements. Dans la montre, il sert à compter les pas et à estimer la distance sur un tapis.
@@ -87,6 +105,9 @@ Battements par minute : l'unité de la [fréquence cardiaque](lex:frequence-card
 ### fc-max | Fréquence cardiaque maximale
 Le rythme le plus élevé que votre cœur atteint à l'effort. Les formules d'après l'âge donnent une moyenne, pas votre valeur.
 
+### fc-reserve | Fréquence cardiaque de réserve
+Écart entre la [fréquence maximale](lex:fc-max) et la fréquence au repos. Certaines méthodes calculent les zones avec elle.
+
 ### zone-cardiaque | Zone de fréquence cardiaque
 Plage de battements qui correspond à un niveau d'effort, de très facile à très intense. La montre en compte souvent 5.
 
@@ -112,10 +133,16 @@ Début progressif d'une séance, pour préparer le cœur et les muscles avant un
 Fin de séance lente, qui laisse la fréquence cardiaque redescendre peu à peu.
 
 ### seuil | Allure au seuil
-Allure soutenue que l'on tient longtemps avec effort, entre l'endurance et le fractionné rapide. Sa définition exacte varie selon les auteurs.
+Allure soutenue au-delà de laquelle la fatigue monte beaucoup plus vite. Un coureur entraîné la tient environ une heure. La définition exacte varie selon les auteurs.
+
+### vma | VMA (vitesse maximale aérobie)
+Vitesse la plus basse à laquelle le corps consomme le plus d'oxygène possible. On s'en sert pour régler le fractionné.
+
+### vo2max | VO₂ max
+Quantité maximale d'oxygène que le corps peut utiliser à l'effort. La montre en donne une estimation, pas une mesure.
 
 ### entrainement-structure | Entraînement structuré
-Séance découpée en étapes, avec une durée et une cible pour chacune. La montre annonce les étapes une par une.
+Séance découpée en étapes, chacune avec une fin (durée, distance ou bouton Lap) et, si on veut, une cible. La montre annonce les étapes une par une.
 
 ### cible | Cible
 Plage à respecter pendant une étape : une allure, une fréquence cardiaque ou une autre mesure.
@@ -133,13 +160,16 @@ Petite case d'un écran de la montre, qui affiche une information pendant l'acti
 Système de Garmin pour ajouter des applications, des cadrans et des [champs de données](lex:champ-de-donnees) à une montre.
 
 ### inclinaison | Inclinaison
-Pente du tapis, en pour cent. 5 % signifie 5 m de montée pour 100 m. Voir [régler l'inclinaison](art:inclinaison).
+Pente du tapis, en pour cent. 5 % signifie 5 m de montée pour 100 m à l'horizontale. Voir [régler l'inclinaison](art:inclinaison).
 
 ### denivele | Dénivelé positif (D+)
 Total des montées d'un parcours, en mètres. Les descentes ne sont pas retirées.
 
+### fit | FIT
+Format de fichier des montres Garmin. Il garde toutes les mesures d'une activité, ou un entraînement à suivre.
+
 ### gpx | GPX
-Format de fichier qui décrit un parcours : une suite de points avec leur position et leur altitude.
+Format de fichier qui décrit un parcours : une suite de points avec leur position et, le plus souvent, leur altitude.
 
 ### tcx | TCX
 Format de fichier de Garmin pour une activité ou un parcours. Il peut contenir la distance, l'altitude et la fréquence cardiaque.
@@ -167,6 +197,15 @@ Unité de puissance : ce qu'un appareil demande à un instant donné. Voir [la c
 
 ### kwh | Kilowattheure (kWh)
 Unité d'énergie, celle de la facture. Un appareil de 1 000 W utilisé pendant 1 heure consomme 1 kWh.
+
+### puissance-nominale | Puissance nominale
+Puissance inscrite sur l'étiquette d'un appareil. La consommation réelle est souvent plus basse.
+
+### courant-appel | Courant d'appel
+Bref pic de courant au moment où un moteur ou une alimentation démarre.
+
+### courant-fuite | Courant de fuite
+Courant qui s'échappe vers la terre. Un très petit courant est normal avec un filtre ; un courant plus fort signale un défaut et fait sauter le [différentiel](lex:differentiel).
 
 ### disjoncteur | Disjoncteur
 Protection du tableau électrique qui coupe un circuit quand le courant est trop fort. Voir [que faire s'il saute](art:disjoncte).

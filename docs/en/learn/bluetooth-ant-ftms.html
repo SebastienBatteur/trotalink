@@ -60,13 +60,19 @@
 <tr><td>Common use</td><td>Treadmills, watches, heart rate straps</td><td>Sports sensors</td></tr>
 </tbody></table></div>
 <p>The most annoying difference is the <strong>number of connections</strong>. Many treadmills accept only one Bluetooth app at a time. If the maker's app is open, another one will not find the treadmill.</p>
+<p>Three things that are easy to confuse:</p>
+<ul>
+<li><strong>Classic Bluetooth and Bluetooth Low Energy.</strong> The first is mainly for sound. Sports sensors use the second. A treadmill that plays your music therefore does not necessarily send its speed.</li>
+<li><strong>Connecting and pairing.</strong> A connection is the link of the moment. Pairing adds keys, kept for next time. Not every device asks for it.</li>
+<li><strong>Linking the watch to the phone and adding a sensor to it.</strong> A watch can do the first over Bluetooth without accepting the second.</li>
+</ul>
 <h2 id="the-language-bluetooth-profiles">The language: Bluetooth profiles</h2>
 <p>Being connected is not enough: the two devices must understand each other. For this, Bluetooth defines <strong>services</strong>, each with a number.</p>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Service</th><th scope="col">Number</th><th scope="col">What it carries</th></tr></thead>
 <tbody>
 <tr><td>FTMS (Fitness Machine)</td><td><code>0x1826</code></td><td>Treadmill speed, distance and incline, plus commands</td></tr>
-<tr><td>RSC (Running Speed and Cadence)</td><td><code>0x1814</code></td><td>Speed and cadence of a foot pod</td></tr>
+<tr><td>RSC (Running Speed and Cadence)</td><td><code>0x1814</code></td><td>Speed and cadence of a foot pod, sometimes distance</td></tr>
 <tr><td>Heart Rate</td><td><code>0x180D</code></td><td>Heart rate</td></tr>
 </tbody></table></div>
 <figure>
@@ -118,7 +124,7 @@
 <p class="mute small">Not sure about a term? <a href="glossary.html">Glossary</a> · <a href="bluetooth-ant-ftms.md">Text version (Markdown)</a></p>
 </article>
 <section class="card bas"><h2>Trotalink in two sentences</h2>
-<p>A free, open-source box you build yourself: it gives a Garmin watch the speed of the treadmill and makes the treadmill follow the watch's workout. Tested on a Domyos T900D and an Epix Pro. <a href="../guide.html">See the getting started guide</a>.</p></section>
+<p>An open-source project you build yourself (free software, hardware to buy): it gives a Garmin watch the speed of the treadmill and makes the treadmill follow the watch's workout. Tested on a Domyos T900D and an Epix Pro. <a href="../guide.html">See the getting started guide</a>.</p></section>
 </main>
 
 <footer class="site-footer"><div class="wrap">

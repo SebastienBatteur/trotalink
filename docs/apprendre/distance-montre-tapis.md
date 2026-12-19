@@ -1,6 +1,6 @@
 # Pourquoi la montre et le tapis n'affichent pas la même distance
 
-**En clair.** Sur un tapis, la montre n'a pas de GPS : elle **estime** la distance d'après les mouvements du bras. Le tapis, lui, calcule la distance avec la vitesse de sa bande. Le tapis est en général plus proche de la réalité, mais il peut aussi se tromper de quelques pour cent. Pour les mettre d'accord, étalonnez la montre ou donnez-lui la vitesse de la bande avec un [capteur de foulée](https://trotalink.com/apprendre/capteur-de-foulee.html).
+**En clair.** Sur un tapis, le GPS ne peut pas mesurer la distance, car vous restez sur place : la montre l'**estime** d'après les mouvements du bras. Le tapis, lui, calcule la distance avec la vitesse de sa bande. Un tapis bien entretenu est souvent plus proche de la réalité, mais il peut aussi se tromper de quelques pour cent. Pour les mettre d'accord, étalonnez la montre ou donnez-lui la vitesse du tapis avec un [capteur de foulée](https://trotalink.com/apprendre/capteur-de-foulee.html).
 
 Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/distance-montre-tapis.html
 
@@ -10,7 +10,7 @@ Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026
 |---|---|---|
 | Montre seule | Le rythme et l'ampleur des mouvements du bras | Mains sur les barres, foulée qui change, vitesse inhabituelle |
 | Montre avec capteur de foulée | Le mouvement du pied, ou la vitesse de la bande | Mauvais étalonnage, pile faible |
-| Tapis | La vitesse de la bande, donc la distance parcourue par la bande | Bande qui patine, diamètre de rouleau mal réglé, usure |
+| Tapis | Les tours du moteur ou du rouleau, d'où il tire la vitesse et la distance | Bande qui patine, diamètre de rouleau mal réglé, usure |
 
 Dehors, la montre suit sa position par satellite. En salle, ce repère disparaît. Elle compte vos pas et leur donne une longueur moyenne, apprise pendant vos sorties ou vos étalonnages. Si vous courez autrement que d'habitude, l'estimation s'écarte.
 
@@ -28,6 +28,16 @@ Non. Une étude a mesuré la vitesse de quatre tapis pendant que des personnes m
 
 Chez soi, une bande détendue ou mal entretenue peut patiner et avancer moins vite que l'affichage.
 
+Il faut donc distinguer trois vitesses :
+
+| Vitesse | Ce que c'est |
+|---|---|
+| Demandée | La consigne que vous ou une application donnez au tapis |
+| Annoncée | Le chiffre que le tapis affiche et envoie en Bluetooth |
+| Réelle | Le déplacement de la bande sous vos pieds |
+
+Un appareil qui lit le tapis en Bluetooth reçoit la vitesse **annoncée**. Si elle est fausse, il transmet la même erreur à la montre.
+
 ## Mesurer la vraie vitesse de la bande
 
 1. Tapis **éteint et débranché**, mesurez la longueur totale de la bande : faites une marque, puis avancez la bande à la main en reportant le mètre, jusqu'au retour de la marque.
@@ -36,7 +46,9 @@ Chez soi, une bande détendue ou mal entretenue peut patiner et avancer moins vi
 4. Sur la vidéo, comptez 30 tours et notez la durée.
 5. Calculez : vitesse (km/h) = longueur (m) × tours ÷ durée (s) × 3,6.
 
-Exemple : une bande de 3 m fait 30 tours en 32,4 s. Elle a parcouru 90 m, soit 2,78 m/s, donc **10 km/h**.
+Exemple : une bande de 3 m fait 30 tours en 32,4 s. Elle a parcouru 90 m, soit 2,78 m/s, donc **10 km/h**. Si la console affiche 10,2 km/h, elle annonce 2 % de trop.
+
+Faites la mesure à vide, puis, si possible, avec un coureur : le poids et les appuis ralentissent un peu la bande.
 
 > Ne touchez jamais la bande en marche, ne posez pas d'objet dessus et tenez les enfants à l'écart. Faites cette mesure avec la clé de sécurité à portée de main.
 
@@ -44,15 +56,15 @@ Exemple : une bande de 3 m fait 30 tours en 32,4 s. Elle a parcouru 90 m, soit 2
 
 - **Sans matériel :** [étalonnez la montre](https://trotalink.com/apprendre/etalonner-montre-garmin.html) à la fin d'une course, avec la distance du tapis.
 - **Avec un capteur de foulée :** il mesure le pied plutôt que le bras. L'écart diminue, surtout à allure régulière.
-- **Avec la vitesse de la bande :** certains tapis l'envoient à la montre, et un boîtier comme Trotalink sert à cela. La montre et le tapis utilisent alors la même source.
+- **Avec la vitesse du tapis :** certains tapis l'envoient à la montre, et un boîtier comme Trotalink sert à cela. La montre et le tapis utilisent alors la même source.
 
-Dans nos essais, une séance suivie par Trotalink a donné 3 100 m sur la montre, avec 0,02 km/h d'écart de vitesse en moyenne avec la bande.
+Dans nos essais, une séance suivie par Trotalink a donné 3 100 m sur la montre, avec 0,02 km/h d'écart moyen entre la vitesse enregistrée par la montre et celle calculée par le boîtier. Cela prouve que la vitesse est bien transmise, pas que le tapis est exact : nous n'avons pas mesuré la bande elle-même.
 
 ## Questions fréquentes
 
 ### Quelle distance faut-il garder dans son journal ?
 
-Celle du tapis, si vous n'avez pas vérifié sa bande : elle est en général plus proche de la réalité que l'estimation du bras. L'important est de garder toujours la même méthode, pour comparer vos séances entre elles.
+Celle du tapis, en général, sauf si vous avez constaté que sa bande patine ou que son affichage est faux. L'important est de garder toujours la même méthode, pour comparer vos séances entre elles.
 
 ### Pourquoi la montre est-elle juste à 10 km/h et fausse à 14 ?
 
@@ -65,6 +77,6 @@ Non. Choisissez l'activité « Tapis de course » : elle coupe le GPS, qui ne fe
 ## Sources
 
 - [Willwacher et al., 2021, Scientific Reports : variations de vitesse de la bande sur quatre tapis](https://pubmed.ncbi.nlm.nih.gov/33500528/)
-- [Garmin : étalonnage de la distance sur tapis de course](https://www8.garmin.com/manuals/webhelp/forerunner935/FR-FR/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
+- [Garmin : étalonnage de la distance sur tapis de course](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/FR-FR/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
 - [Decathlon : support du tapis T900D (bande détendue, vitesse qui ralentit)](https://support.decathlon.fr/t900d)
 - Mesures de Trotalink sur un Domyos T900D et une Garmin Epix Pro, décembre 2026

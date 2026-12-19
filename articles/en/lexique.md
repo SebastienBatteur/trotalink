@@ -22,7 +22,7 @@ Low-power wireless link used by sports sensors. Several devices can listen to th
 The form of Bluetooth used by watches, sensors and most connected treadmills. It sends little data and uses little power.
 
 ### appairage | Pairing
-The first meeting between two wireless devices: they recognise each other and keep their keys. After that, they find each other on their own.
+The first meeting between two wireless devices: they recognise each other and usually keep keys so they can find each other on their own later. A simple connection can do without it.
 
 ### diffusion-fc | Heart rate broadcasting
 Setting that lets the watch send your heart rate to another device, such as a treadmill or a bike computer.
@@ -39,6 +39,12 @@ Variant of [ANT+](lex:ant) used to control fitness equipment, mainly bike traine
 ### rsc | RSC (Running Speed and Cadence)
 Bluetooth service used by foot pods. It carries speed, cadence and sometimes distance. Its number is `0x1814`.
 
+### gatt | GATT
+The way a [BLE](lex:ble) device organises its data: services, which contain [characteristics](lex:caracteristique).
+
+### caracteristique | Bluetooth characteristic
+One specific piece of data in a service: it can be read, received or sometimes written. The treadmill's speed is one.
+
 ### uuid | UUID
 Number that identifies a service or a measurement in Bluetooth. For example, `0x1826` stands for [FTMS](lex:ftms).
 
@@ -54,11 +60,23 @@ Small, cheap chip with Wi-Fi and Bluetooth, widely used in home-made projects. T
 ### firmware | Firmware
 Software stored inside a device: watch, treadmill console, box. It is updated to fix or add features.
 
+### ota | Over-the-air update (OTA)
+Replacing the [firmware](lex:firmware) over Wi-Fi or Bluetooth, without plugging in a cable.
+
+### latence | Latency
+Delay between an event and the moment it is shown or takes effect.
+
+### lissage | Smoothing
+Calculation that evens out the small variations of a measurement to make it readable. In return, the display reacts a little later.
+
+### rssi | RSSI
+Strength of the received radio signal, given in [dBm](lex:dbm). It helps to tell whether a device is too far away.
+
 ### dbm | dBm
-Unit that measures the strength of a radio signal. It is negative: −60 dBm is a good signal, −90 dBm a very weak one.
+Unit that measures the strength of a radio signal. For a received signal, it is almost always negative: −60 dBm is a good signal, −90 dBm a very weak one.
 
 ### footpod | Foot pod
-Sensor that gives the watch speed, distance and cadence without GPS. See [what it is for](art:footpod).
+Sensor that gives the watch speed and cadence, and often distance, without GPS. See [what it is for](art:footpod).
 
 ### accelerometre | Accelerometer
 Small component that measures movement. In the watch, it is used to count steps and to estimate distance on a treadmill.
@@ -87,6 +105,9 @@ Beats per minute: the unit of [heart rate](lex:frequence-cardiaque).
 ### fc-max | Maximum heart rate
 The highest rate your heart reaches during effort. Formulas based on age give an average, not your own value.
 
+### fc-reserve | Heart rate reserve
+Gap between the [maximum rate](lex:fc-max) and the resting rate. Some methods use it to work out the zones.
+
 ### zone-cardiaque | Heart rate zone
 Range of heartbeats that matches a level of effort, from very easy to very hard. Watches often use 5 of them.
 
@@ -112,10 +133,16 @@ Gradual start of a session, to prepare the heart and muscles before a faster eff
 Slow end of a session, which lets the heart rate come down gradually.
 
 ### seuil | Threshold pace
-Hard pace that you can hold for a long time with effort, between easy running and fast intervals. Its exact definition varies between authors.
+Hard pace beyond which fatigue builds much faster. A trained runner holds it for about an hour. The exact definition varies between authors.
+
+### vma | MAS (maximal aerobic speed)
+Lowest speed at which the body uses as much oxygen as it can. It is used to set interval speeds.
+
+### vo2max | VO₂ max
+The most oxygen the body can use during effort. The watch gives an estimate, not a measurement.
 
 ### entrainement-structure | Structured workout
-Session split into steps, each with a duration and a target. The watch announces the steps one by one.
+Session split into steps, each with an end (time, distance or Lap button) and, if you like, a target. The watch announces the steps one by one.
 
 ### cible | Target
 Range to stay in during a step: a pace, a heart rate or another measurement.
@@ -133,13 +160,16 @@ Small box on a watch screen that shows one piece of information during the activ
 Garmin's system for adding apps, watch faces and [data fields](lex:champ-de-donnees) to a watch.
 
 ### inclinaison | Incline
-Slope of the treadmill, in per cent. 5% means 5 m of climbing for every 100 m. See [setting the incline](art:inclinaison).
+Slope of the treadmill, in per cent. 5% means 5 m of climbing for every 100 m measured horizontally. See [setting the incline](art:inclinaison).
 
 ### denivele | Elevation gain (D+)
 Total of the climbs on a route, in metres. Descents are not subtracted.
 
+### fit | FIT
+File format of Garmin watches. It holds all the measurements of an activity, or a workout to follow.
+
 ### gpx | GPX
-File format that describes a route: a series of points with their position and altitude.
+File format that describes a route: a series of points with their position and, in most cases, their altitude.
 
 ### tcx | TCX
 Garmin file format for an activity or a route. It can hold distance, altitude and heart rate.
@@ -167,6 +197,15 @@ Unit of power: what an appliance asks for at a given moment. See [treadmill elec
 
 ### kwh | Kilowatt-hour (kWh)
 Unit of energy, the one on your bill. A 1,000 W appliance used for 1 hour consumes 1 kWh.
+
+### puissance-nominale | Rated power
+Power written on an appliance's label. The real consumption is often lower.
+
+### courant-appel | Inrush current
+Brief peak of current when a motor or a power supply starts.
+
+### courant-fuite | Leakage current
+Current that escapes to earth. A very small one is normal with a filter; a larger one points to a fault and trips the [RCD](lex:differentiel).
 
 ### disjoncteur | Circuit breaker
 Protection in the electrical panel that cuts a circuit when the current is too high. See [what to do if it trips](art:disjoncte).

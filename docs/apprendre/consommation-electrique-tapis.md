@@ -6,9 +6,9 @@ Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026
 
 ## Des watts mesurés, pas des chevaux
 
-La puissance du moteur, en chevaux (CV ou HP), est un maximum. Pendant une course normale, le tapis en demande beaucoup moins. Un article de Slate rapporte un test de cinq grandes marques : de **280 à 928 watts**. Le chiffre le plus bas correspond à une marche à 5,6 km/h.
+La puissance du moteur, en chevaux (CV ou HP), dit ce qu'il peut fournir : en continu, ou seulement en pointe selon la publicité. La puissance en watts de l'étiquette est celle que l'appareil peut demander au plus. Pendant une course normale, le tapis en demande beaucoup moins. Un article de Slate rapporte, en 2010, un test de cinq grandes marques : de **280 à 928 watts**. Le chiffre le plus bas correspond à une marche à 5,6 km/h.
 
-Nous n'avons pas encore mesuré le Domyos T900D. Ces chiffres sont donc des ordres de grandeur, pas les siens.
+Nous n'avons pas encore mesuré le Domyos T900D. Ces chiffres sont donc des ordres de grandeur, pas les siens, et les tapis récents peuvent être différents.
 
 ## Ce qui fait varier la consommation
 
@@ -34,10 +34,11 @@ Pour comparer : un cycle éco de machine à laver demande environ 0,5 kWh. SBG E
 
 ## Mesurer son propre tapis
 
-1. Prenez une prise wattmètre prévue pour **16 A**.
+1. Prenez une prise wattmètre prévue pour **16 A** et pour les appareils à moteur. Vérifiez que la notice du tapis ne l'interdit pas.
 2. Branchez-la directement dans la prise murale, sans multiprise.
 3. Courez 10 minutes à votre vitesse habituelle.
 4. Lisez l'énergie en kWh et multipliez par 6 pour obtenir une heure.
+5. Mesurez aussi la veille, tapis allumé mais arrêté, pendant quelques heures.
 
 Regardez l'énergie plutôt que les watts : la puissance saute à chaque foulée.
 
@@ -65,7 +66,7 @@ C'est déconseillé : les notices demandent en général une prise murale, parfo
 
 ### Le boîtier Trotalink consomme-t-il beaucoup ?
 
-Non. Il est alimenté par le port USB de la console et s'éteint avec le tapis.
+Nous ne l'avons pas mesuré. Le port USB de la console suffit à l'alimenter, donc très peu à côté du moteur. Sur notre T900D, il s'éteint avec le tapis.
 
 ## Sources
 

@@ -51,7 +51,7 @@ Total time: 39 minutes. This is an example of how to build a session, not a trai
 3. Avoid steps that end with the Lap button: nobody can know when the next one begins.
 4. Send the workout to the watch.
 
-Without extra equipment, the watch announces the step and you set the treadmill. With a system that controls the belt, the treadmill follows. Trotalink starts the rise **early** so that the belt is at the right speed when the step begins, and warns you 5 seconds before.
+Without extra equipment, the watch announces the step and you set the treadmill. With a system that controls the belt, the treadmill follows. Trotalink starts the rise **early** so that the belt is at the right speed when the step begins, and warns you 5 seconds before. In return, the end of the recovery is slightly shorter: a few seconds less at the slow speed. The slowdown starts when the step changes.
 
 ## Staying safe
 

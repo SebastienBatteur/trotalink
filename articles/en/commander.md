@@ -38,10 +38,12 @@ With a free diagnostic app such as **nRF Connect**:
 3. Look for the device and connect.
 4. Find the **Fitness Machine** service (`0x1826`).
 5. See whether it contains **Fitness Machine Control Point** (`0x2AD9`).
+6. Read **Fitness Machine Feature** (`0x2ACC`): there the treadmill announces what it can do. Some apps translate this value into plain words.
 
 | Item | Number | If it is missing |
 |---|---|---|
 | Treadmill Data | `0x2ACD` | No speed over FTMS |
+| Fitness Machine Feature | `0x2ACC` | Treadmill functions unknown |
 | Control Point | `0x2AD9` | No control |
 | Supported Speed Range | `0x2AD4` | Speed range unknown |
 | Supported Inclination Range | `0x2AD5` | Incline probably not controllable |
@@ -50,12 +52,12 @@ With a free diagnostic app such as **nRF Connect**:
 
 ## Why a test is still needed
 
-A control point that is present can still refuse commands. And every treadmill has its habits. Here is what we measured on the **Domyos T900D**:
+The control point does not guarantee that speed **and** incline can both be set: a treadmill may accept only one, or refuse commands. What it announces is not always what it does. And every treadmill has its habits. Here is what we measured on the **Domyos T900D**:
 
 - it accepts a speed of 1 to 18 km/h and an incline of 0 to 10%;
 - a speed command sent while the belt is stopped is accepted, but **the belt does not start**: a start command is needed first;
 - it accepts only one connection at a time;
-- if the controlling device switches off, **the belt keeps its last speed**.
+- if the controlling device switches off or Bluetooth drops, **the belt keeps its last speed**.
 
 This last point is the most important: remote control never replaces the safety key.
 

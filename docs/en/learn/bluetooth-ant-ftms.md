@@ -15,6 +15,12 @@ By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-1
 
 The most annoying difference is the **number of connections**. Many treadmills accept only one Bluetooth app at a time. If the maker's app is open, another one will not find the treadmill.
 
+Three things that are easy to confuse:
+
+- **Classic Bluetooth and Bluetooth Low Energy.** The first is mainly for sound. Sports sensors use the second. A treadmill that plays your music therefore does not necessarily send its speed.
+- **Connecting and pairing.** A connection is the link of the moment. Pairing adds keys, kept for next time. Not every device asks for it.
+- **Linking the watch to the phone and adding a sensor to it.** A watch can do the first over Bluetooth without accepting the second.
+
 ## The language: Bluetooth profiles
 
 Being connected is not enough: the two devices must understand each other. For this, Bluetooth defines **services**, each with a number.
@@ -22,7 +28,7 @@ Being connected is not enough: the two devices must understand each other. For t
 | Service | Number | What it carries |
 |---|---|---|
 | FTMS (Fitness Machine) | `0x1826` | Treadmill speed, distance and incline, plus commands |
-| RSC (Running Speed and Cadence) | `0x1814` | Speed and cadence of a foot pod |
+| RSC (Running Speed and Cadence) | `0x1814` | Speed and cadence of a foot pod, sometimes distance |
 | Heart Rate | `0x180D` | Heart rate |
 
 *The treadmill speaks FTMS, the watch expects a foot pod (RSC): a translator is needed between them.*

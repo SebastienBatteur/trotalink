@@ -1,6 +1,6 @@
 # Running at a constant heart rate on a treadmill
 
-**In short.** At a constant speed, heart rate **climbs little by little**. To stay in a zone, you therefore have to slow down slightly during the session. The right method: wait at least **90 seconds** after a change, look at the average over 30 seconds rather than the number of the moment, and correct in small steps of 0.1 to 0.4 km/h.
+**In short.** During a long effort at a constant speed, heart rate **often climbs little by little**. To stay in a zone, you then have to slow down slightly. Our method: hold the starting speed for at least **90 seconds**, then look at the average over 30 seconds rather than the number of the moment, and correct in small steps of 0.1 to 0.4 km/h.
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/constant-heart-rate.html
 
@@ -13,30 +13,34 @@ By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-1
 Two things happen when you speed up:
 
 1. **A delay.** The heart takes one to several minutes to adapt to the new effort. The number you read after 20 seconds means almost nothing.
-2. **A drift.** Even at a constant speed, the rate keeps climbing. Researchers call this **cardiovascular drift**; it usually appears after 10 to 20 minutes of effort.
+2. **A drift.** Even at a constant speed, the rate often keeps climbing. Researchers call this **cardiovascular drift**; it usually appears after 10 to 20 minutes of effort. Its size depends on the person and the conditions.
 
-Heat makes it stronger. In a room with no air movement, a fan really helps.
+Heat and lack of water make it stronger. In a room with no air movement, a fan really helps.
 
 ## Choosing your target
 
 Zones are often based on maximum heart rate. The formula "220 minus age" is well known, but a large analysis of 351 studies suggests **208 − 0.7 × age** instead. At 40, both formulas give 180 beats per minute. At 60, the second gives 166 instead of 160.
 
-These are **averages**. Your true maximum can be quite different. The zones of your watch, set with your own measurements, are a better starting point.
+These are **averages**. Your true maximum can be quite different. The zones of your watch, set with your own measurements, are a better starting point. They can also be based on heart rate reserve or on threshold: see the [glossary](https://trotalink.com/en/learn/glossary.html#fc-reserve).
 
 ## Doing it by hand
 
+These numbers are Trotalink's settings, chosen after our tests. They are not standards.
+
 1. Warm up, then set a comfortable speed.
-2. Wait at least 90 seconds without touching anything.
+2. Hold that speed for at least 90 seconds, without touching anything.
 3. Look at the average over 30 seconds.
 4. Gap of 3 beats or less: change nothing.
 5. Larger gap: change by 0.1 km/h for every 3 beats, at most 0.4 km/h at a time.
-6. Repeat every 30 seconds at most.
+6. Look at the average again after 30 seconds. These corrections are small: there is no need to wait another 90 seconds.
 
-The classic mistake is correcting too soon. You speed up because the rate is low, it then climbs too high, you slow down too much, and so on.
+> If the reading disappears, jumps or looks absurd, **never speed up**: keep the speed or slow down, and check the sensor.
+
+The classic mistake is correcting too soon. You speed up because the rate is below the target, it then climbs too high, you slow down too much, and so on.
 
 ## What automatic control achieves
 
-Trotalink applies these rules by itself when the watch's step has a heart rate target. In a 38-minute test with a target of 135 beats per minute, the average was **137**, between 132 and 142. That is the result of one person on one treadmill, not a promise. The details are in the [manual](https://trotalink.com/en/manual.html#regulation).
+Trotalink applies these rules by itself when the watch's step has a heart rate target. When it starts from a speed it has already learned, it even waits 3 minutes before going faster. With no reading for 5 seconds, it stops speeding up. In a 38-minute test with a target of 135 beats per minute, the average was **137**, between 132 and 142. That is the result of one person on one treadmill, not a promise. The details are in the [manual](https://trotalink.com/en/manual.html#regulation).
 
 ## Wrist or chest strap?
 

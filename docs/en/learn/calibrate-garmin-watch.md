@@ -1,18 +1,25 @@
 # Calibrating a Garmin watch on a treadmill
 
-**In short.** Run at least **1.5 km** on the treadmill, stop the activity, choose **Calibrate & Save**, then enter the distance shown on the console. Do it again if you change treadmill or run at a clearly different pace. With a sensor that sends the belt speed, do not calibrate: the measurement is already the right one.
+**In short.** Run until **the watch** shows at least **2.4 km** (1.5 km on older models), stop the activity, choose **Calibrate & Save**, then enter the distance shown on the console. Do it again if you change treadmill or run at a clearly different pace. With a sensor that sends the belt speed, do not calibrate: the watch directly uses the speed reported by the treadmill.
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/calibrate-garmin-watch.html
 
 ## The steps
 
 1. Open the **Treadmill** activity and start the timer at the same moment as the belt.
-2. Run at least 1.5 km at your usual pace, without holding the rails.
+2. Run at your usual pace, without holding the rails, until you reach the minimum distance **on the watch**.
 3. Stop the timer.
 4. The first time, choose **Save**: the watch offers the calibration. After that, choose **Calibrate & Save**.
 5. Read the distance on the treadmill console and enter it on the watch.
 
-These steps come from the Garmin manual. The exact words vary slightly between models.
+These steps come from the Garmin manual. The exact words vary slightly between models and languages: on a Forerunner 935 set to French, for example, the menu is abbreviated to **Étalon. + enregistr.**
+
+| Watch | Minimum distance |
+|---|---|
+| Epix (Gen 2) and Epix Pro, fēnix 7, Forerunner 955, Enduro 2 | 2.4 km |
+| Forerunner 745 and 935, fēnix 6 | 1.5 km |
+
+For another model, look for "Calibrating the Treadmill Distance" in its manual.
 
 > Write down the treadmill's distance **before** switching the console off: some erase it as soon as they stop.
 
@@ -44,13 +51,16 @@ If the sensor sends the belt speed, any factor other than 100 adds an error. Thi
 
 ## The calibration option has disappeared
 
-This is often normal with a foot pod: the watch no longer offers to correct a distance that it did not estimate itself. Several users describe this on the Garmin forum. The manual is not clear about it.
+Garmin's support page gives two causes:
+
+- **The watch has not reached the minimum distance.** Its own distance counts, not the treadmill's. If the treadmill shows 2.5 km and the watch 2.2 km, the option does not appear: run a little longer.
+- **A sensor already provides pace and distance.** The watch then uses its data and no longer offers calibration. This is normal. To calibrate the watch alone, turn the sensor off before you run.
 
 ## Frequently asked questions
 
 ### How long does calibration take?
 
-The time to run 1.5 km, which is 9 minutes at 10 km/h, plus a few seconds to enter the distance.
+The time to run the minimum distance, plus a few seconds to enter the distance. At 10 km/h, 2.4 km takes 14 minutes and 24 seconds.
 
 ### Can I calibrate while walking?
 
@@ -62,6 +72,6 @@ Outdoors, the watch uses GPS first. Treadmill calibration is for indoor activiti
 
 ## Sources
 
-- [Garmin: calibrating the treadmill distance](https://www8.garmin.com/manuals/webhelp/forerunner935/EN-US/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
+- [Garmin Epix (Gen 2) and Epix Pro: calibrating the treadmill distance](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/EN-US/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
 - [Garmin: foot pod speed and distance (Indoor or Always)](https://www8.garmin.com/manuals/webhelp/GUID-A298EB1C-21D9-430F-8D06-A2CC74E5D5E9/EN-US/GUID-ECD3DF02-17CF-48E7-9B93-FCED901BBB22.html)
-- [Garmin forum: no calibration option after a run with a sensor](https://forums.garmin.com/sports-fitness/running-multisport/f/forerunner-935/208393/no-calibrate-save-option-after-treadmill-run)
+- [Garmin support: treadmill activity, minimum distance and missing option](https://support.garmin.com/en-US/?faq=bpO2rljrqH2yUG1wSG73s9)

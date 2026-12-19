@@ -10,9 +10,9 @@ voir: disjoncte fractionne inclinaison
 ---
 ## Measured watts, not horsepower
 
-The motor's power, in horsepower (HP), is a maximum. During a normal run, the treadmill asks for much less. A Slate article reports a test of five leading brands: from **280 to 928 watts**. The lowest figure is for walking at 5.6 km/h.
+The motor's power, in horsepower (HP), tells you what it can deliver: continuously, or only at its peak, depending on the advert. The power in watts on the label is the most the appliance may ask for. During a normal run, the treadmill asks for much less. A Slate article reports, in 2010, a test of five leading brands: from **280 to 928 watts**. The lowest figure is for walking at 5.6 km/h.
 
-We have not measured the Domyos T900D yet. These figures are therefore rough guides, not its own.
+We have not measured the Domyos T900D yet. These figures are therefore rough guides, not its own, and recent treadmills may be different.
 
 ## What changes the consumption
 
@@ -38,10 +38,11 @@ For comparison: an eco cycle in a washing machine takes about 0.5 kWh. SBG Energ
 
 ## Measuring your own treadmill
 
-1. Get a plug-in energy meter rated for **16 A**.
+1. Get a plug-in energy meter rated for **16 A** and for appliances with a motor. Check that the treadmill's manual does not forbid it.
 2. Plug it straight into the wall socket, with no power strip.
 3. Run for 10 minutes at your usual speed.
 4. Read the energy in kWh and multiply by 6 to get one hour.
+5. Measure standby too, with the treadmill on but stopped, for a few hours.
 
 Look at the energy rather than the watts: the power jumps with every stride.
 
@@ -69,7 +70,7 @@ It is not recommended: manuals usually ask for a wall socket, sometimes on its o
 
 ### Does the Trotalink box use much?
 
-No. It is powered by the USB port of the console and switches off with the treadmill.
+We have not measured it. The USB port of the console is enough to power it, so very little next to the motor. On our T900D, it switches off with the treadmill.
 
 ## Sources
 

@@ -43,7 +43,7 @@ The other way round, for 5 min 30 s: 30 ÷ 60 = 0.5, so 5.5 minutes. Then 60 ÷ 
 
 Going from 8 to 8.5 km/h saves 26 seconds per kilometre. Going from 16 to 16.5 km/h saves only 7. That is why pace seems very sensitive when you walk, and almost frozen when you run fast.
 
-The same reason explains a surprising display. At 4 km/h, our watch shows 15:10 instead of 15:00, even though it does receive 4.0 km/h. At 12 km/h, it shows exactly 5:00.
+The watch may also round or smooth the pace. At 4 km/h, ours shows 15:10 instead of 15:00, even though it does receive 4.0 km/h; at 12 km/h, it shows exactly 5:00. We do not know where this gap comes from, probably from a calculation inside the watch.
 
 ## What about treadmills in miles per hour?
 
@@ -65,5 +65,5 @@ Not exactly. On a treadmill there is no wind and no corner. See [the effect of a
 
 ## Sources
 
-- Calculations: pace = 60 ÷ speed; 1 mile = 1.609 km; half marathon = 21.1 km
+- Calculations: pace = 60 ÷ speed; 1 mile = 1.609 km; half marathon = 21.1 km (21,097.5 m)
 - Displays noted by Trotalink on a Garmin Epix Pro, December 2026

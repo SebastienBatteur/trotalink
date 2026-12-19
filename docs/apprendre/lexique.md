@@ -14,7 +14,7 @@ Le temps qu'il faut pour courir un kilomètre, en minutes et secondes. C'est l'i
 
 ## Allure au seuil
 
-Allure soutenue que l'on tient longtemps avec effort, entre l'endurance et le fractionné rapide. Sa définition exacte varie selon les auteurs.
+Allure soutenue au-delà de laquelle la fatigue monte beaucoup plus vite. Un coureur entraîné la tient environ une heure. La définition exacte varie selon les auteurs.
 
 ## ANT+
 
@@ -22,7 +22,7 @@ Liaison sans fil de faible puissance, utilisée par les capteurs de sport. Plusi
 
 ## Appairage
 
-Première rencontre entre deux appareils sans fil : ils se reconnaissent et gardent leurs clés. Ensuite, ils se retrouvent tout seuls.
+Première rencontre entre deux appareils sans fil : ils se reconnaissent et, le plus souvent, gardent des clés pour se retrouver seuls ensuite. Une simple connexion peut s'en passer.
 
 ## Autoconsommation
 
@@ -46,7 +46,11 @@ Nombre de pas par minute. Beaucoup de capteurs comptent une seule jambe ; la mon
 
 ## Capteur de foulée (footpod)
 
-Capteur qui donne à la montre la vitesse, la distance et la cadence sans GPS. Voir [à quoi il sert](https://trotalink.com/apprendre/capteur-de-foulee.html).
+Capteur qui donne à la montre la vitesse et la cadence, et souvent la distance, sans GPS. Voir [à quoi il sert](https://trotalink.com/apprendre/capteur-de-foulee.html).
+
+## Caractéristique Bluetooth
+
+Une donnée précise dans un service : on peut la lire, la recevoir ou parfois l'écrire. La vitesse du tapis en est une.
 
 ## Ceinture cardio
 
@@ -76,9 +80,17 @@ Vitesse ou pente demandée au tapis. La bande la rejoint peu à peu : la consign
 
 Tableau de commande du tapis : écran, boutons de vitesse et d'inclinaison, bouton Stop.
 
+## Courant d'appel
+
+Bref pic de courant au moment où un moteur ou une alimentation démarre.
+
+## Courant de fuite
+
+Courant qui s'échappe vers la terre. Un très petit courant est normal avec un filtre ; un courant plus fort signale un défaut et fait sauter le [différentiel](https://trotalink.com/apprendre/lexique.html#differentiel).
+
 ## dBm
 
-Unité qui mesure la force d'un signal radio. Elle est négative : −60 dBm est un bon signal, −90 dBm un signal très faible.
+Unité qui mesure la force d'un signal radio. Pour un signal reçu, elle est presque toujours négative : −60 dBm est un bon signal, −90 dBm un signal très faible.
 
 ## Dénivelé positif (D+)
 
@@ -110,7 +122,7 @@ Course facile que l'on peut tenir longtemps, en parlant encore sans peine.
 
 ## Entraînement structuré
 
-Séance découpée en étapes, avec une durée et une cible pour chacune. La montre annonce les étapes une par une.
+Séance découpée en étapes, chacune avec une fin (durée, distance ou bouton Lap) et, si on veut, une cible. La montre annonce les étapes une par une.
 
 ## ESP32
 
@@ -132,6 +144,10 @@ Variante de l'[ANT+](https://trotalink.com/apprendre/lexique.html#ant) qui perme
 
 Logiciel enregistré dans un appareil : montre, console de tapis, boîtier. On le met à jour pour corriger ou ajouter des fonctions.
 
+## FIT
+
+Format de fichier des montres Garmin. Il garde toutes les mesures d'une activité, ou un entraînement à suivre.
+
 ## Foulée
 
 Dans l'usage courant, un pas de course. En toute rigueur, c'est le cycle complet d'une jambe, donc deux pas.
@@ -139,6 +155,10 @@ Dans l'usage courant, un pas de course. En toute rigueur, c'est le cycle complet
 ## Fractionné
 
 Séance qui alterne des efforts rapides et des récupérations. Voir [le fractionné sur tapis](https://trotalink.com/apprendre/fractionne-sur-tapis.html).
+
+## Fréquence cardiaque de réserve
+
+Écart entre la [fréquence maximale](https://trotalink.com/apprendre/lexique.html#fc-max) et la fréquence au repos. Certaines méthodes calculent les zones avec elle.
 
 ## Fréquence cardiaque (FC)
 
@@ -152,17 +172,21 @@ Le rythme le plus élevé que votre cœur atteint à l'effort. Les formules d'ap
 
 Langue commune du Bluetooth pour les appareils de fitness. Elle transporte les mesures et, si le fabricant l'a prévu, les [commandes](https://trotalink.com/apprendre/tapis-commandable.html).
 
+## GATT
+
+Façon dont un appareil [BLE](https://trotalink.com/apprendre/lexique.html#ble) range ses données : des services, qui contiennent des [caractéristiques](https://trotalink.com/apprendre/lexique.html#caracteristique).
+
 ## GPS
 
 Système de satellites qui donne la position. Il ne fonctionne pas correctement en intérieur et ne voit pas la vitesse d'une bande.
 
 ## GPX
 
-Format de fichier qui décrit un parcours : une suite de points avec leur position et leur altitude.
+Format de fichier qui décrit un parcours : une suite de points avec leur position et, le plus souvent, leur altitude.
 
 ## Inclinaison
 
-Pente du tapis, en pour cent. 5 % signifie 5 m de montée pour 100 m. Voir [régler l'inclinaison](https://trotalink.com/apprendre/inclinaison-parcours-reel.html).
+Pente du tapis, en pour cent. 5 % signifie 5 m de montée pour 100 m à l'horizontale. Voir [régler l'inclinaison](https://trotalink.com/apprendre/inclinaison-parcours-reel.html).
 
 ## Kilowattheure (kWh)
 
@@ -171,6 +195,18 @@ Unité d'énergie, celle de la facture. Un appareil de 1 000 W utilisé pendant 
 ## Lap (tour)
 
 Bouton de la montre qui marque un tour ou passe à l'étape suivante d'un entraînement.
+
+## Latence
+
+Retard entre un événement et le moment où il s'affiche ou agit.
+
+## Lissage
+
+Calcul qui atténue les petites variations d'une mesure pour la rendre lisible. En échange, l'affichage réagit un peu plus tard.
+
+## Mise à jour sans fil (OTA)
+
+Remplacement du [firmware](https://trotalink.com/apprendre/lexique.html#firmware) par Wi-Fi ou Bluetooth, sans brancher de câble.
 
 ## mph (miles par heure)
 
@@ -196,6 +232,10 @@ Partie du [FTMS](https://trotalink.com/apprendre/lexique.html#ftms) qui reçoit 
 
 Langue inventée par une marque pour ses propres produits. Une autre application ne la comprend pas, sauf si quelqu'un l'a étudiée.
 
+## Puissance nominale
+
+Puissance inscrite sur l'étiquette d'un appareil. La consommation réelle est souvent plus basse.
+
 ## Rampe
 
 Temps que met la bande pour passer d'une vitesse à une autre. Voir [le fractionné sur tapis](https://trotalink.com/apprendre/fractionne-sur-tapis.html).
@@ -212,6 +252,10 @@ Fin de séance lente, qui laisse la fréquence cardiaque redescendre peu à peu.
 
 Service Bluetooth des capteurs de foulée. Il transporte la vitesse, la cadence et parfois la distance. Son numéro est `0x1814`.
 
+## RSSI
+
+Force du signal radio reçu, donnée en [dBm](https://trotalink.com/apprendre/lexique.html#dbm). Elle aide à savoir si un appareil est trop loin.
+
 ## TCX
 
 Format de fichier de Garmin pour une activité ou un parcours. Il peut contenir la distance, l'altitude et la fréquence cardiaque.
@@ -223,6 +267,14 @@ Numéro qui identifie un service ou une mesure en Bluetooth. Par exemple, `0x182
 ## Vitesse
 
 La distance parcourue en une heure, en km/h. C'est ce qu'affiche le tapis. 60 divisé par la vitesse donne l'[allure](https://trotalink.com/apprendre/lexique.html#allure).
+
+## VMA (vitesse maximale aérobie)
+
+Vitesse la plus basse à laquelle le corps consomme le plus d'oxygène possible. On s'en sert pour régler le fractionné.
+
+## VO₂ max
+
+Quantité maximale d'oxygène que le corps peut utiliser à l'effort. La montre en donne une estimation, pas une mesure.
 
 ## Watt (W)
 

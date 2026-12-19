@@ -55,7 +55,7 @@ T = {
         "auteur": [("https://sbg-energy.com/", "SBG Energy", "autoconsommation, batteries et réseau électrique en Wallonie, avec un simulateur gratuit."),
                    ("https://ampliplan.org/", "Ampliplan", "schéma unifilaire et contrôle RGIE gratuits, et des articles pour comprendre l'électricité de la maison.")],
         "trota_titre": "Trotalink, en deux mots",
-        "trota": "Un boîtier libre et gratuit, à monter soi-même, qui donne à une montre Garmin la vitesse du tapis et fait suivre au tapis "
+        "trota": "Un projet libre, à monter soi-même (logiciel gratuit, matériel à acheter), qui donne à une montre Garmin la vitesse du tapis et fait suivre au tapis "
                  "l'entraînement de la montre. Essayé sur un Domyos T900D et une Epix Pro.",
         "trota_lien": ("site:guide.html", "Voir le guide de démarrage"),
         "sans_lexique": "Un terme vous échappe ?",
@@ -91,7 +91,7 @@ T = {
         "auteur": [("https://sbg-energy.com/", "SBG Energy", "solar self-consumption, batteries and the power grid in Wallonia, with a free simulator (in French)."),
                    ("https://ampliplan.org/en/", "Ampliplan", "free single-line diagrams and checks against the Belgian wiring rules, with articles on home electricity.")],
         "trota_titre": "Trotalink in two sentences",
-        "trota": "A free, open-source box you build yourself: it gives a Garmin watch the speed of the treadmill and makes the treadmill follow "
+        "trota": "An open-source project you build yourself (free software, hardware to buy): it gives a Garmin watch the speed of the treadmill and makes the treadmill follow "
                  "the watch's workout. Tested on a Domyos T900D and an Epix Pro.",
         "trota_lien": ("site:guide.html", "See the getting started guide"),
         "sans_lexique": "Not sure about a term?",

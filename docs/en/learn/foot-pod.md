@@ -1,6 +1,6 @@
 # What is a foot pod for?
 
-**In short.** A **foot pod** sends your speed, distance and cadence to the watch. It is most useful where GPS is no help: on a treadmill. It can be a small sensor attached to the shoe, or a device that sends the **belt speed** by presenting itself as a foot pod.
+**In short.** A **foot pod** sends your speed, distance and cadence to the watch. It is most useful where GPS is no help: on a treadmill. It can be a small sensor attached to the shoe, or a device that sends the **speed reported by the treadmill** by presenting itself as a foot pod.
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/foot-pod.html
 
@@ -8,21 +8,23 @@ By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-1
 
 *The watch receives the same information in both cases; only the origin of the speed changes.*
 
-| | Sensor on the shoe | Belt speed |
+| | Sensor on the shoe | Treadmill speed |
 |---|---|---|
-| What is measured | The movement of the foot | The speed of the treadmill |
+| Where the speed comes from | The movement of the foot | The number reported by the treadmill |
 | Works outdoors | Yes | No |
 | Depends on your stride | Yes, a little | No |
 | Calibration | Recommended | Not needed if the treadmill is right |
 | Cadence | Measured | Sometimes estimated |
 
-Trotalink belongs to the second family. The cadence it sends is **estimated** from the speed: about 104 steps per minute at 4 km/h and 180 at 12 km/h. If you want your true cadence, you need a sensor that you wear.
+Trotalink belongs to the second family. The cadence it sends is **estimated** from the speed: about 104 steps per minute at 4 km/h and 180 at 12 km/h. Your real cadence can be very different. To know it, you need a sensor that you wear.
+
+Distance is not always sent: it is optional in the Bluetooth language of foot pods. Trotalink sends it.
 
 ## Which Garmin watches accept one?
 
-Garmin watches speak two wireless languages: **ANT+** and **Bluetooth**. A Bluetooth sensor needs a watch that accepts Bluetooth sensors, and not all of them do.
+Depending on the model, Garmin watches read **ANT+** sensors, **Bluetooth** sensors, or both. A Bluetooth sensor needs a watch that accepts Bluetooth sensors, and not all of them do.
 
-- **Models released since 2018** usually accept one. We have checked this on a single watch, the Epix Pro (Gen 2) 47 mm.
+- **Models released since 2018** usually accept one, according to the manuals and user reports gathered for our Compatibility page. We have checked this on a single watch, the Epix Pro (Gen 2) 47 mm.
 - **The Forerunner 165 without music** accepts no Bluetooth sensor: its manual says so. The Music version does accept them.
 - **Older models** often accept ANT+ only.
 
@@ -40,7 +42,7 @@ If the watch has several foot pods, turn off the one you are not using. Otherwis
 ## Common problems
 
 - **The watch does not find the sensor.** A Bluetooth sensor already connected to a phone can become invisible. Close the other apps.
-- **The cadence is doubled.** Some treadmills send the steps of both legs, while the watch expects those of one leg and doubles the value. Only the treadmill maker can fix this.
+- **The cadence is doubled.** Some treadmills send the steps of both legs, while the watch expects those of one leg and doubles the value. The fix has to be made on the treadmill side, through an update from the maker, or in a device placed between the two.
 - **The pace is off by a fixed percentage.** Check the [calibration factor](https://trotalink.com/en/learn/calibrate-garmin-watch.html#with-a-foot-pod).
 
 ## Frequently asked questions
