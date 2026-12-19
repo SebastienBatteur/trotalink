@@ -42,5 +42,6 @@ Every article exists in Markdown: replace `.html` with `.md`. The full text is i
 - [Manual](https://trotalink.com/en/manual.html)
 - [Treadmill and watch compatibility](https://trotalink.com/en/compatibility.html)
 - [Download](https://trotalink.com/en/download.html)
+- [About: author, equipment and method](https://trotalink.com/en/about.html)
 - [GitHub](https://github.com/SebastienBatteur/trotalink)
 - [French version](https://trotalink.com/llms.txt)

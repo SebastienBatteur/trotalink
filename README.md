@@ -5,7 +5,7 @@
 **Your Garmin watch drives your Domyos treadmill.**
 
 Trotalink is a small open-source box that sits between a **Garmin Epix Pro** watch and a
-**Domyos T900D** treadmill. Power it and forget it: the watch gets an accurate pace and distance,
+**Domyos T900D** treadmill. Power it and forget it: the watch gets the treadmill speed and distance,
 and the treadmill follows the workout started on the watch.
 
 ![The Trotalink box (3D model)](docs/img/boitier.png)

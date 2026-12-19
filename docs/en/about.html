@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!-- Fabriqué par tools/langues.py : modifier docs/a-propos.html et traductions/en/site.json -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Trotalink: author, equipment and method</title>
+<meta name="description" content="Who develops Trotalink, with which treadmill and watch, how the measurements on this site are made, what has not been checked and how to report a mistake.">
+<link rel="canonical" href="https://trotalink.com/en/about.html">
+<!--hreflang-->
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/a-propos.html">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/about.html">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/about.html">
+<!--/hreflang-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="About Trotalink: author, equipment and method">
+<meta property="og:description" content="Who develops Trotalink, with which treadmill and watch, how the measurements on this site are made, what has not been checked and how to report a mistake.">
+<meta property="og:url" content="https://trotalink.com/en/about.html">
+<meta property="og:image" content="https://trotalink.com/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trotalink: a Garmin watch controls a treadmill">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "AboutPage", "@id": "https://trotalink.com/en/about.html", "url": "https://trotalink.com/en/about.html", "name": "About Trotalink: author, equipment and method", "description": "Who develops Trotalink, with which treadmill and watch, how the measurements on this site are made, what has not been checked and how to report a mistake.", "inLanguage": "en", "mainEntity": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "url": "https://trotalink.com/en/about.html", "sameAs": ["https://github.com/SebastienBatteur", "https://sbg-energy.com/a-propos/"]}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://trotalink.com/en/"}, {"@type": "ListItem", "position": 2, "name": "About", "item": "https://trotalink.com/en/about.html"}]}]}</script>
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#contenu">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="./"><img src="../icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="./">Home</a>
+    <a href="guide.html">Guide</a>
+    <a href="manual.html">Manual</a>
+    <a href="compatibility.html">Compatibility</a>
+    <a href="download.html">Download</a>
+    <a href="learn/">Learn</a>
+  </nav>
+  <!--langues--><span class="langs" role="group" aria-label="Language"><a href="../a-propos.html" hreflang="fr" lang="fr" title="Français">FR</a><a href="about.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a></span><!--/langues-->
+  <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Support Trotalink on GitHub Sponsors (optional)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Support</span></a>
+</div></header>
+
+<main id="contenu" class="wrap">
+<h1>About Trotalink</h1>
+<p class="lead">Trotalink is an open-source project created by Sébastien Batteur. This page says which equipment it is tested on, where the figures on this site come from and what remains to be checked.</p>
+
+<h2 id="projet">The project</h2>
+<p>The goal is simple: switch on the treadmill, start a workout on the watch, and run. The watch receives the treadmill speed, and the treadmill follows the steps of the workout.</p>
+<p>Sébastien Batteur develops the software of both boards, the watch data field and this site. All the code is public on <a href="https://github.com/SebastienBatteur/trotalink">GitHub</a>, under an open-source licence.</p>
+
+<h2 id="materiel">The equipment used</h2>
+<p>The tests are done with a single unit of each device:</p>
+<ul>
+  <li>a <strong>Decathlon Domyos T900D</strong> treadmill;</li>
+  <li>a <strong>Garmin Epix Pro (Gen 2), 47 mm</strong> watch;</li>
+  <li>a Trotalink box: two <strong>ESP32-C3 Super Mini</strong> boards.</li>
+</ul>
+<p>The other treadmills and watches mentioned on this site have not been tested. The <a href="compatibility.html">Compatibility</a> page shows what is confirmed and what is only likely.</p>
+
+<h2 id="methode">How we measure</h2>
+<ul>
+  <li><strong>Speed and timing:</strong> the box reads the speed reported by the treadmill and records events in a log, with the time.</li>
+  <li><strong>Comparison with the watch:</strong> for some sessions, we compare this log with the activity recorded by the watch.</li>
+  <li><strong>Other figures:</strong> they come from manuals, specifications or studies, listed at the end of each article.</li>
+</ul>
+<h2 id="limites">What we have not checked</h2>
+<ul>
+  <li>The real speed of the belt: we know the speed the treadmill reports, not that of the belt itself.</li>
+  <li>The electricity consumption of the T900D and of the box.</li>
+  <li>Results for other runners: our heart rate tests involve only one person.</li>
+</ul>
+<h2 id="independance">Independence</h2>
+<p>Trotalink has no link with Garmin or Decathlon. The site carries no advertising. The project is free and accepts <a href="https://github.com/sponsors/SebastienBatteur">optional donations</a>. When an article compares Trotalink with another product, it points out that we are not neutral.</p>
+
+<h2 id="erreur">Report a mistake</h2>
+<p>A wrong figure, an unclear sentence, a different result at home? Open an <a href="https://github.com/SebastienBatteur/trotalink/issues">issue on GitHub</a> or write to <a href="mailto:contact@trotalink.com">contact@trotalink.com</a>. Corrections are made in the article, with the date of the update.</p>
+<p>To add your treadmill or watch to the list, use the <a href="submit.html">Submit a test</a> page.</p>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p><a href="about.html">About the project and the method</a></p>
+  <p>Trotalink is free software distributed under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL-3.0 licence or later</a>, <strong>without any warranty</strong>. Use at your own risk: always keep the treadmill's safety key attached. Trotalink is not a medical device. Free, with no paid features: <a href="https://github.com/sponsors/SebastienBatteur">support the project</a> (optional).</p>
+  <p>Garmin, Connect IQ and Epix are trademarks of Garmin Ltd.; Decathlon and Domyos are trademarks of Decathlon SE; Bluetooth is a trademark of Bluetooth SIG, Inc. These names only indicate compatibility: Trotalink is neither affiliated with nor endorsed by these companies.</p>
+</div></footer>
+
+</body>
+</html>

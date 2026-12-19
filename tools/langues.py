@@ -36,6 +36,7 @@ PAGES = {
     "compatibilite.html": {"en": "compatibility.html", "nl": "compatibiliteit.html", "de": "kompatibilitaet.html"},
     "telechargement.html": {"en": "download.html", "nl": "download.html", "de": "download.html"},
     "deposer.html": {"en": "submit.html"},
+    "a-propos.html": {"en": "about.html"},
 }
 SCRIPTS = {"compat-data.js": LANGS}   # scripts du site traduits avec les pages
 NOINDEX = {"deposer.html"}

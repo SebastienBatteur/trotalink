@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trotalink: je Garmin-horloge stuurt een Domyos-loopband</title>
-<meta name="description" content="Open ESP32-kastje om zelf te bouwen, tussen een Garmin-horloge en een Domyos T900D-loopband: juist tempo, juiste afstand, en de loopband volgt je training.">
+<title>Een Garmin-horloge verbinden met een Domyos-loopband | Trotalink</title>
+<meta name="description" content="Verbind een Garmin-horloge met een Domyos T900D-loopband: het horloge krijgt de snelheid van de loopband, en de loopband volgt je training. Open ESP32-kastje om te bouwen.">
 <link rel="canonical" href="https://trotalink.com/nl/">
 <!--hreflang-->
 <link rel="alternate" hreflang="fr" href="https://trotalink.com/">
@@ -17,15 +17,15 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Trotalink">
 <meta property="og:locale" content="nl_NL">
-<meta property="og:title" content="Trotalink: je Garmin-horloge stuurt een Domyos-loopband">
-<meta property="og:description" content="Open ESP32-kastje om zelf te bouwen, tussen een Garmin-horloge en een Domyos T900D-loopband: juist tempo, juiste afstand, en de loopband volgt je training.">
+<meta property="og:title" content="Een Garmin-horloge verbinden met een Domyos-loopband | Trotalink">
+<meta property="og:description" content="Verbind een Garmin-horloge met een Domyos T900D-loopband: het horloge krijgt de snelheid van de loopband, en de loopband volgt je training. Open ESP32-kastje om te bouwen.">
 <meta property="og:url" content="https://trotalink.com/nl/">
 <meta property="og:image" content="https://trotalink.com/img/partage.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Trotalink: een Garmin-horloge stuurt een loopband">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://trotalink.com/#site", "url": "https://trotalink.com/nl/", "name": "Trotalink", "inLanguage": "nl", "description": "Open ESP32-kastje om zelf te bouwen, tussen een Garmin-horloge en een Domyos T900D-loopband: juist tempo, juiste afstand, en de loopband volgt je training."}, {"@type": "SoftwareSourceCode", "name": "Trotalink", "url": "https://trotalink.com/nl/", "description": "Open ESP32-kastje om zelf te bouwen, tussen een Garmin-horloge en een Domyos T900D-loopband: juist tempo, juiste afstand, en de loopband volgt je training.", "codeRepository": "https://github.com/SebastienBatteur/trotalink", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "programmingLanguage": ["C", "Monkey C", "JavaScript"], "runtimePlatform": "ESP32-C3 (ESP-IDF)", "image": "https://trotalink.com/img/partage.png", "author": {"@type": "Person", "name": "Sébastien Batteur", "url": "https://github.com/SebastienBatteur"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://trotalink.com/#site", "url": "https://trotalink.com/nl/", "name": "Trotalink", "inLanguage": "nl", "description": "Verbind een Garmin-horloge met een Domyos T900D-loopband: het horloge krijgt de snelheid van de loopband, en de loopband volgt je training. Open ESP32-kastje om te bouwen."}, {"@type": "SoftwareSourceCode", "name": "Trotalink", "url": "https://trotalink.com/nl/", "description": "Verbind een Garmin-horloge met een Domyos T900D-loopband: het horloge krijgt de snelheid van de loopband, en de loopband volgt je training. Open ESP32-kastje om te bouwen.", "codeRepository": "https://github.com/SebastienBatteur/trotalink", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "programmingLanguage": ["C", "Monkey C", "JavaScript"], "runtimePlatform": "ESP32-C3 (ESP-IDF)", "image": "https://trotalink.com/img/partage.png", "author": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "url": "https://trotalink.com/a-propos.html", "sameAs": ["https://github.com/SebastienBatteur"]}}]}</script>
 <meta name="theme-color" content="#2563eb">
 <link rel="stylesheet" href="../style.css">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -53,7 +53,7 @@
   <div>
     <span class="tag">Vrije software · AGPL-3.0</span>
     <h1>Je Garmin-horloge stuurt je Domyos-loopband</h1>
-    <p class="lead">Trotalink is een klein kastje tussen een <strong>Garmin Epix Pro</strong>-horloge en een <strong>Domyos T900D</strong>-loopband. Sluit het aan en denk er niet meer aan: het horloge krijgt een juist tempo en een juiste afstand, en de loopband volgt de training die je op het horloge start.</p>
+    <p class="lead">Trotalink is een klein kastje tussen een <strong>Garmin Epix Pro</strong>-horloge en een <strong>Domyos T900D</strong>-loopband. Je sluit het aan en vergeet het: het horloge krijgt de snelheid van de loopband, en de loopband volgt de training die je op het horloge start.</p>
     <div class="actions">
       <a class="btn" href="gids.html">Beginnen met de gids</a>
       <a class="btn sec" href="download.html">Downloaden</a>
@@ -70,8 +70,8 @@
 <div class="grid">
   <div class="card feature">
     <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 18c3 0 4-3 6-3s3 3 6 3 4-2 4-2"/><path d="M8 11l3-6 3 4 3-2"/></svg></div>
-    <h3>Juist tempo en juiste afstand</h3>
-    <p>Voor het horloge is het kastje een voetsensor (footpod): de activiteit ‘Loopband’ registreert de echte snelheid van de band, ook tijdens het versnellen.</p>
+    <h3>Het horloge volgt de loopband</h3>
+    <p>Het kastje meldt zich bij het horloge als een voetsensor: de activiteit ‘Loopband’ registreert de snelheid van de loopband, in plaats van een schatting op basis van je arm, ook tijdens het versnellen.</p>
   </div>
   <div class="card feature">
     <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 8v4l3 2"/><path d="M9 2h6M9 22h6"/></svg></div>
@@ -226,7 +226,7 @@
 
 <h2 id="questions">Veelgestelde vragen</h2>
 <details><summary>Waarom klopt het tempo van mijn horloge niet op een loopband?</summary>
-<p>Zonder gps of sensor schat het horloge het tempo op basis van je armbewegingen. Trotalink stuurt het de snelheid van de band, zoals een voetsensor: het tempo en de afstand kloppen dan.</p></details>
+<p>Zonder gps of sensor schat het horloge je tempo op basis van je armbewegingen. Trotalink stuurt het de snelheid die de loopband meldt, zoals een voetsensor: horloge en loopband komen dan overeen. Klopt de loopband niet, dan neemt het horloge die fout over.</p></details>
 <details><summary>Is mijn loopband compatibel?</summary>
 <p>Hij moet bluetooth <strong>FTMS</strong> ondersteunen en opdrachten van een app aanvaarden. Alleen de Domyos T900D is getest; de pagina <a href="compatibiliteit.html">Compatibiliteit</a> noemt andere kandidaten en legt uit hoe je de jouwe controleert.</p></details>
 <details><summary>Welke Garmin-horloges werken?</summary>
@@ -264,6 +264,7 @@
 </main>
 
 <footer class="site-footer"><div class="wrap">
+  <p><a href="../en/about.html">Over het project en de werkwijze</a></p>
   <p>Trotalink is vrije software, verspreid onder de licentie <a href="https://www.gnu.org/licenses/agpl-3.0.nl.html">GNU AGPL-3.0 of later</a>, <strong>zonder enige garantie</strong>. Gebruik op eigen risico: zorg dat de veiligheidssleutel van de loopband altijd aan je vastzit. Trotalink is geen medisch apparaat. Gratis, zonder betaalde functies: <a href="https://github.com/sponsors/SebastienBatteur">steun het project</a> (vrijwillig).</p>
   <p>Garmin, Connect IQ en Epix zijn merken van Garmin Ltd.; Decathlon en Domyos zijn merken van Decathlon SE; Bluetooth is een merk van Bluetooth SIG, Inc. Deze namen geven alleen de compatibiliteit aan: Trotalink is niet verbonden met en niet goedgekeurd door deze bedrijven.</p>
 </div></footer>

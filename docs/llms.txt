@@ -42,5 +42,6 @@ Chaque article existe en Markdown : remplacer `.html` par `.md`. Le texte comple
 - [Manuel](https://trotalink.com/manuel.html)
 - [Compatibilité des tapis et des montres](https://trotalink.com/compatibilite.html)
 - [Téléchargement](https://trotalink.com/telechargement.html)
+- [À propos : auteur, matériel et méthode](https://trotalink.com/a-propos.html)
 - [GitHub](https://github.com/SebastienBatteur/trotalink)
 - [Version anglaise](https://trotalink.com/en/llms.txt)

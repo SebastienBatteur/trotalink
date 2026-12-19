@@ -68,7 +68,7 @@ T = {
                  "Chaque article existe en Markdown : remplacer `.html` par `.md`. Le texte complet est dans "],
         "llms_site": "Le boîtier Trotalink", "llms_autre": "Version anglaise",
         "pages": [("guide.html", "Guide de démarrage"), ("manuel.html", "Manuel"), ("compatibilite.html", "Compatibilité des tapis et des montres"),
-                  ("telechargement.html", "Téléchargement")],
+                  ("telechargement.html", "Téléchargement"), ("a-propos.html", "À propos : auteur, matériel et méthode")],
     },
     "en": {
         "nav": "Learn", "accueil": "Home", "clair": "In short", "sommaire": "Contents", "par": "By",
@@ -104,11 +104,11 @@ T = {
                  "Every article exists in Markdown: replace `.html` with `.md`. The full text is in "],
         "llms_site": "The Trotalink box", "llms_autre": "French version",
         "pages": [("guide.html", "Getting started guide"), ("manuel.html", "Manual"), ("compatibilite.html", "Treadmill and watch compatibility"),
-                  ("telechargement.html", "Download")],
+                  ("telechargement.html", "Download"), ("a-propos.html", "About: author, equipment and method")],
     },
 }
-AUTEUR = {"@type": "Person", "@id": SITE + "#auteur", "name": "Sébastien Batteur", "url": "https://github.com/SebastienBatteur",
-          "sameAs": ["https://sbg-energy.com/a-propos/"]}
+AUTEUR = {"@type": "Person", "@id": SITE + "#auteur", "name": "Sébastien Batteur",
+          "sameAs": ["https://github.com/SebastienBatteur", "https://sbg-energy.com/a-propos/"]}   # « url » : page « À propos » de la langue
 EDITEUR = {"@type": "Organization", "@id": SITE + "#editeur", "name": "Trotalink", "url": SITE,
            "logo": {"@type": "ImageObject", "url": SITE + "apple-touch-icon.png"}}
 
@@ -325,8 +325,8 @@ class Site:
         return s + ('\n<section class="auteur"><h2>%s</h2>\n<ul>%s\n</ul></section>' % (t["auteur_titre"], l) if cites else "")
 
     def signature(self, a):
-        s = '<p class="mute small">%s <a href="https://github.com/SebastienBatteur" rel="author">Sébastien Batteur</a> · %s %s' % (
-            self.t["par"], self.t["publie"], self.date(a["publie"]))
+        s = '<p class="mute small">%s <a href="%s" rel="author">Sébastien Batteur</a> · %s %s' % (
+            self.t["par"], self.adresse("a-propos.html", self.lang, False), self.t["publie"], self.date(a["publie"]))
         return s + (" · %s %s" % (self.t["maj"], self.date(a["maj"])) if a["maj"] != a["publie"] else "") + "</p>"
 
     def article(self, cadre, cle, alt):
@@ -344,10 +344,10 @@ class Site:
             fil, html.escape(a["titre"]), self.signature(a), t["clair"], self.ligne(a["clair"]), toc, corps)
         c += '<h2 id="suite">%s</h2>\n<ul>%s</ul>\n<p class="mute small">%s <a href="%s">%s</a> · <a href="%s">%s</a></p>\n</article>\n%s' % (
             t["voir"], voir, t["sans_lexique"], self.fichier("lexique"), t["lexique"], self.fichier(cle).replace(".html", ".md"), t["md"], self.bas(a["corps"]))
-        ld = [{"@type": "TechArticle", "@id": self.url(cle) + "#article", "headline": a["titre"], "description": a["desc"],
+        ld = [{"@type": ["Article", "TechArticle"], "@id": self.url(cle) + "#article", "headline": a["titre"], "description": a["desc"],
                "abstract": re.sub(r"\[([^\]]+)\]\([^)]+\)|\*\*", lambda m: m.group(1) or "", a["clair"]), "inLanguage": self.lang,
                "datePublished": a["publie"], "dateModified": a["maj"], "mainEntityOfPage": self.url(cle), "articleSection": t["themes"][theme][0],
-               "image": SITE + "img/partage.png", "isAccessibleForFree": True, "author": AUTEUR, "publisher": EDITEUR,
+               "image": SITE + "img/partage.png", "isAccessibleForFree": True, "author": dict(AUTEUR, url=self.adresse("a-propos.html", self.lang, True)), "publisher": EDITEUR,
                "citation": [u for u in re.findall(r"\]\((https://[^)]+)\)", a["corps"].split("## " + t["sources"])[-1])]}, ldf]
         return self.page(cadre, cle, a["titre_seo"], a["desc"], c, ld, alt)
 

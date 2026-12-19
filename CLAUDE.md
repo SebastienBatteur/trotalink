@@ -718,7 +718,8 @@ dans `garmin\stepfield\bin\release` ; seule l'Epix Pro 47 mm est essayée. Les n
 
 **Site** (`docs/`, GitHub Pages, branche `main`, https://trotalink.com) : chaque page a son titre, sa description,
 son adresse `canonical` et ses balises de partage ; `sitemap.xml` (mettre `lastmod` à jour), `robots.txt`, `404.html`
-(adresses depuis la racine). `deposer.html` et `404.html` ne sont pas indexées. Image de partage
+(adresses depuis la racine). Page « À propos » (`a-propos.html`, fr et en, lien en pied de page, auteur des articles) : matériel, méthode, ce qui
+n’est pas vérifié ; à tenir à jour. Ne pas écrire « allure juste » : la montre reçoit la vitesse **annoncée** par le tapis. `deposer.html` et `404.html` ne sont pas indexées. Image de partage
 `docs/img/partage.png` : capture de `tools/partage.html` (commande dans le fichier).
 
 ## Validation à refaire (code régénéré)

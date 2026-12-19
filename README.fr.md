@@ -5,8 +5,8 @@
 **Votre montre Garmin pilote votre tapis Domyos.**
 
 Trotalink est un petit boîtier libre qui se place entre une montre **Garmin Epix Pro** et un
-tapis **Domyos T900D**. On l'alimente et on l'oublie : la montre reçoit une allure et une
-distance justes, et le tapis suit l'entraînement lancé sur la montre.
+tapis **Domyos T900D**. On l'alimente et on l'oublie : la montre reçoit la vitesse et la
+distance du tapis, et le tapis suit l'entraînement lancé sur la montre.
 
 ![Le boîtier Trotalink (modèle 3D)](docs/img/boitier.png)
 

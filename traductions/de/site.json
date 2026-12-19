@@ -1,6 +1,4 @@
 {
-"Trotalink : votre montre Garmin pilote un tapis Domyos": "Trotalink: Ihre Garmin-Uhr steuert ein Domyos-Laufband",
-"Boîtier ESP32 libre, à monter soi-même, entre une montre Garmin et un tapis Domyos T900D : allure et distance justes, et le tapis suit l'entraînement de la montre.": "Freie ESP32-Box zum Selbstbauen zwischen Garmin-Uhr und Laufband Domyos T900D: Pace und Distanz stimmen, und das Laufband folgt dem Training der Uhr.",
 "Trotalink : une montre Garmin pilote un tapis de course": "Trotalink: Eine Garmin-Uhr steuert ein Laufband",
 "Aller au contenu": "Zum Inhalt springen",
 "Navigation principale": "Hauptnavigation",
@@ -13,14 +11,11 @@
 "Soutenir": "Unterstützen",
 "Logiciel libre · AGPL-3.0": "Freie Software · AGPL-3.0",
 "Votre montre Garmin pilote votre tapis Domyos": "Ihre Garmin-Uhr steuert Ihr Domyos-Laufband",
-"Trotalink est un petit boîtier qui se glisse entre une montre <strong>Garmin Epix Pro</strong> et un tapis <strong>Domyos T900D</strong>. On l'alimente et on l'oublie : la montre reçoit une allure et une distance justes, et le tapis suit l'entraînement lancé sur la montre.": "Trotalink ist eine kleine Box zwischen einer Uhr <strong>Garmin Epix Pro</strong> und einem Laufband <strong>Domyos T900D</strong>. Einmal angeschlossen, können Sie sie vergessen: Die Uhr erhält die richtige Pace und Distanz, und das Laufband folgt dem Training, das Sie auf der Uhr starten.",
 "Démarrer avec le guide": "Mit der Anleitung beginnen",
 "Télécharger": "Herunterladen",
 "Le boîtier Trotalink fermé (modèle 3D), vu de trois quarts, avec sa prise USB-C": "Die geschlossene Trotalink-Box (3D-Modell) in Dreiviertelansicht, mit ihrem USB-C-Anschluss",
 "<strong>Un tapis de course peut blesser.</strong> Trotalink commande la vitesse de la bande. Gardez <strong>toujours la clé de sécurité accrochée</strong> à vous : si le boîtier s'éteint, la bande garde sa dernière vitesse et seules la console et la clé l'arrêtent. Réglez une vitesse maximale adaptée à votre niveau. Ce n'est pas un appareil médical.": "<strong>Ein Laufband kann Verletzungen verursachen.</strong> Trotalink steuert die Geschwindigkeit des Bands. Tragen Sie den <strong>Sicherheitsschlüssel immer an sich befestigt</strong>: Wenn die Box ausgeht, behält das Band seine letzte Geschwindigkeit, und nur die Konsole und der Schlüssel halten es an. Stellen Sie eine Höchstgeschwindigkeit ein, die zu Ihrem Niveau passt. Dies ist kein Medizinprodukt.",
 "Ce que fait le boîtier": "Was die Box macht",
-"Allure et distance justes": "Richtige Pace und Distanz",
-"Le boîtier se présente à la montre comme un capteur de foulée : l'activité « Tapis de course » enregistre la vraie vitesse de la bande, même pendant les accélérations.": "Die Box meldet sich bei der Uhr als Laufsensor: Die Aktivität „Laufband“ zeichnet die echte Geschwindigkeit des Bands auf, auch beim Beschleunigen.",
 "Le tapis suit la montre": "Das Laufband folgt der Uhr",
 "Lancez un entraînement Garmin Connect : à chaque étape, la bande prend l'allure ou la vitesse visée, ou s'ajuste pour tenir la fréquence cardiaque demandée.": "Starten Sie ein Training aus Garmin Connect: Bei jedem Schritt übernimmt das Band die vorgesehene Pace oder Geschwindigkeit oder passt sich an, um die gewünschte Herzfrequenz zu halten.",
 "Régulation cardio": "Regelung nach Herzfrequenz",
@@ -74,7 +69,6 @@
 "Un geste à la console (« + », « − », Stop, clé retirée) reprend la main : le boîtier suspend sa commande et ne se bat jamais avec vous.": "Ein Eingriff an der Konsole („+“, „−“, Stopp, Schlüssel abgezogen) gibt Ihnen die Kontrolle zurück: Die Box setzt ihre Steuerung aus und arbeitet nie gegen Sie.",
 "Questions fréquentes": "Häufige Fragen",
 "Pourquoi l'allure de ma montre est-elle fausse sur tapis de course ?": "Warum stimmt die Pace meiner Uhr auf dem Laufband nicht?",
-"Sans GPS ni capteur, la montre estime l'allure d'après les mouvements du bras. Trotalink lui envoie la vitesse de la bande, comme un capteur de foulée : l'allure et la distance deviennent justes.": "Ohne GPS und ohne Sensor schätzt die Uhr die Pace anhand der Armbewegungen. Trotalink sendet ihr die Geschwindigkeit des Bands, wie ein Laufsensor: Pace und Distanz stimmen dann.",
 "Mon tapis de course est-il compatible ?": "Ist mein Laufband kompatibel?",
 "Il doit parler le Bluetooth <strong>FTMS</strong> et accepter les consignes d'une application. Seul le Domyos T900D a été essayé ; la page <a href=\"compatibilite.html\">Compatibilité</a> liste d'autres candidats et explique comment vérifier le vôtre.": "Es muss Bluetooth <strong>FTMS</strong> beherrschen und Vorgaben einer App annehmen. Nur das Domyos T900D wurde getestet; die Seite <a href=\"compatibilite.html\">Kompatibilität</a> nennt weitere Kandidaten und erklärt, wie Sie Ihres prüfen.",
 "Quelles montres Garmin fonctionnent ?": "Welche Garmin-Uhren funktionieren?",
@@ -523,5 +517,12 @@
 "Combien d'électricité consomme un tapis ?": "Wie viel Strom verbraucht ein Laufband?",
 "Tous les articles": "Alle Artikel",
 "Lexique": "Glossar",
-"Pourquoi ma montre Garmin ne détecte pas mon tapis ?": "Warum findet meine Garmin-Uhr mein Laufband nicht?"
+"Pourquoi ma montre Garmin ne détecte pas mon tapis ?": "Warum findet meine Garmin-Uhr mein Laufband nicht?",
+"Connecter une montre Garmin à un tapis Domyos | Trotalink": "Garmin-Uhr mit einem Domyos-Laufband verbinden | Trotalink",
+"Reliez une montre Garmin à un tapis de course Domyos T900D : la montre reçoit la vitesse du tapis, et le tapis suit l'entraînement. Boîtier ESP32 libre à monter.": "Verbinden Sie eine Garmin-Uhr mit dem Laufband Domyos T900D: Die Uhr erhält die Geschwindigkeit des Laufbands, das Laufband folgt dem Training. Freie ESP32-Box zum Selbstbauen.",
+"Trotalink est un petit boîtier qui se glisse entre une montre <strong>Garmin Epix Pro</strong> et un tapis <strong>Domyos T900D</strong>. On l'alimente et on l'oublie : la montre reçoit la vitesse du tapis, et le tapis suit l'entraînement lancé sur la montre.": "Trotalink ist eine kleine Box zwischen einer <strong>Garmin Epix Pro</strong> und einem Laufband <strong>Domyos T900D</strong>. Einstecken und vergessen: Die Uhr erhält die Geschwindigkeit des Laufbands, und das Laufband folgt dem auf der Uhr gestarteten Training.",
+"La montre suit le tapis": "Die Uhr folgt dem Laufband",
+"Le boîtier se présente à la montre comme un capteur de foulée : l'activité « Tapis de course » enregistre la vitesse du tapis, au lieu d'une estimation d'après le bras, même pendant les accélérations.": "Die Box meldet sich bei der Uhr als Laufsensor: Die Aktivität „Laufband“ zeichnet die Geschwindigkeit des Laufbands auf statt einer Schätzung anhand des Arms, auch beim Beschleunigen.",
+"Sans GPS ni capteur, la montre estime l'allure d'après les mouvements du bras. Trotalink lui envoie la vitesse annoncée par le tapis, comme un capteur de foulée : la montre et le tapis sont alors d'accord. Si le tapis se trompe, la montre reprend son erreur.": "Ohne GPS und Sensor schätzt die Uhr die Pace anhand der Armbewegungen. Trotalink sendet ihr die vom Laufband gemeldete Geschwindigkeit, wie ein Laufsensor: Uhr und Laufband stimmen dann überein. Liegt das Laufband falsch, übernimmt die Uhr diesen Fehler.",
+"À propos du projet et de la méthode": "Über das Projekt und die Methode"
 }
