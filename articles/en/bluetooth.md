@@ -6,7 +6,7 @@ titre_seo: Bluetooth, ANT+ and FTMS: understand your smart treadmill
 desc: Bluetooth and ANT+ carry the data, FTMS is the language of fitness machines. Who talks to whom between the treadmill, the watch and the phone.
 clair: **Bluetooth** and **ANT+** are two ways of carrying data without wires. **FTMS** is a common language, spoken on top of Bluetooth, that lets a treadmill give its speed and sometimes take commands. A Garmin watch reads a foot pod, but a running activity does not control an FTMS treadmill: something has to sit in between.
 publie: 2026-12-19
-voir: commander footpod cardio
+voir: detecter commander footpod
 ---
 ## The transport: Bluetooth or ANT+
 

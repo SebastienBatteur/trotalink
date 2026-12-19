@@ -234,6 +234,95 @@ Sur notre Epix Pro, oui : l'activité se met en pause quand le capteur annonce 0
 
 ---
 
+# Capteur de chaussure, capteur de bande ou Trotalink : que choisir
+
+**En clair.** Vous courez aussi dehors : prenez un **capteur de chaussure**. Vous voulez la vitesse réelle de n'importe quelle bande : prenez un **capteur de bande**. Vous avez un Domyos T900D et voulez que le tapis suive la montre : **Trotalink** est fait pour cela. Si seule la distance vous gêne, commencez par étalonner la montre, c'est gratuit.
+
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/stryd-runn-ou-trotalink.html
+
+> Nous développons Trotalink : notre avis n'est donc pas neutre. Nous n'avons essayé ni Stryd ni Runn. Ce qui les concerne vient de leur aide officielle et d'un test indépendant.
+
+## Trois façons de mesurer
+
+| | Capteur de chaussure | Capteur de bande | Trotalink |
+|---|---|---|---|
+| Exemple | Stryd | NPE Runn | Boîtier à monter soi-même |
+| Ce qui est mesuré | Le mouvement du pied | Le passage de repères collés sur la bande | Rien : il lit la vitesse annoncée par le tapis |
+| Marche dehors | Oui | Non | Non |
+| Dépend du tapis | Non | Un peu : les repères doivent tenir | Oui : il faut un tapis FTMS |
+| Cadence | Mesurée | Mesurée | Estimée |
+| Inclinaison | Non | Oui | Commandée, pas mesurée |
+| Peut régler le tapis | Non | Non | Oui |
+
+## Le capteur de chaussure
+
+Il se fixe au lacet et suit le coureur partout. Stryd donne aussi une puissance de course.
+
+- **Pour :** il marche sur tous les tapis, et dehors.
+- **Contre :** il estime la vitesse d'après le pied. Il peut s'écarter du tapis sans qu'on sache lequel a raison.
+
+Sur une montre Garmin, Stryd demande de l'ajouter en **ANT+** seulement : d'après son aide, l'ajout en Bluetooth peut causer des problèmes. Une montre sans ANT+ est donc moins bien servie.
+
+## Le capteur de bande
+
+Le Runn se pose au bord du tapis et chronomètre de petits repères collés sur la bande. Il mesure donc la **vraie** vitesse, même si la console se trompe. C'est son grand avantage.
+
+Il se présente à la montre comme un capteur de foulée, en ANT+ et en Bluetooth. Ses limites, d'après le test de DC Rainmaker :
+
+- les repères se décollent vite sur une bande très rugueuse ;
+- la batterie tient 10 à 12 heures, il faut la recharger ;
+- il faut pouvoir coller des repères : demandez avant de le faire dans une salle de sport.
+
+## Trotalink
+
+Le boîtier lit le tapis en Bluetooth, donne sa vitesse à la montre et peut **commander la bande** : elle suit l'entraînement de la montre.
+
+- **Pour :** rien à coller ni à porter, et le tapis change de vitesse tout seul.
+- **Contre :** il faut le monter soi-même, avec deux petites cartes électroniques. Il est essayé sur un seul tapis et une seule montre. Si le tapis annonce une vitesse fausse, la montre la reçoit aussi.
+
+La cadence envoyée est calculée d'après la vitesse : ne vous en servez pas pour travailler votre foulée.
+
+## Que choisir selon votre besoin
+
+| Votre besoin | Notre conseil |
+|---|---|
+| Une distance un peu plus juste, sans dépense | [Étalonner la montre](https://trotalink.com/apprendre/etalonner-montre-garmin.html) |
+| Courir dehors et sur tapis avec le même capteur | Capteur de chaussure |
+| Vérifier un tapis qui semble faux | Capteur de bande, ou [mesure à la vidéo](https://trotalink.com/apprendre/distance-montre-tapis.html#mesurer-la-vraie-vitesse-de-la-bande) |
+| Courir dans une salle de sport | Capteur de chaussure |
+| Faire suivre l'entraînement par un T900D | Trotalink |
+| Un autre tapis FTMS à commander | Regarder la [compatibilité](https://trotalink.com/compatibilite.html#tapis) avant tout achat |
+
+## Peut-on les combiner ?
+
+Oui, mais la montre ne doit avoir qu'**une seule source d'allure**. Ajoutez les deux capteurs si vous le voulez, puis désactivez celui que vous n'utilisez pas. Sinon, vous ne saurez pas lequel donne le chiffre affiché.
+
+Un capteur de bande peut aussi servir une seule fois, pour vérifier que la vitesse annoncée par le tapis est juste.
+
+## Questions fréquentes
+
+### Quel est le plus précis ?
+
+Sur un tapis, le capteur de bande a l'avantage : il mesure la bande elle-même. Nous n'avons pas comparé les trois côte à côte, donc nous ne donnons pas de chiffre.
+
+### Une ceinture cardio peut-elle remplacer un capteur de foulée ?
+
+Certaines ceintures Garmin donnent aussi l'allure et la distance en salle. Regardez le manuel de la vôtre.
+
+### Faut-il étalonner un capteur Stryd ?
+
+Son aide conseille de rester sans facteur de correction dans la plupart des cas, soit 100 sur une montre Garmin.
+
+## Sources
+
+- [Stryd (en anglais) : réglages d'une montre Garmin, ANT+ seulement](https://help.stryd.com/en/articles/8903411-configuring-your-garmin-watch-to-take-pace-distance-from-stryd-other-sensor-pairings)
+- [Stryd (en anglais) : précision et facteur d'étalonnage](https://help.stryd.com/en/articles/6879062-pace-distance-accuracy-how-to-understand-test-and-fine-tune-stryd-s-pace-distance)
+- [DC Rainmaker, 2020 (en anglais) : test du capteur de bande NPE Runn](https://www.dcrainmaker.com/2020/01/treadmill-sensor-everything.html)
+- [Garmin Epix (Gen 2) et Epix Pro (en anglais) : allure et distance d'un accessoire cardio](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/EN-US/GUID-60BF550F-9C03-4935-AC5C-14A5F59C3E85.html)
+- Essais de Trotalink sur un Domyos T900D et une Garmin Epix Pro, décembre 2026
+
+---
+
 # Convertir km/h et min/km : tableau pour le tapis
 
 **En clair.** Le tapis affiche des **km/h**, la montre des **minutes par kilomètre**. Pour passer de l'un à l'autre : **60 ÷ vitesse = allure** en minutes. À 10 km/h, 60 ÷ 10 = 6 minutes par kilomètre. À 12 km/h, 60 ÷ 12 = 5 minutes par kilomètre.
@@ -303,6 +392,86 @@ Pas exactement. Sur un tapis, il n'y a ni vent ni virage. Voir [l'effet d'une pe
 
 - Calculs : allure = 60 ÷ vitesse ; 1 mile = 1,609 km ; semi-marathon = 21,1 km (21 097,5 m)
 - Affichages relevés par Trotalink sur une Garmin Epix Pro, décembre 2026
+
+---
+
+# Pourquoi ma montre Garmin ne détecte pas mon tapis
+
+**En clair.** Le plus souvent, ce n'est **pas une panne**. La montre cherche un **capteur de foulée**, et la plupart des tapis ne se présentent pas ainsi : ils parlent FTMS, un autre langage Bluetooth. Vérifiez d'abord si votre tapis a un mode « capteur » ou « montre ». Sinon, étalonnez la montre, ou ajoutez un capteur ou un boîtier qui fait la traduction.
+
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/montre-ne-detecte-pas-tapis.html
+
+## La raison la plus courante
+
+La montre et le tapis ont tous les deux le Bluetooth, mais ils n'attendent pas la même chose :
+
+| Appareil | Ce qu'il fait en Bluetooth |
+|---|---|
+| Montre Garmin | Elle cherche des capteurs : foulée, cardio, vélo |
+| Tapis connecté | Il attend une application, en FTMS (`0x1826`) ou dans la langue de sa marque |
+| Tapis qui se présente comme capteur | Il annonce aussi le service de foulée (`0x1814`) : la montre peut le trouver |
+
+Une application comme Zwift trouve donc un tapis que la montre ne voit pas. Les détails sont dans [Bluetooth, ANT+ et FTMS](https://trotalink.com/apprendre/bluetooth-ant-ftms.html).
+
+## Les vérifications, dans l'ordre
+
+1. **La notice du tapis.** Cherchez « capteur de foulée », « footpod », « RSC » ou « montre ». Sur certains tapis, ce mode s'active dans les réglages.
+2. **La montre.** Accepte-t-elle les capteurs Bluetooth ? Toutes ne le font pas. Voir la page [Compatibilité](https://trotalink.com/compatibilite.html#montres-garmin).
+3. **Les autres applications.** Fermez celles qui sont reliées au tapis, sur tous les téléphones et tablettes. Beaucoup de tapis n'acceptent qu'une connexion et deviennent alors invisibles.
+4. **La distance.** Pour l'ajout, Garmin demande d'approcher la montre à moins de 3 m du capteur et de rester à 10 m des autres capteurs sans fil.
+5. **Le bon menu.** Passez par **Capteurs et accessoires**, **Ajouter**, **Foulée**. Le menu du téléphone sert à relier l'application Garmin Connect, pas un tapis.
+6. **Un redémarrage.** Éteignez puis rallumez le tapis et la montre, et recommencez.
+
+> Si le tapis n'a pas de mode capteur, les étapes 3 à 6 n'y changeront rien : la montre ne peut pas le lire toute seule.
+
+## Savoir ce que le tapis annonce
+
+Une application gratuite comme **nRF Connect** montre les services Bluetooth d'un appareil. Bande arrêtée et personne dessus, connectez-vous au tapis et regardez :
+
+- `0x1814` présent : la montre devrait pouvoir le trouver comme capteur de foulée ;
+- `0x1826` seulement : il faut un traducteur entre les deux ;
+- ni l'un ni l'autre : le tapis utilise sans doute la langue de sa marque.
+
+Regardez seulement, n'écrivez rien. La méthode complète est dans [l'article sur les tapis commandables](https://trotalink.com/apprendre/tapis-commandable.html).
+
+## Les solutions
+
+| Solution | Ce qu'on obtient | Ce qu'il faut |
+|---|---|---|
+| [Étalonner la montre](https://trotalink.com/apprendre/etalonner-montre-garmin.html) | Une distance plus juste | Rien |
+| Capteur sur la chaussure ou sur la bande | Allure et distance | Un capteur à acheter |
+| Boîtier de traduction | Allure et distance du tapis, parfois la commande | Un tapis FTMS et un boîtier |
+
+Trotalink fait partie de la dernière famille. Il est essayé sur un seul tapis, le Domyos T900D, et une seule montre, l'Epix Pro. Pour comparer les solutions, voir [capteur de chaussure, capteur de bande ou Trotalink](https://trotalink.com/apprendre/stryd-runn-ou-trotalink.html).
+
+## La montre trouvait le capteur, et plus maintenant
+
+- **Le capteur dort.** Bougez la chaussure, ou allumez le tapis.
+- **Il est relié ailleurs.** Un téléphone ou une tablette peut avoir pris la place.
+- **La pile est faible.** Changez-la ou rechargez le capteur.
+- **L'ancien enregistrement bloque.** Supprimez le capteur dans la montre, puis ajoutez-le de nouveau. Nous avons dû le faire après avoir changé le nom de notre boîtier.
+
+## Questions fréquentes
+
+### Peut-on ajouter le tapis dans l'application Garmin Connect ?
+
+Pas comme capteur de foulée. L'ajout se fait sur la montre, dans ses capteurs.
+
+### Existe-t-il une application de montre qui lit un tapis FTMS ?
+
+Il en existe dans le Connect IQ Store. Nous ne les avons pas essayées. Sur un fēnix 8 Pro, un développeur a signalé que cette liaison se coupait après environ 96 secondes.
+
+### La montre capte mon tapis, mais l'allure est fausse : que faire ?
+
+La liaison fonctionne, c'est la mesure qui ne va pas. Regardez le [facteur d'étalonnage](https://trotalink.com/apprendre/etalonner-montre-garmin.html#avec-un-capteur-de-foulee), puis la [vraie vitesse de la bande](https://trotalink.com/apprendre/distance-montre-tapis.html#mesurer-la-vraie-vitesse-de-la-bande).
+
+## Sources
+
+- [Garmin Epix (Gen 2) et Epix Pro (en anglais) : ajouter un capteur sans fil](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/EN-US/GUID-0AA57B88-BA13-4983-ADAC-7EA7DABC735D.html)
+- [Bluetooth SIG : Running Speed and Cadence Service 1.0](https://www.bluetooth.com/specifications/specs/running-speed-and-cadence-service-1-0/)
+- [Bluetooth SIG : Fitness Machine Service 1.0](https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/)
+- [Forum Garmin : liaison avec un tapis FTMS coupée après 96 secondes](https://forums.garmin.com/developer/connect-iq/f/discussion/447513/fenix-8-pro-and-fenix-e-ble-link-to-ftms-treadmill-drops-at-96-s-every-time-connect-iq-treadmill-stops)
+- Essais de Trotalink sur un Domyos T900D et une Garmin Epix Pro, décembre 2026
 
 ---
 
@@ -467,6 +636,88 @@ En règle générale, non. Zwift lit la vitesse du tapis et fait avancer votre p
 - [QZ : liste de compatibilité](https://github.com/cagnulein/qdomyos-zwift/wiki/Equipment-Compatibility)
 - [Bluetooth SIG : Fitness Machine Service 1.0](https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/)
 - Mesures de Trotalink sur un Domyos T900D, décembre 2026
+
+---
+
+# Que se passe-t-il si le Bluetooth se coupe pendant une course
+
+**En clair.** **Ne comptez pas sur la coupure pour arrêter la bande.** Sur le tapis que nous avons mesuré, elle continue à sa dernière vitesse. Réglez alors la vitesse à la console, ou appuyez sur **Stop**. Gardez toujours la clé de sécurité accrochée : elle arrête la bande sans Bluetooth.
+
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/coupure-bluetooth-tapis.html
+
+> La clé de sécurité et le bouton Stop de la console sont vos vrais arrêts d'urgence. Une application, une montre ou un boîtier ne les remplace jamais.
+
+## Ce que fait la bande
+
+Sur le **Domyos T900D**, nous avons coupé la liaison et éteint l'appareil qui commandait : **la bande garde sa dernière vitesse**. C'est désagréable, mais un arrêt brutal pourrait aussi faire tomber.
+
+D'autres tapis peuvent réagir autrement, par exemple s'arrêter. Pour connaître le vôtre :
+
+1. Personne sur la bande, clé de sécurité en place.
+2. Lancez la bande à la vitesse minimale avec l'application.
+3. Coupez le Bluetooth du téléphone, ou éteignez l'appareil qui commande.
+4. Regardez ce que fait la bande pendant une minute, puis arrêtez-la à la console.
+
+## Ce que fait la montre
+
+Cela dépend de la liaison qui s'est coupée :
+
+| Liaison coupée | Effet |
+|---|---|
+| Tapis ↔ application ou boîtier | Plus de vitesse reçue, plus de commande possible |
+| Capteur de foulée ↔ montre | La montre perd l'allure du capteur |
+| Montre ↔ téléphone | Aucun effet sur la course : l'activité reste dans la montre |
+| Capteur cardio ↔ montre | La fréquence cardiaque manque ou vient du poignet |
+
+Quand un capteur de foulée disparaît, la montre reprend-elle sa propre estimation ? Les témoignages se contredisent : pour les uns, elle prend le relais ; pour un autre, la distance n'avançait plus pendant une coupure d'une ou deux secondes. Nous ne l'avons pas encore mesuré sur tapis. Vérifiez donc la distance à la fin de la course.
+
+## Ce que fait Trotalink
+
+| Ce qui se coupe | Réaction |
+|---|---|
+| Liaison avec le tapis | La séance est suspendue. Après 2 secondes sans nouvelles, la montre reçoit une vitesse de 0 |
+| Retour du tapis | Aucun ordre n'est renvoyé tout seul : il faut appuyer sur **Reprendre** |
+| Étapes de la montre, plus de 15 secondes | La vitesse est gardée, puis le suivi reprend quand les étapes reviennent |
+| Fréquence cardiaque, plus de 5 secondes | La régulation n'augmente plus la vitesse |
+| Boîtier éteint | La bande garde sa dernière vitesse |
+
+Recevoir 0 ne veut pas dire que la bande est arrêtée. La montre peut alors se mettre en pause alors que vous courez encore. Dans notre essai, le boîtier a retrouvé le tapis en 6 secondes. Le détail est dans [le manuel](https://trotalink.com/manuel.html#securite).
+
+## Que faire sur le moment
+
+1. Continuez à courir, ne cherchez pas votre téléphone.
+2. Baissez la vitesse ou appuyez sur Stop **à la console**.
+3. Une fois la bande arrêtée, regardez ce qui s'est coupé.
+4. Avant de relancer une séance, vérifiez la vitesse de la bande.
+
+## Éviter les coupures
+
+- **Rapprochez l'appareil du tapis.** Avec notre boîtier, le signal était de −61 à −67 dBm posé sur la console, et de −85 à −115 dBm à environ 2 m, avec des coupures.
+- **Évitez le métal** entre les deux appareils.
+- **Fermez les autres applications** qui peuvent se connecter au tapis.
+- **Chargez** le téléphone, la montre et les capteurs, et coupez l'économie d'énergie de l'application.
+
+La force du signal se lit en [dBm](https://trotalink.com/apprendre/lexique.html#dbm) : plus le chiffre est proche de 0, meilleur est le signal.
+
+## Questions fréquentes
+
+### Une coupure Bluetooth peut-elle faire accélérer la bande ?
+
+Nous ne l'avons jamais vu. Sans liaison, aucun ordre n'arrive. Le risque est plutôt au retour : un système qui renverrait la dernière consigne ferait changer la vitesse sans prévenir. Posez la question avant d'en choisir un.
+
+### Vais-je perdre mon activité ?
+
+Non, l'activité est enregistrée dans la montre. Il peut manquer une partie de l'allure ou de la distance.
+
+### Le Wi-Fi peut-il couper le Bluetooth ?
+
+Il peut le gêner : le Wi-Fi 2,4 GHz et le Bluetooth utilisent les mêmes fréquences. Éloignez la box du tapis si les coupures sont fréquentes.
+
+## Sources
+
+- [Forum Garmin : que se passe-t-il quand un capteur de foulée se déconnecte](https://forums.garmin.com/sports-fitness/sports-fitness/f/forerunner-935/143436/what-happens-when-a-footpod-disconnects-in-the-middle-of-a-run)
+- [Trotalink : règles de sécurité](https://trotalink.com/manuel.html#securite)
+- Mesures de Trotalink sur un Domyos T900D et une Garmin Epix Pro, décembre 2026
 
 ---
 

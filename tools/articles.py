@@ -26,8 +26,8 @@ DOSSIER = {"fr": "apprendre/", "en": "en/learn/"}
 
 # Articles dans l'ordre d'affichage, par thème.
 THEMES = [
-    ("mesurer", ["distance", "etalonner", "footpod", "allure"]),
-    ("connecter", ["bluetooth", "commander"]),
+    ("mesurer", ["distance", "etalonner", "footpod", "choisir", "allure"]),
+    ("connecter", ["detecter", "bluetooth", "commander", "coupure"]),
     ("courir", ["cardio", "fractionne", "inclinaison"]),
     ("electricite", ["consommation", "disjoncte"]),
 ]

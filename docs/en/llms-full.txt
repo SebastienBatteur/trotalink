@@ -234,6 +234,95 @@ On our Epix Pro, yes: the activity pauses when the sensor reports 0 km/h. But no
 
 ---
 
+# Shoe sensor, belt sensor or Trotalink: which one to choose
+
+**In short.** You also run outdoors: get a **shoe sensor**. You want the real speed of any belt: get a **belt sensor**. You have a Domyos T900D and want the treadmill to follow the watch: **Trotalink** is made for that. If only the distance bothers you, start by calibrating the watch, it is free.
+
+By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/stryd-runn-or-trotalink.html
+
+> We develop Trotalink, so our opinion is not neutral. We have tried neither Stryd nor Runn. What we say about them comes from their official help pages and an independent review.
+
+## Three ways of measuring
+
+| | Shoe sensor | Belt sensor | Trotalink |
+|---|---|---|---|
+| Example | Stryd | NPE Runn | A box you build yourself |
+| What is measured | The movement of the foot | Markers stuck on the belt as they go past | Nothing: it reads the speed reported by the treadmill |
+| Works outdoors | Yes | No | No |
+| Depends on the treadmill | No | A little: the markers must stay on | Yes: an FTMS treadmill is needed |
+| Cadence | Measured | Measured | Estimated |
+| Incline | No | Yes | Controlled, not measured |
+| Can set the treadmill | No | No | Yes |
+
+## The shoe sensor
+
+It clips to the laces and follows the runner everywhere. Stryd also gives running power.
+
+- **For:** it works on every treadmill, and outdoors.
+- **Against:** it estimates speed from the foot. It can differ from the treadmill without telling you which one is right.
+
+On a Garmin watch, Stryd asks you to add it over **ANT+** only: according to its help page, adding it over Bluetooth can cause problems. A watch without ANT+ is therefore less well served.
+
+## The belt sensor
+
+The Runn sits at the edge of the treadmill and times small markers stuck on the belt. It therefore measures the **real** speed, even if the console is wrong. That is its great advantage.
+
+It presents itself to the watch as a foot pod, over ANT+ and Bluetooth. Its limits, according to DC Rainmaker's review:
+
+- the markers come off quickly on a very rough belt;
+- the battery lasts 10 to 12 hours, then needs recharging;
+- you must be able to stick markers on: ask before doing it in a gym.
+
+## Trotalink
+
+The box reads the treadmill over Bluetooth, gives its speed to the watch and can **control the belt**: it follows the watch's workout.
+
+- **For:** nothing to stick on or wear, and the treadmill changes speed by itself.
+- **Against:** you have to build it yourself, with two small electronic boards. It has been tested on a single treadmill and a single watch. If the treadmill reports a wrong speed, the watch receives it too.
+
+The cadence it sends is worked out from the speed: do not use it to work on your stride.
+
+## Which one for your needs
+
+| Your need | Our advice |
+|---|---|
+| A slightly better distance, at no cost | [Calibrate the watch](https://trotalink.com/en/learn/calibrate-garmin-watch.html) |
+| Running outdoors and on a treadmill with the same sensor | Shoe sensor |
+| Checking a treadmill that seems wrong | Belt sensor, or [a video measurement](https://trotalink.com/en/learn/watch-treadmill-distance.html#measuring-the-real-belt-speed) |
+| Running in a gym | Shoe sensor |
+| Having a T900D follow the workout | Trotalink |
+| Another FTMS treadmill to control | Check the [compatibility](https://trotalink.com/en/compatibility.html#tapis) before buying anything |
+
+## Can they be combined?
+
+Yes, but the watch must have **only one source of pace**. Add both sensors if you like, then turn off the one you are not using. Otherwise you will not know which one gives the number on the screen.
+
+A belt sensor can also be used just once, to check that the speed reported by the treadmill is right.
+
+## Frequently asked questions
+
+### Which one is the most accurate?
+
+On a treadmill, the belt sensor has the advantage: it measures the belt itself. We have not compared the three side by side, so we give no figure.
+
+### Can a heart rate strap replace a foot pod?
+
+Some Garmin straps also give pace and distance indoors. Check the manual of yours.
+
+### Does a Stryd sensor need calibrating?
+
+Its help page advises using no correction factor in most cases, which means 100 on a Garmin watch.
+
+## Sources
+
+- [Stryd: setting up a Garmin watch, ANT+ only](https://help.stryd.com/en/articles/8903411-configuring-your-garmin-watch-to-take-pace-distance-from-stryd-other-sensor-pairings)
+- [Stryd: accuracy and calibration factor](https://help.stryd.com/en/articles/6879062-pace-distance-accuracy-how-to-understand-test-and-fine-tune-stryd-s-pace-distance)
+- [DC Rainmaker, 2020: review of the NPE Runn belt sensor](https://www.dcrainmaker.com/2020/01/treadmill-sensor-everything.html)
+- [Garmin Epix (Gen 2) and Epix Pro: pace and distance from a heart rate accessory](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/EN-US/GUID-60BF550F-9C03-4935-AC5C-14A5F59C3E85.html)
+- Trotalink tests on a Domyos T900D and a Garmin Epix Pro, December 2026
+
+---
+
 # Converting km/h and min/km: a treadmill table
 
 **In short.** The treadmill shows **km/h**, the watch shows **minutes per kilometre**. To go from one to the other: **60 ÷ speed = pace** in minutes. At 10 km/h, 60 ÷ 10 = 6 minutes per kilometre. At 12 km/h, 60 ÷ 12 = 5 minutes per kilometre.
@@ -303,6 +392,86 @@ Not exactly. On a treadmill there is no wind and no corner. See [the effect of a
 
 - Calculations: pace = 60 ÷ speed; 1 mile = 1.609 km; half marathon = 21.1 km (21,097.5 m)
 - Displays noted by Trotalink on a Garmin Epix Pro, December 2026
+
+---
+
+# Why my Garmin watch cannot find my treadmill
+
+**In short.** Most of the time, this is **not a fault**. The watch looks for a **foot pod**, and most treadmills do not present themselves that way: they speak FTMS, another Bluetooth language. First check whether your treadmill has a "sensor" or "watch" mode. If not, calibrate the watch, or add a sensor or a box that does the translation.
+
+By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/watch-cannot-find-treadmill.html
+
+## The most common reason
+
+The watch and the treadmill both have Bluetooth, but they do not expect the same thing:
+
+| Device | What it does over Bluetooth |
+|---|---|
+| Garmin watch | It looks for sensors: foot pod, heart rate, bike |
+| Connected treadmill | It waits for an app, in FTMS (`0x1826`) or in its brand's own language |
+| Treadmill that presents itself as a sensor | It also advertises the foot pod service (`0x1814`): the watch can find it |
+
+An app such as Zwift can therefore find a treadmill that the watch does not see. The details are in [Bluetooth, ANT+ and FTMS](https://trotalink.com/en/learn/bluetooth-ant-ftms.html).
+
+## The checks, in order
+
+1. **The treadmill's manual.** Look for "foot pod", "footpod", "RSC" or "watch". On some treadmills, this mode is turned on in the settings.
+2. **The watch.** Does it accept Bluetooth sensors? Not all of them do. See the [Compatibility](https://trotalink.com/en/compatibility.html#montres-garmin) page.
+3. **Other apps.** Close those connected to the treadmill, on every phone and tablet. Many treadmills accept only one connection and then become invisible.
+4. **Distance.** To add a sensor, Garmin asks you to bring the watch within 3 m of it and to stay 10 m away from other wireless sensors.
+5. **The right menu.** Go through **Sensors & Accessories**, **Add New**, **Foot Pod**. The phone menu is for linking the Garmin Connect app, not a treadmill.
+6. **A restart.** Switch the treadmill and the watch off and on again, then retry.
+
+> If the treadmill has no sensor mode, steps 3 to 6 will change nothing: the watch cannot read it on its own.
+
+## Finding out what the treadmill advertises
+
+A free app such as **nRF Connect** shows a device's Bluetooth services. With the belt stopped and nobody on it, connect to the treadmill and look:
+
+- `0x1814` present: the watch should be able to find it as a foot pod;
+- `0x1826` only: a translator is needed between the two;
+- neither: the treadmill probably uses its brand's own language.
+
+Look only, do not write anything. The full method is in [the article on controllable treadmills](https://trotalink.com/en/learn/controllable-treadmill.html).
+
+## The solutions
+
+| Solution | What you get | What you need |
+|---|---|---|
+| [Calibrate the watch](https://trotalink.com/en/learn/calibrate-garmin-watch.html) | A more accurate distance | Nothing |
+| Sensor on the shoe or on the belt | Pace and distance | A sensor to buy |
+| Translation box | The treadmill's pace and distance, sometimes control | An FTMS treadmill and a box |
+
+Trotalink belongs to the last family. It has been tested on a single treadmill, the Domyos T900D, and a single watch, the Epix Pro. To compare the solutions, see [shoe sensor, belt sensor or Trotalink](https://trotalink.com/en/learn/stryd-runn-or-trotalink.html).
+
+## The watch used to find the sensor, but not any more
+
+- **The sensor is asleep.** Move the shoe, or switch the treadmill on.
+- **It is connected elsewhere.** A phone or tablet may have taken its place.
+- **The battery is low.** Replace it or recharge the sensor.
+- **The old entry is in the way.** Delete the sensor from the watch, then add it again. We had to do this after changing the name of our box.
+
+## Frequently asked questions
+
+### Can I add the treadmill in the Garmin Connect app?
+
+Not as a foot pod. You add it on the watch, among its sensors.
+
+### Is there a watch app that reads an FTMS treadmill?
+
+There are some in the Connect IQ Store. We have not tried them. On a fēnix 8 Pro, a developer reported that this connection dropped after about 96 seconds.
+
+### The watch finds my treadmill, but the pace is wrong: what should I do?
+
+The connection works, it is the measurement that is off. Look at the [calibration factor](https://trotalink.com/en/learn/calibrate-garmin-watch.html#with-a-foot-pod), then at the [real belt speed](https://trotalink.com/en/learn/watch-treadmill-distance.html#measuring-the-real-belt-speed).
+
+## Sources
+
+- [Garmin Epix (Gen 2) and Epix Pro: pairing your wireless sensors](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/EN-US/GUID-0AA57B88-BA13-4983-ADAC-7EA7DABC735D.html)
+- [Bluetooth SIG: Running Speed and Cadence Service 1.0](https://www.bluetooth.com/specifications/specs/running-speed-and-cadence-service-1-0/)
+- [Bluetooth SIG: Fitness Machine Service 1.0](https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/)
+- [Garmin forum: link to an FTMS treadmill dropping after 96 seconds](https://forums.garmin.com/developer/connect-iq/f/discussion/447513/fenix-8-pro-and-fenix-e-ble-link-to-ftms-treadmill-drops-at-96-s-every-time-connect-iq-treadmill-stops)
+- Trotalink tests on a Domyos T900D and a Garmin Epix Pro, December 2026
 
 ---
 
@@ -467,6 +636,88 @@ As a rule, no. Zwift reads the treadmill's speed and moves your character forwar
 - [QZ: compatibility list](https://github.com/cagnulein/qdomyos-zwift/wiki/Equipment-Compatibility)
 - [Bluetooth SIG: Fitness Machine Service 1.0](https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/)
 - Trotalink measurements on a Domyos T900D, December 2026
+
+---
+
+# What happens if Bluetooth drops during a treadmill run
+
+**In short.** **Do not count on a lost connection to stop the belt.** On the treadmill we measured, it keeps its last speed. Set the speed on the console, or press **Stop**. Always keep the safety key clipped on: it stops the belt without Bluetooth.
+
+By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/bluetooth-drops-during-run.html
+
+> The safety key and the Stop button on the console are your real emergency stops. An app, a watch or a box never replaces them.
+
+## What the belt does
+
+On the **Domyos T900D**, we cut the connection and switched off the controlling device: **the belt keeps its last speed**. This is unpleasant, but a sudden stop could also make you fall.
+
+Other treadmills may react differently, for example by stopping. To find out about yours:
+
+1. Nobody on the belt, safety key in place.
+2. Start the belt at the minimum speed with the app.
+3. Turn off the phone's Bluetooth, or switch off the controlling device.
+4. Watch what the belt does for a minute, then stop it on the console.
+
+## What the watch does
+
+It depends on which connection has dropped:
+
+| Lost connection | Effect |
+|---|---|
+| Treadmill ↔ app or box | No more speed received, no more control |
+| Foot pod ↔ watch | The watch loses the sensor's pace |
+| Watch ↔ phone | No effect on the run: the activity stays in the watch |
+| Heart rate sensor ↔ watch | Heart rate is missing or comes from the wrist |
+
+When a foot pod disappears, does the watch go back to its own estimate? User reports disagree: for some, it takes over; for another, the distance stopped moving during a dropout of a second or two. We have not measured it on a treadmill yet. So check the distance at the end of the run.
+
+## What Trotalink does
+
+| What drops | Reaction |
+|---|---|
+| Connection to the treadmill | The session is suspended. After 2 seconds without news, the watch receives a speed of 0 |
+| Treadmill back | No command is sent again by itself: you have to press **Resume** |
+| Steps from the watch, more than 15 seconds | The speed is kept, then following resumes when the steps come back |
+| Heart rate, more than 5 seconds | The control no longer raises the speed |
+| Box switched off | The belt keeps its last speed |
+
+Receiving 0 does not mean that the belt has stopped. The watch may then pause while you are still running. In our test, the box found the treadmill again in 6 seconds. The details are in [the manual](https://trotalink.com/en/manual.html#securite).
+
+## What to do at that moment
+
+1. Keep running, do not reach for your phone.
+2. Lower the speed or press Stop **on the console**.
+3. Once the belt has stopped, look at what dropped.
+4. Before restarting a session, check the belt speed.
+
+## Avoiding dropouts
+
+- **Bring the device closer to the treadmill.** With our box, the signal was −61 to −67 dBm on the console, and −85 to −115 dBm at about 2 m, with dropouts.
+- **Avoid metal** between the two devices.
+- **Close the other apps** that may connect to the treadmill.
+- **Charge** the phone, the watch and the sensors, and turn off battery saving for the app.
+
+Signal strength is given in [dBm](https://trotalink.com/en/learn/glossary.html#dbm): the closer the number is to 0, the better the signal.
+
+## Frequently asked questions
+
+### Can a Bluetooth dropout make the belt speed up?
+
+We have never seen it. Without a connection, no command arrives. The risk is rather when it comes back: a system that sent the last setting again would change the speed without warning. Ask about this before choosing one.
+
+### Will I lose my activity?
+
+No, the activity is recorded in the watch. Part of the pace or distance may be missing.
+
+### Can Wi-Fi cut off Bluetooth?
+
+It can disturb it: 2.4 GHz Wi-Fi and Bluetooth use the same frequencies. Move the router away from the treadmill if dropouts are frequent.
+
+## Sources
+
+- [Garmin forum: what happens when a foot pod disconnects](https://forums.garmin.com/sports-fitness/sports-fitness/f/forerunner-935/143436/what-happens-when-a-footpod-disconnects-in-the-middle-of-a-run)
+- [Trotalink: safety rules](https://trotalink.com/en/manual.html#securite)
+- Trotalink measurements on a Domyos T900D and a Garmin Epix Pro, December 2026
 
 ---
 

@@ -11,12 +11,15 @@ Every article exists in Markdown: replace `.html` with `.md`. The full text is i
 - [Why your watch and your treadmill show different distances](https://trotalink.com/en/learn/watch-treadmill-distance.md): The watch guesses the distance from your arms, the treadmill counts belt turns. How to tell which one is right, and how to make them agree.
 - [Calibrating a Garmin watch on a treadmill](https://trotalink.com/en/learn/calibrate-garmin-watch.md): How to correct the distance of a Garmin watch on a treadmill: when to do it, the steps in the menu, and the useful settings when you use a foot pod.
 - [What is a foot pod for?](https://trotalink.com/en/learn/foot-pod.md): What a foot pod measures, why it helps most on a treadmill, which Garmin watches accept one over Bluetooth, and how to add it to your watch.
+- [Shoe sensor, belt sensor or Trotalink: which one to choose](https://trotalink.com/en/learn/stryd-runn-or-trotalink.md): Shoe sensor such as Stryd, belt sensor such as Runn, or the Trotalink box: what each one measures, its limits, and which one suits your needs.
 - [Converting km/h and min/km: a treadmill table](https://trotalink.com/en/learn/pace-speed-conversion.md): Conversion table between treadmill speed in km/h and pace in min/km, with times for 5 km, 10 km and the half marathon, and the formula to remember.
 
 ## Connecting: watch, sensors, treadmill
 
+- [Why my Garmin watch cannot find my treadmill](https://trotalink.com/en/learn/watch-cannot-find-treadmill.md): Your treadmill has Bluetooth but the Garmin watch cannot find it? The most common reason, the checks to make in order, and the possible solutions.
 - [Bluetooth, ANT+ and FTMS explained simply](https://trotalink.com/en/learn/bluetooth-ant-ftms.md): Bluetooth and ANT+ carry the data, FTMS is the language of fitness machines. Who talks to whom between the treadmill, the watch and the phone.
 - [How to tell whether an app can control your treadmill](https://trotalink.com/en/learn/controllable-treadmill.md): "Connected" does not mean "controllable". Three checks, from the manual to a look over Bluetooth, to find out whether an app can set the speed.
+- [What happens if Bluetooth drops during a treadmill run](https://trotalink.com/en/learn/bluetooth-drops-during-run.md): If the Bluetooth connection drops, the treadmill may keep its last speed. What happens to the belt and the watch, what to do, and how to avoid it.
 
 ## Running: heart rate, intervals, hills
 

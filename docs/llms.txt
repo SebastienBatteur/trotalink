@@ -11,12 +11,15 @@ Chaque article existe en Markdown : remplacer `.html` par `.md`. Le texte comple
 - [Pourquoi la montre et le tapis n'affichent pas la même distance](https://trotalink.com/apprendre/distance-montre-tapis.md): La montre devine la distance d'après vos bras, le tapis compte les tours de bande. Comment savoir lequel a raison, et comment les mettre d'accord.
 - [Étalonner sa montre Garmin sur un tapis de course](https://trotalink.com/apprendre/etalonner-montre-garmin.md): Corriger la distance d'une montre Garmin sur tapis de course : quand le faire, les étapes dans le menu, et les réglages utiles avec un capteur de foulée.
 - [Le capteur de foulée (footpod) : à quoi ça sert](https://trotalink.com/apprendre/capteur-de-foulee.md): Ce que mesure un capteur de foulée, pourquoi il aide surtout sur tapis de course, quelles montres Garmin l'acceptent en Bluetooth et comment l'ajouter.
+- [Capteur de chaussure, capteur de bande ou Trotalink : que choisir](https://trotalink.com/apprendre/stryd-runn-ou-trotalink.md): Capteur de chaussure comme Stryd, capteur de bande comme Runn, ou boîtier Trotalink : ce que chacun mesure, ses limites, et lequel choisir selon votre besoin.
 - [Convertir km/h et min/km : tableau pour le tapis](https://trotalink.com/apprendre/conversion-allure-vitesse.md): Tableau de conversion entre la vitesse du tapis en km/h et l'allure en min/km, avec les temps sur 5 km, 10 km et semi-marathon, et la formule à retenir.
 
 ## Connecter : montre, capteurs, tapis
 
+- [Pourquoi ma montre Garmin ne détecte pas mon tapis](https://trotalink.com/apprendre/montre-ne-detecte-pas-tapis.md): Votre tapis a le Bluetooth mais la montre Garmin ne le trouve pas ? La raison la plus courante, les vérifications dans l'ordre et les solutions possibles.
 - [Bluetooth, ANT+ et FTMS expliqués simplement](https://trotalink.com/apprendre/bluetooth-ant-ftms.md): Bluetooth et ANT+ transportent les données, FTMS est la langue des appareils de fitness. Qui parle à qui entre le tapis, la montre et le téléphone.
 - [Comment savoir si son tapis peut être commandé par une application](https://trotalink.com/apprendre/tapis-commandable.md): « Connecté » ne veut pas dire « commandable ». Trois vérifications, de la notice à l'essai en Bluetooth, pour savoir si une application peut régler la vitesse.
+- [Que se passe-t-il si le Bluetooth se coupe pendant une course](https://trotalink.com/apprendre/coupure-bluetooth-tapis.md): Si la liaison Bluetooth se coupe, le tapis peut continuer à sa dernière vitesse. Ce qui arrive à la bande et à la montre, quoi faire et comment l'éviter.
 
 ## Courir : cardio, fractionné, relief
 
