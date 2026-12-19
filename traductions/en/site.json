@@ -954,7 +954,6 @@
 "un boîtier Trotalink : deux cartes <strong>ESP32-C3 Super Mini</strong>.": "a Trotalink box: two <strong>ESP32-C3 Super Mini</strong> boards.",
 "Les autres tapis et montres cités sur le site n'ont pas été essayés. La page <a href=\"compatibilite.html\">Compatibilité</a> indique ce qui est confirmé et ce qui est seulement probable.": "The other treadmills and watches mentioned on this site have not been tested. The <a href=\"compatibilite.html\">Compatibility</a> page shows what is confirmed and what is only likely.",
 "Comment nous mesurons": "How we measure",
-"<strong>Vitesse et durées :</strong> le boîtier lit la vitesse annoncée par le tapis et note les événements dans un journal, avec l'heure.": "<strong>Speed and timing:</strong> the box reads the speed reported by the treadmill and records events in a log, with the time.",
 "<strong>Comparaison avec la montre :</strong> pour certaines séances, nous comparons ce journal avec l'activité enregistrée par la montre.": "<strong>Comparison with the watch:</strong> for some sessions, we compare this log with the activity recorded by the watch.",
 "<strong>Autres chiffres :</strong> ils viennent de notices, de spécifications ou d'études, citées à la fin de chaque article.": "<strong>Other figures:</strong> they come from manuals, specifications or studies, listed at the end of each article.",
 "Ce que nous n'avons pas vérifié": "What we have not checked",
@@ -988,5 +987,6 @@
 "{1} : « {2} » ne correspond pas à la pièce {3}": "{1}: « {2} » does not match part number {3}",
 " ou ": " or ",
 " (nom de champ)": " (field name)",
-"Branchez le câble USB-C au <strong>port USB de la console</strong> : le boîtier s'allume et s'éteint alors avec le tapis. Un chargeur 5 V convient aussi ; le boîtier reste alors allumé en permanence.": "Plug the USB-C cable into the <strong>console's USB port</strong>: the box then switches on and off with the treadmill. A 5 V charger also works; the box then stays on all the time."
+"Branchez le câble USB-C au <strong>port USB de la console</strong> : le boîtier s'allume et s'éteint alors avec le tapis. Un chargeur 5 V convient aussi ; le boîtier reste alors allumé en permanence.": "Plug the USB-C cable into the <strong>console's USB port</strong>: the box then switches on and off with the treadmill. A 5 V charger also works; the box then stays on all the time.",
+"<strong>Vitesse et durées :</strong> le boîtier lit la vitesse annoncée par le tapis et note les événements dans un journal, avec le temps écoulé depuis son démarrage.": "<strong>Speed and timing:</strong> the box reads the speed reported by the treadmill and records events in a log, with the time elapsed since it started."
 }

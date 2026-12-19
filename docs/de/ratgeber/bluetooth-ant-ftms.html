@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<!-- Fabriqué par tools/langues.py site : modifier articles/de/ -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bluetooth, ANT+ und FTMS: das vernetzte Laufband verstehen</title>
+<meta name="description" content="Bluetooth und ANT+ übertragen die Daten, FTMS ist die Sprache der Fitnessgeräte. Wer spricht mit wem zwischen Laufband, Uhr und Telefon?">
+<link rel="canonical" href="https://trotalink.com/de/ratgeber/bluetooth-ant-ftms.html">
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/apprendre/bluetooth-ant-ftms.html">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/learn/bluetooth-ant-ftms.html">
+<link rel="alternate" hreflang="nl" href="https://trotalink.com/nl/leren/bluetooth-ant-ftms.html">
+<link rel="alternate" hreflang="de" href="https://trotalink.com/de/ratgeber/bluetooth-ant-ftms.html">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/learn/bluetooth-ant-ftms.html">
+<link rel="alternate" type="text/markdown" href="bluetooth-ant-ftms.md">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Bluetooth, ANT+ und FTMS: das vernetzte Laufband verstehen">
+<meta property="og:description" content="Bluetooth und ANT+ übertragen die Daten, FTMS ist die Sprache der Fitnessgeräte. Wer spricht mit wem zwischen Laufband, Uhr und Telefon?">
+<meta property="og:url" content="https://trotalink.com/de/ratgeber/bluetooth-ant-ftms.html">
+<meta property="og:image" content="https://trotalink.com/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": ["Article", "TechArticle"], "@id": "https://trotalink.com/de/ratgeber/bluetooth-ant-ftms.html#article", "headline": "Bluetooth, ANT+ und FTMS einfach erklärt", "description": "Bluetooth und ANT+ übertragen die Daten, FTMS ist die Sprache der Fitnessgeräte. Wer spricht mit wem zwischen Laufband, Uhr und Telefon?", "abstract": "Bluetooth und ANT+ sind zwei Wege, Daten drahtlos zu übertragen. FTMS ist eine gemeinsame Sprache, die über Bluetooth gesprochen wird: Mit ihr kann ein Laufband seine Geschwindigkeit mitteilen und manchmal auch Befehle empfangen. Eine Garmin-Uhr liest einen Laufsensor aus, aber eine Laufaktivität steuert kein FTMS-Laufband: Dafür braucht es einen Vermittler.", "inLanguage": "de", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "mainEntityOfPage": "https://trotalink.com/de/ratgeber/bluetooth-ant-ftms.html", "articleSection": "Verbinden: Uhr, Sensoren, Laufband", "image": "https://trotalink.com/img/partage.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "sameAs": ["https://github.com/SebastienBatteur", "https://sbg-energy.com/a-propos/"], "url": "https://trotalink.com/de/ueber.html"}, "publisher": {"@type": "Organization", "@id": "https://trotalink.com/#editeur", "name": "Trotalink", "url": "https://trotalink.com/", "logo": {"@type": "ImageObject", "url": "https://trotalink.com/apple-touch-icon.png"}}, "citation": ["https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/", "https://www.bluetooth.com/specifications/specs/running-speed-and-cadence-service-1-0/", "https://github.com/Decathlon/domyos-developers", "https://github.com/cagnulein/qdomyos-zwift"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Startseite", "item": "https://trotalink.com/de/"}, {"@type": "ListItem", "position": 2, "name": "Ratgeber", "item": "https://trotalink.com/de/ratgeber/"}, {"@type": "ListItem", "position": 3, "name": "Bluetooth, ANT+ und FTMS einfach erklärt", "item": "https://trotalink.com/de/ratgeber/bluetooth-ant-ftms.html"}]}]}</script>
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#contenu">Zum Inhalt springen</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="../"><img src="../../icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <nav class="site-nav" aria-label="Hauptnavigation">
+    <a href="../">Startseite</a>
+    <a href="../anleitung.html">Anleitung</a>
+    <a href="../handbuch.html">Handbuch</a>
+    <a href="../kompatibilitaet.html">Kompatibilität</a>
+    <a href="../download.html">Download</a>
+    <a href="./" aria-current="page">Ratgeber</a>
+  </nav>
+  <span class="langs" role="group" aria-label="Language"><a href="../../apprendre/bluetooth-ant-ftms.html" hreflang="fr" lang="fr" title="Français">FR</a><a href="../../en/learn/bluetooth-ant-ftms.html" hreflang="en" lang="en" title="English">EN</a><a href="../../nl/leren/bluetooth-ant-ftms.html" hreflang="nl" lang="nl" title="Nederlands">NL</a><a href="bluetooth-ant-ftms.html" hreflang="de" lang="de" title="Deutsch" aria-current="true">DE</a></span>
+  <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Trotalink über GitHub Sponsors unterstützen (freiwillig)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Unterstützen</span></a>
+</div></header>
+
+<main id="contenu" class="wrap">
+<nav class="fil" aria-label="Navigationspfad"><a href="../">Startseite</a> › <a href="./">Ratgeber</a> › <span>Bluetooth, ANT+ und FTMS einfach erklärt</span></nav>
+<article class="texte">
+<h1>Bluetooth, ANT+ und FTMS einfach erklärt</h1>
+<p class="mute small">Von <a href="../ueber.html" rel="author">Sébastien Batteur</a> · Veröffentlicht am <time datetime="2026-12-19">19. Dezember 2026</time></p>
+<div class="callout clair"><p><strong>Kurz gesagt</strong></p><p><strong>Bluetooth</strong> und <strong>ANT+</strong> sind zwei Wege, Daten drahtlos zu übertragen. <strong>FTMS</strong> ist eine gemeinsame Sprache, die über Bluetooth gesprochen wird: Mit ihr kann ein Laufband seine Geschwindigkeit mitteilen und manchmal auch Befehle empfangen. Eine Garmin-Uhr liest einen Laufsensor aus, aber eine Laufaktivität steuert kein FTMS-Laufband: Dafür braucht es einen Vermittler.</p></div>
+<nav class="toc" aria-labelledby="toc-t"><h2 id="toc-t">Inhalt</h2><ol><li><a href="#die-ubertragung-bluetooth-oder-ant">Die Übertragung: Bluetooth oder ANT+</a></li><li><a href="#die-sprache-die-bluetooth-profile">Die Sprache: die Bluetooth-Profile</a></li><li><a href="#was-ftms-ermoglicht">Was FTMS ermöglicht</a></li><li><a href="#warum-die-uhr-das-laufband-nicht-sieht">Warum die Uhr das Laufband nicht sieht</a></li><li><a href="#die-proprietaren-protokolle">Die proprietären Protokolle</a></li><li><a href="#haufige-fragen">Häufige Fragen</a></li><li><a href="#quellen">Quellen</a></li></ol></nav>
+<h2 id="die-ubertragung-bluetooth-oder-ant">Die Übertragung: Bluetooth oder ANT+</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col"></th><th scope="col">Bluetooth Low Energy</th><th scope="col">ANT+</th></tr></thead>
+<tbody>
+<tr><td>In Telefonen vorhanden</td><td>Ja, in fast allen</td><td>Selten</td></tr>
+<tr><td>In Garmin-Uhren vorhanden</td><td>Ja</td><td>Ja, in den meisten</td></tr>
+<tr><td>Anzahl der Empfänger</td><td>Vom Gerät begrenzt, oft nur einer</td><td>Mehrere gleichzeitig</td></tr>
+<tr><td>Übliche Verwendung</td><td>Laufbänder, Uhren, Brustgurte</td><td>Sportsensoren</td></tr>
+</tbody></table></div>
+<p>Der störendste Unterschied ist die <strong>Anzahl der Verbindungen</strong>. Viele Laufbänder lassen nur eine Bluetooth-App gleichzeitig zu. Ist die App des Herstellers geöffnet, findet eine andere das Laufband nicht.</p>
+<p>Drei Dinge, die man nicht verwechseln sollte:</p>
+<ul>
+<li><strong>Klassisches Bluetooth und Bluetooth Low Energy.</strong> Das erste dient vor allem dem Ton. Sportsensoren benutzen das zweite. Ein Laufband, das Ihre Musik abspielt, sendet also nicht unbedingt seine Geschwindigkeit.</li>
+<li><strong>Verbindung und Kopplung.</strong> Die Verbindung besteht nur für den Moment. Bei der Kopplung tauschen die Geräte Schlüssel aus. Diese können sie behalten, um sich später leichter wieder zu verbinden. Nicht alle Geräte verlangen das.</li>
+<li><strong>Die Uhr mit dem Telefon verbinden und ihr einen Sensor hinzufügen.</strong> Eine Uhr kann das erste über Bluetooth beherrschen, ohne das zweite zuzulassen.</li>
+</ul>
+<h2 id="die-sprache-die-bluetooth-profile">Die Sprache: die Bluetooth-Profile</h2>
+<p>Verbunden zu sein genügt nicht: Die beiden Geräte müssen sich auch verstehen. Dafür legt Bluetooth <strong>Dienste</strong> fest, jeweils mit einer Nummer.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Dienst</th><th scope="col">Nummer</th><th scope="col">Was er überträgt</th></tr></thead>
+<tbody>
+<tr><td>FTMS (Fitness Machine)</td><td><code>0x1826</code></td><td>Geschwindigkeit, Distanz und Steigung des Laufbands sowie die Befehle</td></tr>
+<tr><td>RSC (Running Speed and Cadence)</td><td><code>0x1814</code></td><td>Geschwindigkeit und Kadenz eines Laufsensors, manchmal die Distanz</td></tr>
+<tr><td>Heart Rate</td><td><code>0x180D</code></td><td>Herzfrequenz</td></tr>
+</tbody></table></div>
+<figure>
+<svg class="diagram petit" role="img" aria-labelledby="f-roles" viewBox="0 0 360 290" xmlns="http://www.w3.org/2000/svg">
+<title id="f-roles">Das Laufband spricht FTMS mit einer Brücke, die mit der Uhr wie ein Laufsensor spricht</title>
+<defs><marker id="fr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-accf"/></marker></defs>
+<rect x="60" y="8" width="240" height="56" rx="12" class="s-box"/>
+<text x="180" y="32" text-anchor="middle" class="s-t">Laufband</text>
+<text x="180" y="52" text-anchor="middle" class="s-ts">meldet Geschwindigkeit, erhält Befehle</text>
+<path d="M180 68V112" class="s-wire" marker-start="url(#fr)" marker-end="url(#fr)"/>
+<text x="192" y="95" class="s-ta">FTMS · 0x1826</text>
+<rect x="60" y="116" width="240" height="56" rx="12" class="s-acc"/>
+<text x="180" y="140" text-anchor="middle" class="s-t">Brücke</text>
+<text x="180" y="160" text-anchor="middle" class="s-ts">übersetzt</text>
+<path d="M180 176V220" class="s-wire" marker-end="url(#fr)"/>
+<text x="192" y="203" class="s-ta">RSC · 0x1814</text>
+<rect x="60" y="224" width="240" height="56" rx="12" class="s-box"/>
+<text x="180" y="248" text-anchor="middle" class="s-t">Uhr</text>
+<text x="180" y="268" text-anchor="middle" class="s-ts">glaubt, einen Laufsensor zu lesen</text>
+</svg>
+<figcaption>Das Laufband spricht FTMS, die Uhr erwartet einen Laufsensor (RSC): Zwischen beiden braucht es einen Übersetzer.</figcaption>
+</figure>
+<h2 id="was-ftms-ermoglicht">Was FTMS ermöglicht</h2>
+<ul>
+<li><strong>Lesen:</strong> Geschwindigkeit, Distanz, Steigung, manchmal die Herzfrequenz.</li>
+<li><strong>Steuern:</strong> starten, anhalten, Geschwindigkeit oder Steigung ändern.</li>
+</ul>
+<p>Der zweite Punkt ist <strong>freiwillig</strong>. Ein Laufband kann „FTMS-kompatibel“ melden und trotzdem alle Befehle ablehnen. Siehe <a href="laufband-steuern.html">wie Sie herausfinden, ob sich Ihr Laufband steuern lässt</a>.</p>
+<h2 id="warum-die-uhr-das-laufband-nicht-sieht">Warum die Uhr das Laufband nicht sieht</h2>
+<p>Eine Garmin-Uhr sucht Sensoren: Herzfrequenz, Laufsensor, Rad. Ein FTMS-Laufband gibt sich nicht als Laufsensor aus und erscheint deshalb nicht in der Liste. Einige wenige Laufbänder können beides. Für die anderen braucht es ein Gerät, das auf der einen Seite FTMS liest und sich auf der anderen als Sensor ausgibt. Das ist die Aufgabe von <a href="../">Trotalink</a>.</p>
+<h2 id="die-proprietaren-protokolle">Die proprietären Protokolle</h2>
+<p>Vor FTMS hatte jede Marke ihre eigene Sprache, und manche behalten sie bei: ältere Domyos, iFit (NordicTrack, ProForm), WalkingPad, Echelon. Diese Laufbänder funktionieren mit der App der Marke. Das freie Projekt <strong>QZ (qdomyos-zwift)</strong> bringt viele davon dazu, mit anderen Apps zu sprechen.</p>
+<h2 id="haufige-fragen">Häufige Fragen</h2>
+<h3 id="mein-laufband-hat-bluetooth-ist-es-ftms-fahig">Mein Laufband hat Bluetooth: Ist es FTMS-fähig?</h3>
+<p>Nicht unbedingt. Vielleicht ist Bluetooth nur für die Musik oder die App des Herstellers da. Suchen Sie das Wort „FTMS“ in der Anleitung oder den Dienst <code>0x1826</code> mit einer Diagnose-App.</p>
+<h3 id="kann-ant-ein-laufband-steuern">Kann ANT+ ein Laufband steuern?</h3>
+<p>Wir haben kein Laufband gefunden, dessen Geschwindigkeit sich so steuern lässt. Die Variante FE-C ist vor allem für Rollentrainer gedacht.</p>
+<h3 id="ist-bluetooth-ein-risiko-fur-die-sicherheit-des-laufbands">Ist Bluetooth ein Risiko für die Sicherheit des Laufbands?</h3>
+<p>Ein Befehl aus der Ferne bleibt ein Befehl: Der Sicherheitsschlüssel muss an der Kleidung befestigt und die Konsole in Reichweite sein. Wählen Sie am besten ein System, das durch einen Code geschützt ist.</p>
+<h2 id="quellen">Quellen</h2>
+<ul>
+<li><a href="https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/">Bluetooth SIG (auf Englisch): Fitness Machine Service 1.0</a></li>
+<li><a href="https://www.bluetooth.com/specifications/specs/running-speed-and-cadence-service-1-0/">Bluetooth SIG (auf Englisch): Running Speed and Cadence Service 1.0</a></li>
+<li><a href="https://github.com/Decathlon/domyos-developers">Decathlon: Informationen für Domyos-Entwickler (auf Englisch)</a></li>
+<li><a href="https://github.com/cagnulein/qdomyos-zwift">QZ (qdomyos-zwift): freies Projekt und Geräteliste (auf Englisch)</a></li>
+</ul>
+<h2 id="suite">Lesen Sie auch</h2>
+<ul><li><a href="uhr-findet-laufband-nicht.html">Warum findet meine Garmin-Uhr mein Laufband nicht?</a></li><li><a href="laufband-steuern.html">Lässt sich mein Laufband mit einer App steuern?</a></li><li><a href="laufsensor.html">Laufsensor (Footpod): Wozu ist er gut?</a></li></ul>
+<p class="mute small">Ein Begriff ist unklar? <a href="glossar.html">Glossar</a> · <a href="bluetooth-ant-ftms.md">Textversion (Markdown)</a></p>
+</article>
+<section class="card bas"><h2>Trotalink in Kürze</h2>
+<p>Ein freies Projekt zum Selbstbauen (kostenlose Software, Hardware zum Kaufen): Es gibt einer Garmin-Uhr die Geschwindigkeit des Laufbands und lässt das Laufband dem Training der Uhr folgen. Getestet mit einem Domyos T900D und einer Epix Pro. <a href="../anleitung.html">Zur Anleitung für den Einstieg</a>.</p></section>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p><a href="../ueber.html">Über das Projekt und die Methode</a></p>
+  <p>Trotalink ist freie Software unter der Lizenz <a href="https://www.gnu.org/licenses/agpl-3.0.de.html">GNU AGPL-3.0 oder neuer</a>, <strong>ohne jede Garantie</strong>. Benutzung auf eigene Gefahr: Befestigen Sie den Sicherheitsschlüssel des Laufbands immer an Ihrer Kleidung. Trotalink ist kein Medizinprodukt. Kostenlos, ohne gesperrte Funktionen: <a href="https://github.com/sponsors/SebastienBatteur">das Projekt unterstützen</a> (freiwillig).</p>
+  <p>Garmin, Connect IQ und Epix sind Marken von Garmin Ltd.; Decathlon und Domyos sind Marken von Decathlon SE; Bluetooth ist eine Marke von Bluetooth SIG, Inc. Diese Namen geben nur die Kompatibilität an: Trotalink ist mit diesen Unternehmen weder verbunden noch von ihnen anerkannt.</p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!-- Fabriqué par tools/langues.py : modifier docs/a-propos.html et traductions/nl/site.json -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Over Trotalink: auteur, apparatuur en werkwijze</title>
+<meta name="description" content="Wie Trotalink ontwikkelt, met welke loopband en welk horloge, hoe de metingen op deze site tot stand komen, wat niet is gecontroleerd en hoe je een fout meldt.">
+<link rel="canonical" href="https://trotalink.com/nl/over.html">
+<!--hreflang-->
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/a-propos.html">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/about.html">
+<link rel="alternate" hreflang="nl" href="https://trotalink.com/nl/over.html">
+<link rel="alternate" hreflang="de" href="https://trotalink.com/de/ueber.html">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/about.html">
+<!--/hreflang-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:title" content="Over Trotalink: auteur, apparatuur en werkwijze">
+<meta property="og:description" content="Wie Trotalink ontwikkelt, met welke loopband en welk horloge, hoe de metingen op deze site tot stand komen, wat niet is gecontroleerd en hoe je een fout meldt.">
+<meta property="og:url" content="https://trotalink.com/nl/over.html">
+<meta property="og:image" content="https://trotalink.com/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trotalink: een Garmin-horloge bestuurt een loopband">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "AboutPage", "@id": "https://trotalink.com/nl/over.html", "url": "https://trotalink.com/nl/over.html", "name": "Over Trotalink: auteur, apparatuur en werkwijze", "description": "Wie Trotalink ontwikkelt, met welke loopband en welk horloge, hoe de metingen op deze site tot stand komen, wat niet is gecontroleerd en hoe je een fout meldt.", "inLanguage": "nl", "mainEntity": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "url": "https://trotalink.com/nl/over.html", "sameAs": ["https://github.com/SebastienBatteur", "https://sbg-energy.com/a-propos/"]}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://trotalink.com/nl/"}, {"@type": "ListItem", "position": 2, "name": "Over Trotalink", "item": "https://trotalink.com/nl/over.html"}]}]}</script>
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#contenu">Naar de inhoud</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="./"><img src="../icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <nav class="site-nav" aria-label="Hoofdnavigatie">
+    <a href="./">Home</a>
+    <a href="gids.html">Gids</a>
+    <a href="handleiding.html">Handleiding</a>
+    <a href="compatibiliteit.html">Compatibiliteit</a>
+    <a href="download.html">Downloaden</a>
+    <a href="leren/">Artikelen</a>
+  </nav>
+  <!--langues--><span class="langs" role="group" aria-label="Language"><a href="../a-propos.html" hreflang="fr" lang="fr" title="Français">FR</a><a href="../en/about.html" hreflang="en" lang="en" title="English">EN</a><a href="over.html" hreflang="nl" lang="nl" title="Nederlands" aria-current="true">NL</a><a href="../de/ueber.html" hreflang="de" lang="de" title="Deutsch">DE</a></span><!--/langues-->
+  <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Trotalink steunen op GitHub Sponsors (vrijwillig)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Steunen</span></a>
+</div></header>
+
+<main id="contenu" class="wrap">
+<h1>Over Trotalink</h1>
+<p class="lead">Trotalink is een opensourceproject van Sébastien Batteur. Op deze pagina lees je met welke apparatuur het wordt getest, waar de cijfers op de site vandaan komen en wat nog gecontroleerd moet worden.</p>
+
+<h2 id="projet">Het project</h2>
+<p>Het doel is eenvoudig: de loopband aanzetten, een training starten op het horloge en lopen. Het horloge ontvangt de snelheid van de loopband, en de loopband volgt de stappen van de training.</p>
+<p>Sébastien Batteur ontwikkelt de software van de twee kaarten, het veld voor het horloge en deze site. Alle code staat openbaar op <a href="https://github.com/SebastienBatteur/trotalink">GitHub</a>, onder een vrije licentie.</p>
+
+<h2 id="materiel">De gebruikte apparatuur</h2>
+<p>De tests gebeuren met maar één exemplaar van elk apparaat:</p>
+<ul>
+  <li>een loopband <strong>Decathlon Domyos T900D</strong>;</li>
+  <li>een horloge <strong>Garmin Epix Pro (Gen 2), 47 mm</strong>;</li>
+  <li>een Trotalink-kastje: twee kaarten <strong>ESP32-C3 Super Mini</strong>.</li>
+</ul>
+<p>De andere loopbanden en horloges die op de site worden genoemd, zijn niet getest. De pagina <a href="compatibiliteit.html">Compatibiliteit</a> toont wat bevestigd is en wat alleen waarschijnlijk is.</p>
+
+<h2 id="methode">Hoe we meten</h2>
+<ul>
+  <li><strong>Snelheid en duur:</strong> het kastje leest de snelheid die de loopband meldt en noteert de gebeurtenissen in een logboek, met de tijd sinds het opstarten.</li>
+  <li><strong>Vergelijking met het horloge:</strong> voor sommige sessies vergelijken we dat logboek met de activiteit die het horloge heeft geregistreerd.</li>
+  <li><strong>Andere cijfers:</strong> die komen uit handleidingen, specificaties of studies, vermeld aan het einde van elk artikel.</li>
+</ul>
+<h2 id="limites">Wat we niet hebben gecontroleerd</h2>
+<ul>
+  <li>De werkelijke snelheid van de band: we kennen de snelheid die de loopband meldt, niet die van de band zelf.</li>
+  <li>Het stroomverbruik van de T900D en van het kastje.</li>
+  <li>De resultaten bij andere lopers: onze hartslagtests gaan over één persoon.</li>
+</ul>
+<h2 id="independance">Onafhankelijkheid</h2>
+<p>Trotalink is niet verbonden met Garmin of Decathlon. De site bevat geen reclame. Het project is gratis en aanvaardt <a href="https://github.com/sponsors/SebastienBatteur">vrijwillige giften</a>. Als een artikel Trotalink met een ander product vergelijkt, staat erbij dat we zelf betrokken partij zijn.</p>
+
+<h2 id="erreur">Een fout melden</h2>
+<p>Een cijfer dat niet klopt, een onduidelijke zin, een ander resultaat bij jou? Open een <a href="https://github.com/SebastienBatteur/trotalink/issues">issue op GitHub</a> of schrijf naar <a href="mailto:contact@trotalink.com">contact@trotalink.com</a>. Correcties komen in het artikel zelf, met de datum van de wijziging.</p>
+<p>Wil je je loopband of horloge aan de lijst toevoegen, gebruik dan de pagina <a href="../en/submit.html">Een test indienen (EN)</a>.</p>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p><a href="over.html">Over het project en de werkwijze</a></p>
+  <p>Trotalink is vrije software, verspreid onder de licentie <a href="https://www.gnu.org/licenses/agpl-3.0.nl.html">GNU AGPL-3.0 of later</a>, <strong>zonder enige garantie</strong>. Gebruik op eigen risico: zorg dat de veiligheidssleutel van de loopband altijd aan je vastzit. Trotalink is geen medisch apparaat. Gratis, zonder betaalde functies: <a href="https://github.com/sponsors/SebastienBatteur">steun het project</a> (vrijwillig).</p>
+  <p>Garmin, Connect IQ en Epix zijn merken van Garmin Ltd.; Decathlon en Domyos zijn merken van Decathlon SE; Bluetooth is een merk van Bluetooth SIG, Inc. Deze namen geven alleen de compatibiliteit aan: Trotalink is niet verbonden met en niet goedgekeurd door deze bedrijven.</p>
+</div></footer>
+
+</body>
+</html>

@@ -1,5 +1,5 @@
 <svg viewBox="0 0 360 240" xmlns="http://www.w3.org/2000/svg">
-<title>{Vitesse de la bande de 8 à 12 km/h : hausse lancée au début de l'effort, ou en avance|Belt speed from 8 to 12 km/h: rise started at the beginning of the effort, or ahead of it}</title>
+<title>{Vitesse de la bande de 8 à 12 km/h : hausse lancée au début de l'effort, ou en avance|Belt speed from 8 to 12 km/h: rise started at the beginning of the effort, or ahead of it|Snelheid van de band van 8 naar 12 km/h: versnelling bij het begin van de inspanning, of vooraf|Bandgeschwindigkeit von 8 auf 12 km/h: Beschleunigung zu Beginn der Belastung oder im Voraus}</title>
 <rect x="190" y="30" width="160" height="160" class="s-fill"/>
 <line x1="40" y1="190" x2="350" y2="190" class="s-line"/>
 <line x1="40" y1="30" x2="40" y2="190" class="s-line"/>
@@ -8,8 +8,8 @@
 <text x="46" y="24" class="s-ts">km/h</text>
 <path d="M40 150H206L270 70H350" class="s-dash"/>
 <path d="M40 150H122L186 70H350" class="s-wire"/>
-<text x="270" y="50" text-anchor="middle" class="s-t">{effort|effort}</text>
-<text x="104" y="104" text-anchor="middle" class="s-ta">{en avance|ahead}</text>
-<text x="290" y="130" text-anchor="middle" class="s-ts">{au changement|at the change}</text>
-<text x="190" y="212" text-anchor="middle" class="s-ts">{début de l'effort|start of the effort}</text>
+<text x="270" y="50" text-anchor="middle" class="s-t">{effort|effort|inspanning|Belastung}</text>
+<text x="104" y="104" text-anchor="middle" class="s-ta">{en avance|ahead|vooraf|im Voraus}</text>
+<text x="290" y="130" text-anchor="middle" class="s-ts">{au changement|at the change|bij de wissel|beim Wechsel}</text>
+<text x="190" y="212" text-anchor="middle" class="s-ts">{début de l'effort|start of the effort|begin van de inspanning|Beginn der Belastung}</text>
 </svg>

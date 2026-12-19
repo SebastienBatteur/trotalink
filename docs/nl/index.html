@@ -25,7 +25,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Trotalink: een Garmin-horloge bestuurt een loopband">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://trotalink.com/#site", "url": "https://trotalink.com/nl/", "name": "Trotalink", "inLanguage": "nl", "description": "Verbind een Garmin-horloge met een Domyos T900D-loopband: het horloge ontvangt de snelheid van de loopband, en de loopband volgt je training. Open-source ESP32-kastje om zelf te bouwen."}, {"@type": "SoftwareSourceCode", "name": "Trotalink", "url": "https://trotalink.com/nl/", "description": "Verbind een Garmin-horloge met een Domyos T900D-loopband: het horloge ontvangt de snelheid van de loopband, en de loopband volgt je training. Open-source ESP32-kastje om zelf te bouwen.", "codeRepository": "https://github.com/SebastienBatteur/trotalink", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "programmingLanguage": ["C", "Monkey C", "JavaScript"], "runtimePlatform": "ESP32-C3 (ESP-IDF)", "image": "https://trotalink.com/img/partage.png", "author": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "url": "https://trotalink.com/a-propos.html", "sameAs": ["https://github.com/SebastienBatteur"]}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://trotalink.com/#site", "url": "https://trotalink.com/nl/", "name": "Trotalink", "inLanguage": "nl", "description": "Verbind een Garmin-horloge met een Domyos T900D-loopband: het horloge ontvangt de snelheid van de loopband, en de loopband volgt je training. Open-source ESP32-kastje om zelf te bouwen."}, {"@type": "SoftwareSourceCode", "name": "Trotalink", "url": "https://trotalink.com/nl/", "description": "Verbind een Garmin-horloge met een Domyos T900D-loopband: het horloge ontvangt de snelheid van de loopband, en de loopband volgt je training. Open-source ESP32-kastje om zelf te bouwen.", "codeRepository": "https://github.com/SebastienBatteur/trotalink", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "programmingLanguage": ["C", "Monkey C", "JavaScript"], "runtimePlatform": "ESP32-C3 (ESP-IDF)", "image": "https://trotalink.com/img/partage.png", "author": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "url": "https://trotalink.com/nl/over.html", "sameAs": ["https://github.com/SebastienBatteur"]}}]}</script>
 <meta name="theme-color" content="#2563eb">
 <link rel="stylesheet" href="../style.css">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -38,10 +38,10 @@
   <nav class="site-nav" aria-label="Hoofdnavigatie">
     <a href="./" aria-current="page">Home</a>
     <a href="gids.html">Gids</a>
-    <a href="../en/manual.html">Handleiding (EN)</a>
+    <a href="handleiding.html">Handleiding</a>
     <a href="compatibiliteit.html">Compatibiliteit</a>
     <a href="download.html">Downloaden</a>
-    <a href="../en/learn/">Artikelen (EN)</a>
+    <a href="leren/">Artikelen</a>
   </nav>
   <!--langues--><span class="langs" role="group" aria-label="Language"><a href="../" hreflang="fr" lang="fr" title="Français">FR</a><a href="../en/" hreflang="en" lang="en" title="English">EN</a><a href="./" hreflang="nl" lang="nl" title="Nederlands" aria-current="true">NL</a><a href="../de/" hreflang="de" lang="de" title="Deutsch">DE</a></span><!--/langues-->
   <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Trotalink steunen op GitHub Sponsors (vrijwillig)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Steunen</span></a>
@@ -239,20 +239,20 @@
 <p>Niet op de T900D: die aanvaardt maar één bluetoothverbinding tegelijk. Sluit deze apps, en ook de Domyos-app, voordat je Trotalink gebruikt.</p></details>
 
 <h2 id="apprendre">Je loopband en je horloge begrijpen</h2>
-<p>Korte artikelen met bronnen, ook nuttig zonder het kastje. In het Engels.</p>
+<p>Korte artikelen met bronnen, ook nuttig zonder het kastje.</p>
 <ul>
-  <li><a href="../en/learn/watch-treadmill-distance.html">Waarom tonen het horloge en de loopband een andere afstand?</a></li>
-  <li><a href="../en/learn/watch-cannot-find-treadmill.html">Waarom vindt mijn Garmin-horloge mijn loopband niet?</a></li>
-  <li><a href="../en/learn/controllable-treadmill.html">Hoe weet je of je loopband aangestuurd kan worden?</a></li>
-  <li><a href="../en/learn/pace-speed-conversion.html">Tabel km/h en min/km</a></li>
-  <li><a href="../en/learn/treadmill-power-consumption.html">Hoeveel stroom verbruikt een loopband?</a></li>
+  <li><a href="leren/afstand-horloge-loopband.html">Waarom tonen het horloge en de loopband een andere afstand?</a></li>
+  <li><a href="leren/horloge-vindt-loopband-niet.html">Waarom vindt mijn Garmin-horloge mijn loopband niet?</a></li>
+  <li><a href="leren/loopband-aansturen.html">Hoe weet je of je loopband aangestuurd kan worden?</a></li>
+  <li><a href="leren/tempo-snelheid-omrekenen.html">Tabel km/h en min/km</a></li>
+  <li><a href="leren/stroomverbruik-loopband.html">Hoeveel stroom verbruikt een loopband?</a></li>
 </ul>
-<p><a href="../en/learn/">Alle artikelen</a> · <a href="../en/learn/glossary.html">Woordenlijst</a></p>
+<p><a href="leren/">Alle artikelen</a> · <a href="leren/woordenlijst.html">Woordenlijst</a></p>
 
 <h2 id="aller-plus-loin">Meer weten</h2>
 <div class="grid">
   <a class="card" href="gids.html" style="text-decoration:none;color:inherit"><h3 style="color:var(--acc)">Geïllustreerde gids →</h3><p class="mute" style="margin:0">Van de installatie tot de eerste sessie, stap voor stap.</p></a>
-  <a class="card" href="../en/manual.html" style="text-decoration:none;color:inherit"><h3 style="color:var(--acc)">Volledige handleiding (EN) →</h3><p class="mute" style="margin:0">Alle functies, de lampjes, de veiligheidsregels en het oplossen van problemen.</p></a>
+  <a class="card" href="handleiding.html" style="text-decoration:none;color:inherit"><h3 style="color:var(--acc)">Volledige handleiding →</h3><p class="mute" style="margin:0">Alle functies, de lampjes, de veiligheidsregels en het oplossen van problemen.</p></a>
   <a class="card" href="download.html" style="text-decoration:none;color:inherit"><h3 style="color:var(--acc)">Downloaden →</h3><p class="mute" style="margin:0">Laatste versie, eerste installatie via USB, gegevensveld voor het horloge.</p></a>
 </div>
 
@@ -264,7 +264,7 @@
 </main>
 
 <footer class="site-footer"><div class="wrap">
-  <p><a href="../en/about.html">Over het project en de werkwijze</a></p>
+  <p><a href="over.html">Over het project en de werkwijze</a></p>
   <p>Trotalink is vrije software, verspreid onder de licentie <a href="https://www.gnu.org/licenses/agpl-3.0.nl.html">GNU AGPL-3.0 of later</a>, <strong>zonder enige garantie</strong>. Gebruik op eigen risico: zorg dat de veiligheidssleutel van de loopband altijd aan je vastzit. Trotalink is geen medisch apparaat. Gratis, zonder betaalde functies: <a href="https://github.com/sponsors/SebastienBatteur">steun het project</a> (vrijwillig).</p>
   <p>Garmin, Connect IQ en Epix zijn merken van Garmin Ltd.; Decathlon en Domyos zijn merken van Decathlon SE; Bluetooth is een merk van Bluetooth SIG, Inc. Deze namen geven alleen de compatibiliteit aan: Trotalink is niet verbonden met en niet goedgekeurd door deze bedrijven.</p>
 </div></footer>

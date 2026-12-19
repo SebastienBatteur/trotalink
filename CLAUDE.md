@@ -538,7 +538,8 @@ orange en cas d'erreur.
 ## Langues (2026-12-19)
 
 - **Le français est la seule source.** Page du boîtier, champ de la montre et site en français, anglais, néerlandais et
-  allemand ; manuel et « Déposer un essai » en français et anglais seulement (les pages nl / de y renvoient).
+  allemand, manuel, « À propos » et articles compris ; « Déposer un essai » en français et anglais seulement (les pages nl / de
+  y renvoient, libellé « (EN) »).
 - `tools/langues.py` : `site` écrit `docs/en|nl|de/` et `docs/sitemap.xml` (générés, dans git, ne pas modifier à la main) ;
   `verifier` (CI) : textes manquants ou périmés, mêmes nombres, balises et `<code>`, libellés cités par le site identiques à
   ceux de la page ; `manquants <langue> page|site`. Dictionnaires `traductions/<langue>/{page,messages,site}.json`
@@ -560,12 +561,13 @@ orange en cas d'erreur.
 
 ## Articles « Apprendre » (2026-12-19)
 
-- Sources `articles/fr|en/<clé>.md` (même clé dans les deux langues) et `articles/figures/*.svg` (textes `{français|english}`).
-  `tools/articles.py`, appelé par `tools/langues.py site`, écrit `docs/apprendre/`, `docs/en/learn/` (page HTML + copie `.md`,
-  sommaire, lexique), `docs/[en/]llms.txt`, `llms-full.txt` et le sitemap (générés, dans git, ne pas modifier à la main).
-- Ajouter un article : les deux fichiers, la clé dans `THEMES` de `tools/articles.py`, puis `site` et `verifier` (mêmes blocs,
-  nombres et liens dans les deux langues, sources obligatoires). Liens : `art:clé#ancre` (ancre du titre français),
-  `lex:clé`, `site:page.html#ancre`. Pas d'article nl / de : leurs menus mènent aux articles anglais.
+- Sources `articles/fr|en|nl|de/<clé>.md` (même clé dans chaque langue) et `articles/figures/*.svg` (textes `{fr|en|nl|de}`).
+  `tools/articles.py`, appelé par `tools/langues.py site`, écrit `docs/apprendre/`, `docs/en/learn/`, `docs/nl/leren/`, `docs/de/ratgeber/` (page HTML + copie `.md`,
+  sommaire, lexique), `docs/[en|nl|de/]llms.txt`, `llms-full.txt` et le sitemap (générés, dans git, ne pas modifier à la main).
+- Ajouter un article : les quatre fichiers, la clé dans `THEMES` de `tools/articles.py`, puis `site` et `verifier` (mêmes blocs,
+  nombres et liens que le français, sources obligatoires). Liens : `art:clé#ancre` (ancre du titre français),
+  `lex:clé`, `site:page.html#ancre`. Textes nl / de écrits le 2026-12-19, sans relecture par un natif
+  (à faire d'abord pour `disjoncte`, `coupure`, `commander` et la partie sécurité du manuel).
 - Contenu : réponse courte « En clair » d'abord, chiffres sourcés ou mesurés, ni plan d'entraînement ni conseil médical,
   jamais « retirer le différentiel ». SBG Energy et Ampliplan : liens seulement dans les articles qui les citent. `publie` / `maj` : à mettre à la date réelle de publication.
 
@@ -720,7 +722,7 @@ dans `garmin\stepfield\bin\release` ; seule l'Epix Pro 47 mm est essayée. Les n
 
 **Site** (`docs/`, GitHub Pages, branche `main`, https://trotalink.com) : chaque page a son titre, sa description,
 son adresse `canonical` et ses balises de partage ; `sitemap.xml` (mettre `lastmod` à jour), `robots.txt`, `404.html`
-(adresses depuis la racine). Page « À propos » (`a-propos.html`, fr et en, lien en pied de page, auteur des articles) : matériel, méthode, ce qui
+(adresses depuis la racine). Page « À propos » (`a-propos.html`, 4 langues, lien en pied de page, auteur des articles) : matériel, méthode, ce qui
 n’est pas vérifié ; à tenir à jour. Ne pas écrire « allure juste » : la montre reçoit la vitesse **annoncée** par le tapis. `deposer.html` et `404.html` ne sont pas indexées. Image de partage
 `docs/img/partage.png` : capture de `tools/partage.html` (commande dans le fichier).
 

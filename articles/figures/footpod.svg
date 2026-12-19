@@ -1,16 +1,16 @@
 <svg viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg">
-<title>{Deux façons de donner la vitesse à la montre : capteur sur la chaussure ou vitesse de la bande du tapis|Two ways to give the watch its speed: a sensor on the shoe or the speed of the treadmill belt}</title>
+<title>{Deux façons de donner la vitesse à la montre : capteur sur la chaussure ou vitesse de la bande du tapis|Two ways to give the watch its speed: a sensor on the shoe or the speed of the treadmill belt|Twee manieren om het horloge de snelheid te geven: een sensor op de schoen of de snelheid van de loopband|Zwei Wege, der Uhr die Geschwindigkeit zu geben: ein Sensor am Schuh oder die Geschwindigkeit des Laufbands}</title>
 <defs><marker id="ff" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="s-accf"/></marker></defs>
 <rect x="8" y="14" width="150" height="66" rx="12" class="s-box"/>
-<text x="83" y="42" text-anchor="middle" class="s-t">{Chaussure|Shoe}</text>
-<text x="83" y="63" text-anchor="middle" class="s-ts">{mouvement du pied|foot movement}</text>
+<text x="83" y="42" text-anchor="middle" class="s-t">{Chaussure|Shoe|Schoen|Schuh}</text>
+<text x="83" y="63" text-anchor="middle" class="s-ts">{mouvement du pied|foot movement|beweging van de voet|Bewegung des Fußes}</text>
 <rect x="8" y="168" width="150" height="66" rx="12" class="s-box"/>
-<text x="83" y="196" text-anchor="middle" class="s-t">{Tapis|Treadmill}</text>
-<text x="83" y="217" text-anchor="middle" class="s-ts">{vitesse de la bande|belt speed}</text>
+<text x="83" y="196" text-anchor="middle" class="s-t">{Tapis|Treadmill|Loopband|Laufband}</text>
+<text x="83" y="217" text-anchor="middle" class="s-ts">{vitesse de la bande|belt speed|snelheid van de band|Bandgeschwindigkeit}</text>
 <circle cx="292" cy="124" r="58" class="s-acc"/>
-<text x="292" y="121" text-anchor="middle" class="s-t">{Montre|Watch}</text>
-<text x="292" y="141" text-anchor="middle" class="s-ts">{allure, distance|pace, distance}</text>
+<text x="292" y="121" text-anchor="middle" class="s-t">{Montre|Watch|Horloge|Uhr}</text>
+<text x="292" y="141" text-anchor="middle" class="s-ts">{allure, distance|pace, distance|tempo, afstand|Pace, Distanz}</text>
 <path d="M162 48C200 52 224 72 240 88" class="s-wire" marker-end="url(#ff)"/>
 <path d="M162 200C200 196 224 176 240 160" class="s-wire" marker-end="url(#ff)"/>
-<text x="150" y="128" text-anchor="middle" class="s-ta">{capteur de foulée|foot pod}</text>
+<text x="150" y="128" text-anchor="middle" class="s-ta">{capteur de foulée|foot pod|voetsensor|Laufsensor}</text>
 </svg>

@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Rubrique « Apprendre » du site : articles et lexique, en français et en anglais.
+"""Rubrique « Apprendre » du site : articles et lexique, en français, anglais, néerlandais et allemand.
 
-Sources : articles/<langue>/<clé>.md (même nom de fichier dans les deux langues) et articles/figures/<nom>.svg.
+Sources : articles/<langue>/<clé>.md (même nom de fichier dans toutes les langues) et articles/figures/<nom>.svg
+(textes {français|anglais|néerlandais|allemand}).
 Appelé par tools/langues.py (« site » et « verifier ») ; ce fichier ne s'utilise pas seul.
 
-Pages fabriquées : docs/apprendre/ et docs/en/learn/ (une page .html et sa copie .md par article, un index, un lexique),
-docs/llms.txt, docs/llms-full.txt et leurs versions anglaises dans docs/en/.
+Pages fabriquées : docs/apprendre/, docs/en/learn/, docs/nl/leren/ et docs/de/ratgeber/ (une page .html et sa copie .md par article, un index, un lexique),
+docs/llms.txt, docs/llms-full.txt et leurs versions traduites dans docs/<langue>/.
 
 En-tête d'un article, entre deux lignes « --- » : slug, theme, titre, titre_seo, desc, clair, publie, maj, voir.
 Markdown reconnu : ## et ###, paragraphes, listes « - » et « 1. », tableaux, **gras**, `code`, [texte](lien),
@@ -21,8 +22,10 @@ import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://trotalink.com/"
-LANGS = ["fr", "en"]
-DOSSIER = {"fr": "apprendre/", "en": "en/learn/"}
+LANGS = ["fr", "en", "nl", "de"]
+DOSSIER = {"fr": "apprendre/", "en": "en/learn/", "nl": "nl/leren/", "de": "de/ratgeber/"}
+LOCALES = {"fr": "fr_FR", "en": "en_GB", "nl": "nl_NL", "de": "de_DE"}
+FAQ = ("questions-frequentes", "frequently-asked-questions", "veelgestelde-vragen", "haufige-fragen")
 
 # Articles dans l'ordre d'affichage, par thème.
 THEMES = [
@@ -35,7 +38,7 @@ ARTICLES = [a for _, l in THEMES for a in l]
 
 T = {
     "fr": {
-        "nav": "Apprendre", "accueil": "Accueil", "clair": "En clair", "sommaire": "Sommaire", "par": "Par",
+        "fil": "Fil d'Ariane", "nav": "Apprendre", "accueil": "Accueil", "clair": "En clair", "sommaire": "Sommaire", "par": "Par",
         "publie": "Publié le", "maj": "mis à jour le", "voir": "À lire aussi", "lexique": "Lexique",
         "sources": "Sources", "md": "Version texte (Markdown)",
         "mois": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(),
@@ -71,7 +74,7 @@ T = {
                   ("telechargement.html", "Téléchargement"), ("a-propos.html", "À propos : auteur, matériel et méthode")],
     },
     "en": {
-        "nav": "Learn", "accueil": "Home", "clair": "In short", "sommaire": "Contents", "par": "By",
+        "fil": "Breadcrumb", "nav": "Learn", "accueil": "Home", "clair": "In short", "sommaire": "Contents", "par": "By",
         "publie": "Published", "maj": "updated", "voir": "Read next", "lexique": "Glossary",
         "sources": "Sources", "md": "Text version (Markdown)",
         "mois": "January February March April May June July August September October November December".split(),
@@ -106,6 +109,78 @@ T = {
         "pages": [("guide.html", "Getting started guide"), ("manuel.html", "Manual"), ("compatibilite.html", "Treadmill and watch compatibility"),
                   ("telechargement.html", "Download"), ("a-propos.html", "About: author, equipment and method")],
     },
+    "nl": {
+        "fil": "Kruimelpad", "nav": "Artikelen", "accueil": "Home", "clair": "Kort gezegd", "sommaire": "Inhoud", "par": "Door",
+        "publie": "Gepubliceerd op", "maj": "bijgewerkt op", "voir": "Lees ook", "lexique": "Woordenlijst",
+        "sources": "Bronnen", "md": "Tekstversie (Markdown)",
+        "mois": "januari februari maart april mei juni juli augustus september oktober november december".split(),
+        "index_titre": "Loopband en sporthorloge: artikelen",
+        "index_seo": "Loopband en Garmin-horloge: artikelen en woordenlijst",
+        "index_desc": "Verkeerde afstand, kalibreren, voetsensor, bluetooth FTMS, intervallen, helling, stroom: "
+                      "eenvoudige artikelen met bronnen over lopen op de loopband.",
+        "index_lead": "Eenvoudige antwoorden op vragen die je je stelt als je met een horloge op een loopband loopt. "
+                      "Komt een cijfer uit onze eigen tests, dan staat dat erbij; anders vermelden we de bron.",
+        "themes": {"mesurer": ("Meten: afstand en tempo", "Waarom het horloge en de loopband verschillen, en wat je eraan doet."),
+                   "connecter": ("Verbinden: horloge, sensoren, loopband", "Wie praat met wie, en hoe je weet of je loopband naar een app luistert."),
+                   "courir": ("Lopen: hartslag, intervallen, hoogteverschil", "De loopband gebruiken voor nauwkeurigere trainingen."),
+                   "electricite": ("Stroom: verbruik en storingen", "Wat een loopband verbruikt, en waarom hij soms de stroom laat uitvallen.")},
+        "lex_titre": "Woordenlijst van de loopband en het sporthorloge",
+        "lex_carte": "{n} begrippen uitgelegd in een of twee zinnen.",
+        "auteur_titre": "Van dezelfde auteur",
+        "auteur": [("https://sbg-energy.com/", "SBG Energy", "zelfverbruik, batterijen en het stroomnet in Wallonië, met een gratis simulator (in het Frans)."),
+                   ("https://ampliplan.org/nl/", "Ampliplan", "gratis eendraadschema en AREI-controle, met artikelen over elektriciteit in huis.")],
+        "trota_titre": "Trotalink in het kort",
+        "trota": "Een open project om zelf te bouwen (gratis software, zelf aan te kopen onderdelen): het geeft een Garmin-horloge de snelheid van de loopband "
+                 "en laat de loopband de training van het horloge volgen. Getest met een Domyos T900D en een Epix Pro.",
+        "trota_lien": ("site:guide.html", "Bekijk de startgids"),
+        "sans_lexique": "Een begrip niet duidelijk?",
+        "allures": ["km/h", "Tempo (min/km)", "mph", "5 km", "10 km", "Halve (21,1 km)"],
+        "llms": ["> Artikelen en woordenlijst over de slimme loopband en het sporthorloge: afstand en tempo, kalibreren, voetsensor, "
+                 "bluetooth FTMS, hartslag, intervallen, helling, stroom.",
+                 "Trotalink is gratis en vrije software (AGPL-3.0) voor twee ESP32-C3-kaarten: ze geeft de snelheid van de loopband aan een "
+                 "Garmin-horloge door als een bluetooth-voetsensor, en laat de loopband de training van het horloge volgen. Getest met een "
+                 "Domyos T900D-loopband en een Garmin Epix Pro (Gen 2) 47 mm. Het is geen medisch hulpmiddel.",
+                 "Elk artikel bestaat in Markdown: vervang `.html` door `.md`. De volledige tekst staat in "],
+        "llms_site": "Het Trotalink-kastje", "llms_autre": "Engelse versie",
+        "pages": [("guide.html", "Startgids"), ("manuel.html", "Handleiding"), ("compatibilite.html", "Compatibiliteit van loopbanden en horloges"),
+                  ("telechargement.html", "Download"), ("a-propos.html", "Over: auteur, apparatuur en werkwijze")],
+    },
+    "de": {
+        "fil": "Navigationspfad", "nav": "Ratgeber", "accueil": "Startseite", "clair": "Kurz gesagt", "sommaire": "Inhalt", "par": "Von",
+        "publie": "Veröffentlicht am", "maj": "aktualisiert am", "voir": "Lesen Sie auch", "lexique": "Glossar",
+        "sources": "Quellen", "md": "Textversion (Markdown)",
+        "mois": "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split(),
+        "index_titre": "Laufband und Sportuhr: Ratgeber",
+        "index_seo": "Laufband und Garmin-Uhr: Ratgeber und Glossar",
+        "index_desc": "Falsche Distanz, Kalibrierung, Laufsensor, Bluetooth FTMS, Intervalle, Steigung, Strom: "
+                      "einfache Artikel mit Quellen rund um das Laufband.",
+        "index_lead": "Einfache Antworten auf Fragen, die beim Laufen auf dem Laufband mit einer Uhr aufkommen. "
+                      "Stammt eine Zahl aus unseren eigenen Tests, steht das dabei; sonst nennen wir die Quelle.",
+        "themes": {"mesurer": ("Messen: Distanz und Pace", "Warum Uhr und Laufband voneinander abweichen und was Sie tun können."),
+                   "connecter": ("Verbinden: Uhr, Sensoren, Laufband", "Wer mit wem spricht und wie Sie erkennen, ob Ihr Laufband auf eine App hört."),
+                   "courir": ("Laufen: Herzfrequenz, Intervalle, Steigung", "Das Laufband für genauere Einheiten nutzen."),
+                   "electricite": ("Strom: Verbrauch und Störungen", "Was ein Laufband verbraucht und warum manchmal die Sicherung fliegt.")},
+        "lex_titre": "Glossar zu Laufband und Sportuhr",
+        "lex_carte": "{n} Begriffe, in ein oder zwei Sätzen erklärt.",
+        "auteur_titre": "Vom selben Autor",
+        "auteur": [("https://sbg-energy.com/", "SBG Energy", "Eigenverbrauch, Batterien und Stromnetz in der Wallonie, mit kostenlosem Simulator (auf Französisch)."),
+                   ("https://ampliplan.org/de/", "Ampliplan", "kostenloser einpoliger Schaltplan mit Prüfung nach den belgischen Vorschriften und Artikel zur Elektrik im Haus.")],
+        "trota_titre": "Trotalink in Kürze",
+        "trota": "Ein freies Projekt zum Selbstbauen (kostenlose Software, Hardware zum Kaufen): Es gibt einer Garmin-Uhr die Geschwindigkeit des Laufbands "
+                 "und lässt das Laufband dem Training der Uhr folgen. Getestet mit einem Domyos T900D und einer Epix Pro.",
+        "trota_lien": ("site:guide.html", "Zur Anleitung für den Einstieg"),
+        "sans_lexique": "Ein Begriff ist unklar?",
+        "allures": ["km/h", "Pace (min/km)", "mph", "5 km", "10 km", "Halbmarathon (21,1 km)"],
+        "llms": ["> Artikel und Glossar zum vernetzten Laufband und zur Sportuhr: Distanz und Pace, Kalibrierung, Laufsensor, "
+                 "Bluetooth FTMS, Herzfrequenz, Intervalle, Steigung, Strom.",
+                 "Trotalink ist freie, kostenlose Software (AGPL-3.0) für zwei ESP32-C3-Platinen: Sie übermittelt einer Garmin-Uhr die "
+                 "Geschwindigkeit des Laufbands wie ein Bluetooth-Laufsensor und lässt das Laufband dem Training der Uhr folgen. Getestet mit "
+                 "einem Laufband Domyos T900D und einer Garmin Epix Pro (Gen 2) 47 mm. Es ist kein Medizinprodukt.",
+                 "Jeder Artikel ist als Markdown verfügbar: `.html` durch `.md` ersetzen. Der vollständige Text steht in "],
+        "llms_site": "Die Trotalink-Box", "llms_autre": "Englische Version",
+        "pages": [("guide.html", "Anleitung für den Einstieg"), ("manuel.html", "Handbuch"), ("compatibilite.html", "Kompatibilität von Laufbändern und Uhren"),
+                  ("telechargement.html", "Download"), ("a-propos.html", "Über das Projekt: Autor, Geräte und Methode")],
+    },
 }
 AUTEUR = {"@type": "Person", "@id": SITE + "#auteur", "name": "Sébastien Batteur",
           "sameAs": ["https://github.com/SebastienBatteur", "https://sbg-energy.com/a-propos/"]}   # « url » : page « À propos » de la langue
@@ -119,7 +194,7 @@ def lire(p):
 
 
 def ancre(s):
-    s = unicodedata.normalize("NFD", re.sub(r"[`*]", "", s).lower())
+    s = unicodedata.normalize("NFD", re.sub(r"[`*]", "", s).lower().replace("ß", "ss"))
     return re.sub(r"[^a-z0-9]+", "-", "".join(c for c in s if not unicodedata.combining(c))).strip("-")
 
 
@@ -198,7 +273,7 @@ class Site:
 
     def figure(self, nom, legende):
         s = lire("articles/figures/%s.svg" % nom).strip()
-        s = re.sub(r"\{([^{}|]*)\|([^{}|]*)\}", lambda m: m.group(LANGS.index(self.lang) + 1), s)
+        s = re.sub(r"\{([^{}]*\|[^{}]*)\}", lambda m: m.group(1).split("|")[LANGS.index(self.lang)], s)
         s = s.replace("<svg ", '<svg class="diagram petit" role="img" aria-labelledby="f-%s" ' % nom, 1)
         s = re.sub(r"<title>", '<title id="f-%s">' % nom, s, count=1)
         return "<figure>\n%s\n<figcaption>%s</figcaption>\n</figure>" % (s, self.ligne(legende))
@@ -208,7 +283,7 @@ class Site:
             sec = int(round(sec))
             h, m, s = sec // 3600, sec // 60 % 60, sec % 60
             return "%d:%02d:%02d" % (h, m, s) if h else "%d:%02d" % (m, s)
-        virg = (lambda x: x.replace(".", ",")) if self.lang == "fr" else (lambda x: x)
+        virg = (lambda x: x.replace(".", ",")) if self.lang != "en" else (lambda x: x)
         l = [self.t["allures"], ["---"] * 6]
         for v in [4, 5, 6, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14, 15, 16, 17, 18]:
             l.append([virg("%.1f" % v), hms(3600 / v), virg("%.1f" % (v / 1.609344)), hms(5 * 3600 / v), hms(10 * 3600 / v),
@@ -230,7 +305,7 @@ class Site:
                 if suite.strip():
                     out.append(self.rendre(suite))
             elif b.startswith("## "):
-                faq = ancre(b[3:]) in ("questions-frequentes", "frequently-asked-questions")
+                faq = ancre(b[3:]) in FAQ
                 out.append('<h2 id="%s">%s</h2>' % (ancre(b[3:]), self.ligne(b[3:])))
             elif b.startswith("> [!"):
                 g, t = re.match(r"> \[!(\w+)\]\s*(.*)", re.sub(r"\n>\s*", " ", b), re.S).groups()
@@ -259,7 +334,7 @@ class Site:
     def date(self, iso):
         a, m, j = iso.split("-")
         return '<time datetime="%s">%s %s %s</time>' % (
-            iso, "1er" if self.lang == "fr" and j == "01" else str(int(j)), self.t["mois"][int(m) - 1], a)
+            iso, "1er" if self.lang == "fr" and j == "01" else str(int(j)) + ("." if self.lang == "de" else ""), self.t["mois"][int(m) - 1], a)
 
     def page(self, cadre, cle, titre, desc, corps, ld, alt, type_og="article"):
         """cadre : (en-tête, pied) de la page guide.html de la langue, liens déjà remis."""
@@ -303,7 +378,7 @@ class Site:
 </body>
 </html>
 """ % dict(lang=self.lang, titre=e(titre), desc=e(desc), url=url, alt=alt, md=md, og=type_og, site=SITE, pre=pre, corps=corps,
-           loc="fr_FR" if self.lang == "fr" else "en_GB", haut=cadre[0], pied=cadre[1],
+           loc=LOCALES[self.lang], haut=cadre[0], pied=cadre[1],
            ld=json.dumps({"@context": "https://schema.org", "@graph": ld}, ensure_ascii=False).replace("</", "<\\/"))
 
     def fil(self, *noms):
@@ -312,7 +387,7 @@ class Site:
         h = ['<a href="%s">%s</a>' % (r, html.escape(n)) for n, r, _ in tous[:-1]] + ["<span>%s</span>" % html.escape(tous[-1][0])]
         ld = {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, _, u) in enumerate(tous)]}
-        return '<nav class="fil" aria-label="%s">%s</nav>' % ("Fil d'Ariane" if self.lang == "fr" else "Breadcrumb", " › ".join(h)), ld
+        return '<nav class="fil" aria-label="%s">%s</nav>' % (self.t["fil"], " › ".join(h)), ld
 
     def bas(self, corps=""):
         """Bas de page ; « Du même auteur » : seulement les sites que le texte cite."""
@@ -404,7 +479,7 @@ class Site:
 
     def llms(self, autre):
         t = self.t
-        base = SITE + ("" if self.lang == "fr" else "en/")
+        base = SITE + ("" if self.lang == "fr" else self.lang + "/")
         o = ["# Trotalink", t["llms"][0], t["llms"][1], t["llms"][2] + "[llms-full.txt](%sllms-full.txt)." % base]
         for th, l in THEMES:
             o.append("## " + t["themes"][th][0])
@@ -426,10 +501,9 @@ def chemins():
 
 
 def lien_depuis_site(base, lang):
-    """Adresse d'un lien « apprendre/… » depuis docs/<lang>/ (nl et de : vers l'anglais)."""
+    """Adresse d'un lien « apprendre/… » depuis docs/<lang>/."""
     cle = chemins()[base]
-    f = charger("en", cle)["slug"] + ".html" if cle else ""
-    return ("" if lang == "en" else "../en/") + "learn/" + f
+    return DOSSIER[lang].split("/", 1)[1] + (charger(lang, cle)["slug"] + ".html" if cle else "")
 
 
 def cadre(page, lang, langs):
@@ -442,7 +516,7 @@ def cadre(page, lang, langs):
     haut = re.sub(r"<!--langues-->.*?<!--/langues-->", lambda m: "\0", haut, flags=re.S)
     haut = haut.replace(' aria-current="page"', "")
     haut, pied = (re.sub(r'((?:href|src)=")([^"]*)(")', r, x) for x in (haut, pied))
-    d = "apprendre/" if lang == "fr" else "learn/"
+    d = DOSSIER[lang].split("/")[-2] + "/"
     assert 'href="../%s"' % d in haut, "lien vers la rubrique absent du menu"
     return haut.replace('href="../%s"' % d, 'href="./" aria-current="page"').replace("\0", langs), pied
 
@@ -458,18 +532,18 @@ def fabriquer(out, adresse, noms_langues):
         for g, s in sites.items():
             def rel(h):
                 f = sites[h].fichier(cle) if cle else ""
-                return (f or "./") if h == g else ("../en/learn/" if h == "en" else "../../apprendre/") + f
+                return (f or "./") if h == g else ("../" if g == "fr" else "../../") + DOSSIER[h] + f
             langs = '<span class="langs" role="group" aria-label="Language">%s</span>' % "".join(
                 '<a href="%s" hreflang="%s" lang="%s" title="%s"%s>%s</a>' % (
                     rel(h), h, h, noms_langues[h], ' aria-current="true"' if h == g else "", h.upper()) for h in LANGS)
-            c = cadre(out["docs/guide.html" if g == "fr" else "docs/en/guide.html"], g, langs)
+            c = cadre(out[adresse("guide.html", g, True).replace(SITE, "docs/")], g, langs)
             p = s.index(c, alt) if cle is None else s.lexique(c, alt) if cle == "lexique" else s.article(c, cle, alt)
             out["docs/" + DOSSIER[g] + (s.fichier(cle) if cle else "index.html")] = p
             if cle:
                 out["docs/" + DOSSIER[g] + s.fichier(cle).replace(".html", ".md")] = s.texte(cle)
             plan.append((urls[g], s.arts[cle]["maj"] if cle else max(a["maj"] for a in s.arts.values()), alts))
     for g, s in sites.items():
-        d = "docs/" + ("" if g == "fr" else "en/")
+        d = "docs/" + ("" if g == "fr" else g + "/")
         out[d + "llms.txt"] = s.llms(SITE + ("en/" if g == "fr" else "") + "llms.txt")
         out[d + "llms-full.txt"] = "\n---\n\n".join(s.texte(k) for k in ARTICLES + ["lexique"])
     return plan, [e for s in sites.values() for e in dict.fromkeys(s.err)] + controler(sites)
@@ -477,17 +551,22 @@ def fabriquer(out, adresse, noms_langues):
 
 def nombres(s, lang):
     s = re.sub(r"\]\([^)]*\)", "]", s)
-    s = re.sub(r"(?<=\d)[ \u00a0\u202f](?=\d{3}\b)" if lang == "fr" else r"(?<=\d),(?=\d{3}\b)", "", s)
+    milliers = {"fr": "[ \u00a0\u202f]", "en": ",", "nl": "[. \u00a0\u202f]", "de": "[. \u00a0\u202f]"}[lang]
+    s = re.sub(r"(?<=\d)%s(?=\d{3}\b)" % milliers, "", s)
     s = re.sub(r"(?<=\d),(?=\d)", ".", s)
     return sorted(re.findall(r"\d+(?:[.:]\d+)*", s))
 
 
 def controler(sites):
+    return [x for g in LANGS[1:] for x in comparer(sites["fr"], sites[g], g == "en")]
+
+
+def comparer(f, e, francais):
     """Les deux langues disent la même chose : structure, nombres, liens ; longueurs utiles au référencement."""
-    err, f, e = [], sites["fr"], sites["en"]
+    err, g = [], e.lang
     for c in ARTICLES + ["lexique"]:
         a, b = f.arts[c], e.arts[c]
-        for s, x in ((f, a), (e, b)):
+        for s, x in (((f, a),) if francais else ()) + ((e, b),):
             if not 25 <= len(x["titre_seo"]) <= 70:
                 err.append("%s/%s : titre_seo de %d caractères" % (s.lang, c, len(x["titre_seo"])))
             if not 90 <= len(x["desc"]) <= 165:
@@ -496,10 +575,10 @@ def controler(sites):
                 err.append("%s/%s : pas de sources" % (s.lang, c))
         for k in ("publie", "maj", "voir"):
             if a[k] != b[k]:
-                err.append("%s : %s différent" % (c, k))
+                err.append("%s/%s : %s différent" % (g, c, k))
         if c == "lexique":
             if f.cles != e.cles:
-                err.append("lexique : termes différents : %s" % sorted(f.cles ^ e.cles))
+                err.append("%s/lexique : termes différents : %s" % (g, sorted(f.cles ^ e.cles)))
             pa = [(k, d) for k, _, d in sorted(f.termes)]
             pb = [(k, d) for k, _, d in sorted(e.termes)]
         else:
@@ -507,12 +586,12 @@ def controler(sites):
             pa, pb = coupe(a), coupe(b)
             forme = lambda l: [re.match(r"#+|>|\||!|- |1\. |", p).group(0) for _, p in l]
             if forme(pa) != forme(pb):
-                err.append("%s : structure différente entre les deux langues" % c)
+                err.append("%s/%s : structure différente du français" % (g, c))
                 continue
         for (k, x), (_, y) in zip(pa, pb):
-            if nombres(x, "fr") != nombres(y, "en"):
-                err.append("%s (%s) : nombres différents : %s / %s" % (c, k, nombres(x, "fr"), nombres(y, "en")))
+            if nombres(x, "fr") != nombres(y, g):
+                err.append("%s/%s (%s) : nombres différents : %s / %s" % (g, c, k, nombres(x, "fr"), nombres(y, g)))
             lx, ly = ([u for u in re.findall(r"\]\(((?:art|lex|site):[^)]+)\)", z)] for z in (x, y))
             if sorted(lx) != sorted(ly):
-                err.append("%s (%s) : liens différents : %s / %s" % (c, k, lx, ly))
+                err.append("%s/%s (%s) : liens différents : %s / %s" % (g, c, k, lx, ly))
     return err

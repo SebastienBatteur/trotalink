@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<!-- Fabriqué par tools/langues.py : modifier docs/manuel.html et traductions/nl/site.json -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handleiding: sessies, hartslag en helling van de loopband | Trotalink</title>
+<meta name="description" content="Alle functies van Trotalink: Garmin-trainingen volgen, snelheid sturen op hartslag, GPX-parcoursen, veiligheid, updates en problemen oplossen.">
+<link rel="canonical" href="https://trotalink.com/nl/handleiding.html">
+<!--hreflang-->
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/manuel.html">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/manual.html">
+<link rel="alternate" hreflang="nl" href="https://trotalink.com/nl/handleiding.html">
+<link rel="alternate" hreflang="de" href="https://trotalink.com/de/handbuch.html">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/manual.html">
+<!--/hreflang-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:title" content="Handleiding: sessies, hartslag en helling van de loopband | Trotalink">
+<meta property="og:description" content="Alle functies van Trotalink: Garmin-trainingen volgen, snelheid sturen op hartslag, GPX-parcoursen, veiligheid, updates en problemen oplossen.">
+<meta property="og:url" content="https://trotalink.com/nl/handleiding.html">
+<meta property="og:image" content="https://trotalink.com/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trotalink: een Garmin-horloge bestuurt een loopband">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://trotalink.com/nl/"}, {"@type": "ListItem", "position": 2, "name": "Handleiding", "item": "https://trotalink.com/nl/handleiding.html"}]}</script>
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#contenu">Naar de inhoud</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="./"><img src="../icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <nav class="site-nav" aria-label="Hoofdnavigatie">
+    <a href="./">Home</a>
+    <a href="gids.html">Gids</a>
+    <a href="handleiding.html" aria-current="page">Handleiding</a>
+    <a href="compatibiliteit.html">Compatibiliteit</a>
+    <a href="download.html">Downloaden</a>
+    <a href="leren/">Artikelen</a>
+  </nav>
+  <!--langues--><span class="langs" role="group" aria-label="Language"><a href="../manuel.html" hreflang="fr" lang="fr" title="Français">FR</a><a href="../en/manual.html" hreflang="en" lang="en" title="English">EN</a><a href="handleiding.html" hreflang="nl" lang="nl" title="Nederlands" aria-current="true">NL</a><a href="../de/handbuch.html" hreflang="de" lang="de" title="Deutsch">DE</a></span><!--/langues-->
+  <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Trotalink steunen op GitHub Sponsors (vrijwillig)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Steunen</span></a>
+</div></header>
+
+<main id="contenu" class="wrap">
+<h1>Handleiding van Trotalink</h1>
+<p class="lead">Alle functies van het kastje, van de webpagina en van het volgen van het horloge. Gebruik je Trotalink voor het eerst, begin dan liever met de <a href="gids.html">gids</a>.</p>
+
+<nav class="toc" aria-labelledby="toc-t">
+  <h2 id="toc-t">Inhoud</h2>
+  <ol>
+    <li><a href="#principe">Principe</a></li>
+    <li><a href="#securite">Veiligheidsregels</a></li>
+    <li><a href="#installation">Installatie en aansluitingen</a></li>
+    <li><a href="#connexion">Verbinding maken met de pagina</a></li>
+    <li><a href="#code">Toegangscode</a></li>
+    <li><a href="#page">De webpagina</a></li>
+    <li><a href="#seances">Sessies zonder het horloge</a></li>
+    <li><a href="#montre">Het horloge volgen</a> en <a href="#profils">profielen</a></li>
+    <li><a href="#anticipation">Anticiperen op verhogingen</a></li>
+    <li><a href="#regulation">Sturen op hartslag</a></li>
+    <li><a href="#parcours">Parcours en helling</a></li>
+    <li><a href="#footpod">Voetsensor</a></li>
+    <li><a href="#voyants">Lampjes en knoppen</a></li>
+    <li><a href="#mises-a-jour">Updates</a>, <a href="#sauvegarde">back-up</a>, <a href="#remise-a-zero">reset</a></li>
+    <li><a href="#depannage">Problemen oplossen</a></li>
+    <li><a href="#console">Seriële console</a></li>
+    <li><a href="#technique">Technische gegevens</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="principe">1. Principe</h2>
+<p>In het kastje zitten twee ESP32-C3-kaarten die met een draad verbonden zijn:</p>
+<ul>
+  <li>de <strong>hoofdkaart</strong> maakt via bluetooth verbinding met de loopband (FTMS-service), leest de snelheid en stuurt de opdrachten. Hij meldt zich bij het horloge als een <strong>voetsensor</strong> met de naam ‘Trotalink’ en leest via diezelfde verbinding de hartslag die het horloge deelt. Alles wat met de band en de veiligheid te maken heeft, wordt hier beslist;</li>
+  <li>het <strong>relais</strong> ontvangt de trainingsstappen van het gegevensveld ‘Etape tapis’ op het horloge, levert de webpagina (wifi), bewaart de toegangscode, het logboek en de geschiedenis, en installeert de updates.</li>
+</ul>
+<p>Er zijn twee kaarten nodig: het horloge aanvaardt maar één bluetoothverbinding met dezelfde chip. De voetsensor gebruikt die van de hoofdkaart, dus moet het gegevensveld met een andere chip praten.</p>
+<p>Zonder het relais reageert de pagina niet, maar de console, de sleutel en de BOOT-knop van de hoofdkaart stoppen de band altijd.</p>
+
+<!-- ============================================================ -->
+<h2 id="securite">2. Veiligheidsregels</h2>
+<div class="callout danger">
+  <p><strong>Maak de veiligheidssleutel altijd aan je kleding vast.</strong> Als het kastje uitgaat of opnieuw start, <strong>houdt de band zijn laatste snelheid</strong>: alleen de console en de sleutel kunnen hem dan stoppen. Blijf binnen bereik van de Stop-knop van de console. Gebruik het kastje niet als er kinderen of dieren in de buurt van de loopband zijn.</p>
+  <p>Trotalink is geen medisch apparaat: de hartslag dient om het tempo te regelen, niet om je gezondheid te bewaken. De software wordt geleverd zonder enige garantie; gebruik op eigen risico.</p>
+</div>
+<p>De firmware past deze regels altijd toe, waar de opdracht ook vandaan komt (pagina, horloge, seriële console):</p>
+<ul>
+  <li><strong>Begrensde snelheid</strong> door de <span class="ui">Maximumsnelheid</span> in de instellingen (6 km/h in het begin, blijft in het geheugen bewaard), die zelf niet hoger kan zijn dan het maximum dat de loopband opgeeft (18 km/h voor de T900D).</li>
+  <li><strong>Waarschuwing van 5 s</strong> (oranje scherm, piepjes, trillen van de telefoon, snel knipperend lampje) voor elke verhoging van 0,5 km/h of meer, en voor elke start van de band. Verlagingen gaan meteen in.</li>
+  <li><strong>Geen start zonder uitdrukkelijke handeling</strong>: knop op de pagina, timer van het horloge die je start <em>nadat</em> het volgen is klaargezet (een timer die al liep, start niets), of starten op de console.</li>
+  <li><strong>Het kastje vecht nooit met jou</strong>: gebruik je ‘+’, ‘−’ of Stop op de console of haal je de sleutel weg, dan onderbreekt het zijn bediening. Het stuurt niets meer zolang je het de bediening niet teruggeeft.</li>
+  <li><strong>Twijfelachtige hartslag</strong> (ontbreekt, staat op 0, is onlogisch of ouder dan 5 s): de snelheid verandert niet meer.</li>
+  <li><strong>Verbinding met de loopband verbroken</strong>: de sessie wordt onderbroken en bij het opnieuw verbinden wordt geen enkele opdracht opnieuw verzonden.</li>
+  <li><strong>Opdracht niet uitgevoerd</strong> door de loopband: ze wordt twee keer opnieuw verzonden, daarna wordt de bediening onderbroken (en dat komt in het logboek).</li>
+  <li><strong>STOP</strong> altijd beschikbaar: grote knop op de pagina (nooit een code of bevestiging), BOOT-knop van de hoofdkaart, commando <code>stop</code>, console en sleutel. Een stop die de loopband niet bevestigt, wordt opnieuw verzonden; als niets helpt, zegt het logboek dat je de console moet gebruiken.</li>
+  <li><strong>Updates geweigerd</strong> als de band draait, als er een sessie bezig is, als het bestand niet door het project is ondertekend, of als het ouder is dan de geïnstalleerde versie.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="installation">3. Installatie en aansluitingen</h2>
+<h3>Plaatsing</h3>
+<p>Leg het kastje <strong>op de console</strong>, zonder iets van metaal erop, en sluit het aan op de USB-poort ervan. Het signaal van de loopband is zwak: op twee meter zakt het naar ongeveer −85 tot −115 dBm, valt de verbinding weg en zijn er soms een vijftiental pogingen nodig om ze te herstellen (de loopband piept bij elke poging); op de console blijft het rond −60 tot −70 dBm en lukt de verbinding meteen.</p>
+<p>Controleer de plaatsing op de pagina: het label <span class="ui">Loopband</span> toont het signaal in dBm. Zorg dat het <strong>boven −80 dBm</strong> blijft (−70 is beter dan −80). Onder −85 dBm wordt het label oranje: zet het kastje dichterbij of draai het. Het logboek noteert het signaal bij elke verbinding en bij elke onderbreking.</p>
+<h3>Voeding</h3>
+<p>Eén USB-C-kabel voedt beide kaarten, het liefst via de <strong>USB-poort van de console</strong> (gecontroleerd op de T900D): het kastje gaat samen met de loopband aan en uit, krijgt stroom zolang de loopband aanstaat (een half uur in rust zonder onderbreking) en vindt de loopband ongeveer een minuut na het opnieuw aanzetten terug, met behoud van de instellingen. Een 5 V-lader kan ook.</p>
+<h3>Bedrading tussen de twee kaarten</h3>
+<p>Vier draden, allemaal aan dezelfde kant van de Super Mini-kaart. De datadraden zijn gekruist:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Relais</th><th>Hoofdkaart</th></tr></thead>
+  <tbody>
+    <tr><td>Pin ‘1’ (TX, GPIO1)</td><td>Pin ‘0’ (RX, GPIO0)</td></tr>
+    <tr><td>Pin ‘0’ (RX, GPIO0)</td><td>Pin ‘1’ (TX, GPIO1)</td></tr>
+    <tr><td>G (GND)</td><td>G (GND)</td></tr>
+    <tr><td>5V</td><td>5V</td></tr>
+  </tbody>
+</table></div>
+<p class="mute small">Gebruik de pinnen met het opschrift RX/TX (GPIO20/21) niet: die krijgen berichten bij het opstarten.</p>
+<h3>De loopband</h3>
+<p>De T900D aanvaardt maar één bluetoothverbinding: sluit de Domyos-app, Kinomap of elke andere app die met de loopband verbonden is.</p>
+
+<!-- ============================================================ -->
+<h2 id="connexion">4. Verbinding maken met de pagina</h2>
+<h3>Toegangspunt ‘Trotalink’</h3>
+<p>Bij het opstarten maakt het relais een beveiligd wifinetwerk (WPA2) met de naam <span class="ui">Trotalink</span>. Maak er met je telefoon verbinding mee (of scan de QR-code ‘Wi-Fi’ op het etiket van het kastje): <strong>de pagina opent vanzelf</strong> (captive portal). Zo niet, open dan <code>http://192.168.4.1</code>. Je telefoon kan melden dat dit netwerk geen internettoegang heeft: kies ervoor om verbonden te blijven. Opent de pagina op een iPhone niet bij een netwerk dat al bewaard is, <strong>vergeet het netwerk</strong> dan (Instellingen → Wifi → ⓘ → Vergeet dit netwerk) en maak opnieuw verbinding. Bij de allereerste start verschijnt dit netwerk pas na 3 min: het relais wacht eerst op een configuratie via bluetooth.</p>
+<p>Zodra de wifi thuis en een toegangscode zijn ingesteld, blijft het toegangspunt nog maar ongeveer <strong>1 minuut na het opstarten</strong> van het kastje aan, of zolang er een apparaat mee verbonden is. Daarna gaat het uit; het gaat vanzelf weer aan als de wifi thuis langer dan 20 s wegvalt. Wil je er verbinding mee maken, zet de loopband dan uit en weer aan en maak binnen de minuut verbinding. Zolang er geen toegangscode is gekozen, blijft het aan.</p>
+<p>Er kunnen maximaal vier apparaten tegelijk met het toegangspunt verbonden zijn. Het wachtwoord wijzig je in <span class="ui">Instellingen</span> → <span class="ui">Wifi thuis</span> → <span class="ui">Wachtwoord van het toegangspunt ‘Trotalink’</span> (8 tekens of meer); verbind je apparaten daarna opnieuw met het nieuwe wachtwoord.</p>
+
+<h3>Wifi thuis</h3>
+<p>Als het kastje met de wifi thuis verbonden is, kun je het vanaf al je apparaten bereiken zonder van netwerk te wisselen, en kan het zijn updates op GitHub zoeken. Het kastje ziet alleen netwerken op <strong>2,4 GHz</strong>.</p>
+<p><strong>Via de pagina</strong> (nadat je het oorspronkelijke wachtwoord hebt gewijzigd en een <a href="#code">toegangscode</a> hebt gekozen): <span class="ui">Instellingen</span> → <span class="ui">Wifi thuis</span>. <span class="ui">Zoeken</span> toont de zichtbare netwerken (tik daarna op het veld <span class="ui">Netwerk</span>), voer het <span class="ui">Wifi-wachtwoord</span> in en druk op <span class="ui">Verbinden</span>. <span class="ui">Vergeten</span> wist dit netwerk.</p>
+<p><strong>Via bluetooth</strong>, met de gratis app <strong>‘ESP BLE Provisioning’</strong> van Espressif (iPhone en Android):</p>
+<ol>
+  <li>Zet het relais in configuratiemodus: bij de allereerste start zonder wifi thuis gebeurt dat vanzelf, gedurende <strong>3 min</strong>; anders druk je kort (minder dan 2 s) op de <strong>BOOT-knop van het relais</strong> of op de knop <span class="ui">Via bluetooth instellen…</span> van de pagina (<strong>5 min</strong>). Het relais start opnieuw en het blauwe lampje knippert twee keer per seconde: zolang het niet zo knippert, vindt de app het relais niet.
+    <ul>
+      <li>Het relais is de kaart die met vier draden aan de andere hangt, <strong>niet de kaart die op de loopband of de pc is aangesloten</strong>: de BOOT-knop van de hoofdkaart is een <strong>STOP</strong> en start de configuratie niet.</li>
+      <li>Houd de knop niet ingedrukt: na 10 s wordt de toegangscode gewist en krijgt het toegangspunt zijn oorspronkelijke wachtwoord terug.</li>
+    </ul></li>
+  <li>Scan in de app de QR-code ‘Bluetooth’ op het etiket van het kastje, of kies het apparaat <span class="ui">PROV_Trotalink</span> (tik op ↻ als de lijst leeg is). Laat <span class="ui">Encrypted Communication</span> ingeschakeld; de velden <span class="ui">Username</span> worden niet gebruikt.</li>
+  <li>De <span class="ui">Proof of possession PIN</span> (bezitscode) is het <strong>wachtwoord van het toegangspunt ‘Trotalink’</strong>, waarmee je verbinding maakt met de wifi ervan: het staat op het etiket van het kastje, of in de wifi-instellingen van je telefoon als die al met dit netwerk verbonden is geweest. Let op hoofdletters en streepjes. Na foute codes geeft de app het op: druk dan opnieuw kort op BOOT van het relais.</li>
+  <li>Kies je netwerk en voer het wachtwoord in. Het relais probeert het uit, slaat het op en start normaal opnieuw.</li>
+</ol>
+<p>In deze modus werken de pagina en het volgen van het horloge niet. De modus wordt geweigerd als de band draait of als er een sessie bezig is.</p>
+
+<h3>Adres van de pagina</h3>
+<ul>
+  <li>Op de wifi thuis: <code>http://trotalink.local</code>, of het IP-adres dat wordt getoond in <span class="ui">Instellingen</span> → <span class="ui">Wifi thuis</span> (handig als je telefoon geen <code>.local</code>-adressen kent).</li>
+  <li>Op het toegangspunt: <code>http://192.168.4.1</code>.</li>
+</ul>
+<p><strong>Eén enkel adres</strong>: de browser bewaart de toegangscode apart voor elk adres. Open je de pagina via een IP-adres (<code>192.168.4.1</code> of dat van thuis), dan schakelt ze daarom vanzelf over op <code>http://trotalink.local</code> als die naam vanaf je apparaat antwoordt; anders blijft ze op het IP-adres. Zo wordt de code maar één keer per apparaat gevraagd.</p>
+<p>Voordat het kastje verbinding maakt met de wifi thuis, waarschuwt de pagina je: het toegangspunt kan enkele seconden wegvallen (het kastje schakelt over op het kanaal van je router); maak daarna verbinding met je wifi en open <code>http://trotalink.local</code>. Wil je de pagina openen als een app, zet ze dan op het beginscherm van je telefoon.</p>
+
+<!-- ============================================================ -->
+<h2 id="code">5. Toegangscode</h2>
+<div class="callout warn"><p><strong>Eerst het wachtwoord van het toegangspunt.</strong> Bij een gepubliceerde versie weigert de pagina elke opdracht behalve STOP zolang het oorspronkelijke wachtwoord (<code>changez-moi</code>) niet is gewijzigd, ook het kiezen van de eerste code: <a href="#mot-de-passe-ap">wijzig het</a> en kies daarna de code.</p></div>
+<p>De code beschermt alle opdrachten van de pagina (sessies, volgen, instellingen, wifi, updates). <strong>STOP en het bekijken van de toestand blijven altijd vrij toegankelijk.</strong></p>
+<ul>
+  <li><strong>Op de wifi thuis</strong> is een code <strong>verplicht</strong> om de band te bedienen. De <strong>eerste code kun je alleen kiezen via het toegangspunt</strong> ‘Trotalink’.</li>
+  <li><strong>Op het toegangspunt</strong> wordt de code alleen gevraagd als je er een hebt gekozen.</li>
+  <li>Op elk apparaat voer je de code maar één keer in (in een privévenster kan die opnieuw worden gevraagd).</li>
+</ul>
+<p>Om de code te kiezen of te wijzigen: <span class="ui">Instellingen</span> → <span class="ui">Toegangscode</span>, <span class="ui">Huidige code</span> (als er een is), <span class="ui">Nieuwe code (8 tekens of meer)</span>, <span class="ui">Bevestigen</span>, daarna <span class="ui">Code opslaan</span>. Op de andere apparaten moet je de nieuwe code invoeren.</p>
+<p><span class="ui">Toegestane apparaten</span> toont de telefoons en computers waarop de code is ingevoerd (maximaal 6); met <span class="ui">Vergeten</span> verwijder je een verloren of uitgeleend apparaat. Een apparaat dat 90 dagen niet is gebruikt, wordt vergeten.</p>
+<h3 id="code-oublie">Code of wachtwoord van het toegangspunt vergeten</h3>
+<p>Houd de <strong>BOOT-knop van het relais</strong> <strong>10 seconden</strong> ingedrukt. Het blauwe lampje van het relais blijft 3 s branden: de toegangscode is gewist en het toegangspunt heeft zijn oorspronkelijke wachtwoord terug (<code>changez-moi</code> bij een gepubliceerde versie). De wifi thuis blijft bewaard. Met het oorspronkelijke wachtwoord is de bediening opnieuw geblokkeerd: wijzig het en kies daarna een nieuwe code.</p>
+<p class="mute small">Let op: een <em>korte</em> druk op diezelfde knop start de configuratie van de wifi via bluetooth.</p>
+<h3 id="code-montre">Horlogecode (verbinding gegevensveld → relais)</h3>
+<p>Zonder horlogecode kan elk bluetoothapparaat binnen bereik stappen naar het relais sturen (de maximumsnelheid en de waarschuwing van 5 s blijven daarvoor gelden). Met een code stuurt het relais bij elke verbinding een willekeurige uitdaging; het veld ‘Etape tapis’ antwoordt met een HMAC-SHA-256-berekening op basis van de code, zonder de code ooit te versturen. Stappen van een veld dat niet is toegestaan, worden geweigerd en dat staat in het logboek.</p>
+<ul>
+  <li>Pagina: <span class="ui">Instellingen</span> → <span class="ui">Horloge (veld ‘Etape tapis’)</span> → <span class="ui">Horlogecode</span> (8 tot 32 tekens, zonder spaties of accenten) → <span class="ui">Opslaan</span>. <span class="ui">Verwijderen</span> maakt de verbinding weer open.</li>
+  <li>Horloge: het veld moet uit de <strong>Connect IQ Store</strong> komen (publicatie in voorbereiding), want de app Garmin Connect toont de instellingen niet van een veld dat je zelf naar <code>GARMIN\APPS</code> hebt gekopieerd. Daarna: app Garmin Connect → <span class="ui">Apparaat</span> → <span class="ui">Activiteiten en apps</span> → <span class="ui">Etape tapis</span> → <span class="ui">Instellingen</span> → <span class="ui">Horlogecode</span>: dezelfde code.</li>
+  <li>Het veld toont ‘verbonden (code)’ als alles in orde is, en anders ‘horlogecode fout’ of ‘horlogecode?’. De kaart <span class="ui">Horloge</span> van de pagina zegt of het verbonden veld is toegestaan.</li>
+</ul>
+<h3 id="mot-de-passe-ap">Wachtwoord van het toegangspunt</h3>
+<p>Het oorspronkelijke wachtwoord van de gepubliceerde versies is openbaar: <code>changez-moi</code>, voor alle kastjes hetzelfde. Wijzig het bij het eerste gebruik: <span class="ui">Instellingen</span> → <span class="ui">Wifi thuis</span> → <span class="ui">Wachtwoord van het toegangspunt ‘Trotalink’</span>. Zolang het niet is gewijzigd, herinnert de pagina je er in het oranje aan en aanvaardt ze alleen STOP. Het dient ook als code voor het instellen van de wifi via bluetooth. Maak na een wijziging het etiket opnieuw met <code>tools/qr.html</code> (je opent het in een browser, niets verlaat de computer).</p>
+
+<!-- ============================================================ -->
+<h2 id="page">6. De webpagina</h2>
+<p>Bovenaan vatten labels de toestand samen; daaronder staan vijf tabbladen. De grote rode knop <span class="ui">STOP</span> blijft altijd zichtbaar (onderaan, of rechts als je de telefoon liggend houdt). Als de bediening onderbroken is, verschijnt vlak daarboven een grote groene knop <span class="ui">Hervatten</span>.</p>
+<h3>Statuslabels</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Label</th><th>Betekenis</th></tr></thead>
+  <tbody>
+    <tr><td><span class="ui">Loopband</span> / <span class="ui">Loopband…</span> / <span class="ui">Geen loopband</span></td><td>Loopband klaar / bezig met verbinden / niet gevonden</td></tr>
+    <tr><td><span class="ui">Horloge</span> / <span class="ui">Geen horloge</span></td><td>Voetsensor verbonden met het horloge, of niet</td></tr>
+    <tr><td><span class="ui">♥ 142</span> / <span class="ui">Geen HS</span></td><td>Hartslag (HS) ontvangen van het horloge, of geen recente meting</td></tr>
+    <tr><td><span class="ui">Relais</span> / <span class="ui">Geen relais</span></td><td>Het relais stuurt de stappen door, of antwoordt niet meer aan de hoofdkaart</td></tr>
+    <tr><td><span class="ui">Bediening</span> / <span class="ui">Onderbroken</span></td><td>Het kastje kan de band bedienen / het heeft de bediening aan jou gelaten (handeling op de console, sleutel…)</td></tr>
+    <tr><td><span class="ui">max 6.0</span></td><td>Maximumsnelheid die nu geldt</td></tr>
+    <tr><td><span class="ui">Hoofdkaart onbereikbaar</span></td><td>Het relais heeft geen contact meer met de hoofdkaart: controleer de draad en de voeding. Stop de band met de console of de sleutel.</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Tabblad Lopen</h3>
+<p>Het dashboard: <span class="ui">Snelheid van de band</span> in het groot (met het tempo, de gevraagde snelheid en de cadans), <span class="ui">Hartslag</span> (en het doel), <span class="ui">Afstand</span>, de kaart <span class="ui">Bezig</span> (blok of stap, resterende tijd, voortgangsbalk, reden van een onderbreking) en de knop <span class="ui">Hervatten</span> als de bediening onderbroken is. Twee grafieken tonen het verloop van de snelheid (band, en gevraagde snelheid als stippellijn) en van de hartslag.</p>
+<p>Voor elke verhoging van 0,5 km/h of meer, en voor elke start, wordt de pagina <strong>oranje</strong> met een aftelling ‘Versnelling over 5’, de nieuwe snelheid, piepjes en een trilling. Tik één keer op de pagina nadat je ze hebt geopend om de piepjes toe te laten.</p>
+
+<h3>Tabblad Sessies</h3>
+<p><span class="ui">Horloge volgen</span> / <span class="ui">Niet meer volgen</span>: zie <a href="#montre">Het horloge volgen</a>. <span class="ui">Parcours (helling)</span>: zie <a href="#parcours">Parcours</a>. <span class="ui">Sessie zonder het horloge</span>: zie <a href="#seances">Sessies zonder het horloge</a>.</p>
+
+<h3>Tabblad Instellingen</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Kaart</th><th>Instelling</th><th>Functie</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="6">Snelheid en hartslag</td><td><span class="ui">Maximumsnelheid van het kastje (km/h)</span></td><td>Absolute bovengrens voor de snelheid (6 km/h in het begin), blijft in het geheugen bewaard, voor alle horloges.</td></tr>
+    <tr><td><span class="ui">Stap zonder doel (km/h)</span></td><td>Snelheid van een stap van het horloge zonder doel, en startsnelheid als je vrij loopt (4 km/h in het begin). Geldt voor horloges zonder profiel en als beginwaarde van een nieuw profiel.</td></tr>
+    <tr><td><span class="ui">HS-doel: min. snelheid</span> / <span class="ui">HS-doel: max. snelheid</span></td><td>Snelheidsgrenzen als een stap van het horloge een hartslagdoel heeft (horloge zonder profiel, nieuw profiel).</td></tr>
+    <tr><td><span class="ui">Starten met de timer van het horloge, zonder deze pagina te openen</span></td><td>Zet het volgen van het horloge automatisch klaar, en opnieuw na elke loop.</td></tr>
+    <tr><td><span class="ui">Geleerde startsnelheid</span></td><td>In het begin aangevinkt. Vink je dit uit, dan beginnen stappen met een HS-doel op de huidige snelheid en wordt er niets geleerd. Zie <a href="#regulation">Sturen op hartslag</a>.</td></tr>
+    <tr><td><span class="ui">Opslaan</span></td><td>Past de instellingen hierboven toe en bewaart ze.</td></tr>
+    <tr><td rowspan="2">Horloges en profielen</td><td><span class="ui">Gevolgd horloge</span></td><td>‘Het eerste verbonden horloge’, of één bepaald horloge: het veld van een ander horloge wordt dan losgekoppeld en de stappen ervan worden genegeerd. Zie <a href="#profils">Meerdere horloges</a>.</td></tr>
+    <tr><td><span class="ui">Wijzigen</span>: één vak per profiel</td><td>Met één horloge past de kaart op één regel; <span class="ui">Wijzigen</span> opent het profiel. Naam, persoonlijke limiet, stap zonder doel, HS-grenzen, geleerde snelheden; <span class="ui">Opslaan</span>, <span class="ui">Geleerde snelheden vergeten</span>, <span class="ui">Verwijderen</span>.</td></tr>
+    <tr><td>Toegangscode</td><td colspan="2">Zie <a href="#code">Toegangscode</a>.</td></tr>
+    <tr><td>Horloge (veld ‘Etape tapis’)</td><td colspan="2">Toestand van het verbonden veld en <span class="ui">Horlogecode</span>: zie <a href="#code-montre">Horlogecode</a>.</td></tr>
+    <tr><td>Wifi thuis</td><td colspan="2">Netwerk, wachtwoord, <span class="ui">Via bluetooth instellen…</span>, wachtwoord van het toegangspunt: zie <a href="#connexion">Verbinding maken</a>.</td></tr>
+    <tr><td>Taal (language)</td><td colspan="2">Frans, Engels, Nederlands of Duits, voor dit apparaat. Zonder keuze gebruikt de pagina de taal van de telefoon (Engels als die niet in de lijst staat). De waarschuwingen en de knoppen zijn vertaald; het logboek blijft in het Frans. Het veld op het horloge volgt de taal van het horloge.</td></tr>
+    <tr><td>Onderhoud</td><td colspan="2">Versies van beide kaarten, <span class="ui">Op GitHub controleren</span>, <span class="ui">Installeren</span>, een gedownload bestand installeren: zie <a href="#mises-a-jour">Updates</a>. <span class="ui">Back-up in een bestand maken…</span> / <span class="ui">Terugzetten</span>: zie <a href="#sauvegarde">Back-up</a>. <span class="ui">Alles wissen…</span>: zie <a href="#remise-a-zero">Reset</a>.</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Tabblad Logboek</h3>
+<p>De recente gebeurtenissen met de tijd sinds het opstarten: verbindingen, verzonden opdrachten, onderbrekingen en hun reden, waarschuwingen, updates. Voeg het toe als je een probleem meldt, nadat je de persoonlijke gegevens eruit hebt gehaald (netwerknamen, adressen).</p>
+
+<h3 id="essai">Tabblad Test</h3>
+<p>De assistent <strong>‘Test van de apparatuur’</strong> controleert stap voor stap wat je loopband (ongeveer 10 min) en je horloge (ongeveer 6 min) met Trotalink kunnen. Hij is vooral nuttig voor apparatuur die nog niet op de pagina <a href="compatibiliteit.html">Compatibiliteit</a> staat.</p>
+<ul>
+  <li><strong>Lege band</strong>, sleutel vastgemaakt, Stop-toets van de console binnen bereik, andere apps gesloten: de pagina vraagt je deze punten te bevestigen voordat je begint.</li>
+  <li>De snelheid gaat niet boven 4 km/h, elke start of verhoging wordt 5 s vooraf aangekondigd, en STOP blijft actief. Krijgt de test 60 s geen antwoord, of reageert de pagina 15 s niet meer, dan stopt de band.</li>
+  <li>Aan het einde kies je <span class="ui">Rapport downloaden</span>; <a href="../en/submit.html">dien het</a> daarna in als je anderen wilt helpen. Het bevat geen bluetoothadres en geen serienummer.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="seances">7. Sessies zonder het horloge</h2>
+<p>Tabblad <span class="ui">Sessies</span> → <span class="ui">Sessie zonder het horloge</span>. Schrijf één stap per regel (of scheid ze met <code>;</code>): <strong>eerst de duur, dan het doel</strong>. De totale duur staat onder het veld. Daarna <span class="ui">Sessie starten</span>: 5 s waarschuwing, dan begint de band te lopen.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Schrijfwijze</th><th>Betekenis</th></tr></thead>
+  <tbody>
+    <tr><td><code>30</code>, <code>10:00</code>, <code>1:05:00</code></td><td>Duur: seconden, minuten:seconden of uren:minuten:seconden</td></tr>
+    <tr><td><code>10:00 10.3</code> (of <code>10,3</code>)</td><td>10 minuten op 10,3 km/h</td></tr>
+    <tr><td><code>15:00 5:50</code></td><td>15 minuten in een tempo van 5:50 per km (≈ 10,3 km/h)</td></tr>
+    <tr><td><code>38:00 fc 135 9.5 8 11.5</code></td><td>38 minuten op 135 bpm: start op 9,5 km/h, snelheid tussen 8 en 11,5 km/h (de vier getallen zijn verplicht)</td></tr>
+    <tr><td><code># commentaire</code></td><td>Regel wordt genegeerd</td></tr>
+  </tbody>
+</table></div>
+<p>Voorbeeld: <code>10:00 5:50</code>, <code>15:00 12.6</code>, <code>38:00 fc 135 9.5 8 11.5</code> (één per regel). Maximaal 40 stappen.</p>
+<div class="callout warn"><p><strong>De maximumsnelheid geldt altijd.</strong> Met de begininstelling (6 km/h) wordt een stap op 12 km/h begrensd op 6 km/h: verhoog zo nodig de <span class="ui">Maximumsnelheid</span> in de instellingen.</p></div>
+
+<h3>Voorinstellingen</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Knop</th><th>Inhoud</th></tr></thead>
+  <tbody>
+    <tr><td><span class="ui">Korte test</span></td><td>30 s op 3 km/h, 30 s op 4,5 km/h, 30 s op 3 km/h: om te controleren of alles reageert.</td></tr>
+    <tr><td><span class="ui">Drempel</span></td><td>10 min op 5:50 /km, 15 min op 4:45 /km, 10 min op 5:50 /km.</td></tr>
+    <tr><td><span class="ui">Basis</span></td><td>38 min op 135 bpm, start op 9,5 km/h, tussen 8 en 11,5 km/h.</td></tr>
+    <tr><td><span class="ui">HS-test</span></td><td>10 min op 100 bpm, start op 4 km/h, tussen 3 en 6 km/h.</td></tr>
+    <tr><td><span class="ui">Herhalingentest</span></td><td>1 min op 4 km/h, 4 × 45 s op 7 km/h met telkens 1 min op 4 km/h ertussen, 1 min cooling-down.</td></tr>
+    <tr><td><span class="ui">Anaeroob</span></td><td>10 min op 9,2 km/h, 10 × 45 s op 16,5 km/h met telkens 1:15 op 9,2 km/h ertussen, 10 min cooling-down.</td></tr>
+  </tbody>
+</table></div>
+<p><span class="ui">Herhalingen genereren</span> schrijft een sessie intervaltraining voor je: <span class="ui">Warming-up</span> (duur en snelheid), aantal <span class="ui">Herhalingen</span> (duur en snelheid), <span class="ui">Herstel</span> (duur en snelheid, ook gebruikt voor de cooling-down) en <span class="ui">Cooling-down</span> (duur). <span class="ui">Genereren</span> vult het veld in; je kunt het daarna nog aanpassen.</p>
+
+<h3>Verloop</h3>
+<ul>
+  <li>De tijd van het blok staat stil tijdens een onderbreking (handeling op de console, sleutel, verbinding verbroken).</li>
+  <li><span class="ui">Hervatten</span> laat de sessie verdergaan na 5 s waarschuwing.</li>
+  <li>Verhogingen naar het volgende blok beginnen iets vroeger (zie <a href="#anticipation">Anticiperen</a>).</li>
+  <li>In een ‘fc’-blok gelden de grenzen van de regel zelf, niet die van de instellingen op de pagina.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="montre">8. Het horloge volgen</h2>
+<p>De loopband volgt de training die je start in de activiteit ‘Loopband’ van het horloge, dankzij het gegevensveld <span class="ui">Etape tapis</span> op een scherm van de activiteit.</p>
+<h3>Klaarzetten en starten</h3>
+<ul>
+  <li>Zet het volgen klaar met <span class="ui">Horloge volgen</span>, of vink één keer <span class="ui">Starten met de timer van het horloge, zonder deze pagina te openen</span> aan: het volgen zet zich dan vanzelf klaar, en opnieuw na elke loop.</li>
+  <li>Wacht tot het veld <span class="ui">Etape tapis</span> <strong>‘verbonden’</strong> toont: na het openen van de activiteit of het laden van de training heeft het zo'n vijftien seconden nodig (ongeveer 14 s gemeten) om het relais te vinden en er verbinding mee te maken.</li>
+  <li>Start de timer van het horloge <strong>na</strong> het klaarzetten: 5 s waarschuwing, dan begint de band te lopen. Het kastje moet eerst hebben gezien dat de timer stilstond: een timer die al liep, of die is gestart voordat het veld verbonden was, start niets. Pauzeer de timer in dat geval een tiental seconden en start hem dan weer.</li>
+</ul>
+<h3>Doelen van de stappen</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Doel van de stap (Garmin Connect)</th><th>Wat de band doet</th></tr></thead>
+  <tbody>
+    <tr><td>Tempo of snelheid</td><td>Midden van het bereik (bijv. 5:30–6:00 /km → ≈ 10,5 km/h).</td></tr>
+    <tr><td>Hartslag (waarden of zone)</td><td>Stuurt op het midden van het bereik, tussen de grenzen <span class="ui">HS-doel: min. snelheid</span> / <span class="ui">HS-doel: max. snelheid</span>. Een zone wordt omgerekend met de hartslagzones van het horloge.</td></tr>
+    <tr><td>Geen doel</td><td>Snelheid blijft gelijk. Voor de 1<sup>e</sup> stap: snelheid <span class="ui">Stap zonder doel</span>.</td></tr>
+    <tr><td>Cadans, vermogen</td><td>Genegeerd: snelheid blijft gelijk.</td></tr>
+  </tbody>
+</table></div>
+<h3>Tijdens het lopen</h3>
+<ul>
+  <li><strong>Timer gepauzeerd</strong> op het horloge: de band pauzeert. Timer weer gestart: 5 s waarschuwing, daarna loopt de band weer.</li>
+  <li><strong>Einde van de training</strong> of timer op nul gezet: de band stopt.</li>
+  <li><strong>Vrij lopen</strong> (timer zonder training): de band start met de snelheid <span class="ui">Stap zonder doel</span>, daarna regel je alles op de console; het kastje regelt dan alleen nog pauze en stop.</li>
+  <li><strong>Stappen weggevallen</strong>, langer dan 15 s (gegevensveld gesloten, horloge te ver weg): de pagina toont ‘STAPPEN WEGGEVALLEN’, de snelheid blijft gelijk en het volgen gaat vanzelf verder als de stappen terugkomen.</li>
+  <li><strong>Na een onderbreking</strong> (handeling op de console): knop <span class="ui">Hervatten</span>, de timer op het horloge pauzeren en weer starten, of starten op de console. <strong>Let op:</strong> als je op de console start, kan de T900D uit zichzelf weer versnellen tot zijn vorige snelheid, nog voor het kastje een opdracht geeft.</li>
+</ul>
+<p>Het gegevensveld toont de toestand van de verbinding met het kastje (‘verbonden’), de omgerekende huidige stap (‘1: 9.5-10.0 km/h’, ‘HS 130-140’ of ‘geen doel’) en het aantal verzonden berichten. Het verstuurt de stap bij elke verandering en om de 5 s.</p>
+<p class="mute small">STOP en stoppen op de console stoppen alleen de band: het kastje kan de activiteit op het horloge niet pauzeren. <strong>Stop tijdens een gestructureerde training ook zelf de timer</strong>: de automatische pauze trad daarbij niet in werking in onze tests met de Epix Pro. In een eerdere test werkte ze wel, nadat ze op het horloge was ingeschakeld (Auto Pause ‘Zodra gestopt’ in de activiteit Loopband). Het eenvoudigst: pauzeer het horloge, dan stopt de band mee.</p>
+
+<h3 id="profils">Meerdere horloges (profielen)</h3>
+<p>Elk horloge waarvan het veld <span class="ui">Etape tapis</span> verbinding maakt, krijgt zijn eigen <strong>profiel</strong>. Het wordt herkend aan een ID dat op het horloge wordt gehasht en door het kastje van een salt wordt voorzien: het horloge zelf is er niet uit af te leiden. Het profiel wordt bij de eerste verbinding vanzelf aangemaakt, met de instellingen van het kastje, en krijgt de naam van het model (‘Montre B4313’): hernoem het en pas het aan in <span class="ui">Instellingen</span> → <span class="ui">Horloges en profielen</span>. Maximaal vier profielen: het profiel dat het langst niet is gebruikt, maakt plaats.</p>
+<ul>
+  <li><strong>Inhoud van een profiel</strong>: naam, persoonlijke limiet (nooit boven de maximumsnelheid van het kastje; leeg = die van het kastje), snelheid <span class="ui">Stap zonder doel</span>, HS-grenzen en <a href="#regulation">geleerde snelheden</a>. Starten met de timer van het horloge blijft een instelling van het kastje.</li>
+  <li><strong>Actief profiel</strong>: dat van het laatst herkende horloge, tot een ander horloge verbinding maakt, ook voor een sessie die je vanaf de pagina start. Het staat bovenaan het tabblad <span class="ui">Lopen</span>, met de toegepaste maximumsnelheid (‘Anne · max 10,0’). Zolang er nog geen horloge is herkend, gelden de instellingen van het kastje.</li>
+  <li><strong>Gevolgd horloge</strong>: het relais aanvaardt maar één veld tegelijk, in principe het eerste dat verbinding maakt. Zijn er twee horloges binnen bereik, kies dan het juiste bij <span class="ui">Gevolgd horloge</span>: het veld van een ander horloge wordt losgekoppeld en een minuut lang geweigerd, en de stappen ervan worden genegeerd. Deze keuze wordt geweigerd zolang de band een ander horloge volgt.</li>
+  <li><strong>Onlogische hartslag</strong>: als de band al 3 min op 6 km/h of meer draait en de hartslag onder 75 bpm blijft, meldt het logboek dat (de hartslag komt misschien van een ander horloge). Aan de band verandert niets.</li>
+  <li>De voetsensor (tempo en afstand) blijft beschikbaar voor alle gekoppelde horloges (maximaal 3).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="anticipation">9. Anticiperen op verhogingen</h2>
+<p>De band heeft tijd nodig om te versnellen (ongeveer 0,45 km/h per seconde). Om aan het begin van de volgende stap de juiste snelheid te hebben, begint de verhoging <strong>vroeger</strong>: 2 s plus 1 s per 0,45 km/h verschil, maximaal de helft van de huidige stap. De waarschuwing van 5 s komt nog voor die opdracht, in haar geheel.</p>
+<ul>
+  <li>Stap op tijd: de resterende tijd volgt de timer (staat stil tijdens een pauze).</li>
+  <li>Stap op afstand: de resterende tijd wordt geschat op basis van de afstand van de band.</li>
+  <li>Volgende stap met een HS-doel: het kastje anticipeert als de <a href="#regulation">startsnelheid geleerd is</a> (horloge volgen); anders houdt de band de huidige snelheid.</li>
+  <li>Stap die je met de Lap-knop beëindigt: anticiperen is niet mogelijk.</li>
+  <li>Verlagingen gaan in bij de overgang naar de volgende stap.</li>
+</ul>
+<p>Voorbeeld: van 8 naar 12 km/h geeft het verschil van 4 km/h een voorsprong van ongeveer 2 + 9 = 11 s, voorafgegaan door 5 s waarschuwing.</p>
+
+<!-- ============================================================ -->
+<h2 id="regulation">10. Sturen op hartslag</h2>
+<p>Als de stap een hartslagdoel heeft:</p>
+<ol>
+  <li>wordt de startsnelheid <strong>90 s</strong> aangehouden (het hart heeft tijd nodig om te reageren);</li>
+  <li>daarna wordt om de <strong>30 s</strong> de gemiddelde hartslag van die periode met het doel vergeleken:
+    <ul>
+      <li>verschil van 3 bpm of minder: er verandert niets;</li>
+      <li>anders: 0,1 km/h per 3 bpm verschil, maximaal 0,4 km/h per correctie (onder de waarschuwingsdrempel van 0,5 km/h);</li>
+    </ul></li>
+  <li>de minimum- en maximumgrens worden nooit overschreden.</li>
+</ol>
+<p><strong>Geleerde startsnelheid</strong> (horloge volgen, met een <a href="#profils">profiel</a>): bij een matige inspanning stijgt de hartslag ongeveer evenredig met de snelheid. Het kastje onthoudt metingen ‘HS → snelheid’ en trekt de rechte lijn die daar het best bij past; de volgende stap met een HS-doel begint op de snelheid die deze lijn aangeeft, ook voor een hartslag waarop je nog nooit hebt gelopen.</p>
+<ul>
+  <li><strong>Stap met HS-doel</strong> van minstens 5 min: meting aan het einde, als de hartslag op het doel is gebleven (verschil van 3 bpm of minder in de laatste periode).</li>
+  <li><strong>Stap op tempo</strong> van minstens 4 min, op 7 km/h of meer: meting zodra de hartslag niet meer verandert (maximaal 2 bpm verschil tussen de laatste twee minuten).</li>
+  <li>Vlakke loopband (maximaal 1 %): bergop wordt er niets onthouden. Ook niet als de maximumsnelheid of een HS-grens verhindert dat de band de gewenste snelheid haalt.</li>
+  <li>Met maar één meting gebruikt het kastje de gangbare verhouding: 10 bpm per km/h. Die past zich aan jou aan zodra de metingen ver genoeg uit elkaar liggen.</li>
+  <li>Elke nieuwe meting corrigeert de lijn beetje bij beetje, om je conditie te volgen. Zes metingen per profiel.</li>
+  <li>Meer dan 15 bpm van de gemeten hartslagen verwijderd wordt de lijn niet gebruikt: de band begint dan op de huidige snelheid.</li>
+  <li><strong>Elke keer gecontroleerd</strong>: een stap met HS-doel van ongeveer 4 min of meer die op een geleerde snelheid begon, levert aan het einde een meting op. Was de start te snel of te traag, dan corrigeert de lijn zich vanzelf.</li>
+  <li><strong>Geen te vroege verhoging</strong>: de hartslag heeft enkele minuten nodig om de band te volgen. Na een start op een geleerde snelheid wacht het kastje 3 min voordat het de snelheid verhoogt. Verlagen kan wel al na 90 s.</li>
+  <li><strong>Nooit zonder hartslag</strong>: als er al 5 s geen hartslag is binnengekomen, gaat de band niet naar de geleerde snelheid. Hij houdt zijn snelheid (bij de start: die van een stap zonder doel), en de verhoging wordt aangekondigd zodra de hartslag terug is.</li>
+</ul>
+<p>Het is alleen een startsnelheid: daarna stuurt het kastje bij. Een verhoging begint <a href="#anticipation">iets vroeger</a>, voor het einde van de vorige stap; vanaf 0,5 km/h behoudt ze haar waarschuwing van 5 s, en de grenzen en de limiet blijven altijd gelden. Tijdens zo'n stap toont de kaart <span class="ui">Bezig</span> ‘Geleerde start voor 135 bpm: 9,8 km/h’. Het profiel toont de geschatte snelheden en de metingen; <span class="ui">Geleerde snelheden vergeten</span> wist ze. Wil je dit niet gebruiken, vink dan <span class="ui">Geleerde startsnelheid</span> uit (<span class="ui">Instellingen</span> → <span class="ui">Snelheid en hartslag</span>).</p>
+<p>Als de hartslag ontbreekt, op 0 staat, onlogisch is of ouder is dan 5 s, verandert de snelheid niet meer. Schakel daarom het <strong>delen van de hartslag</strong> in bij de activiteit ‘Loopband’ van het horloge.</p>
+<p class="mute">In de referentietest (‘Basis’, 38 min op 135 bpm) bleef de gemiddelde hartslag op 137 bpm (tussen 132 en 142), zonder dat de snelheid op en neer ging.</p>
+
+<!-- ============================================================ -->
+<h2 id="parcours">11. Parcours en helling</h2>
+<p>De loopband kan het reliëf van een echt parcours volgen: laad het <strong>GPX</strong>- of <strong>TCX</strong>-bestand ervan in het tabblad <span class="ui">Sessies</span>, kaart <span class="ui">Parcours (helling)</span>. De pagina toont het profiel (afstand, hoogtemeters, hellingen); met <span class="ui">Naar de loopband sturen</span> bewaar je het in het kastje, ook na een herstart.</p>
+<ul>
+  <li><strong>Hetzelfde bestand voor het horloge</strong>: importeer dit GPX-bestand in Garmin Connect en stuur het parcours naar het horloge. De positie op het profiel komt van de afstand van de band, dezelfde afstand die het horloge via de voetsensor ontvangt: horloge en loopband blijven op dezelfde plaats van het parcours.</li>
+  <li>De positie begint opnieuw bij <span class="ui">Start bij km</span> (standaard 0) telkens als een sessie of de timer van het horloge start. Met <span class="ui">Positie bijstellen…</span> corrigeer je ze onderweg.</li>
+  <li><span class="ui">Intensiteit</span>: 100 % = echte hellingen, 50 % = de helft. <span class="ui">Max. helling</span>: standaard 6 %, nooit meer dan de loopband aankan.</li>
+  <li>De helling verandert iets vóór de echte helling begint (het loopvlak heeft enkele seconden nodig om omhoog te gaan), hoogstens om de 5 s, in stappen van minstens 0,5 %. Afdalingen blijven vlak als de loopband niet onder 0 % kan.</li>
+  <li>Als je de helling op de console wijzigt, wordt het volgen van de helling onderbroken (de snelheid niet): met <span class="ui">Hervatten</span> gaat het verder. Als je het volgen uitzet, het parcours verwijdert of het einde bereikt, gaat de loopband terug naar vlak.</li>
+</ul>
+<div class="callout warn"><p>De helling verandert alleen als de band draait. Dat wordt niet 5 s vooraf aangekondigd zoals een verhoging van de snelheid: zorg dat de veiligheidssleutel aan je kleding vast blijft zitten.</p></div>
+<h2 id="footpod">12. Voetsensor</h2>
+<ul>
+  <li><strong>Snelheid</strong>: schatting van de werkelijke snelheid van de band (de loopband stuurt alleen zijn gevraagde snelheid; de band gaat daar met ongeveer 0,45 km/h per seconde naartoe). Zo blijft het tempo ook tijdens veranderingen kloppen.</li>
+  <li><strong>Afstand</strong>: door het kastje berekend op basis van die snelheid (de afstand van de loopband zelf, in stappen van 100 m, is te grof).</li>
+  <li><strong>Cadans</strong>: geschat, 66 + 9,5 × km/h stappen per minuut (≈ 104 bij 4 km/h, 180 bij 12 km/h).</li>
+  <li>Loopband stuurt al 2 s niets: snelheid 0.</li>
+  <li>Eén meting per seconde, verstuurd zodra het horloge verbonden is.</li>
+</ul>
+<p>Koppeling: <span class="ui">Instellingen</span> → <span class="ui">Sensors en accessoires</span> → <span class="ui">Voeg toe</span> → <span class="ui">Voetsensor</span> → <span class="ui">Trotalink</span>. De verbinding is versleuteld en wordt onthouden: het horloge maakt na een herstart van het kastje vanzelf opnieuw verbinding.</p>
+
+<!-- ============================================================ -->
+<h2 id="voyants">13. Lampjes en knoppen</h2>
+<p>Elke kaart heeft een rood lampje (voeding) en een blauw lampje (toestand).</p>
+<h3>Hoofdkaart</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Blauw lampje</th><th>Betekenis</th></tr></thead>
+  <tbody>
+    <tr><td><span class="led off"></span>Uit</td><td>Loopband niet gevonden</td></tr>
+    <tr><td><span class="led blink1"></span>1 flits per seconde</td><td>Loopband verbonden</td></tr>
+    <tr><td><span class="led"></span>Brandt continu</td><td>De kaart bedient de band</td></tr>
+    <tr><td><span class="led blink10"></span>Heel snel (10 keer per seconde)</td><td>Waarschuwing voor een versnelling of start, of update bezig</td></tr>
+  </tbody>
+</table></div>
+<h3>Relais</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Blauw lampje</th><th>Betekenis</th></tr></thead>
+  <tbody>
+    <tr><td><span class="led flash"></span>Korte flits</td><td>Een stap ontvangen van het horloge</td></tr>
+    <tr><td><span class="led blink2"></span>2 keer per seconde</td><td>Wifi instellen via bluetooth</td></tr>
+    <tr><td><span class="led blink10"></span>Heel snel</td><td>Update bezig</td></tr>
+    <tr><td><span class="led"></span>Brandt 3 s continu</td><td>Toegangscode gewist, oorspronkelijk wachtwoord van het toegangspunt hersteld</td></tr>
+  </tbody>
+</table></div>
+<h3>BOOT-knoppen</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Knop</th><th>Actie</th></tr></thead>
+  <tbody>
+    <tr><td>BOOT van de hoofdkaart</td><td><strong>STOP</strong>: stopt de band.</td></tr>
+    <tr><td>BOOT van het relais, korte druk (minder dan 2 s)</td><td>Wifi thuis instellen via bluetooth (5 min).</td></tr>
+    <tr><td>BOOT van het relais, 10 s ingedrukt</td><td>Wist de toegangscode en herstelt het oorspronkelijke wachtwoord van het toegangspunt.</td></tr>
+  </tbody>
+</table></div>
+<p class="mute small">De RST-knop van een kaart start die kaart opnieuw: de band houdt dan zijn snelheid. Gebruik om te stoppen BOOT van de hoofdkaart, de console of de sleutel.</p>
+
+<!-- ============================================================ -->
+<h2 id="mises-a-jour">14. Updates</h2>
+<p>Eén bestand, <code>trotalink-vX.Y.Z.bin</code>, werkt beide kaarten bij. Elke kaart wordt alleen opnieuw geïnstalleerd als de versie verandert. De band moet stilstaan en er mag geen sessie bezig zijn, anders wordt de update geweigerd.</p>
+<ul>
+  <li><strong>Vanaf GitHub</strong> (wifi thuis nodig): <span class="ui">Instellingen</span> → <span class="ui">Onderhoud</span> → <span class="ui">Op GitHub controleren</span>, daarna <span class="ui">Installeren</span> als er een nieuwe versie wordt aangeboden.</li>
+  <li><strong>Vanuit een bestand</strong> (werkt ook op het toegangspunt): download <code>trotalink-…bin</code> van de pagina <a href="download.html">Downloaden</a>, daarna <span class="ui">Instellingen</span> → <span class="ui">Onderhoud</span> → <span class="ui">Een gedownload bestand installeren</span> → kies het bestand → <span class="ui">Bijwerken</span>. Sluit de pagina niet tijdens het verzenden.</li>
+</ul>
+<p>Bij een weigering geeft de pagina de precieze reden, ook die van de hoofdkaart (handtekening, oudere versie, band die draait…).</p>
+<p>Het relais installeert zijn deel en stuurt dan het deel van de hoofdkaart door via de draad (blauwe lampjes knipperen snel, ongeveer 2 min). <strong>Onderbreek de voeding niet.</strong> Elke kaart controleert de handtekening van zijn image en weigert een oudere versie; wil je bewust terug naar een oudere versie, programmeer de kaarten dan opnieuw via USB. Een nieuwe versie wordt pas behouden als ze 30 s goed heeft gewerkt; anders keert de kaart vanzelf terug naar de vorige versie.</p>
+<p>De <a href="download.html#premiere-installation">eerste installatie</a> gebeurt via USB.</p>
+
+<h3 id="sauvegarde">Back-up van de configuratie</h3>
+<p><span class="ui">Instellingen</span> → <span class="ui">Onderhoud</span> → <span class="ui">Back-up in een bestand maken…</span> (toegangscode verplicht): een bestand <code>trotalink-config-AAAA-MM-JJ.json</code>, in de pagina versleuteld met een wachtzin van minstens 8 tekens, die je apparaat nooit verlaat. Als het klaar is, druk je op <span class="ui">Bestand opslaan</span>; als de browser het als onveilig aanmerkt (pagina via http), kies je ‘Behouden’. Het bevat de instellingen, het parcours, de <a href="#profils">profielen van de horloges</a> (met hun geleerde snelheden) en de keuze van het gevolgde horloge, de wifi thuis, het wachtwoord van het toegangspunt, de horlogecode en de toegangscode. De koppeling met het horloge zit er niet in (opnieuw te doen na een reset).</p>
+<p><span class="ui">Terugzetten</span> zet dat allemaal terug, bijvoorbeeld na een reset of op een nieuw kastje; de band moet stilstaan. Op een kastje met het oorspronkelijke wachtwoord gebeurt dat in twee stappen: eerst het wachtwoord van het toegangspunt en dan, zodra je opnieuw verbonden bent, de rest. De teruggezette profielen vervangen die van het kastje, en elk horloge vindt zijn eigen profiel terug.</p>
+
+<h3 id="remise-a-zero">Volledige reset</h3>
+<p>Voordat je het kastje weggeeft, verkoopt of weggooit: <span class="ui">Instellingen</span> → <span class="ui">Onderhoud</span> → <span class="ui">Volledige reset</span> → <span class="ui">Alles wissen…</span> (of het commando <code>usine</code> van de seriële console). De reset wist op beide kaarten de toegangscode, de wifi, het wachtwoord van het toegangspunt, de horlogecode, de instellingen, de profielen, het parcours en de koppeling met het horloge; de firmware blijft staan. Reken na de herstart op 3 min voordat het netwerk ‘Trotalink’ terug is.</p>
+
+<!-- ============================================================ -->
+<h2 id="depannage">15. Problemen oplossen</h2>
+
+<details><summary>De loopband blijft piepen, of het label blijft op ‘Geen loopband’ staan</summary>
+<p>Het kastje staat te ver weg: zet het dichter bij de console (op enkele meters mislukt de verbinding, tegen de loopband houdt ze stand). Sluit de Domyos-app, Kinomap of elke app die met de loopband verbonden is: hij aanvaardt maar één verbinding. Controleer of de loopband aanstaat.</p></details>
+
+<details><summary>Het horloge vindt ‘Trotalink’ niet</summary>
+<p>Controleer of het kastje stroom krijgt (rood lampje). Let erop dat je een sensor van het type <span class="ui">Voetsensor</span> zoekt. Was de sensor al toegevoegd, verwijder hem dan van het horloge en voeg hem opnieuw toe.</p></details>
+
+<details><summary>Het tempo op het horloge klopt niet of ontbreekt</summary>
+<p>Gebruik de activiteit ‘Loopband’ en controleer of de voetsensor Trotalink daar verbonden is (groen label <span class="ui">Horloge</span> op de pagina).</p></details>
+
+<details><summary>‘Geen HS’ op de pagina</summary>
+<p>Schakel <span class="ui">Deel hartslag</span> in bij de instellingen van de activiteit ‘Loopband’. Buiten een activiteit stopt het delen vanzelf na ongeveer 3 min. Zonder hartslag houden stappen met een hartslagdoel hun snelheid. Een bluetooth-borstband wordt nog niet ondersteund.</p></details>
+
+<details><summary>Het veld ‘Etape tapis’ toont ‘zoeken’ of ‘koppeling geweigerd’</summary>
+<p>Het relais moet stroom krijgen en mag niet in bluetoothconfiguratie staan (lampje knippert 2 keer per seconde). Aanvaard de vraag van het horloge om een ‘open verbinding’ (✓). Houd het horloge dichter bij het kastje.</p></details>
+
+<details><summary>‘STAPPEN WEGGEVALLEN’ of ‘geen relais’</summary>
+<p>Het gegevensveld wordt niet meer getoond of het horloge is te ver van het kastje. De snelheid blijft gelijk en het volgen gaat vanzelf verder. Bij ‘geen relais’: controleer de vier draden tussen de kaarten.</p></details>
+
+<details><summary>De pagina opent niet</summary>
+<p>Open op het toegangspunt <code>http://192.168.4.1</code> en kies ervoor om op een netwerk zonder internet te blijven. Probeer op de wifi thuis het IP-adres in plaats van <code>trotalink.local</code>. Als de wifi thuis langer dan 20 s wegvalt, gaat het toegangspunt ‘Trotalink’ weer aan. Het kastje ziet geen netwerken op 5 GHz.</p></details>
+
+<details><summary>‘Hoofdkaart onbereikbaar’</summary>
+<p>Het relais heeft geen contact meer met de hoofdkaart: controleer de draad tussen de kaarten en de voeding. Stop de band intussen met de console of de sleutel.</p></details>
+
+<details><summary>De pagina weigert alle opdrachten</summary>
+<p>Het toegangspunt heeft nog zijn oorspronkelijke wachtwoord: <a href="#mot-de-passe-ap">wijzig het</a> en kies daarna een toegangscode. Op de wifi thuis is een code verplicht. STOP blijft altijd mogelijk.</p></details>
+
+<details><summary>De band volgt niet meer (‘Onderbroken’)</summary>
+<p>Een handeling op de console, de sleutel of een niet-uitgevoerde opdracht heeft de bediening onderbroken: dat is de bedoeling. De reden staat in de kaart <span class="ui">Bezig</span> en in het <span class="ui">Logboek</span>. Om verder te gaan: <span class="ui">Hervatten</span>, pauzeren en hervatten op het horloge, of starten op de console.</p></details>
+
+<details><summary>De snelheid komt niet boven een bepaalde waarde</summary>
+<p>De <span class="ui">Maximumsnelheid</span> in de instellingen begrenst alles (6 km/h in het begin). Het <a href="#profils">profiel</a> van het horloge kan ook een lagere persoonlijke limiet hebben, en de grens <span class="ui">HS-doel: max. snelheid</span> ervan geldt voor stappen met een HS-doel. Verhoog de juiste waarde volgens je niveau.</p></details>
+
+<details><summary>Een verwachte versnelling blijft uit</summary>
+<p>In een sessie op hartslag verandert de snelheid alleen om de 30 s, na de eerste 90 s (3 min voor een verhoging als de startsnelheid geleerd is), en alleen als de hartslag recent is. Op het einde van een stap die je met Lap beëindigt, kan het kastje niet anticiperen.</p></details>
+
+<details><summary>Code of wachtwoord van het toegangspunt vergeten</summary>
+<p>Houd de BOOT-knop van het relais 10 s ingedrukt (zie <a href="#code-oublie">Toegangscode</a>).</p></details>
+
+<details><summary>Update geweigerd</summary>
+<p>Stop de band en de lopende sessie. Voor een update vanaf GitHub is de wifi thuis nodig; installeer anders het gedownloade bestand. Controleer of je <code>trotalink-…bin</code> hebt gekozen en geen <code>-usb.bin</code>-bestand. Een oudere versie, of een bestand dat niet door het project is ondertekend, wordt ook geweigerd: de pagina geeft de reden.</p></details>
+
+<details><summary>Het kastje is uitgevallen tijdens het lopen</summary>
+<p>De band houdt zijn laatste snelheid: stop hem met de console of de sleutel. Na de herstart stuurt het kastje uit zichzelf geen enkele opdracht.</p></details>
+
+<!-- ============================================================ -->
+<h2 id="console">16. Seriële console</h2>
+<p>Voor nieuwsgierigen en voor tests: sluit de hoofdkaart via USB aan op een computer en open een seriële terminal op 115 200 baud (bijvoorbeeld <code>pio device monitor -p COMx -b 115200</code>).</p>
+<div class="callout warn"><p><strong>Let op:</strong> sommige programma's starten de kaart opnieuw als ze de poort openen. Bij een herstart blijft de band op zijn laatste snelheid draaien.</p></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Bediening</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><code>etat</code></td><td>Toont de toestand</td></tr>
+    <tr><td><code>stop</code></td><td>Stopt de band</td></tr>
+    <tr><td><code>armer</code></td><td>Neemt de besturing van de loopband over in handmatige bediening</td></tr>
+    <tr><td><code>demarrer</code></td><td>Start de band (na <code>armer</code>): hij begint op 1 km/h na 5 s waarschuwing</td></tr>
+    <tr><td><code>vitesse 3</code></td><td>Gevraagde snelheid in km/h (na <code>armer</code>, begrensd); 5 s waarschuwing voor een verhoging van 0,5 km/h of meer</td></tr>
+    <tr><td><code>limite 6</code></td><td>Maximumsnelheid in km/h (wordt onthouden)</td></tr>
+    <tr><td><code>reprendre</code></td><td>Hervat na een onderbreking</td></tr>
+    <tr><td><code>suivre</code> / <code>nonsuivre</code></td><td>Zet het volgen van het horloge klaar of schakelt het uit</td></tr>
+    <tr><td><code>seance 30 3;30 4.5;30 3</code></td><td>Start een sessie (zelfde schrijfwijze als op de pagina)</td></tr>
+    <tr><td><code>journal</code></td><td>Toont het logboek</td></tr>
+    <tr><td><code>wifi</code> / <code>wifi_oublie</code></td><td>Toestand van de wifi / vergeet de wifi thuis (doorgestuurd naar het relais)</td></tr>
+    <tr><td><code>code_efface</code></td><td>Wist de toegangscode (doorgestuurd naar het relais)</td></tr>
+    <tr><td><code>usine</code></td><td><strong>Volledige reset</strong> van beide kaarten, zonder bevestiging (band stil)</td></tr>
+    <tr><td><code>coupe</code></td><td>Test: verbreekt de verbinding met de loopband</td></tr>
+  </tbody>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="technique">17. Technische gegevens</h2>
+<div class="table-wrap"><table>
+  <tbody>
+    <tr><th>Kaarten</th><td>2 × ESP32-C3 Super Mini (4 MB, USB-C), ESP-IDF, NimBLE</td></tr>
+    <tr><th>Loopband</th><td>Bluetooth FTMS (service 0x1826): Treadmill Data 4 keer per seconde, Control Point, Status. Bereik gelezen op de T900D: 1,0 tot 18,0 km/h in stappen van 0,1.</td></tr>
+    <tr><th>Horloge – voetsensor</th><td>Running Speed and Cadence (0x1814) + Device Information + Battery, naam ‘Trotalink’, versleutelde koppeling, aankondiging om de 100 ms</td></tr>
+    <tr><th>Horloge – HS</th><td>Heart Rate (0x180D), gelezen via de verbinding die het horloge opent</td></tr>
+    <tr><th>Horloge – stappen</th><td>Connect IQ-gegevensveld → relais, bericht van 20 bytes (versie 3, CRC-8) bij elke verandering en om de 5 s</td></tr>
+    <tr><th>Verbinding tussen de kaarten</th><td>UART 460 800 baud 8N1 op GPIO0/GPIO1, frames <code>A5 5A type len données CRC-16</code></td></tr>
+    <tr><th>Wi-Fi</th><td>WPA2-toegangspunt ‘Trotalink’ (192.168.4.1, captive portal, 4 apparaten) en wifi thuis op 2,4 GHz (mDNS <code>trotalink.local</code>)</td></tr>
+    <tr><th>Pagina</th><td>Lokale HTTP, header tegen vervalste verzoeken, toegangscode, per apparaat ondertekende opdrachten; geen externe bronnen</td></tr>
+    <tr><th>Lampje / knop</th><td>Blauw lampje GPIO8; BOOT-knop GPIO9</td></tr>
+    <tr><th>Updates</th><td>Ondertekende images (RSA-3072), twee geheugenplaatsen (ota_0, ota_1), validatie na 30 s, automatische terugkeer naar de vorige versie</td></tr>
+  </tbody>
+</table></div>
+<p>Voor de details (formaten van de berichten, architectuur, tests): zie de broncode en het bestand <code>CLAUDE.md</code> in de repository.</p>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p><a href="over.html">Over het project en de werkwijze</a></p>
+  <p>Trotalink is vrije software, verspreid onder de licentie <a href="https://www.gnu.org/licenses/agpl-3.0.nl.html">GNU AGPL-3.0 of later</a>, <strong>zonder enige garantie</strong>. Gebruik op eigen risico: zorg dat de veiligheidssleutel van de loopband altijd aan je vastzit. Trotalink is geen medisch apparaat. Gratis, zonder betaalde functies: <a href="https://github.com/sponsors/SebastienBatteur">steun het project</a> (vrijwillig).</p>
+  <p>Garmin, Connect IQ en Epix zijn merken van Garmin Ltd.; Decathlon en Domyos zijn merken van Decathlon SE; Bluetooth is een merk van Bluetooth SIG, Inc. Deze namen geven alleen de compatibiliteit aan: Trotalink is niet verbonden met en niet goedgekeurd door deze bedrijven.</p>
+</div></footer>
+</body>
+</html>

@@ -32,11 +32,11 @@ SITE = "https://trotalink.com/"
 PAGES = {
     "index.html": {"en": "index.html", "nl": "index.html", "de": "index.html"},
     "guide.html": {"en": "guide.html", "nl": "gids.html", "de": "anleitung.html"},
-    "manuel.html": {"en": "manual.html"},
+    "manuel.html": {"en": "manual.html", "nl": "handleiding.html", "de": "handbuch.html"},
     "compatibilite.html": {"en": "compatibility.html", "nl": "compatibiliteit.html", "de": "kompatibilitaet.html"},
     "telechargement.html": {"en": "download.html", "nl": "download.html", "de": "download.html"},
     "deposer.html": {"en": "submit.html"},
-    "a-propos.html": {"en": "about.html"},
+    "a-propos.html": {"en": "about.html", "nl": "over.html", "de": "ueber.html"},
 }
 SCRIPTS = {"compat-data.js": LANGS}   # scripts du site traduits avec les pages
 NOINDEX = {"deposer.html"}
@@ -417,7 +417,9 @@ def script_site(s, lang, jeu):
 
 
 def adresse_article(p, lang, absolu):
-    """Lien d'une page de docs/apprendre/ (fr) ou docs/en/learn/ (en) vers une page du site."""
+    """Lien d'une page de la rubrique (docs/apprendre/, docs/<langue>/…/) vers une page du site ; à défaut, en anglais."""
+    if lang != "fr" and lang not in PAGES[p]:
+        return url(p, "en") if absolu else "../" + rel(p, "en", lang)
     return url(p, lang) if absolu else "../" + ("" if p == "index.html" else rel(p, lang, lang))
 
 

@@ -25,7 +25,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Trotalink: Eine Garmin-Uhr steuert ein Laufband">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://trotalink.com/#site", "url": "https://trotalink.com/de/", "name": "Trotalink", "inLanguage": "de", "description": "Verbinden Sie eine Garmin-Uhr mit dem Laufband Domyos T900D: Die Uhr erhält die Geschwindigkeit des Laufbands, das Laufband folgt dem Training. ESP32-Box mit freier Software zum Selbstbauen."}, {"@type": "SoftwareSourceCode", "name": "Trotalink", "url": "https://trotalink.com/de/", "description": "Verbinden Sie eine Garmin-Uhr mit dem Laufband Domyos T900D: Die Uhr erhält die Geschwindigkeit des Laufbands, das Laufband folgt dem Training. ESP32-Box mit freier Software zum Selbstbauen.", "codeRepository": "https://github.com/SebastienBatteur/trotalink", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "programmingLanguage": ["C", "Monkey C", "JavaScript"], "runtimePlatform": "ESP32-C3 (ESP-IDF)", "image": "https://trotalink.com/img/partage.png", "author": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "url": "https://trotalink.com/a-propos.html", "sameAs": ["https://github.com/SebastienBatteur"]}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://trotalink.com/#site", "url": "https://trotalink.com/de/", "name": "Trotalink", "inLanguage": "de", "description": "Verbinden Sie eine Garmin-Uhr mit dem Laufband Domyos T900D: Die Uhr erhält die Geschwindigkeit des Laufbands, das Laufband folgt dem Training. ESP32-Box mit freier Software zum Selbstbauen."}, {"@type": "SoftwareSourceCode", "name": "Trotalink", "url": "https://trotalink.com/de/", "description": "Verbinden Sie eine Garmin-Uhr mit dem Laufband Domyos T900D: Die Uhr erhält die Geschwindigkeit des Laufbands, das Laufband folgt dem Training. ESP32-Box mit freier Software zum Selbstbauen.", "codeRepository": "https://github.com/SebastienBatteur/trotalink", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "programmingLanguage": ["C", "Monkey C", "JavaScript"], "runtimePlatform": "ESP32-C3 (ESP-IDF)", "image": "https://trotalink.com/img/partage.png", "author": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "url": "https://trotalink.com/de/ueber.html", "sameAs": ["https://github.com/SebastienBatteur"]}}]}</script>
 <meta name="theme-color" content="#2563eb">
 <link rel="stylesheet" href="../style.css">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -38,10 +38,10 @@
   <nav class="site-nav" aria-label="Hauptnavigation">
     <a href="./" aria-current="page">Startseite</a>
     <a href="anleitung.html">Anleitung</a>
-    <a href="../en/manual.html">Handbuch (EN)</a>
+    <a href="handbuch.html">Handbuch</a>
     <a href="kompatibilitaet.html">Kompatibilität</a>
     <a href="download.html">Download</a>
-    <a href="../en/learn/">Artikel (EN)</a>
+    <a href="ratgeber/">Ratgeber</a>
   </nav>
   <!--langues--><span class="langs" role="group" aria-label="Language"><a href="../" hreflang="fr" lang="fr" title="Français">FR</a><a href="../en/" hreflang="en" lang="en" title="English">EN</a><a href="../nl/" hreflang="nl" lang="nl" title="Nederlands">NL</a><a href="./" hreflang="de" lang="de" title="Deutsch" aria-current="true">DE</a></span><!--/langues-->
   <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Trotalink über GitHub Sponsors unterstützen (freiwillig)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Unterstützen</span></a>
@@ -239,20 +239,20 @@
 <p>Nicht am T900D: Es lässt nur eine Bluetooth-Verbindung gleichzeitig zu. Schließen Sie diese Apps und auch die Domyos-App, bevor Sie Trotalink benutzen.</p></details>
 
 <h2 id="apprendre">Laufband und Uhr verstehen</h2>
-<p>Kurze Artikel mit Quellen, auch ohne die Box nützlich. Auf Englisch.</p>
+<p>Kurze Artikel mit Quellen, auch ohne die Box nützlich.</p>
 <ul>
-  <li><a href="../en/learn/watch-treadmill-distance.html">Warum zeigen Uhr und Laufband verschiedene Distanzen an?</a></li>
-  <li><a href="../en/learn/watch-cannot-find-treadmill.html">Warum findet meine Garmin-Uhr mein Laufband nicht?</a></li>
-  <li><a href="../en/learn/controllable-treadmill.html">Wie erkennen Sie, ob sich Ihr Laufband steuern lässt?</a></li>
-  <li><a href="../en/learn/pace-speed-conversion.html">Tabelle km/h und min/km</a></li>
-  <li><a href="../en/learn/treadmill-power-consumption.html">Wie viel Strom verbraucht ein Laufband?</a></li>
+  <li><a href="ratgeber/distanz-uhr-laufband.html">Warum zeigen Uhr und Laufband verschiedene Distanzen an?</a></li>
+  <li><a href="ratgeber/uhr-findet-laufband-nicht.html">Warum findet meine Garmin-Uhr mein Laufband nicht?</a></li>
+  <li><a href="ratgeber/laufband-steuern.html">Wie erkennen Sie, ob sich Ihr Laufband steuern lässt?</a></li>
+  <li><a href="ratgeber/pace-geschwindigkeit-umrechnen.html">Tabelle km/h und min/km</a></li>
+  <li><a href="ratgeber/stromverbrauch-laufband.html">Wie viel Strom verbraucht ein Laufband?</a></li>
 </ul>
-<p><a href="../en/learn/">Alle Artikel</a> · <a href="../en/learn/glossary.html">Glossar</a></p>
+<p><a href="ratgeber/">Alle Artikel</a> · <a href="ratgeber/glossar.html">Glossar</a></p>
 
 <h2 id="aller-plus-loin">Mehr erfahren</h2>
 <div class="grid">
   <a class="card" href="anleitung.html" style="text-decoration:none;color:inherit"><h3 style="color:var(--acc)">Bebilderte Anleitung →</h3><p class="mute" style="margin:0">Von der Installation bis zur ersten Einheit, Schritt für Schritt.</p></a>
-  <a class="card" href="../en/manual.html" style="text-decoration:none;color:inherit"><h3 style="color:var(--acc)">Vollständiges Handbuch (EN) →</h3><p class="mute" style="margin:0">Alle Funktionen, die Leuchten, die Sicherheitsregeln und die Fehlerbehebung.</p></a>
+  <a class="card" href="handbuch.html" style="text-decoration:none;color:inherit"><h3 style="color:var(--acc)">Vollständiges Handbuch →</h3><p class="mute" style="margin:0">Alle Funktionen, die Leuchten, die Sicherheitsregeln und die Fehlerbehebung.</p></a>
   <a class="card" href="download.html" style="text-decoration:none;color:inherit"><h3 style="color:var(--acc)">Download →</h3><p class="mute" style="margin:0">Neueste Version, Erstinstallation per USB, Datenfeld der Uhr.</p></a>
 </div>
 
@@ -264,7 +264,7 @@
 </main>
 
 <footer class="site-footer"><div class="wrap">
-  <p><a href="../en/about.html">Über das Projekt und die Methode</a></p>
+  <p><a href="ueber.html">Über das Projekt und die Methode</a></p>
   <p>Trotalink ist freie Software unter der Lizenz <a href="https://www.gnu.org/licenses/agpl-3.0.de.html">GNU AGPL-3.0 oder neuer</a>, <strong>ohne jede Garantie</strong>. Benutzung auf eigene Gefahr: Befestigen Sie den Sicherheitsschlüssel des Laufbands immer an Ihrer Kleidung. Trotalink ist kein Medizinprodukt. Kostenlos, ohne gesperrte Funktionen: <a href="https://github.com/sponsors/SebastienBatteur">das Projekt unterstützen</a> (freiwillig).</p>
   <p>Garmin, Connect IQ und Epix sind Marken von Garmin Ltd.; Decathlon und Domyos sind Marken von Decathlon SE; Bluetooth ist eine Marke von Bluetooth SIG, Inc. Diese Namen geben nur die Kompatibilität an: Trotalink ist mit diesen Unternehmen weder verbunden noch von ihnen anerkannt.</p>
 </div></footer>
