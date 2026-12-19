@@ -1,7 +1,7 @@
 ---
 slug: coupure-bluetooth-tapis
 theme: connecter
-titre: Que se passe-t-il si le Bluetooth se coupe pendant une course
+titre: Que se passe-t-il si le Bluetooth se coupe pendant une course ?
 titre_seo: Bluetooth coupé pendant une course sur tapis : que se passe-t-il ?
 desc: Si la liaison Bluetooth se coupe, le tapis peut continuer à sa dernière vitesse. Ce qui arrive à la bande et à la montre, quoi faire et comment l'éviter.
 clair: **Ne comptez pas sur la coupure pour arrêter la bande.** Sur le tapis que nous avons mesuré, elle continue à sa dernière vitesse. Réglez alors la vitesse à la console, ou appuyez sur **Stop**. Gardez toujours la clé de sécurité accrochée : elle arrête la bande sans Bluetooth.
@@ -13,6 +13,8 @@ voir: commander detecter cardio
 ## Ce que fait la bande
 
 Sur le **Domyos T900D**, nous avons coupé la liaison et éteint l'appareil qui commandait : **la bande garde sa dernière vitesse**. C'est désagréable, mais un arrêt brutal pourrait aussi faire tomber.
+
+Un changement de vitesse demandé juste **avant** la coupure peut aussi aller jusqu'au bout : la bande continue alors d'accélérer ou de ralentir pendant quelques secondes.
 
 D'autres tapis peuvent réagir autrement, par exemple s'arrêter. Pour connaître le vôtre :
 
@@ -66,7 +68,7 @@ La force du signal se lit en [dBm](lex:dbm) : plus le chiffre est proche de 0, m
 
 ### Une coupure Bluetooth peut-elle faire accélérer la bande ?
 
-Nous ne l'avons jamais vu. Sans liaison, aucun ordre n'arrive. Le risque est plutôt au retour : un système qui renverrait la dernière consigne ferait changer la vitesse sans prévenir. Posez la question avant d'en choisir un.
+Sans liaison, aucun nouvel ordre n'arrive. Mais une hausse déjà demandée peut se terminer. L'autre risque est au retour : un système qui renverrait la dernière consigne ferait changer la vitesse sans prévenir. Posez la question avant d'en choisir un.
 
 ### Vais-je perdre mon activité ?
 

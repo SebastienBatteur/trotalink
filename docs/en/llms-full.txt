@@ -1,4 +1,4 @@
-# Why your watch and your treadmill show different distances
+# Why do your watch and your treadmill show different distances?
 
 **In short.** On a treadmill, GPS cannot measure distance, because you stay in one place: the watch **estimates** it from the movement of your arm. The treadmill works out distance from the speed of its belt. A well-maintained treadmill is often closer to the truth, but it can also be a few per cent off. To make them agree, calibrate the watch or give it the treadmill's speed through a [foot pod](https://trotalink.com/en/learn/foot-pod.html).
 
@@ -165,7 +165,7 @@ Outdoors, the watch uses GPS first. Treadmill calibration is for indoor activiti
 
 # What is a foot pod for?
 
-**In short.** A **foot pod** sends your speed, distance and cadence to the watch. It is most useful where GPS is no help: on a treadmill. It can be a small sensor attached to the shoe, or a device that sends the **speed reported by the treadmill** by presenting itself as a foot pod.
+**In short.** A **foot pod** sends your speed, your cadence and, depending on the model, your distance to the watch. It is most useful where GPS is no help: on a treadmill. It can be a small sensor attached to the shoe, or a device that sends the **speed reported by the treadmill** by presenting itself as a foot pod.
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/foot-pod.html
 
@@ -234,9 +234,9 @@ On our Epix Pro, yes: the activity pauses when the sensor reports 0 km/h. But no
 
 ---
 
-# Shoe sensor, belt sensor or Trotalink: which one to choose
+# Shoe sensor, belt sensor or Trotalink: which one to choose?
 
-**In short.** You also run outdoors: get a **shoe sensor**. You want the real speed of any belt: get a **belt sensor**. You have a Domyos T900D and want the treadmill to follow the watch: **Trotalink** is made for that. If only the distance bothers you, start by calibrating the watch, it is free.
+**In short.** You also run outdoors: get a **shoe sensor**. You want a measurement that does not depend on the console: get a **belt sensor**. You have a Domyos T900D and want the treadmill to follow the watch: **Trotalink** is made for that. If only the distance bothers you, start by calibrating the watch, it is free.
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/stryd-runn-or-trotalink.html
 
@@ -265,7 +265,7 @@ On a Garmin watch, Stryd asks you to add it over **ANT+** only: according to its
 
 ## The belt sensor
 
-The Runn sits at the edge of the treadmill and times small markers stuck on the belt. It therefore measures the **real** speed, even if the console is wrong. That is its great advantage.
+The Runn sits at the edge of the treadmill and times small markers stuck on the belt. It therefore measures the belt itself, without relying on the console. That is its great advantage. Its accuracy still depends on how it is fitted, on its calibration and on the state of the markers.
 
 It presents itself to the watch as a foot pod, over ANT+ and Bluetooth. Its limits, according to DC Rainmaker's review:
 
@@ -395,7 +395,7 @@ Not exactly. On a treadmill there is no wind and no corner. See [the effect of a
 
 ---
 
-# Why my Garmin watch cannot find my treadmill
+# Why can't my Garmin watch find my treadmill?
 
 **In short.** Most of the time, this is **not a fault**. The watch looks for a **foot pod**, and most treadmills do not present themselves that way: they speak FTMS, another Bluetooth language. First check whether your treadmill has a "sensor" or "watch" mode. If not, calibrate the watch, or add a sensor or a box that does the translation.
 
@@ -495,7 +495,7 @@ The most annoying difference is the **number of connections**. Many treadmills a
 Three things that are easy to confuse:
 
 - **Classic Bluetooth and Bluetooth Low Energy.** The first is mainly for sound. Sports sensors use the second. A treadmill that plays your music therefore does not necessarily send its speed.
-- **Connecting and pairing.** A connection is the link of the moment. Pairing adds keys, kept for next time. Not every device asks for it.
+- **Connecting and pairing.** A connection is the link of the moment. During pairing, the devices exchange keys. They can then keep them to reconnect more easily. Not every device asks for it.
 - **Linking the watch to the phone and adding a sensor to it.** A watch can do the first over Bluetooth without accepting the second.
 
 ## The language: Bluetooth profiles
@@ -550,7 +550,7 @@ A remote command is still a command: you need the safety key clipped on and the 
 
 # How to tell whether an app can control your treadmill
 
-**In short.** A "connected" treadmill almost always sends its speed, but **does not always take commands**. To find out: search the manual for "FTMS" and "speed control", look at a compatibility list, then check over Bluetooth that the service `0x1826` contains the control point `0x2AD9`. Only a careful test confirms it.
+**In short.** A "connected" treadmill may send its speed **without accepting commands**. Some send nothing at all to apps other than the brand's own. To find out: search the manual for "FTMS" and "speed control", look at a compatibility list, then check over Bluetooth that the service `0x1826` contains the control point `0x2AD9`. Only a careful test confirms it.
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/controllable-treadmill.html
 
@@ -639,7 +639,7 @@ As a rule, no. Zwift reads the treadmill's speed and moves your character forwar
 
 ---
 
-# What happens if Bluetooth drops during a treadmill run
+# What happens if Bluetooth drops during a treadmill run?
 
 **In short.** **Do not count on a lost connection to stop the belt.** On the treadmill we measured, it keeps its last speed. Set the speed on the console, or press **Stop**. Always keep the safety key clipped on: it stops the belt without Bluetooth.
 
@@ -650,6 +650,8 @@ By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-1
 ## What the belt does
 
 On the **Domyos T900D**, we cut the connection and switched off the controlling device: **the belt keeps its last speed**. This is unpleasant, but a sudden stop could also make you fall.
+
+A speed change requested just **before** the dropout may also run to its end: the belt then keeps speeding up or slowing down for a few seconds.
 
 Other treadmills may react differently, for example by stopping. To find out about yours:
 
@@ -703,7 +705,7 @@ Signal strength is given in [dBm](https://trotalink.com/en/learn/glossary.html#d
 
 ### Can a Bluetooth dropout make the belt speed up?
 
-We have never seen it. Without a connection, no command arrives. The risk is rather when it comes back: a system that sent the last setting again would change the speed without warning. Ask about this before choosing one.
+Without a connection, no new command arrives. But a rise that was already requested may finish. The other risk is when it comes back: a system that sent the last setting again would change the speed without warning. Ask about this before choosing one.
 
 ### Will I lose my activity?
 
@@ -1033,7 +1035,7 @@ We have not measured it. The USB port of the console is enough to power it, so v
 
 # Your treadmill trips the power: what to do
 
-**In short.** First look at **what has tripped**. If it is the **circuit breaker**, there is too much current: overloaded circuit, jammed motor or short circuit. If it is the **residual current device (RCD)**, current is escaping to earth, in the treadmill or elsewhere. If there is no smell, sign of heat or damp, try the treadmill alone on a wall socket, **once only**. If it trips again, unplug the treadmill and contact customer service. **Never remove the RCD.**
+**In short.** First look at **what has tripped**. If it is the **circuit breaker**, there is too much current: overloaded circuit, jammed motor or short circuit. If it is the **residual current device (RCD)**, current is escaping to earth, in the treadmill or elsewhere. **Do not try anything else** if there is a burning smell, heat, a damaged cable, damp or a tingle: cut the power at the panel and have it checked. Otherwise, try the treadmill alone on a wall socket, **once only**. If the protection trips again, unplug it and contact customer service. **Never remove the RCD.**
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/treadmill-trips-breaker.html
 

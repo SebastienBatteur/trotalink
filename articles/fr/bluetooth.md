@@ -22,7 +22,7 @@ La différence la plus gênante est le **nombre de connexions**. Beaucoup de tap
 Trois choses à ne pas confondre :
 
 - **Bluetooth classique et basse consommation.** Le premier sert surtout au son. Les capteurs de sport utilisent le second. Un tapis qui joue votre musique n'envoie donc pas forcément sa vitesse.
-- **Connexion et appairage.** La connexion est le lien du moment. L'appairage ajoute des clés, gardées pour la fois suivante. Tous les appareils ne le demandent pas.
+- **Connexion et appairage.** La connexion est le lien du moment. Pendant l'appairage, les appareils échangent des clés. Ils peuvent ensuite les garder pour se reconnecter plus facilement. Tous les appareils ne le demandent pas.
 - **Relier la montre au téléphone et lui ajouter un capteur.** Une montre peut faire le premier en Bluetooth sans accepter le second.
 
 ## La langue : les profils Bluetooth

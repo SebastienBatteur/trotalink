@@ -1,4 +1,4 @@
-# Que se passe-t-il si le Bluetooth se coupe pendant une course
+# Que se passe-t-il si le Bluetooth se coupe pendant une course ?
 
 **En clair.** **Ne comptez pas sur la coupure pour arrêter la bande.** Sur le tapis que nous avons mesuré, elle continue à sa dernière vitesse. Réglez alors la vitesse à la console, ou appuyez sur **Stop**. Gardez toujours la clé de sécurité accrochée : elle arrête la bande sans Bluetooth.
 
@@ -9,6 +9,8 @@ Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026
 ## Ce que fait la bande
 
 Sur le **Domyos T900D**, nous avons coupé la liaison et éteint l'appareil qui commandait : **la bande garde sa dernière vitesse**. C'est désagréable, mais un arrêt brutal pourrait aussi faire tomber.
+
+Un changement de vitesse demandé juste **avant** la coupure peut aussi aller jusqu'au bout : la bande continue alors d'accélérer ou de ralentir pendant quelques secondes.
 
 D'autres tapis peuvent réagir autrement, par exemple s'arrêter. Pour connaître le vôtre :
 
@@ -62,7 +64,7 @@ La force du signal se lit en [dBm](https://trotalink.com/apprendre/lexique.html#
 
 ### Une coupure Bluetooth peut-elle faire accélérer la bande ?
 
-Nous ne l'avons jamais vu. Sans liaison, aucun ordre n'arrive. Le risque est plutôt au retour : un système qui renverrait la dernière consigne ferait changer la vitesse sans prévenir. Posez la question avant d'en choisir un.
+Sans liaison, aucun nouvel ordre n'arrive. Mais une hausse déjà demandée peut se terminer. L'autre risque est au retour : un système qui renverrait la dernière consigne ferait changer la vitesse sans prévenir. Posez la question avant d'en choisir un.
 
 ### Vais-je perdre mon activité ?
 

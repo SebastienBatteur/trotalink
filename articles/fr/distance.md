@@ -1,7 +1,7 @@
 ---
 slug: distance-montre-tapis
 theme: mesurer
-titre: Pourquoi la montre et le tapis n'affichent pas la même distance
+titre: Pourquoi la montre et le tapis n'affichent pas la même distance ?
 titre_seo: Distance différente entre montre et tapis de course : pourquoi ?
 desc: La montre devine la distance d'après vos bras, le tapis compte les tours de bande. Comment savoir lequel a raison, et comment les mettre d'accord.
 clair: Sur un tapis, le GPS ne peut pas mesurer la distance, car vous restez sur place : la montre l'**estime** d'après les mouvements du bras. Le tapis, lui, calcule la distance avec la vitesse de sa bande. Un tapis bien entretenu est souvent plus proche de la réalité, mais il peut aussi se tromper de quelques pour cent. Pour les mettre d'accord, étalonnez la montre ou donnez-lui la vitesse du tapis avec un [capteur de foulée](art:footpod).

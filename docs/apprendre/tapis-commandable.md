@@ -1,6 +1,6 @@
-# Comment savoir si son tapis peut être commandé par une application
+# Comment savoir si son tapis peut être commandé par une application ?
 
-**En clair.** Un tapis « connecté » envoie presque toujours sa vitesse, mais **ne reçoit pas toujours des ordres**. Pour le savoir : lisez la notice à la recherche de « FTMS » et de « contrôle de la vitesse », regardez une liste de compatibilité, puis vérifiez en Bluetooth que le service `0x1826` contient le point de commande `0x2AD9`. Seul un essai prudent le confirme.
+**En clair.** Un tapis « connecté » peut envoyer sa vitesse **sans accepter d'ordres**. Certains n'envoient même rien aux autres applications que celle de la marque. Pour le savoir : lisez la notice à la recherche de « FTMS » et de « contrôle de la vitesse », regardez une liste de compatibilité, puis vérifiez en Bluetooth que le service `0x1826` contient le point de commande `0x2AD9`. Seul un essai prudent le confirme.
 
 Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/tapis-commandable.html
 

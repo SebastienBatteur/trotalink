@@ -1,10 +1,10 @@
 ---
 slug: stryd-runn-ou-trotalink
 theme: mesurer
-titre: Capteur de chaussure, capteur de bande ou Trotalink : que choisir
+titre: Capteur de chaussure, capteur de bande ou Trotalink : que choisir ?
 titre_seo: Stryd, Runn ou Trotalink sur tapis de course : que choisir ?
 desc: Capteur de chaussure comme Stryd, capteur de bande comme Runn, ou boîtier Trotalink : ce que chacun mesure, ses limites, et lequel choisir selon votre besoin.
-clair: Vous courez aussi dehors : prenez un **capteur de chaussure**. Vous voulez la vitesse réelle de n'importe quelle bande : prenez un **capteur de bande**. Vous avez un Domyos T900D et voulez que le tapis suive la montre : **Trotalink** est fait pour cela. Si seule la distance vous gêne, commencez par étalonner la montre, c'est gratuit.
+clair: Vous courez aussi dehors : prenez un **capteur de chaussure**. Vous voulez une mesure indépendante de la console : prenez un **capteur de bande**. Vous avez un Domyos T900D et voulez que le tapis suive la montre : **Trotalink** est fait pour cela. Si seule la distance vous gêne, commencez par étalonner la montre, c'est gratuit.
 publie: 2026-12-19
 voir: footpod detecter etalonner
 ---
@@ -33,7 +33,7 @@ Sur une montre Garmin, Stryd demande de l'ajouter en **ANT+** seulement : d'apr�
 
 ## Le capteur de bande
 
-Le Runn se pose au bord du tapis et chronomètre de petits repères collés sur la bande. Il mesure donc la **vraie** vitesse, même si la console se trompe. C'est son grand avantage.
+Le Runn se pose au bord du tapis et chronomètre de petits repères collés sur la bande. Il mesure donc la bande elle-même, sans dépendre de la console. C'est son grand avantage. Sa précision dépend tout de même de la pose, de son étalonnage et de l'état des repères.
 
 Il se présente à la montre comme un capteur de foulée, en ANT+ et en Bluetooth. Ses limites, d'après le test de DC Rainmaker :
 

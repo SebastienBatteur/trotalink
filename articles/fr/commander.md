@@ -1,10 +1,10 @@
 ---
 slug: tapis-commandable
 theme: connecter
-titre: Comment savoir si son tapis peut être commandé par une application
+titre: Comment savoir si son tapis peut être commandé par une application ?
 titre_seo: Mon tapis de course peut-il être commandé en Bluetooth ?
 desc: « Connecté » ne veut pas dire « commandable ». Trois vérifications, de la notice à l'essai en Bluetooth, pour savoir si une application peut régler la vitesse.
-clair: Un tapis « connecté » envoie presque toujours sa vitesse, mais **ne reçoit pas toujours des ordres**. Pour le savoir : lisez la notice à la recherche de « FTMS » et de « contrôle de la vitesse », regardez une liste de compatibilité, puis vérifiez en Bluetooth que le service `0x1826` contient le point de commande `0x2AD9`. Seul un essai prudent le confirme.
+clair: Un tapis « connecté » peut envoyer sa vitesse **sans accepter d'ordres**. Certains n'envoient même rien aux autres applications que celle de la marque. Pour le savoir : lisez la notice à la recherche de « FTMS » et de « contrôle de la vitesse », regardez une liste de compatibilité, puis vérifiez en Bluetooth que le service `0x1826` contient le point de commande `0x2AD9`. Seul un essai prudent le confirme.
 publie: 2026-12-19
 voir: coupure bluetooth fractionne
 ---

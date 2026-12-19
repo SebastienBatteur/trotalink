@@ -22,7 +22,7 @@ The most annoying difference is the **number of connections**. Many treadmills a
 Three things that are easy to confuse:
 
 - **Classic Bluetooth and Bluetooth Low Energy.** The first is mainly for sound. Sports sensors use the second. A treadmill that plays your music therefore does not necessarily send its speed.
-- **Connecting and pairing.** A connection is the link of the moment. Pairing adds keys, kept for next time. Not every device asks for it.
+- **Connecting and pairing.** A connection is the link of the moment. During pairing, the devices exchange keys. They can then keep them to reconnect more easily. Not every device asks for it.
 - **Linking the watch to the phone and adding a sensor to it.** A watch can do the first over Bluetooth without accepting the second.
 
 ## The language: Bluetooth profiles

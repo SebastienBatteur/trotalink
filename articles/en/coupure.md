@@ -1,7 +1,7 @@
 ---
 slug: bluetooth-drops-during-run
 theme: connecter
-titre: What happens if Bluetooth drops during a treadmill run
+titre: What happens if Bluetooth drops during a treadmill run?
 titre_seo: Bluetooth drops during a treadmill run: what happens?
 desc: If the Bluetooth connection drops, the treadmill may keep its last speed. What happens to the belt and the watch, what to do, and how to avoid it.
 clair: **Do not count on a lost connection to stop the belt.** On the treadmill we measured, it keeps its last speed. Set the speed on the console, or press **Stop**. Always keep the safety key clipped on: it stops the belt without Bluetooth.
@@ -13,6 +13,8 @@ voir: commander detecter cardio
 ## What the belt does
 
 On the **Domyos T900D**, we cut the connection and switched off the controlling device: **the belt keeps its last speed**. This is unpleasant, but a sudden stop could also make you fall.
+
+A speed change requested just **before** the dropout may also run to its end: the belt then keeps speeding up or slowing down for a few seconds.
 
 Other treadmills may react differently, for example by stopping. To find out about yours:
 
@@ -66,7 +68,7 @@ Signal strength is given in [dBm](lex:dbm): the closer the number is to 0, the b
 
 ### Can a Bluetooth dropout make the belt speed up?
 
-We have never seen it. Without a connection, no command arrives. The risk is rather when it comes back: a system that sent the last setting again would change the speed without warning. Ask about this before choosing one.
+Without a connection, no new command arrives. But a rise that was already requested may finish. The other risk is when it comes back: a system that sent the last setting again would change the speed without warning. Ask about this before choosing one.
 
 ### Will I lose my activity?
 

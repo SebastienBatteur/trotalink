@@ -1,6 +1,6 @@
 # How to tell whether an app can control your treadmill
 
-**In short.** A "connected" treadmill almost always sends its speed, but **does not always take commands**. To find out: search the manual for "FTMS" and "speed control", look at a compatibility list, then check over Bluetooth that the service `0x1826` contains the control point `0x2AD9`. Only a careful test confirms it.
+**In short.** A "connected" treadmill may send its speed **without accepting commands**. Some send nothing at all to apps other than the brand's own. To find out: search the manual for "FTMS" and "speed control", look at a compatibility list, then check over Bluetooth that the service `0x1826` contains the control point `0x2AD9`. Only a careful test confirms it.
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/controllable-treadmill.html
 

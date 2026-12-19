@@ -1,4 +1,4 @@
-# Pourquoi la montre et le tapis n'affichent pas la même distance
+# Pourquoi la montre et le tapis n'affichent pas la même distance ?
 
 **En clair.** Sur un tapis, le GPS ne peut pas mesurer la distance, car vous restez sur place : la montre l'**estime** d'après les mouvements du bras. Le tapis, lui, calcule la distance avec la vitesse de sa bande. Un tapis bien entretenu est souvent plus proche de la réalité, mais il peut aussi se tromper de quelques pour cent. Pour les mettre d'accord, étalonnez la montre ou donnez-lui la vitesse du tapis avec un [capteur de foulée](https://trotalink.com/apprendre/capteur-de-foulee.html).
 
@@ -163,9 +163,9 @@ Dehors, la montre utilise d'abord le GPS. L'étalonnage du tapis sert aux activi
 
 ---
 
-# Le capteur de foulée (footpod) : à quoi ça sert
+# Le capteur de foulée (footpod) : à quoi ça sert ?
 
-**En clair.** Un capteur de foulée, ou **footpod**, envoie à la montre votre vitesse, votre distance et votre cadence. Il est surtout utile là où le GPS ne sert à rien : sur un tapis. Il peut être un petit capteur fixé à la chaussure, ou un appareil qui transmet la **vitesse annoncée par le tapis** en se présentant comme un capteur de foulée.
+**En clair.** Un capteur de foulée, ou **footpod**, envoie à la montre votre vitesse, votre cadence et, selon le modèle, votre distance. Il est surtout utile là où le GPS ne sert à rien : sur un tapis. Il peut être un petit capteur fixé à la chaussure, ou un appareil qui transmet la **vitesse annoncée par le tapis** en se présentant comme un capteur de foulée.
 
 Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/capteur-de-foulee.html
 
@@ -234,9 +234,9 @@ Sur notre Epix Pro, oui : l'activité se met en pause quand le capteur annonce 0
 
 ---
 
-# Capteur de chaussure, capteur de bande ou Trotalink : que choisir
+# Capteur de chaussure, capteur de bande ou Trotalink : que choisir ?
 
-**En clair.** Vous courez aussi dehors : prenez un **capteur de chaussure**. Vous voulez la vitesse réelle de n'importe quelle bande : prenez un **capteur de bande**. Vous avez un Domyos T900D et voulez que le tapis suive la montre : **Trotalink** est fait pour cela. Si seule la distance vous gêne, commencez par étalonner la montre, c'est gratuit.
+**En clair.** Vous courez aussi dehors : prenez un **capteur de chaussure**. Vous voulez une mesure indépendante de la console : prenez un **capteur de bande**. Vous avez un Domyos T900D et voulez que le tapis suive la montre : **Trotalink** est fait pour cela. Si seule la distance vous gêne, commencez par étalonner la montre, c'est gratuit.
 
 Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/stryd-runn-ou-trotalink.html
 
@@ -265,7 +265,7 @@ Sur une montre Garmin, Stryd demande de l'ajouter en **ANT+** seulement : d'apr�
 
 ## Le capteur de bande
 
-Le Runn se pose au bord du tapis et chronomètre de petits repères collés sur la bande. Il mesure donc la **vraie** vitesse, même si la console se trompe. C'est son grand avantage.
+Le Runn se pose au bord du tapis et chronomètre de petits repères collés sur la bande. Il mesure donc la bande elle-même, sans dépendre de la console. C'est son grand avantage. Sa précision dépend tout de même de la pose, de son étalonnage et de l'état des repères.
 
 Il se présente à la montre comme un capteur de foulée, en ANT+ et en Bluetooth. Ses limites, d'après le test de DC Rainmaker :
 
@@ -395,7 +395,7 @@ Pas exactement. Sur un tapis, il n'y a ni vent ni virage. Voir [l'effet d'une pe
 
 ---
 
-# Pourquoi ma montre Garmin ne détecte pas mon tapis
+# Pourquoi ma montre Garmin ne détecte pas mon tapis ?
 
 **En clair.** Le plus souvent, ce n'est **pas une panne**. La montre cherche un **capteur de foulée**, et la plupart des tapis ne se présentent pas ainsi : ils parlent FTMS, un autre langage Bluetooth. Vérifiez d'abord si votre tapis a un mode « capteur » ou « montre ». Sinon, étalonnez la montre, ou ajoutez un capteur ou un boîtier qui fait la traduction.
 
@@ -495,7 +495,7 @@ La différence la plus gênante est le **nombre de connexions**. Beaucoup de tap
 Trois choses à ne pas confondre :
 
 - **Bluetooth classique et basse consommation.** Le premier sert surtout au son. Les capteurs de sport utilisent le second. Un tapis qui joue votre musique n'envoie donc pas forcément sa vitesse.
-- **Connexion et appairage.** La connexion est le lien du moment. L'appairage ajoute des clés, gardées pour la fois suivante. Tous les appareils ne le demandent pas.
+- **Connexion et appairage.** La connexion est le lien du moment. Pendant l'appairage, les appareils échangent des clés. Ils peuvent ensuite les garder pour se reconnecter plus facilement. Tous les appareils ne le demandent pas.
 - **Relier la montre au téléphone et lui ajouter un capteur.** Une montre peut faire le premier en Bluetooth sans accepter le second.
 
 ## La langue : les profils Bluetooth
@@ -548,9 +548,9 @@ Une commande à distance reste une commande : il faut la clé de sécurité accr
 
 ---
 
-# Comment savoir si son tapis peut être commandé par une application
+# Comment savoir si son tapis peut être commandé par une application ?
 
-**En clair.** Un tapis « connecté » envoie presque toujours sa vitesse, mais **ne reçoit pas toujours des ordres**. Pour le savoir : lisez la notice à la recherche de « FTMS » et de « contrôle de la vitesse », regardez une liste de compatibilité, puis vérifiez en Bluetooth que le service `0x1826` contient le point de commande `0x2AD9`. Seul un essai prudent le confirme.
+**En clair.** Un tapis « connecté » peut envoyer sa vitesse **sans accepter d'ordres**. Certains n'envoient même rien aux autres applications que celle de la marque. Pour le savoir : lisez la notice à la recherche de « FTMS » et de « contrôle de la vitesse », regardez une liste de compatibilité, puis vérifiez en Bluetooth que le service `0x1826` contient le point de commande `0x2AD9`. Seul un essai prudent le confirme.
 
 Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/tapis-commandable.html
 
@@ -639,7 +639,7 @@ En règle générale, non. Zwift lit la vitesse du tapis et fait avancer votre p
 
 ---
 
-# Que se passe-t-il si le Bluetooth se coupe pendant une course
+# Que se passe-t-il si le Bluetooth se coupe pendant une course ?
 
 **En clair.** **Ne comptez pas sur la coupure pour arrêter la bande.** Sur le tapis que nous avons mesuré, elle continue à sa dernière vitesse. Réglez alors la vitesse à la console, ou appuyez sur **Stop**. Gardez toujours la clé de sécurité accrochée : elle arrête la bande sans Bluetooth.
 
@@ -650,6 +650,8 @@ Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026
 ## Ce que fait la bande
 
 Sur le **Domyos T900D**, nous avons coupé la liaison et éteint l'appareil qui commandait : **la bande garde sa dernière vitesse**. C'est désagréable, mais un arrêt brutal pourrait aussi faire tomber.
+
+Un changement de vitesse demandé juste **avant** la coupure peut aussi aller jusqu'au bout : la bande continue alors d'accélérer ou de ralentir pendant quelques secondes.
 
 D'autres tapis peuvent réagir autrement, par exemple s'arrêter. Pour connaître le vôtre :
 
@@ -703,7 +705,7 @@ La force du signal se lit en [dBm](https://trotalink.com/apprendre/lexique.html#
 
 ### Une coupure Bluetooth peut-elle faire accélérer la bande ?
 
-Nous ne l'avons jamais vu. Sans liaison, aucun ordre n'arrive. Le risque est plutôt au retour : un système qui renverrait la dernière consigne ferait changer la vitesse sans prévenir. Posez la question avant d'en choisir un.
+Sans liaison, aucun nouvel ordre n'arrive. Mais une hausse déjà demandée peut se terminer. L'autre risque est au retour : un système qui renverrait la dernière consigne ferait changer la vitesse sans prévenir. Posez la question avant d'en choisir un.
 
 ### Vais-je perdre mon activité ?
 
@@ -1033,7 +1035,7 @@ Nous ne l'avons pas mesuré. Le port USB de la console suffit à l'alimenter, do
 
 # Le tapis de course fait sauter le courant : que faire ?
 
-**En clair.** Regardez d'abord **ce qui a sauté**. Si c'est le **disjoncteur**, il y a trop de courant : circuit trop chargé, moteur bloqué ou court-circuit. Si c'est le **différentiel**, du courant s'échappe vers la terre, dans le tapis ou ailleurs. Sans odeur, trace de chaleur ni humidité, essayez **une seule fois** le tapis seul sur une prise murale. S'il saute encore, débranchez le tapis et contactez le service après-vente. **Ne retirez jamais le différentiel.**
+**En clair.** Regardez d'abord **ce qui a sauté**. Si c'est le **disjoncteur**, il y a trop de courant : circuit trop chargé, moteur bloqué ou court-circuit. Si c'est le **différentiel**, du courant s'échappe vers la terre, dans le tapis ou ailleurs. **N'essayez plus rien** en cas d'odeur de brûlé, de chaleur, de câble abîmé, d'humidité ou de picotement : coupez le courant au tableau et faites contrôler. Sinon, essayez **une seule fois** le tapis seul sur une prise murale. Si la protection saute encore, débranchez-le et contactez le service après-vente. **Ne retirez jamais le différentiel.**
 
 Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/tapis-fait-sauter-le-courant.html
 

@@ -1,6 +1,6 @@
 # Le tapis de course fait sauter le courant : que faire ?
 
-**En clair.** Regardez d'abord **ce qui a sauté**. Si c'est le **disjoncteur**, il y a trop de courant : circuit trop chargé, moteur bloqué ou court-circuit. Si c'est le **différentiel**, du courant s'échappe vers la terre, dans le tapis ou ailleurs. Sans odeur, trace de chaleur ni humidité, essayez **une seule fois** le tapis seul sur une prise murale. S'il saute encore, débranchez le tapis et contactez le service après-vente. **Ne retirez jamais le différentiel.**
+**En clair.** Regardez d'abord **ce qui a sauté**. Si c'est le **disjoncteur**, il y a trop de courant : circuit trop chargé, moteur bloqué ou court-circuit. Si c'est le **différentiel**, du courant s'échappe vers la terre, dans le tapis ou ailleurs. **N'essayez plus rien** en cas d'odeur de brûlé, de chaleur, de câble abîmé, d'humidité ou de picotement : coupez le courant au tableau et faites contrôler. Sinon, essayez **une seule fois** le tapis seul sur une prise murale. Si la protection saute encore, débranchez-le et contactez le service après-vente. **Ne retirez jamais le différentiel.**
 
 Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/tapis-fait-sauter-le-courant.html
 

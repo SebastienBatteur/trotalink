@@ -1,10 +1,10 @@
 ---
 slug: stryd-runn-or-trotalink
 theme: mesurer
-titre: Shoe sensor, belt sensor or Trotalink: which one to choose
+titre: Shoe sensor, belt sensor or Trotalink: which one to choose?
 titre_seo: Stryd, Runn or Trotalink on a treadmill: which to choose?
 desc: Shoe sensor such as Stryd, belt sensor such as Runn, or the Trotalink box: what each one measures, its limits, and which one suits your needs.
-clair: You also run outdoors: get a **shoe sensor**. You want the real speed of any belt: get a **belt sensor**. You have a Domyos T900D and want the treadmill to follow the watch: **Trotalink** is made for that. If only the distance bothers you, start by calibrating the watch, it is free.
+clair: You also run outdoors: get a **shoe sensor**. You want a measurement that does not depend on the console: get a **belt sensor**. You have a Domyos T900D and want the treadmill to follow the watch: **Trotalink** is made for that. If only the distance bothers you, start by calibrating the watch, it is free.
 publie: 2026-12-19
 voir: footpod detecter etalonner
 ---
@@ -33,7 +33,7 @@ On a Garmin watch, Stryd asks you to add it over **ANT+** only: according to its
 
 ## The belt sensor
 
-The Runn sits at the edge of the treadmill and times small markers stuck on the belt. It therefore measures the **real** speed, even if the console is wrong. That is its great advantage.
+The Runn sits at the edge of the treadmill and times small markers stuck on the belt. It therefore measures the belt itself, without relying on the console. That is its great advantage. Its accuracy still depends on how it is fitted, on its calibration and on the state of the markers.
 
 It presents itself to the watch as a foot pod, over ANT+ and Bluetooth. Its limits, according to DC Rainmaker's review:
 
