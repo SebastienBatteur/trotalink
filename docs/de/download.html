@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<!-- Fabriqué par tools/langues.py : modifier docs/telechargement.html et traductions/de/site.json -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trotalink herunterladen: ESP32-C3-Firmware und Garmin-Feld</title>
+<meta name="description" content="Neueste Trotalink-Version, Installation der zwei ESP32-C3 per USB im Browser, Update und Connect-IQ-Datenfeld für Garmin-Uhren.">
+<link rel="canonical" href="https://trotalink.com/de/download.html">
+<!--hreflang-->
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/telechargement.html">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/download.html">
+<link rel="alternate" hreflang="nl" href="https://trotalink.com/nl/download.html">
+<link rel="alternate" hreflang="de" href="https://trotalink.com/de/download.html">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/download.html">
+<!--/hreflang-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Trotalink herunterladen: ESP32-C3-Firmware und Garmin-Feld">
+<meta property="og:description" content="Neueste Trotalink-Version, Installation der zwei ESP32-C3 per USB im Browser, Update und Connect-IQ-Datenfeld für Garmin-Uhren.">
+<meta property="og:url" content="https://trotalink.com/de/download.html">
+<meta property="og:image" content="https://trotalink.com/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trotalink: Eine Garmin-Uhr steuert ein Laufband">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Startseite", "item": "https://trotalink.com/de/"}, {"@type": "ListItem", "position": 2, "name": "Download", "item": "https://trotalink.com/de/download.html"}]}</script>
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#contenu">Zum Inhalt springen</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="./"><img src="../icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <nav class="site-nav" aria-label="Hauptnavigation">
+    <a href="./">Startseite</a>
+    <a href="anleitung.html">Anleitung</a>
+    <a href="../en/manual.html">Handbuch (EN)</a>
+    <a href="kompatibilitaet.html">Kompatibilität</a>
+    <a href="download.html" aria-current="page">Download</a>
+  </nav>
+  <!--langues--><span class="langs" role="group" aria-label="Language"><a href="../telechargement.html" hreflang="fr" lang="fr" title="Français">FR</a><a href="../en/download.html" hreflang="en" lang="en" title="English">EN</a><a href="../nl/download.html" hreflang="nl" lang="nl" title="Nederlands">NL</a><a href="download.html" hreflang="de" lang="de" title="Deutsch" aria-current="true">DE</a></span><!--/langues-->
+  <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Trotalink über GitHub Sponsors unterstützen (freiwillig)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Unterstützen</span></a>
+</div></header>
+
+<main id="contenu" class="wrap">
+<h1>Trotalink herunterladen</h1>
+<p class="lead">Die Dateien jeder Version werden auf der Seite „Releases“ des GitHub-Repositorys veröffentlicht. Diese Seite zeigt die neueste Version und erklärt, was Sie damit machen.</p>
+
+<h2 id="derniere-version">Neueste Version</h2>
+<div id="release" class="card" aria-live="polite">
+  <p id="rel-status" class="mute" style="margin:0">Neueste Version wird gesucht…</p>
+  <div id="rel-body" hidden>
+    <p style="margin:0 0 4px"><strong id="rel-name"></strong> <span id="rel-pre" class="badge warn" hidden>Testversion</span></p>
+    <p class="mute small" id="rel-date" style="margin:0 0 12px"></p>
+    <div class="assets" id="rel-assets"></div>
+  </div>
+  <p id="rel-link" style="margin:12px 0 0"><a class="btn sec" id="rel-a" href="https://github.com/SebastienBatteur/trotalink/releases/latest">Alle Versionen auf GitHub ansehen</a></p>
+</div>
+
+<h3>Welche Datei wählen?</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Datei</th><th>Verwendung</th></tr></thead>
+  <tbody>
+    <tr><td><code>trotalink-vX.Y.Z.bin</code></td><td><strong>Update</strong> über die Seite (<span class="ui">Einstellungen</span> → <span class="ui">Wartung</span>): eine einzige Datei für beide Platinen.</td></tr>
+    <tr><td><code>principale-vX.Y.Z-usb.bin</code></td><td>Erstinstallation der <strong>Hauptplatine</strong> per USB (Adresse 0x0).</td></tr>
+    <tr><td><code>relais-vX.Y.Z-usb.bin</code></td><td>Erstinstallation des <strong>Relais</strong> per USB (Adresse 0x0).</td></tr>
+    <tr><td><code>trotalink-champ-vX.Y.Z-epix2pro47mm.prg</code></td><td><strong>Datenfeld der Uhr</strong> für die Epix Pro (Gen 2) 47 mm: siehe <a href="#champ-de-donnees">weiter unten</a>.</td></tr>
+    <tr><td><code>trotalink-champ-vX.Y.Z-toutes-montres.zip</code></td><td>Dasselbe Datenfeld für 62 Uhrenmodelle (eine Datei pro Modell).</td></tr>
+    <tr><td><code>SHA256SUMS.txt</code></td><td>SHA-256-Prüfsummen, um die heruntergeladenen Dateien zu prüfen.</td></tr>
+  </tbody>
+</table></div>
+<p class="mute small">Versionen, deren Nummer einen Bindestrich enthält (zum Beispiel <code>v1.2.0-rc1</code>), sind Testversionen.</p>
+
+<h2 id="mise-a-jour">Eine bereits installierte Box aktualisieren</h2>
+<ol>
+  <li>Band steht, keine Einheit aktiv.</li>
+  <li>Auf der Seite der Box: <span class="ui">Einstellungen</span> → <span class="ui">Wartung</span>.
+    <ul>
+      <li>Mit dem Heim-WLAN: <span class="ui">Auf GitHub prüfen</span>, dann <span class="ui">Installieren</span>. Sie müssen nichts herunterladen.</li>
+      <li>Sonst: Laden Sie <code>trotalink-…bin</code> oben herunter, dann <span class="ui">Heruntergeladene Datei installieren</span> → Datei wählen → <span class="ui">Aktualisieren</span>.</li>
+    </ul></li>
+  <li>Das Relais installiert seinen Teil und überträgt dann den der Hauptplatine über das Kabel (blaue Leuchten blinken schnell, etwa 2 min). Jede Platine wird nur neu installiert, wenn sich ihre Version ändert. Nach der Installation lädt die Seite von selbst neu (sonst laden Sie sie neu): Einstellungen, Code und Kopplung bleiben erhalten. <strong>Unterbrechen Sie die Stromversorgung nicht.</strong></li>
+</ol>
+
+<h2 id="premiere-installation">Erstinstallation per USB</h2>
+<p>Neue Platinen werden einmal per USB programmiert, direkt im Browser, mit dem Web-Werkzeug von Espressif. Sie brauchen einen Computer mit <strong>Chrome oder Edge</strong> (Firefox und Safari können den USB-Anschluss nicht ansprechen) und ein USB-C-Kabel, das Daten überträgt.</p>
+<ol>
+  <li>Laden Sie <code>principale-vX.Y.Z-usb.bin</code> und <code>relais-vX.Y.Z-usb.bin</code> herunter (oben).</li>
+  <li><strong>Trennen Sie die Platinen von jedem anderen Kabel</strong>, insbesondere vom Laufband und von der anderen Platine.</li>
+  <li>Öffnen Sie <a href="https://espressif.github.io/esptool-js/" rel="noopener">espressif.github.io/esptool-js</a>.</li>
+  <li>Schließen Sie die <strong>Hauptplatine</strong> an den Computer an. Klicken Sie auf <span class="ui">Connect</span> und wählen Sie ihren Port. Falls nichts erscheint: Halten Sie die BOOT-Taste der Platine gedrückt, während Sie das Kabel einstecken, und versuchen Sie es noch einmal.</li>
+  <li>Geben Sie im Programmierteil <strong>Flash Address <code>0x0</code></strong> an, wählen Sie die Datei <code>principale-…-usb.bin</code>, und klicken Sie dann auf <span class="ui">Program</span>. Warten Sie bis zum Ende (etwa eine Minute).</li>
+  <li>Klicken Sie auf <span class="ui">Disconnect</span>, ziehen Sie die Platine ab und <strong>beschriften Sie sie</strong> mit „Hauptplatine“.</li>
+  <li>Wiederholen Sie das mit dem <strong>Relais</strong> und der Datei <code>relais-…-usb.bin</code>, ebenfalls an der Adresse <code>0x0</code>.</li>
+  <li>Verbinden Sie die beiden Platinen mit ihren vier Drähten (siehe <a href="../en/manual.html#installation">Handbuch (EN)</a>), versorgen Sie die Box dann mit Strom und folgen Sie der <a href="anleitung.html">Anleitung</a>.</li>
+</ol>
+<div class="callout warn"><p><strong>Die Dateien nicht vertauschen.</strong> Die Hauptplatine bekommt <code>principale-…</code>, das Relais <code>relais-…</code>. Die Dateien <code>-usb.bin</code> sind nur für die Erstinstallation; danach benutzen Sie <code>trotalink-…bin</code> über die Seite.</p></div>
+<div class="callout"><p>Ursprüngliches Passwort des Zugangspunkts „Trotalink“ (veröffentlichte Versionen): <code>changez-moi</code>. Es ist bei allen Boxen gleich: Solange es nicht geändert ist, lehnt die Seite jeden Befehl außer STOP ab. Ändern Sie es gleich bei der ersten Verbindung: <span class="ui">Einstellungen</span> → <span class="ui">Heim-WLAN</span> → <span class="ui">Passwort des Zugangspunkts „Trotalink“</span>, und erstellen Sie dann das QR-Etikett mit <code>tools/qr.html</code> neu.</p></div>
+
+<h2 id="champ-de-donnees">Datenfeld der Uhr</h2>
+<p>Das Datenfeld <span class="ui">Etape tapis</span> überträgt die Trainingsschritte an die Box. Es ist noch nicht im Connect IQ Store veröffentlicht (Veröffentlichung in Vorbereitung). Wird es wie unten beschrieben von Hand installiert, zeigt die App Garmin Connect seine Einstellungen nicht an: Der „Uhrencode“ kann nicht eingegeben werden. Es funktioniert also nur, wenn Sie den Uhrencode der Box leer lassen (sonst werden seine Schritte abgelehnt); ohne diesen Code könnte auch eine andere Uhr in Reichweite Schritte senden.</p>
+<h3>Fertige Datei zum Installieren</h3>
+<p>Jedes Release enthält das kompilierte Datenfeld für die <strong>Epix Pro (Gen 2) 47 mm</strong>, das getestete Modell: <code>trotalink-champ-vX.Y.Z-epix2pro47mm.prg</code>. Für die anderen neueren Garmin-Uhren (Connect IQ 5.2 oder neuer: Fenix 7, 8 und 9, Epix 2, Forerunner 165 bis 970, Venu 3 und 4, Vivoactive 5 und 6, Instinct 3, Enduro 3, MARQ…) enthält die Datei <code>trotalink-champ-vX.Y.Z-toutes-montres.zip</code> eine <code>.prg</code>-Datei pro Modell (Connect-IQ-Name des Modells, Liste in <code>LISEZMOI.txt</code>). Diese Modelle sind nur kompiliert, noch nicht getestet: <a href="kompatibilitaet.html">Sagen Sie uns</a>, ob Ihres funktioniert. Prüfsummen in <code>SHA256SUMS.txt</code>.</p>
+<ol>
+  <li>Laden Sie die <code>.prg</code>-Datei Ihrer Uhr aus dem neuesten Release herunter (Tabelle oben; bei den anderen Modellen in der ZIP-Datei).</li>
+  <li>Schließen Sie die Uhr per USB an den Computer an und kopieren Sie die Datei nach <code>GARMIN\APPS</code> (der Dateiname ist nicht wichtig; ersetzen Sie die alte Datei, falls es eine gibt).</li>
+  <li>Um ein Protokoll auf der Uhr zu führen (optional, nützlich bei Problemen): Legen Sie die leere Datei <code>GARMIN\APPS\LOGS\STEPFIELD.TXT</code> an. Die Uhr schreibt nur hinein, wenn diese Datei existiert.</li>
+  <li>Trennen Sie die Uhr vom Computer und fügen Sie das Datenfeld dann auf einer Seite der Aktivität „Laufband“ hinzu (siehe <a href="anleitung.html#champ">Anleitung</a>).</li>
+</ol>
+<h3>Aus dem Quellcode kompilieren</h3>
+<p>Für ein Modell, das in der ZIP-Datei fehlt, kompilieren Sie das Datenfeld aus dem Ordner <code>garmin/stepfield/</code> des Repositorys (das Modell muss in <code>manifest.xml</code> eingetragen sein).</p>
+<ol>
+  <li>Installieren Sie das <strong>Connect IQ SDK</strong> von Garmin (SDK Manager, Garmin-Konto erforderlich) und das Modell Ihrer Uhr (im Beispiel: <code>epix2pro47mm</code>).</li>
+  <li>Erstellen Sie einen <strong>Entwicklerschlüssel</strong> (zum Beispiel mit der Erweiterung Monkey C für Visual Studio Code: „Generate a Developer Key“). Behalten Sie ihn für sich: Er darf nicht veröffentlicht werden.</li>
+  <li>Kompilieren Sie:
+<pre><code>monkeyc -f garmin/stepfield/monkey.jungle -d epix2pro47mm -o StepField.prg -y developer_key.der</code></pre></li>
+  <li>Schließen Sie die Uhr per USB an den Computer an und kopieren Sie <code>StepField.prg</code> nach <code>GARMIN\APPS</code>.</li>
+  <li>Um ein Protokoll auf der Uhr zu führen (optional, nützlich bei Problemen): Legen Sie die leere Datei <code>GARMIN\APPS\LOGS\STEPFIELD.TXT</code> an. Die Uhr schreibt nur hinein, wenn diese Datei existiert.</li>
+  <li>Trennen Sie die Uhr vom Computer und fügen Sie das Datenfeld dann auf einer Seite der Aktivität „Laufband“ hinzu (siehe <a href="anleitung.html#champ">Anleitung</a>).</li>
+</ol>
+
+<h2 id="sources">Quellcode</h2>
+<p>Trotalink ist freie Software unter der Lizenz GNU AGPL-3.0 oder neuer. Der Code der beiden Platinen, des Datenfelds und dieser Website liegt im GitHub-Repository des Projekts: <a id="repo-link" href="https://github.com/SebastienBatteur/trotalink">SebastienBatteur/trotalink</a>. Zum Selbstkompilieren siehe die Datei <code>README.md</code> des Repositorys.</p>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p>Trotalink ist freie Software unter der Lizenz <a href="https://www.gnu.org/licenses/agpl-3.0.de.html">GNU AGPL-3.0 oder neuer</a>, <strong>ohne jede Garantie</strong>. Benutzung auf eigene Gefahr: Tragen Sie den Sicherheitsschlüssel des Laufbands immer befestigt. Trotalink ist kein Medizinprodukt. Kostenlos, ohne gesperrte Funktionen: <a href="https://github.com/sponsors/SebastienBatteur">das Projekt unterstützen</a> (freiwillig).</p>
+  <p>Garmin, Connect IQ und Epix sind Marken von Garmin Ltd.; Decathlon und Domyos sind Marken von Decathlon SE; Bluetooth ist eine Marke von Bluetooth SIG, Inc. Diese Namen geben nur die Kompatibilität an: Trotalink ist mit diesen Unternehmen weder verbunden noch von ihnen anerkannt.</p>
+</div></footer>
+
+<script>
+// Dépôt déduit de l'adresse de la page : https://PROPRIETAIRE.github.io/DEPOT/...
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var status = $('rel-status');
+
+  function repoFromLocation() {
+    var host = location.hostname.toLowerCase();
+    if (/^(www\.)?trotalink\.com$/.test(host)) return { owner: 'SebastienBatteur', repo: 'trotalink' };   // domaine du projet
+    var m = host.match(/^([a-z0-9-]+)\.github\.io$/);
+    if (!m) return null;
+    var first = location.pathname.split('/').filter(Boolean)[0] || '';
+    // Site d'utilisateur (PROPRIETAIRE.github.io) : pas de nom de dépôt dans le chemin.
+    var repo = (!first || /\.html?$/i.test(first)) ? m[1] + '.github.io' : decodeURIComponent(first);
+    return { owner: m[1], repo: repo };
+  }
+
+  function role(name) {
+    var n = name.toLowerCase();
+    if (n === 'sha256sums.txt') return ['SHA-256-Prüfsummen der Dateien', ''];
+    if (n.indexOf('principale-') === 0) return ['Erstinstallation der Hauptplatine per USB (Adresse 0x0)', 'USB'];
+    if (n.indexOf('relais-') === 0) return ['Erstinstallation des Relais per USB (Adresse 0x0)', 'USB'];
+    if (/\.zip$/.test(n)) return ['Datenfeld „Etape tapis“ für 62 Uhrenmodelle (eine .prg-Datei pro Modell, nicht getestet)', 'Uhr'];
+    if (/\.prg$/.test(n)) return ['Datenfeld „Etape tapis“ für die Uhr (nach GARMIN\\APPS kopieren)', 'Uhr'];
+    if (/\.bin$/.test(n)) return ['Update über die Seite (Einstellungen → Wartung): eine einzige Datei für beide Platinen', 'Update'];
+    return ['Andere Datei', ''];
+  }
+
+  function size(b) {
+    if (b >= 1048576) return (b / 1048576).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' MB';
+    return Math.max(1, Math.round(b / 1024)) + ' KB';
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function showLink(url) {
+    $('rel-a').href = url;
+  }
+
+  var r = repoFromLocation();
+  if (location.protocol === 'file:') {
+    status.textContent = 'Seite aus einer lokalen Datei geöffnet: Die neueste Version kann hier nicht angezeigt werden. Benutzen Sie den Link unten.';
+    return;
+  }
+  if (!r) {
+    status.textContent = 'Die neueste Version kann hier nicht angezeigt werden. Benutzen Sie den Link unten.';
+    return;
+  }
+
+  var base = 'https://github.com/' + encodeURIComponent(r.owner) + '/' + encodeURIComponent(r.repo);
+  $('repo-link').href = base;
+  $('repo-link').textContent = r.owner + '/' + r.repo;
+  showLink(base + '/releases/latest');
+
+  var ctrl = window.AbortController ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 10000);
+  fetch('https://api.github.com/repos/' + encodeURIComponent(r.owner) + '/' + encodeURIComponent(r.repo) + '/releases/latest',
+        { headers: { 'Accept': 'application/vnd.github+json' }, signal: ctrl ? ctrl.signal : undefined })
+    .then(function (res) {
+      if (res.status === 404) throw new Error('aucune');
+      if (!res.ok) throw new Error('http ' + res.status);
+      return res.json();
+    })
+    .then(function (rel) {
+      clearTimeout(timer);
+      status.hidden = true;
+      $('rel-name').textContent = 'Trotalink ' + (rel.tag_name || rel.name || '');
+      $('rel-pre').hidden = !rel.prerelease;
+      if (rel.published_at) {
+        var d = new Date(rel.published_at);
+        $('rel-date').textContent = 'Veröffentlicht am ' + d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+      }
+      if (rel.html_url && /^https:\/\/github\.com\//.test(rel.html_url)) {
+        $('rel-a').href = rel.html_url;
+        $('rel-a').textContent = 'Versionshinweise und alle Versionen';
+      }
+      var box = $('rel-assets');
+      var assets = (rel.assets || []).slice().sort(function (a, b) {
+        var o = function (n) { n = n.toLowerCase(); return n.indexOf('trotalink-') === 0 ? 0 : n.indexOf('principale-') === 0 ? 1 : n.indexOf('relais-') === 0 ? 2 : 3; };
+        return o(a.name) - o(b.name);
+      });
+      if (!assets.length) box.appendChild(el('p', 'mute', 'Keine Datei in dieser Version.'));
+      assets.forEach(function (a) {
+        var ro = role(a.name);
+        var row = el('div', 'asset');
+        var link = el('a', 'name', a.name);
+        if (/^https:\/\/github\.com\//.test(a.browser_download_url || '')) link.href = a.browser_download_url;
+        row.appendChild(link);
+        if (ro[1]) row.appendChild(el('span', 'badge', ro[1]));
+        row.appendChild(el('span', 'role', ro[0]));
+        if (a.size) row.appendChild(el('span', 'size', size(a.size)));
+        box.appendChild(row);
+      });
+      $('rel-body').hidden = false;
+    })
+    .catch(function (e) {
+      clearTimeout(timer);
+      status.textContent = (e && e.message === 'aucune')
+        ? 'Derzeit ist keine Version veröffentlicht.'
+        : 'GitHub ist nicht erreichbar, die neueste Version kann nicht angezeigt werden (offline oder Anfragelimit erreicht). Benutzen Sie den Link unten.';
+    });
+})();
+</script>
+</body>
+</html>

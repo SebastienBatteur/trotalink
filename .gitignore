@@ -17,6 +17,9 @@ relay/managed_components/
 relay/src/wifi_config.h
 relay/src/release_config.h
 
+# page du boîtier dans chaque langue, produite à la compilation (tools/langues.py)
+relay/src/web/gen/
+
 # paquets de développement locaux
 *-dev.bin
 

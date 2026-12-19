@@ -1,0 +1,22 @@
+<resources>
+    <strings>
+        <string id="AppName">Etape tapis</string>
+        <string id="WatchCodeTitle">Horlogecode</string>
+        <string id="WatchCodePrompt">De code die je op de Trotalink-pagina hebt gekozen (Instellingen, Horloge). Leeg als er geen is.</string>
+        <string id="NoTarget">geen doel</string>
+        <string id="NoWorkout">geen training</string>
+        <string id="Sent">verzonden</string>
+        <string id="HR">HS</string>
+        <string id="Searching">zoeken</string>
+        <string id="Connecting">verbinden</string>
+        <string id="Connected">verbonden</string>
+        <string id="ConnectedCode">verbonden (code)</string>
+        <string id="NoService">dienst ontbreekt</string>
+        <string id="PairRefused">koppeling geweigerd</string>
+        <string id="WrongCode">horlogecode fout</string>
+        <string id="CodeNeeded">horlogecode?</string>
+        <string id="Profile">profiel</string>
+        <string id="Challenge">uitdaging</string>
+        <string id="WriteErr">schrijffout</string>
+    </strings>
+</resources>

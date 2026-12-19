@@ -9,7 +9,12 @@
             <iq:uses-permission id="BluetoothLowEnergy"/>
             <iq:uses-permission id="UserProfile"/>
         </iq:permissions>
-        <iq:languages/>
+        <iq:languages>
+            <iq:language>deu</iq:language>
+            <iq:language>dut</iq:language>
+            <iq:language>eng</iq:language>
+            <iq:language>fre</iq:language>
+        </iq:languages>
         <iq:barrels/>
     </iq:application>
 </iq:manifest>

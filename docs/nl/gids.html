@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<!-- Fabriqué par tools/langues.py : modifier docs/guide.html et traductions/nl/site.json -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gids: Garmin-horloge met Domyos-loopband verbinden | Trotalink</title>
+<meta name="description" content="Stap voor stap: het Trotalink-kastje installeren, koppelen als Garmin-voetsensor, je telefoon verbinden en de eerste sessie op de loopband starten.">
+<link rel="canonical" href="https://trotalink.com/nl/gids.html">
+<!--hreflang-->
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/guide.html">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/guide.html">
+<link rel="alternate" hreflang="nl" href="https://trotalink.com/nl/gids.html">
+<link rel="alternate" hreflang="de" href="https://trotalink.com/de/anleitung.html">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/guide.html">
+<!--/hreflang-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:title" content="Gids: Garmin-horloge met Domyos-loopband verbinden | Trotalink">
+<meta property="og:description" content="Stap voor stap: het Trotalink-kastje installeren, koppelen als Garmin-voetsensor, je telefoon verbinden en de eerste sessie op de loopband starten.">
+<meta property="og:url" content="https://trotalink.com/nl/gids.html">
+<meta property="og:image" content="https://trotalink.com/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trotalink: een Garmin-horloge stuurt een loopband">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://trotalink.com/nl/"}, {"@type": "ListItem", "position": 2, "name": "Startgids", "item": "https://trotalink.com/nl/gids.html"}]}</script>
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#contenu">Naar de inhoud</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="./"><img src="../icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <nav class="site-nav" aria-label="Hoofdnavigatie">
+    <a href="./">Home</a>
+    <a href="gids.html" aria-current="page">Gids</a>
+    <a href="../en/manual.html">Handleiding (EN)</a>
+    <a href="compatibiliteit.html">Compatibiliteit</a>
+    <a href="download.html">Downloaden</a>
+  </nav>
+  <!--langues--><span class="langs" role="group" aria-label="Language"><a href="../guide.html" hreflang="fr" lang="fr" title="Français">FR</a><a href="../en/guide.html" hreflang="en" lang="en" title="English">EN</a><a href="gids.html" hreflang="nl" lang="nl" title="Nederlands" aria-current="true">NL</a><a href="../de/anleitung.html" hreflang="de" lang="de" title="Deutsch">DE</a></span><!--/langues-->
+  <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Trotalink steunen op GitHub Sponsors (vrijwillig)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Steunen</span></a>
+</div></header>
+
+<main id="contenu" class="wrap">
+<h1>Startgids</h1>
+<p class="lead">Van het plaatsen van het kastje tot je eerste sessie met sturing door het horloge, in tien stappen. Reken de eerste keer op een half uur; daarna hoef je alleen de loopband aan te zetten.</p>
+
+<div class="callout danger">
+  <p><strong>Voor elke test:</strong> maak de veiligheidssleutel van de loopband vast aan je kleding, blijf binnen bereik van de Stop-knop van de console en houd kinderen en dieren uit de buurt. Als het kastje uitgaat, houdt de band zijn laatste snelheid: alleen de console en de sleutel kunnen hem dan stoppen.</p>
+</div>
+
+<p class="mute small">De firmware moet al op de kaarten staan. Is dat niet het geval, bekijk dan eerst de <a href="download.html#premiere-installation">eerste installatie via USB</a>.</p>
+
+<ol class="steps">
+
+<li id="installer">
+<h3>Het kastje installeren</h3>
+<div class="photos">
+  <img src="../img/boitier.png" width="480" height="320" loading="lazy" alt="Het geopende Trotalink-kastje, schuin van voren gezien: plaats van de twee kaarten">
+  <img src="../img/boitier-dos.png" width="480" height="320" loading="lazy" alt="Het kastje van bovenaf gezien: de hoofdkaart aan de ene kant, het relais aan de andere">
+  <img src="../img/boitier-face.png" width="480" height="320" loading="lazy" alt="Zijkant van het gesloten kastje met de USB-C-aansluiting voor de voeding">
+</div>
+<ul>
+  <li>Leg het kastje <strong>op de console van de loopband</strong>. Op twee meter valt de bluetoothverbinding met de loopband weg en piept de loopband bij elke poging.</li>
+  <li>Sluit de USB-C-kabel aan op de <strong>USB-poort van de console</strong> (of op een lader van 5 V): het kastje gaat samen met de loopband aan en uit.</li>
+  <li>Sluit de Domyos-app, Kinomap of elke andere app die met de loopband verbonden is: hij aanvaardt maar één verbinding tegelijk.</li>
+  <li>Zet de loopband aan. Na enkele seconden geeft het blauwe lampje van de hoofdkaart <strong>één flits per seconde</strong>: de loopband is gevonden.</li>
+  <li>Zodra de pagina open is (zie verderop), kijk je naar het label <span class="ui">Loopband</span>: het toont het signaal in dBm. Dat moet <strong>boven −80 dBm</strong> blijven; zet het kastje anders dichterbij of draai het.</li>
+</ul>
+</li>
+
+<li id="foulee">
+<h3>De voetsensor toevoegen op het horloge</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 240" role="img" aria-labelledby="w1-t">
+  <title id="w1-t">Horloge: lijst met sensoren waarin ‘Trotalink’ is gevonden als voetsensor</title>
+  <circle cx="120" cy="120" r="116" class="s-phone"/>
+  <circle cx="120" cy="120" r="104" fill="#0b0f17"/>
+  <text x="120" y="58" text-anchor="middle" fill="#9ca3af" style="font:600 13px system-ui,sans-serif">Voetsensor</text>
+  <rect x="34" y="92" width="172" height="42" rx="10" fill="#2563eb"/>
+  <text x="120" y="119" text-anchor="middle" fill="#fff" style="font:700 17px system-ui,sans-serif">Trotalink</text>
+  <text x="120" y="160" text-anchor="middle" fill="#9ca3af" style="font:13px system-ui,sans-serif">Zoeken…</text>
+</svg>
+<figcaption>Het kastje verschijnt onder de naam ‘Trotalink’.</figcaption>
+</figure>
+</div>
+<p>Op het horloge: <span class="ui">Instellingen</span> → <span class="ui">Sensors en accessoires</span> → <span class="ui">Voeg toe</span> → <span class="ui">Voetsensor</span> → <span class="ui">Trotalink</span>.</p>
+<p>Dit hoef je maar één keer te doen: daarna maakt het horloge vanzelf opnieuw verbinding, ook na een herstart van het kastje. In de activiteit ‘Loopband’ komen het tempo en de afstand nu van de band.</p>
+</li>
+
+<li id="fc">
+<h3>Het delen van de hartslag inschakelen</h3>
+<p>In de instellingen van de activiteit <span class="ui">Loopband</span>: <span class="ui">Deel hartslag</span> → <span class="ui">Aan</span>.</p>
+<p>Het horloge stuurt dan tijdens de hele activiteit je hartslag naar het kastje. Die wordt getoond op de pagina en gebruikt voor sessies met een HS-doel. Als je het delen buiten een activiteit start, stopt het vanzelf na ongeveer 3 minuten.</p>
+</li>
+
+<li id="champ">
+<h3>Het gegevensveld ‘Etape tapis’ toevoegen</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 240" role="img" aria-labelledby="w2-t">
+  <title id="w2-t">Horloge: gegevensveld Etape tapis met verbonden, stap 1 van 9,5 tot 10,0 km/h en het aantal verzonden berichten</title>
+  <circle cx="120" cy="120" r="116" class="s-phone"/>
+  <circle cx="120" cy="120" r="104" fill="#0b0f17"/>
+  <line x1="24" y1="82" x2="216" y2="82" stroke="#374151" stroke-width="2"/>
+  <line x1="24" y1="164" x2="216" y2="164" stroke="#374151" stroke-width="2"/>
+  <text x="120" y="66" text-anchor="middle" fill="#fff" style="font:700 30px system-ui,sans-serif">5:58</text>
+  <text x="120" y="108" text-anchor="middle" fill="#60a5fa" style="font:600 15px system-ui,sans-serif">verbonden</text>
+  <text x="120" y="130" text-anchor="middle" fill="#e5e7eb" style="font:700 16px system-ui,sans-serif">1: 9.5-10.0 km/h</text>
+  <text x="120" y="152" text-anchor="middle" fill="#9ca3af" style="font:14px system-ui,sans-serif">verzonden 12</text>
+  <text x="120" y="196" text-anchor="middle" fill="#fff" style="font:700 26px system-ui,sans-serif">1,24</text>
+</svg>
+<figcaption>Het veld toont de verbinding met het kastje, de huidige stap en het aantal verzonden berichten.</figcaption>
+</figure>
+</div>
+<p>Dit veld leest de huidige stap van de training en stuurt die door naar het kastje. Het moet eerst op het horloge worden geïnstalleerd (zie <a href="download.html#champ-de-donnees">Downloaden → gegevensveld</a>).</p>
+<p>Voeg het toe aan een scherm van de activiteit ‘Loopband’ (instellingen van de activiteit → gegevensschermen → een veld kiezen → Connect IQ → <span class="ui">Etape tapis</span>). Bij de eerste start vraagt het horloge toestemming voor een ‘open verbinding’: aanvaard (✓), één enkele keer.</p>
+</li>
+
+<li id="telephone">
+<h3>De telefoon verbinden</h3>
+<p>Maak in de wifi-instellingen van je telefoon verbinding met het netwerk <span class="ui">Trotalink</span> (of scan de QR-code ‘Wi-Fi’ op het etiket van het kastje). Het oorspronkelijke wachtwoord is <code>changez-moi</code>. De pagina opent vanzelf; zo niet, open dan <code>http://192.168.4.1</code> in de browser.</p>
+<div class="callout"><p><strong>Verschijnt het netwerk niet?</strong> Bij de allereerste start wacht het relais eerst <strong>3 minuten</strong> op een configuratie via bluetooth (blauw lampje: knippert 2 keer per seconde). Daarna verschijnt het netwerk ‘Trotalink’.</p></div>
+<p class="mute small">Tip: zet de pagina op het beginscherm van je telefoon (menu Deel → ‘Zet op beginscherm’) zodat die opent als een app.</p>
+</li>
+
+<li id="code">
+<h3>De toegang beveiligen</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 460" role="img" aria-labelledby="p2-t">
+  <title id="p2-t">Telefoon: kaart Toegangscode in de instellingen, met de velden Nieuwe code en Bevestigen</title>
+  <rect x="2" y="2" width="236" height="456" rx="32" class="s-phone"/>
+  <rect x="12" y="14" width="216" height="432" rx="24" class="s-screen"/>
+  <rect x="24" y="30" width="192" height="30" rx="8" class="s-box"/>
+  <text x="50" y="50" text-anchor="middle" class="s-ts" style="font-size:11px">Lopen</text><text x="106" y="50" text-anchor="middle" class="s-ts" style="font-size:11px">Sessies</text><text x="175" y="50" text-anchor="middle" class="s-ta" style="font-size:11px">Instellingen</text>
+  <rect x="24" y="72" width="192" height="250" rx="12" class="s-box"/>
+  <text x="36" y="96" class="s-ts" style="font-weight:700">TOEGANGSCODE</text>
+  <text x="36" y="118" class="s-ts" style="font-size:10px">Geen code: iedereen die verbonden is,</text>
+  <text x="36" y="131" class="s-ts" style="font-size:10px">kan de band bedienen.</text>
+  <text x="36" y="158" class="s-ts" style="font-size:11px">Nieuwe code (8 tekens of meer)</text>
+  <rect x="36" y="164" width="168" height="28" rx="6" class="s-fill"/>
+  <text x="46" y="183" class="s-ink" style="font:14px system-ui,sans-serif">••••••••</text>
+  <text x="36" y="212" class="s-ts" style="font-size:11px">Bevestigen</text>
+  <rect x="36" y="218" width="168" height="28" rx="6" class="s-fill"/>
+  <text x="46" y="237" class="s-ink" style="font:14px system-ui,sans-serif">••••••••</text>
+  <rect x="36" y="262" width="168" height="34" rx="8" class="s-blue"/>
+  <text x="120" y="284" text-anchor="middle" fill="#fff" style="font:600 12px system-ui,sans-serif">Code opslaan</text>
+  <rect x="24" y="388" width="192" height="44" rx="12" class="s-stop"/>
+  <text x="120" y="417" text-anchor="middle" class="s-white">STOP</text>
+</svg>
+<figcaption>Instellingen → Toegangscode.</figcaption>
+</figure>
+</div>
+<p>Doe dit in deze volgorde, via het netwerk <span class="ui">Trotalink</span>:</p>
+<ol>
+  <li><strong>Wijzig het wachtwoord van het toegangspunt</strong>: <span class="ui">Instellingen</span> → <span class="ui">Wifi thuis</span> → <span class="ui">Wachtwoord van het toegangspunt ‘Trotalink’</span> (8 tekens of meer). Het oorspronkelijke wachtwoord is openbaar: zolang het niet is gewijzigd, <strong>weigert de pagina elke opdracht</strong>, behalve STOP. Maak daarna opnieuw verbinding met het netwerk met het nieuwe wachtwoord, en maak het QR-etiket opnieuw (<code>tools/qr.html</code>).</li>
+  <li><strong>Kies een toegangscode</strong>: <span class="ui">Instellingen</span> → <span class="ui">Toegangscode</span>, 8 tekens of meer, bevestig hem en druk op <span class="ui">Code opslaan</span>. Zonder code kan iedereen die met het netwerk van het kastje verbonden is, de band bedienen.</li>
+</ol>
+<ul>
+  <li>De code is <strong>verplicht</strong> om de band via de wifi thuis te bedienen, en de eerste code kun je alleen kiezen via het netwerk <span class="ui">Trotalink</span>.</li>
+  <li>Elk apparaat hoeft de code maar één keer in te voeren. De knop <span class="ui">STOP</span> vraagt nooit een code.</li>
+</ul>
+<p class="mute small">Code vergeten? Houd de BOOT-knop van het relais 10 seconden ingedrukt (zie de <a href="../en/manual.html#code-oublie">handleiding</a>).</p>
+<p class="mute small">Optioneel: een <strong>horlogecode</strong> voorkomt dat een ander apparaat binnen bereik stappen naar de loopband stuurt. Daarvoor is een veld nodig dat vanuit de Connect IQ Store is geïnstalleerd (publicatie in voorbereiding): zie de <a href="../en/manual.html#code-montre">handleiding</a>. Laat de code leeg als je het veld zelf hebt gekopieerd.</p>
+</li>
+
+<li id="wifi-maison">
+<h3>De wifi thuis gebruiken</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 460" role="img" aria-labelledby="p1-t">
+  <title id="p1-t">Telefoon: instellingen van de wifi thuis op de Trotalink-pagina, met de knop Via bluetooth instellen</title>
+  <rect x="2" y="2" width="236" height="456" rx="32" class="s-phone"/>
+  <rect x="12" y="14" width="216" height="432" rx="24" class="s-screen"/>
+  <rect x="24" y="30" width="192" height="30" rx="8" class="s-box"/>
+  <text x="50" y="50" text-anchor="middle" class="s-ts" style="font-size:11px">Lopen</text><text x="106" y="50" text-anchor="middle" class="s-ts" style="font-size:11px">Sessies</text><text x="175" y="50" text-anchor="middle" class="s-ta" style="font-size:11px">Instellingen</text>
+  <rect x="24" y="72" width="192" height="300" rx="12" class="s-box"/>
+  <text x="36" y="96" class="s-ts" style="font-weight:700">WIFI THUIS</text>
+  <text x="36" y="122" class="s-ts">Netwerk</text>
+  <rect x="36" y="128" width="112" height="28" rx="6" class="s-fill"/>
+  <rect x="154" y="128" width="50" height="28" rx="6" class="s-fill"/><text x="179" y="146" text-anchor="middle" class="s-ts" style="font-size:9px">Zoeken</text>
+  <text x="36" y="176" class="s-ts">Wifi-wachtwoord</text>
+  <rect x="36" y="182" width="168" height="28" rx="6" class="s-fill"/>
+  <rect x="36" y="222" width="104" height="32" rx="8" class="s-blue"/><text x="88" y="243" text-anchor="middle" fill="#fff" style="font:600 12px system-ui,sans-serif">Verbinden</text>
+  <rect x="146" y="222" width="58" height="32" rx="8" class="s-fill"/><text x="175" y="243" text-anchor="middle" class="s-ts" style="font-size:11px">Vergeten</text>
+  <rect x="36" y="264" width="168" height="32" rx="8" class="s-fill" stroke="#2563eb" stroke-width="2"/>
+  <text x="120" y="285" text-anchor="middle" class="s-ink" style="font:600 11px system-ui,sans-serif">Via bluetooth instellen…</text>
+  <text x="36" y="318" class="s-ts" style="font-size:10px">App ‘ESP BLE Provisioning’,</text>
+  <text x="36" y="332" class="s-ts" style="font-size:10px">apparaat PROV_Trotalink…</text>
+  <rect x="24" y="388" width="192" height="44" rx="12" class="s-stop"/>
+  <text x="120" y="417" text-anchor="middle" class="s-white">STOP</text>
+</svg>
+<figcaption>Instellingen → Wifi thuis.</figcaption>
+</figure>
+</div>
+<p>Optioneel: het kastje is dan bereikbaar zonder van netwerk te wisselen, en kan zich bijwerken vanaf GitHub. Twee manieren:</p>
+<ul>
+  <li><strong>Via de pagina</strong>: <span class="ui">Instellingen</span> → <span class="ui">Wifi thuis</span> → <span class="ui">Zoeken</span>, kies het netwerk, voer het wachtwoord in en druk op <span class="ui">Verbinden</span>.</li>
+  <li><strong>Via bluetooth</strong>, zonder de pagina: installeer de gratis app <strong>‘ESP BLE Provisioning’</strong> van Espressif (iPhone, Android). Scan de QR-code ‘Bluetooth’ op het etiket, of kies het apparaat <span class="ui">PROV_Trotalink</span> en voer als code het wachtwoord van het toegangspunt in. Kies daarna je netwerk en het wachtwoord ervan.<br> Deze modus is 3 min open bij de allereerste start van het relais, en 5 min na een korte druk op de BOOT-knop van het relais of op <span class="ui">Via bluetooth instellen…</span>. Het lampje van het relais knippert dan twee keer per seconde.</li>
+</ul>
+<div class="callout"><p>Het kastje maakt alleen verbinding met netwerken op <strong>2,4 GHz</strong>. Op de wifi thuis staat de pagina op <code>http://trotalink.local</code> of op het IP-adres dat wordt getoond in <span class="ui">Instellingen</span> → <span class="ui">Wifi thuis</span>.</p></div>
+</li>
+
+<li id="reglages">
+<h3>De maximumsnelheid instellen</h3>
+<p>In <span class="ui">Instellingen</span> → <span class="ui">Snelheid en hartslag</span>:</p>
+<ul>
+  <li><span class="ui">Maximumsnelheid van het kastje (km/h)</span>: het kastje gaat nooit boven deze snelheid (6 km/h in het begin). Kies een snelheid die bij je niveau past; die blijft in het geheugen bewaard.</li>
+  <li><span class="ui">Stap zonder doel (km/h)</span>: snelheid die wordt gebruikt als de stap van het horloge geen doel heeft (4 km/h in het begin).</li>
+  <li><span class="ui">HS-doel: min. snelheid</span> / <span class="ui">HS-doel: max. snelheid</span>: snelheidsgrenzen als een stap van het horloge een hartslagdoel heeft.</li>
+</ul>
+<p>Daarna <span class="ui">Opslaan</span>.</p>
+<div class="callout"><p><strong>Heeft je horloge al een profiel?</strong> Het wordt aangemaakt bij de eerste verbinding van het veld, en de waarden ervan vervangen de stap zonder doel en de HS-grenzen hierboven. Wijzig ze dan in <span class="ui">Instellingen</span> → <span class="ui">Horloges en profielen</span> → <span class="ui">Wijzigen</span>. De maximumsnelheid van het kastje geldt wel altijd voor alle horloges (zie de <a href="../en/manual.html#profils">handleiding</a>).</p></div>
+</li>
+
+<li id="courir">
+<h3>Lopen met een training van het horloge</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 460" role="img" aria-labelledby="p3-t">
+  <title id="p3-t">Telefoon: tabblad Lopen met de snelheid van de band op 9,5 km/h, de hartslag, de afstand en de huidige stap</title>
+  <rect x="2" y="2" width="236" height="456" rx="32" class="s-phone"/>
+  <rect x="12" y="14" width="216" height="432" rx="24" class="s-screen"/>
+  <circle cx="25" cy="34" r="4" class="s-ok"/><text x="32" y="38" class="s-ts" style="font-size:10px">Loopband</text>
+  <circle cx="80" cy="34" r="4" class="s-ok"/><text x="87" y="38" class="s-ts" style="font-size:10px">Horloge</text>
+  <circle cx="132" cy="34" r="4" class="s-ok"/><text x="140" y="38" class="s-ts" style="font-size:10px">♥ 142</text>
+  <circle cx="180" cy="34" r="4" class="s-ok"/><text x="188" y="38" class="s-ts" style="font-size:10px">Relais</text>
+  <rect x="24" y="48" width="192" height="26" rx="8" class="s-box"/>
+  <text x="50" y="66" text-anchor="middle" class="s-ta" style="font-size:11px">Lopen</text><text x="106" y="66" text-anchor="middle" class="s-ts" style="font-size:11px">Sessies</text><text x="175" y="66" text-anchor="middle" class="s-ts" style="font-size:11px">Instellingen</text>
+  <rect x="24" y="82" width="192" height="104" rx="12" class="s-box"/>
+  <text x="36" y="100" class="s-ts" style="font-size:11px">Snelheid van de band</text>
+  <text x="36" y="152" class="s-tb" style="font-size:50px">9.5</text><text x="126" y="152" class="s-ts">km/h</text>
+  <text x="36" y="174" class="s-ts" style="font-size:10px">6:19 /km · ingesteld 9.5</text>
+  <rect x="24" y="194" width="93" height="66" rx="12" class="s-box"/>
+  <text x="32" y="211" class="s-ts" style="font-size:8.5px">Hartslag</text>
+  <text x="34" y="246" class="s-hr" style="font:700 28px system-ui,sans-serif">142</text>
+  <rect x="123" y="194" width="93" height="66" rx="12" class="s-box"/>
+  <text x="133" y="211" class="s-ts" style="font-size:10px">Afstand</text>
+  <text x="133" y="246" class="s-ink" style="font:700 28px system-ui,sans-serif">2.31</text>
+  <rect x="24" y="268" width="192" height="104" rx="12" class="s-box"/>
+  <text x="36" y="288" class="s-ts" style="font-size:10px;font-weight:700">BEZIG</text>
+  <text x="36" y="310" class="s-ink" style="font:700 13px system-ui,sans-serif">Horloge: loopt</text>
+  <text x="36" y="328" class="s-ts" style="font-size:10px">stap 2: 9.5–10.0 km/h · 5:00</text>
+  <text x="36" y="342" class="s-ts" style="font-size:10px">daarna: 12.0–12.5 km/h</text>
+  <rect x="36" y="352" width="168" height="6" rx="3" class="s-fill"/><rect x="36" y="352" width="70" height="6" rx="3" class="s-blue"/>
+  <rect x="24" y="388" width="192" height="44" rx="12" class="s-stop"/>
+  <text x="120" y="417" text-anchor="middle" class="s-white">STOP</text>
+</svg>
+<figcaption>Tabblad Lopen tijdens een training.</figcaption>
+</figure>
+<figure>
+<svg class="mock" viewBox="0 0 240 460" role="img" aria-labelledby="p4-t">
+  <title id="p4-t">Telefoon: oranje waarschuwingsscherm, versnelling over 5 seconden naar 12,0 km/h</title>
+  <rect x="2" y="2" width="236" height="456" rx="32" class="s-phone"/>
+  <rect x="12" y="14" width="216" height="432" rx="24" fill="#ea580c"/>
+  <text x="120" y="150" text-anchor="middle" fill="#fff" style="font:600 20px system-ui,sans-serif">Versnelling over</text>
+  <text x="120" y="280" text-anchor="middle" fill="#fff" style="font:800 140px system-ui,sans-serif">5</text>
+  <text x="120" y="330" text-anchor="middle" fill="#fff" style="font:600 20px system-ui,sans-serif">→ 12.0 km/h</text>
+  <rect x="24" y="388" width="192" height="44" rx="12" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+  <text x="120" y="417" text-anchor="middle" class="s-white">STOP</text>
+</svg>
+<figcaption>Waarschuwing van 5 s, met piepjes, voor elke verhoging van 0,5 km/h of meer.</figcaption>
+</figure>
+</div>
+<ol>
+  <li>Op de pagina: <span class="ui">Sessies</span> → <span class="ui">Horloge volgen</span>. Wil je de pagina niet meer nodig hebben, vink dan één keer <span class="ui">Starten met de timer van het horloge, zonder deze pagina te openen</span> aan in de instellingen: het kastje zet zich dan vanzelf klaar.</li>
+  <li>Op het horloge: activiteit <span class="ui">Loopband</span>, kies een training (met tempo- of hartslagdoelen).</li>
+  <li>Wacht tot het veld <span class="ui">Etape tapis</span> <strong>‘verbonden’</strong> toont (zo'n vijftien seconden na het openen van de activiteit).</li>
+  <li>Ga op de loopband staan, met de sleutel vastgemaakt, en <strong>start de timer</strong> van het horloge. De pagina en het lampje kondigen de start 5 s lang aan; daarna begint de band te lopen.</li>
+  <li>Bij elke stap neemt de band de nieuwe snelheid aan. Een verhoging van 0,5 km/h of meer wordt altijd 5 s vooraf aangekondigd; verlagingen gebeuren meteen.</li>
+</ol>
+<p>Je kunt ook zonder training lopen (alleen de timer: de band start met de snelheid ‘stap zonder doel’, daarna regel je alles op de console) of een sessie starten vanaf het tabblad <span class="ui">Sessies</span> van de pagina (zie de <a href="../en/manual.html#seances">handleiding</a>).</p>
+</li>
+
+<li id="arreter">
+<h3>Pauzeren en stoppen</h3>
+<ul>
+  <li><strong>Pauze</strong> op het horloge: de band pauzeert. Start de timer weer: 5 s waarschuwing, daarna loopt de band weer.</li>
+  <li><strong>Einde van de training</strong> of timer op nul gezet: de band stopt.</li>
+  <li><strong>Onmiddellijk stoppen</strong>, op elk moment: de grote knop <span class="ui">STOP</span> van de pagina, de Stop-knop van de console, de veiligheidssleutel of de BOOT-knop van de hoofdkaart.</li>
+  <li>Als je ‘+’, ‘−’ of Stop op de console aanraakt, <strong>onderbreekt</strong> het kastje zijn bediening en laat het die aan jou. Om het kastje de bediening terug te geven: <span class="ui">Hervatten</span> (grote groene knop van de pagina), pauze en daarna hervatten op het horloge, of starten op de console.</li>
+  <li><strong>STOP stopt alleen de band</strong>: stop ook de timer. Tijdens een gestructureerde training pauzeerde het horloge in onze tests niet vanzelf.</li>
+</ul>
+</li>
+
+</ol>
+
+<h2 id="voyants">De lampjes in één oogopslag</h2>
+<p>Elke kaart heeft een rood lampje (voeding) en een blauw lampje (toestand).</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Blauw lampje</th><th>Hoofdkaart</th><th>Relais</th></tr></thead>
+  <tbody>
+    <tr><td><span class="led off"></span>Uit</td><td>Loopband niet gevonden</td><td>Normaal (op dit moment geen stap ontvangen)</td></tr>
+    <tr><td><span class="led blink1"></span>1 flits per seconde</td><td>Loopband verbonden</td><td>—</td></tr>
+    <tr><td><span class="led flash"></span>Korte flits</td><td>—</td><td>Een stap ontvangen van het horloge</td></tr>
+    <tr><td><span class="led"></span>Brandt continu</td><td>Het kastje bedient de band</td><td>Gedurende 3 s: code gewist (BOOT 10 s ingedrukt)</td></tr>
+    <tr><td><span class="led blink2"></span>2 keer per seconde</td><td>—</td><td>Wifi instellen via bluetooth</td></tr>
+    <tr><td><span class="led blink10"></span>Heel snel</td><td>Waarschuwing voor een versnelling of start, of update</td><td>Update</td></tr>
+  </tbody>
+</table></div>
+
+<div class="actions">
+  <a class="btn" href="../en/manual.html">Volledige handleiding lezen (EN)</a>
+  <a class="btn sec" href="../en/manual.html#depannage">Problemen oplossen</a>
+</div>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p>Trotalink is vrije software, verspreid onder de licentie <a href="https://www.gnu.org/licenses/agpl-3.0.nl.html">GNU AGPL-3.0 of later</a>, <strong>zonder enige garantie</strong>. Gebruik op eigen risico: zorg dat de veiligheidssleutel van de loopband altijd aan je vastzit. Trotalink is geen medisch apparaat. Gratis, zonder betaalde functies: <a href="https://github.com/sponsors/SebastienBatteur">steun het project</a> (vrijwillig).</p>
+  <p>Garmin, Connect IQ en Epix zijn merken van Garmin Ltd.; Decathlon en Domyos zijn merken van Decathlon SE; Bluetooth is een merk van Bluetooth SIG, Inc. Deze namen geven alleen de compatibiliteit aan: Trotalink is niet verbonden met en niet goedgekeurd door deze bedrijven.</p>
+</div></footer>
+</body>
+</html>

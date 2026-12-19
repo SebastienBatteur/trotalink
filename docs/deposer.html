@@ -7,6 +7,11 @@
 <meta name="description" content="Vérifier le rapport d'essai produit par le boîtier Trotalink et le déposer sur GitHub pour la page Compatibilité.">
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://trotalink.com/deposer.html">
+<!--hreflang-->
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/deposer.html">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/submit.html">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/submit.html">
+<!--/hreflang-->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Trotalink">
 <meta property="og:locale" content="fr_FR">
@@ -35,6 +40,7 @@
     <a href="compatibilite.html">Compatibilité</a>
     <a href="telechargement.html">Téléchargement</a>
   </nav>
+  <!--langues--><span class="langs" role="group" aria-label="Language"><a href="deposer.html" hreflang="fr" lang="fr" title="Français" aria-current="true">FR</a><a href="en/submit.html" hreflang="en" lang="en" title="English">EN</a></span><!--/langues-->
   <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Soutenir Trotalink sur GitHub Sponsors (facultatif)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Soutenir</span></a>
 </div></header>
 
@@ -92,6 +98,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var RACINE = document.documentElement.lang === 'fr' ? '' : '../';   // pages traduites dans un dossier
   var LIMITE_URL = 7000;   // au-delà, le rapport passe par le presse-papiers
   var schema = null, texteValide = null, valide = null;
 
@@ -139,9 +146,9 @@
   }
 
   function titreIssue(r) {
-    var t = r.tapis ? [r.tapis.fabricant, r.tapis.modele].filter(Boolean).join(' ') || 'tapis inconnu' : 'sans tapis';
-    var w = r.montre ? r.montre.ciq || r.montre.saisi || r.montre.piece || 'montre inconnue' : 'sans montre';
-    return 'Essai : ' + t + ' + ' + w;
+    var t = r.tapis ? [r.tapis.fabricant, r.tapis.modele].filter(Boolean).join(' ') || /*x*/'tapis inconnu' : /*x*/'sans tapis';
+    var w = r.montre ? r.montre.ciq || r.montre.saisi || r.montre.piece || /*x*/'montre inconnue' : /*x*/'sans montre';
+    return /*x*/'Essai : ' + t + ' + ' + w;
   }
 
   function verifier() {
@@ -213,9 +220,9 @@
     $('tests').hidden = false;
     var lignes = [], echecs = 0, rep = schema['x-repartition'], ids = schema.properties.tests.items.properties.id['enum'];
     if (rep.tapis.concat(rep.montre).sort().join() !== ids.slice().sort().join()) { echecs++; lignes.push(['schéma', false, 'x-repartition et la liste des ids diffèrent']); }
-    return fetch('essais/exemples/index.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (idx) {
+    return fetch(RACINE + 'essais/exemples/index.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (idx) {
       return Promise.all(idx.exemples.map(function (e) {
-        return fetch('essais/exemples/' + encodeURIComponent(e.fichier), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+        return fetch(RACINE + 'essais/exemples/' + encodeURIComponent(e.fichier), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
           var res = TLEssai.verifier(t, schema), bon = !!res.rapport === e.valide, msg = res.erreurs.join(' ; ');
           if (bon && !e.valide && e.erreur) bon = res.erreurs.some(function (x) { return x.indexOf(e.erreur) >= 0; });
           if (bon && e.valide) {
@@ -238,7 +245,7 @@
     });
   }
 
-  fetch('essais/schema.json').then(function (r) { return r.json(); }).then(function (s) {
+  fetch(RACINE + 'essais/schema.json').then(function (r) { return r.json(); }).then(function (s) {
     schema = s;
     if (/[?&]test\b/.test(location.search)) tests();
     depuisAdresse();

@@ -1,165 +1,163 @@
 # Trotalink
 
-**Votre montre Garmin pilote votre tapis Domyos.**
+**English** · [Français](README.fr.md)
 
-Trotalink est un petit boîtier libre qui se place entre une montre **Garmin Epix Pro** et un
-tapis **Domyos T900D**. On l'alimente et on l'oublie : la montre reçoit une allure et une
-distance justes, et le tapis suit l'entraînement lancé sur la montre.
+**Your Garmin watch drives your Domyos treadmill.**
 
-![Le boîtier Trotalink (modèle 3D)](docs/img/boitier.png)
+Trotalink is a small open-source box that sits between a **Garmin Epix Pro** watch and a
+**Domyos T900D** treadmill. Power it and forget it: the watch gets an accurate pace and distance,
+and the treadmill follows the workout started on the watch.
 
-**Site et documentation : [trotalink.com](https://trotalink.com/)** (sources dans [`docs/`](docs/)) :
-[Guide de démarrage](https://trotalink.com/guide.html) · [Manuel](https://trotalink.com/manuel.html) ·
-[Compatibilité](https://trotalink.com/compatibilite.html) ·
-[Téléchargement](https://trotalink.com/telechargement.html)
+![The Trotalink box (3D model)](docs/img/boitier.png)
 
-**Soutenir le projet** (facultatif) : [GitHub Sponsors](https://github.com/sponsors/SebastienBatteur).
+**Website and documentation: [trotalink.com](https://trotalink.com/en/)** (sources in [`docs/`](docs/)):
+[Getting started](https://trotalink.com/en/guide.html) · [Manual](https://trotalink.com/en/manual.html) ·
+[Compatibility](https://trotalink.com/en/compatibility.html) ·
+[Download](https://trotalink.com/en/download.html)
+
+The website is also available in [French](https://trotalink.com/), and in
+[Dutch](https://trotalink.com/nl/) and [German](https://trotalink.com/de/) (without the manual).
+
+**Support the project** (optional): [GitHub Sponsors](https://github.com/sponsors/SebastienBatteur).
 
 > [!WARNING]
-> **Un tapis de course peut blesser.** Trotalink commande la vitesse de la bande : une erreur
-> de logiciel, de câblage ou de réglage peut provoquer une accélération ou un départ inattendu.
-> - Gardez **toujours la clé de sécurité accrochée** à vous : si le boîtier s'éteint, la bande
->   garde sa dernière vitesse et seules la console et la clé l'arrêtent.
-> - Réglez une vitesse maximale adaptée à votre niveau et restez à portée du Stop de la console.
-> - Pas d'enfants ni d'animaux près du tapis.
+> **A treadmill can injure you.** Trotalink controls the speed of the belt: a software, wiring or
+> settings error can cause an unexpected acceleration or start.
+> - **Always keep the safety key clipped** to you: if the box loses power, the belt keeps its last
+>   speed and only the console and the key can stop it.
+> - Set a maximum speed that suits your level and stay within reach of the console's Stop button.
+> - No children or animals near the treadmill.
 >
-> Trotalink n'est **pas un appareil médical**. Il est fourni **sans aucune garantie**, usage à
-> vos risques (voir [NOTICE.md](NOTICE.md)).
+> Trotalink is **not a medical device**. It comes **without any warranty**, use it at your own
+> risk (see [NOTICE.md](NOTICE.md)).
 
-## Fonctions
+## Features
 
-- **Capteur de foulée** : l'activité « Tapis de course » de la montre enregistre la vraie vitesse
-  de la bande (allure, distance, cadence estimée), même pendant les accélérations.
-- **Le tapis suit la montre** : cibles d'allure ou de fréquence cardiaque des entraînements
-  Garmin Connect, pause et arrêt avec le chrono, hausses anticipées pour être à la bonne vitesse à
-  temps.
-- **Régulation cardio** : avec une cible de FC, la vitesse est corrigée doucement toutes les
-  30 s, dans des bornes fixées ; la relation entre FC et vitesse est apprise au fil des séances et
-  donne la vitesse de départ.
-- **Plusieurs montres** : un profil par montre (limite personnelle, bornes FC, vitesses apprises),
-  créé à la première connexion de son champ ; choix de la montre suivie dans la page.
-- **Parcours réels** : chargez le GPX ou le TCX d'un parcours (le même que sur la montre) ;
-  l'inclinaison du tapis suit son relief d'après la distance de la bande.
-- **Page web** sur le téléphone : tableau de bord (vitesse, FC, distance, graphiques), gros bouton
-  STOP, séances sans la montre (« 10.3 », « 5:50 », « fc 135 … »), réglages, journal.
-- **Sécurité** : vitesse plafonnée, toute hausse de 0,5 km/h ou plus annoncée 5 s avant, aucun
-  départ sans action explicite, le boîtier laisse la main dès qu'on touche la console.
-- **Connexion simple** : point d'accès Wi-Fi « Trotalink » avec ouverture automatique de la
-  page, Wi-Fi de la maison (2,4 GHz) réglable par Bluetooth avec l'app gratuite « ESP BLE
-  Provisioning », code d'accès.
-- **Mises à jour** depuis la page : un seul fichier pour les deux cartes, ou directement depuis
-  les releases GitHub.
+- **Foot pod**: the watch's treadmill activity records the real speed of the belt (pace, distance,
+  estimated cadence), even while it is accelerating.
+- **The treadmill follows the watch**: pace or heart rate targets from Garmin Connect workouts,
+  pause and stop with the timer, speed increases started early so that the belt is at the right
+  speed in time.
+- **Heart rate control**: with an HR target, the speed is gently corrected every 30 s, within set
+  limits; the relation between HR and speed is learned over your runs and gives the starting speed.
+- **Several watches**: one profile per watch (personal limit, HR speed limits, learned speeds),
+  created the first time its data field connects; the watch to follow can be chosen on the page.
+- **Real courses**: load the GPX or TCX file of a course (the same one as on the watch); the
+  treadmill's incline follows the terrain, based on the distance covered by the belt.
+- **Web page** on your phone: dashboard (speed, HR, distance, charts), big STOP button, sessions
+  without the watch (“10.3”, “5:50”, “fc 135 …”), settings, log. In English, French, Dutch and German.
+- **Safety**: capped speed, every increase of 0.5 km/h or more announced 5 s ahead, no start
+  without an explicit action, and the box hands over control as soon as you touch the console.
+- **Easy connection**: “Trotalink” Wi-Fi access point that opens the page by itself, home Wi-Fi
+  (2.4 GHz) configurable over Bluetooth with the free “ESP BLE Provisioning” app, access code.
+- **Updates** from the page: a single file for both boards, or straight from the GitHub releases.
 
-## Matériel
+## Hardware
 
-| Élément | Détail |
+| Item | Detail |
 |---|---|
-| Tapis | Decathlon Domyos T900D (Bluetooth FTMS) |
-| Montre | Garmin Epix Pro (Gen 2), 47 mm |
-| Cartes | 2 × ESP32-C3 Super Mini (4 Mo, USB-C) : carte principale et relais |
-| Câblage | 4 fils entre les cartes : 5V, GND, et GPIO0/GPIO1 croisés (UART) |
-| Alimentation | 1 câble USB-C : port USB de la console ou chargeur 5 V |
+| Treadmill | Decathlon Domyos T900D (Bluetooth FTMS) |
+| Watch | Garmin Epix Pro (Gen 2), 47 mm |
+| Boards | 2 × ESP32-C3 Super Mini (4 MB, USB-C): main board and relay |
+| Wiring | 4 wires between the boards: 5V, GND, and GPIO0/GPIO1 crossed (UART) |
+| Power | 1 USB-C cable: USB port of the console or a 5 V charger |
 
-Deux cartes sont nécessaires : la montre n'accepte qu'une seule liaison Bluetooth avec une même
-puce. La carte principale gère le tapis, le capteur de foulée, la FC et la sécurité ; le relais
-gère le Wi-Fi, la page web, les étapes du champ de données et les mises à jour.
+Two boards are needed because the watch accepts only one Bluetooth connection with a given chip.
+The main board handles the treadmill, the foot pod, the HR and safety; the relay handles Wi-Fi,
+the web page, the steps from the data field and the updates.
 
-D'autres tapis FTMS ou d'autres montres pourraient fonctionner mais n'ont pas été essayés : voir la page
-[Compatibilité](https://trotalink.com/compatibilite.html).
+Other FTMS treadmills or other watches might work but have not been tried: see the
+[Compatibility](https://trotalink.com/en/compatibility.html) page.
 
-## Démarrage rapide
+## Quick start
 
-1. Téléchargez `principale-vX.Y.Z-usb.bin` et `relais-vX.Y.Z-usb.bin` depuis la dernière
-   [release](../../releases/latest), et programmez chaque carte à l'adresse `0x0` avec
-   [esptool-js](https://espressif.github.io/esptool-js/) (Chrome ou Edge).
-2. Reliez les deux cartes par leurs quatre fils et posez le boîtier **sur la console du tapis**
-   (à deux mètres, la liaison avec le tapis tombe). Sur la page, la pastille « Tapis » doit afficher
-   un signal au-dessus de −80 dBm.
-3. Fermez l'app Domyos ou Kinomap, branchez le boîtier sur le port USB de la console et allumez le
-   tapis : le voyant bleu de la carte principale clignote une fois par seconde.
-4. Sur la montre : Paramètres → Capteurs et accessoires → Ajouter → Foulée → « Trotalink ».
-   Dans l'activité Course tapis : Diffusion de la FC → Activé.
-5. Installez le champ de données « Etape tapis » : copiez le fichier `.prg` de la release dans
-   `GARMIN\APPS` sur la montre (Epix Pro 47 mm ; 62 modèles dans le zip « toutes-montres »), puis
-   ajoutez-le à un écran de l'activité Tapis de course.
-6. Rejoignez le Wi-Fi « Trotalink » avec le téléphone (il apparaît après 3 min au tout premier
-   démarrage ; mot de passe d'origine : `changez-moi`) : la page s'ouvre (sinon
-   `http://192.168.4.1`). Dans Réglages, changez d'abord ce mot de passe, sinon toute commande est
-   refusée, puis choisissez un code d'accès (8 caractères ou plus) et une vitesse maximale.
-7. Séances → **Suivre la montre**, puis lancez un entraînement sur la montre, attendez que le champ
-   affiche « connecte » (une quinzaine de secondes) et lancez le chrono : 5 s d'alerte, et la bande part.
-8. Pour arrêter : pause ou fin sur la montre, STOP de la page, Stop de la console ou la clé.
+1. Download `principale-vX.Y.Z-usb.bin` (main board) and `relais-vX.Y.Z-usb.bin` (relay) from the
+   latest [release](../../releases/latest), and flash each board at address `0x0` with
+   [esptool-js](https://espressif.github.io/esptool-js/) (Chrome or Edge).
+2. Connect the two boards with their four wires and place the box **on the treadmill's console**
+   (two metres away, the connection with the treadmill drops). On the page, the “Treadmill” badge
+   must show a signal above −80 dBm.
+3. Close the Domyos or Kinomap app, plug the box into the console's USB port and switch on the
+   treadmill: the main board's blue light flashes once per second.
+4. On the watch: Settings → Sensors & Accessories → Add New → Foot Pod → “Trotalink”.
+   In the Treadmill activity settings: Broadcast Heart Rate → On.
+5. Install the “Etape tapis” data field (its name is the same in every language): copy the `.prg`
+   file from the release into `GARMIN\APPS` on the watch (Epix Pro 47 mm; 62 models in the
+   “toutes-montres” zip), then add it to a screen of the treadmill activity.
+6. Join the “Trotalink” Wi-Fi with your phone (it appears after 3 min on the very first start;
+   original password: `changez-moi`): the page opens (otherwise `http://192.168.4.1`). In Settings,
+   change this password first, otherwise every command is refused, then choose an access code
+   (8 characters or more) and a maximum speed.
+7. Sessions → **Follow the watch**, then select a workout on the watch, wait until the field shows
+   “connected” (about fifteen seconds) and start the timer: 5 s warning, and the belt starts.
+8. To stop: pause or end on the watch, STOP on the page, Stop on the console, or the key.
 
-Le détail, illustré, est dans le [guide](https://trotalink.com/guide.html).
+The illustrated details are in the [guide](https://trotalink.com/en/guide.html).
 
-## Compiler depuis les sources
+## Building from source
 
-Outils : [PlatformIO](https://platformio.org/) (plateforme espressif32, ESP-IDF) ; un `gcc` pour
-les tests PC. Sous Windows / PowerShell :
+Tools: [PlatformIO](https://platformio.org/) (espressif32 platform, ESP-IDF); a `gcc` for the PC
+tests. On Windows / PowerShell:
 
 ```powershell
 $pio = "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe"
-& $pio test -e native                                         # tests PC des composants purs
-& $pio run -e c3mini -t upload --upload-port COMx             # carte principale
-& $pio run -d relay -e c3mini -t upload --upload-port COMy    # relais
-& $pio device monitor -p COMx -b 115200                       # console série
+& $pio test -e native                                         # PC tests of the pure components
+& $pio run -e c3mini -t upload --upload-port COMx             # main board
+& $pio run -d relay -e c3mini -t upload --upload-port COMy    # relay
+& $pio device monitor -p COMx -b 115200                       # serial console
 ```
 
-Avant la première compilation du relais, copiez `relay/src/wifi_config.example.h` en
-`relay/src/wifi_config.h` et choisissez le mot de passe du point d'accès (8 caractères ou plus).
-Ce fichier est ignoré par git : ne le publiez pas.
+Before building the relay for the first time, copy `relay/src/wifi_config.example.h` to
+`relay/src/wifi_config.h` and choose the access point password (8 characters or more). Git ignores
+this file: do not publish it.
 
-Images produites :
+Images produced:
 
-- `.pio/build/c3mini/firmware.bin` (carte principale) et
-  `relay/.pio/build/c3mini/firmware.bin` (relais) ;
-- les releases sont construites par la CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
-  à chaque tag `vX.Y.Z` : `trotalink-vX.Y.Z.bin` (mise à jour des deux cartes),
-  `principale-vX.Y.Z-usb.bin` et `relais-vX.Y.Z-usb.bin` (première installation à `0x0`),
-  `SHA256SUMS.txt` ; le champ de la montre, compilé hors CI, y est ajouté ensuite
-  (`trotalink-champ-vX.Y.Z-….prg` et `.zip`).
+- `.pio/build/c3mini/firmware.bin` (main board) and `relay/.pio/build/c3mini/firmware.bin` (relay);
+- releases are built by the CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) on each
+  `vX.Y.Z` tag: `trotalink-vX.Y.Z.bin` (update for both boards), `principale-vX.Y.Z-usb.bin` and
+  `relais-vX.Y.Z-usb.bin` (first installation at `0x0`), `SHA256SUMS.txt`; the watch data field,
+  built outside the CI, is added afterwards (`trotalink-champ-vX.Y.Z-….prg` and `.zip`).
 
-Les deux cartes doivent utiliser la même vitesse de liaison UART. Pour reprogrammer le relais
-sans le débrancher, en passant par la carte principale :
-`python tools/flash_relais.py COMx relay/.pio/build/c3mini/firmware.bin` (refusé si la bande
-tourne).
+Both boards must use the same UART speed. To flash the relay without unplugging it, through the
+main board: `python tools/flash_relais.py COMx relay/.pio/build/c3mini/firmware.bin` (refused if
+the belt is running).
 
-Champ de données Connect IQ (`garmin/stepfield/`) : SDK Connect IQ et clé de développeur
-personnelle, par exemple
+Connect IQ data field (`garmin/stepfield/`): Connect IQ SDK and your own developer key, for example
 `monkeyc -f garmin/stepfield/monkey.jungle -d epix2pro47mm -o StepField.prg -y developer_key.der`,
-puis copie de `StepField.prg` dans `GARMIN\APPS` sur la montre.
+then copy `StepField.prg` into `GARMIN\APPS` on the watch.
 
-Organisation : `src/` (carte principale), `relay/` (relais), `components/` (logique pure testée
-sur PC), `garmin/stepfield/` (champ de données), `tools/` (outils), `docs/` (ce site).
+Layout: `src/` (main board), `relay/` (relay), `components/` (pure logic tested on a PC),
+`garmin/stepfield/` (data field), `tools/` (tools), `traductions/` (translations), `docs/` (website).
+The code comments and the detailed design notes ([CLAUDE.md](CLAUDE.md)) are in French.
 
 ## Licence
 
-Trotalink est un logiciel libre sous licence
-**GNU Affero General Public License v3.0 ou ultérieure** (`AGPL-3.0-or-later`) : voir
-[LICENSE](LICENSE) et [NOTICE.md](NOTICE.md) (avertissements, logiciels tiers).
+Trotalink is free software under the **GNU Affero General Public License v3.0 or later**
+(`AGPL-3.0-or-later`): see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) (warnings, third-party
+software).
 
-Garmin, Connect IQ et Epix sont des marques de Garmin Ltd. ; Decathlon et Domyos sont des marques
-de Decathlon SE ; Bluetooth est une marque de Bluetooth SIG, Inc. Ces noms indiquent seulement la
-compatibilité : **Trotalink n'est ni affilié à, ni approuvé par ces sociétés.**
+Garmin, Connect IQ and Epix are trademarks of Garmin Ltd.; Decathlon and Domyos are trademarks of
+Decathlon SE; Bluetooth is a trademark of Bluetooth SIG, Inc. These names only indicate
+compatibility: **Trotalink is neither affiliated with nor endorsed by these companies.**
 
 ## Support
 
-Trotalink est un projet personnel partagé tel quel : **pas de support garanti ni de délai**. Les
-issues et demandes de fusion sont traitées bénévolement, quand le temps le permet. Auteurs et
-contributeurs : [AUTHORS](AUTHORS) et [CLA-signataires.md](CLA-signataires.md).
+Trotalink is a personal project shared as is: **no guaranteed support and no deadlines**. Issues
+and pull requests are handled by volunteers, when time allows. Authors and contributors:
+[AUTHORS](AUTHORS) and [CLA-signataires.md](CLA-signataires.md).
 
-## Soutenir Trotalink
+## Supporting Trotalink
 
-Trotalink est et restera **entièrement gratuit**, sans fonction réservée. Un don est **facultatif**
-et ne débloque rien : il aide à couvrir le temps de développement, d'essais sur le matériel et de
-maintenance. [Devenir sponsor sur GitHub](https://github.com/sponsors/SebastienBatteur).
+Trotalink is and will remain **completely free**, with no reserved features. A donation is
+**optional** and unlocks nothing: it helps to cover the time spent on development, hardware testing
+and maintenance. [Become a sponsor on GitHub](https://github.com/sponsors/SebastienBatteur).
 
-## Participer
+## Contributing
 
-Les contributions sont bienvenues : voir [CONTRIBUTING.md](CONTRIBUTING.md) et le
-[code de conduite](CODE_OF_CONDUCT.md). Le code et la
-documentation proposés demandent d'accepter l'accord de contribution [CLA.md](CLA.md) (vous restez
-propriétaire de votre droit d'auteur) ; les rapports d'essai du matériel sont versés au domaine
-public (CC0 1.0), sans accord. Les règles de
-sécurité ne se négocient pas. Pour signaler une faille, voir [SECURITY.md](SECURITY.md) (pas
-d'issue publique).
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[code of conduct](CODE_OF_CONDUCT.md). Code and documentation contributions require accepting the
+contributor agreement [CLA.md](CLA.md) ([English translation](CLA.en.md); you keep your copyright);
+hardware test reports are released into the public domain (CC0 1.0), without an agreement. The
+safety rules are not negotiable. To report a vulnerability, see [SECURITY.md](SECURITY.md) (no
+public issue).

@@ -1,144 +1,160 @@
-# Participer à Trotalink
+# Contributing to Trotalink
 
-Merci de votre intérêt ! Toute aide est bienvenue : essais sur d'autres tapis ou montres,
-corrections, traductions, documentation.
+**English** · [Français](CONTRIBUTING.fr.md)
 
-Lisez d'abord le [code de conduite](CODE_OF_CONDUCT.md). Le projet est maintenu bénévolement, au
-mieux, quand le temps le permet : il n'y a pas de support garanti ni de délai de réponse.
+Thank you for your interest! All help is welcome: tests on other treadmills or watches, fixes,
+translations, documentation.
 
-## Licence de vos contributions
+Please read the [code of conduct](CODE_OF_CONDUCT.md) first. The project is maintained by
+volunteers, on a best-effort basis, when time allows: there is no guaranteed support or response time.
 
-Trotalink est distribué sous **GNU Affero General Public License v3.0 ou ultérieure**
-(`AGPL-3.0-or-later`, fichier [LICENSE](LICENSE)). En proposant une contribution, vous acceptez
-qu'elle soit publiée sous cette même licence.
+## Licence of your contributions
 
-### Code et documentation : accord de contribution (CLA)
+Trotalink is distributed under the **GNU Affero General Public License v3.0 or later**
+(`AGPL-3.0-or-later`, [LICENSE](LICENSE) file). By proposing a contribution, you agree that it will
+be published under that same licence.
 
-Toute contribution de code ou de documentation demande d'accepter l'**accord de contribution**
-[CLA.md](CLA.md) (version 1.0, modèle Harmony Agreements, licence de brevet reprise de l'Apache
-ICLA). En résumé :
+### Code and documentation: contributor licence agreement (CLA)
 
-- vous **restez propriétaire** de votre droit d'auteur ;
-- vous accordez au mainteneur une licence large, qui lui permet de distribuer aussi le projet sous
-  une autre licence, **y compris commerciale ou propriétaire** (par exemple dans un boîtier vendu) ;
-- en échange, le code source de votre contribution reste toujours publié sous la licence libre du
-  projet en vigueur au moment où vous l'avez proposée (AGPL-3.0-or-later aujourd'hui).
+Every code or documentation contribution requires accepting the **contributor agreement**
+[CLA.md](CLA.md) (version 1.0, based on the Harmony Agreements, patent licence taken from the Apache
+ICLA). In short:
 
-L'accord est régi par le droit belge (tribunaux de Bruxelles) ; le texte français fait foi, une
-traduction anglaise est fournie pour information ([CLA.en.md](CLA.en.md)).
+- you **keep** your copyright;
+- you grant the maintainer a broad licence, which allows the project to be distributed under another
+  licence as well, **including a commercial or proprietary one** (for example in a box for sale);
+- in return, the source code of your contribution always remains published under the project's free
+  licence in force when you proposed it (AGPL-3.0-or-later today).
 
-Pour l'accepter, dans la demande de fusion (pull request) :
+The agreement is governed by Belgian law (courts of Brussels); the French text is authoritative, and
+an English translation is provided for information ([CLA.en.md](CLA.en.md)).
 
-- cochez la case « J'accepte l'accord de contribution (CLA) Trotalink v1.0 » du modèle **et**
-  remplissez la ligne « Nom complet : … » ;
-- ou, si le modèle n'apparaît pas, écrivez : « J'accepte l'accord de contribution (CLA)
-  Trotalink v1.0. Nom complet : … ».
+To accept it, in the pull request:
 
-Une seule acceptation vaut pour toutes vos contributions suivantes. Du code proposé dans une issue
-n'est repris que si son auteur a accepté le CLA. Le code écrit avec un assistant d'IA est accepté
-si vous l'avez relu et pouvez en répondre comme du vôtre (article 5 d du CLA). Un contributeur
-mineur a besoin de l'accord de son représentant légal (article 5 a). Si vous contribuez pour votre
-employeur ou une entreprise, ouvrez d'abord une issue : il faut un **accord entreprise** signé par
-elle (voir la fin de [CLA.md](CLA.md)).
+- tick the box “J'accepte l'accord de contribution (CLA) Trotalink v1.0” of the template **and** fill
+  in the line “Nom complet : …” (your full name);
+- or, if the template does not appear, write exactly: “J'accepte l'accord de contribution (CLA)
+  Trotalink v1.0. Nom complet : …”. (The CI looks for this French sentence.)
 
-La CI vérifie la case et le nom (`.github/workflows/cla.yml`, sans secret ni service externe :
-elle lit seulement la description de la demande). À la fusion de votre première contribution, le
-mainteneur vous inscrit dans le registre [CLA-signataires.md](CLA-signataires.md) (nom complet,
-compte GitHub, version, date, lien), dont il garde aussi une copie hors de GitHub.
+Accepting once covers all your later contributions. Code proposed in an issue is only used if its
+author has accepted the CLA. Code written with an AI assistant is accepted if you have reviewed it and
+can answer for it as your own (article 5 d of the CLA). A contributor who is a minor needs the consent
+of their legal representative (article 5 a). If you contribute on behalf of your employer or a company,
+open an issue first: a **company agreement** signed by it is required (see the end of
+[CLA.md](CLA.md)).
 
-**Données personnelles.** Ces informations servent uniquement à prouver les droits accordés par
-l'accord (intérêt légitime, RGPD), sont publiques dans le dépôt et conservées pendant la durée
-des droits d'auteur. Pour y accéder ou les faire corriger : une issue ou un message au mainteneur
-(article 8.5 de [CLA.md](CLA.md)).
+The CI checks the box and the name (`.github/workflows/cla.yml`, without any secret or external
+service: it only reads the description of the request). When your first contribution is merged, the
+maintainer adds you to the register [CLA-signataires.md](CLA-signataires.md) (full name, GitHub
+account, version, date, link) and also keeps a copy of it outside GitHub.
 
-Les outils de type CLA Assistant n'ont pas été retenus : la version en ligne (cla-assistant.io) est un service externe,
-et la version « Lite » est une action tierce qui doit pouvoir écrire dans le dépôt
-(`pull_request_target`) pour y enregistrer les signatures.
+**Personal data.** This information is only used to prove the rights granted by the agreement
+(legitimate interest, GDPR), is public in the repository and is kept for the duration of the copyright.
+To access it or have it corrected: an issue or a message to the maintainer (article 8.5 of
+[CLA.md](CLA.md)).
 
-> Ces textes ne sont pas un avis juridique et doivent être relus par un juriste avant toute
-> commercialisation.
+Tools such as CLA Assistant were not chosen: the online version (cla-assistant.io) is an external
+service, and the “Lite” version is a third-party action that must be able to write to the repository
+(`pull_request_target`) to record the signatures.
 
-### Rapports d'essai : domaine public (CC0), sans CLA
+> These texts are not legal advice and must be reviewed by a lawyer before any commercial use.
 
-Les **rapports d'essai** du matériel (dossier `docs/essais/`, formulaire d'essai GitHub, et les
-statuts et notes d'essai ajoutés à `docs/compat-data.js`) ne sont **pas concernés par le CLA**.
-En les proposant, vous les versez au **domaine public** selon
-[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.fr) : chacun peut les reprendre
-sans condition. N'y mettez donc rien que vous ne voulez pas voir réutilisé (pas de données
-personnelles). Les données reprises du dépôt Decathlon `domyos-developers` dans
-`docs/compat-data.js` restent sous **CC-BY-4.0** (attribution à Decathlon).
+### Test reports: public domain (CC0), no CLA
 
-### Signature des commits
+Hardware **test reports** (`docs/essais/` folder, GitHub test form, and the statuses and test notes
+added to `docs/compat-data.js`) are **not covered by the CLA**. By proposing them, you release them
+into the **public domain** under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/):
+anyone can reuse them without conditions. So do not include anything you do not want to see reused (no
+personal data). The data taken from Decathlon's `domyos-developers` repository in
+`docs/compat-data.js` remains under **CC-BY-4.0** (attribution to Decathlon).
 
-Signez aussi chaque commit (Developer Certificate of Origin, https://developercertificate.org) :
+### Signing off commits
+
+Also sign off each commit (Developer Certificate of Origin, https://developercertificate.org):
 
 ```
 git commit -s -m "..."
 ```
 
-Utilisez votre vrai nom (le même que dans l'acceptation du CLA). La ligne
-`Signed-off-by: Nom <adresse>` atteste que vous avez le droit de proposer ce code sous
-cette licence. Les nouveaux fichiers sources commencent par :
+Use your real name (the same as in the CLA acceptance). The `Signed-off-by: Name <address>` line
+certifies that you have the right to propose this code under this licence. New source files start with:
 
 ```c
 // SPDX-License-Identifier: AGPL-3.0-or-later
 ```
 
-## Règles du projet
+## Project rules
 
-- **Sécurité d'abord.** Les règles de la section « Sécurité » de [CLAUDE.md](CLAUDE.md) ne se
-  négocient pas : plafond de vitesse, alerte 5 s avant toute hausse de 0,5 km/h ou plus, aucun
-  démarrage de la bande sans action explicite, le firmware ne se bat jamais avec la console.
-  Une contribution qui les affaiblit sera refusée.
-- **Testé sur le matériel.** Indiquez dans la demande de fusion ce qui a été vérifié sur un vrai
-  tapis (modèle) et une vraie montre, et ce qui ne l'a pas été.
-- **Tests PC.** La logique pure va dans `components/` avec des tests dans `test/` ;
-  `pio test -e native` doit passer (la CI le vérifie).
-- **Pas de secret ni de donnée personnelle dans le dépôt** : mots de passe Wi-Fi
-  (`wifi_config.h` est ignoré par git), `release_config.h`, clés de développeur Garmin (`.der`),
-  QR codes (`qr/`), binaires (`.prg`, `bin/`), noms de réseaux, adresses, numéros de série.
-- **Projet générique** : rien de propre à un seul foyer ou à une seule installation (réseau,
-  adresse, réglages personnels) ; ce qui varie va dans les réglages de la page.
-- **Documentation à jour** : si le comportement change, mettez à jour `README.md`, le manuel
-  (`docs/`, publié sur https://trotalink.com) et `CLAUDE.md` (conception et faits vérifiés). Nouvelle page du
-  site : titre, description, adresse « canonical » et ligne dans `docs/sitemap.xml`.
-- Commentaires et messages en français, comme le reste du code.
+- **Safety first.** The rules in the “Sécurité” section of [CLAUDE.md](CLAUDE.md) (in French) are not
+  negotiable: speed cap, 5 s warning before any increase of 0.5 km/h or more, no belt start without an
+  explicit action, the firmware never fights the console. A contribution that weakens them will be
+  refused.
+- **Tested on the hardware.** State in the pull request what was checked on a real treadmill (model)
+  and a real watch, and what was not.
+- **PC tests.** Pure logic goes into `components/` with tests in `test/`; `pio test -e native` must
+  pass (the CI checks it).
+- **No secrets or personal data in the repository**: Wi-Fi passwords (`wifi_config.h` is ignored by
+  git), `release_config.h`, Garmin developer keys (`.der`), QR codes (`qr/`), binaries (`.prg`,
+  `bin/`), network names, addresses, serial numbers.
+- **Generic project**: nothing specific to a single household or installation (network, address,
+  personal settings); whatever varies goes into the settings of the page.
+- **Up-to-date documentation**: if the behaviour changes, update `README.md` and `README.fr.md`, the
+  manual (`docs/`, published on https://trotalink.com) and `CLAUDE.md` (design and verified facts).
+- Comments, messages and the source texts of the pages are in French, like the rest of the code. If you
+  do not write French, propose your change in English: it will be translated during the review.
 
-## Proposer une modification
+## Translations
 
-1. Ouvrez d'abord une *issue* pour un changement important, afin d'en discuter.
-2. Créez une branche, faites des commits petits et signés.
-3. Ouvrez une demande de fusion (pull request) en décrivant le but, les essais faits et les
-   risques. Le modèle par défaut contient la case du CLA.
+French is the only source; the other languages are generated from dictionaries. To fix a translation,
+edit `traductions/<language>/page.json` (page of the box), `messages.json` (messages from the boards) or
+`site.json` (website): each entry is `"French text": "translation"`. Then:
 
-## Confirmer ou infirmer un nouveau matériel
+```
+python tools/langues.py site
+python tools/langues.py verifier
+```
 
-Un autre tapis FTMS ou une autre montre Garmin a été essayé, que ça marche ou non ? Modifiez
-`docs/compat-data.js` (statut `ok`, `ko` ou `tbc` pour chaque fonction, avec des notes) et ouvrez
-une demande de fusion avec le modèle « Matériel » (ajoutez `?template=materiel.md` à l'adresse de
-création de la demande). Si la demande ne contient que des résultats d'essai, cochez la case
-« résultats d'essai seulement, sans code » (CC0, pas de CLA) ; si elle modifie aussi du code,
-cochez en plus celle du CLA. La page `docs/compatibilite.html` liste toutes les fonctions du tapis et
-de la montre que Trotalink utilise. La liste des montres et de leurs API Connect IQ est générée
-depuis le SDK : `python tools\ciq_compat.py` (ne pas modifier `docs/compat-montres.js` à la main).
+The second command lists missing or outdated texts, and checks that the numbers and tags are the same as
+in French. Do not edit `docs/en/`, `docs/nl/` and `docs/de/` by hand: they are generated. Safety warnings
+must remain as strong as the original. Reviews by **native Dutch and German speakers** are particularly
+welcome.
 
-Avec l'assistant « Essai du matériel » du boîtier, le rapport JSON se dépose par la page
-`docs/deposer.html` (formulaire d'issue « Essai du matériel ») : l'action `.github/workflows/essai.yml`
-le vérifie avec `docs/essais/schema.json` et commente l'issue, sans rien écrire dans le dépôt. Un
-mainteneur relit puis pose l'étiquette `essai-accepte` (droits d'écriture vérifiés par l'action) :
-l'action vérifie à nouveau, écrit les fiches de `docs/essais/tapis/` et `docs/essais/montres/` et
-ouvre la pull request. Modifier l'issue ensuite retire l'étiquette (nouvelle relecture). Après la
-fusion, `compat.yml` régénère `docs/compat-essais.js`. Ces rapports sont dans le domaine public (CC0 1.0, `docs/essais/LICENSE`).
-Tests sans matériel : `python tools/essai_rapport.py tester` et `python tools/build_compat.py --tester`
-(et `docs/deposer.html?test` dans le navigateur, mêmes exemples).
+## Proposing a change
 
-## Signaler un problème
+1. Open an *issue* first for an important change, so it can be discussed.
+2. Create a branch, make small signed-off commits.
+3. Open a pull request describing the purpose, the tests done and the risks. The default template
+   contains the CLA box.
 
-Ouvrez une *issue* avec : version du firmware (page Réglages → Entretien), modèle de tapis et de
-montre, ce qui était attendu, ce qui s'est passé, et le journal de la page si possible. Retirez
-d'abord les données personnelles du journal (noms de réseaux Wi-Fi, adresses).
-Pour une faille de sécurité, voir [SECURITY.md](SECURITY.md) (pas d'issue publique).
+## Confirming or disproving new hardware
 
-## Comportement
+Have you tried another FTMS treadmill or another Garmin watch, whether it works or not? Edit
+`docs/compat-data.js` (status `ok`, `ko` or `tbc` for each function, with notes) and open a pull request
+with the “Matériel” template (add `?template=materiel.md` to the address used to create the request). If
+the request only contains test results, tick the “résultats d'essai seulement, sans code” box (CC0, no
+CLA); if it also changes code, tick the CLA box as well. The
+[Compatibility](https://trotalink.com/en/compatibility.html) page lists every treadmill and watch
+function that Trotalink uses. The list of watches and of their Connect IQ APIs is generated from the SDK:
+`python tools\ciq_compat.py` (do not edit `docs/compat-montres.js` by hand).
 
-Voir le [code de conduite](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1).
+With the box's “Hardware test” assistant, the JSON report is submitted through the
+[Submit a test](https://trotalink.com/en/submit.html) page (“Essai du matériel” issue form): the action
+`.github/workflows/essai.yml` checks it against `docs/essais/schema.json` and comments on the issue,
+without writing anything to the repository. A maintainer reviews it and then sets the `essai-accepte`
+label (write permission checked by the action): the action checks again, writes the records in
+`docs/essais/tapis/` and `docs/essais/montres/` and opens the pull request. Editing the issue afterwards
+removes the label (new review). After the merge, `compat.yml` regenerates `docs/compat-essais.js`. These
+reports are in the public domain (CC0 1.0, `docs/essais/LICENSE`). Tests without hardware:
+`python tools/essai_rapport.py tester` and `python tools/build_compat.py --tester` (and
+`docs/deposer.html?test` in the browser, same examples).
+
+## Reporting a problem
+
+Open an *issue*, in English or French, with: firmware version (Settings → Maintenance on the page),
+treadmill and watch models, what you expected, what happened, and the log from the page if possible. Remove
+personal data from the log first (Wi-Fi network names, addresses). For a security vulnerability, see
+[SECURITY.md](SECURITY.md) (no public issue).
+
+## Conduct
+
+See the [code of conduct](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1).

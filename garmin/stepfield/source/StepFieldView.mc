@@ -25,9 +25,46 @@ class StepFieldView extends WatchUi.DataField {
     var _timerNull = 0;      // lectures vides de suite (1 par seconde)
     var _timer = 0;          // dernier état du chrono lu
 
+    // Textes affichés, dans la langue de la montre (anglais si elle n'est pas traduite). L'état de la
+    // liaison reste en français dans le code et le journal : il n'est traduit qu'à l'affichage.
+    var _tNoTarget;
+    var _tNoWorkout;
+    var _tSent;
+    var _tHr;
+    var _tState;
+
     function initialize(link) {
         DataField.initialize();
         _link = link;
+        _tNoTarget = WatchUi.loadResource(Rez.Strings.NoTarget);
+        _tNoWorkout = WatchUi.loadResource(Rez.Strings.NoWorkout);
+        _tSent = WatchUi.loadResource(Rez.Strings.Sent);
+        _tHr = WatchUi.loadResource(Rez.Strings.HR);
+        // Début de l'état -> texte ; le plus long d'abord quand deux commencent pareil.
+        _tState = [
+            ["recherche", WatchUi.loadResource(Rez.Strings.Searching)],
+            ["connexion", WatchUi.loadResource(Rez.Strings.Connecting)],
+            ["connecte (code)", WatchUi.loadResource(Rez.Strings.ConnectedCode)],
+            ["connecte", WatchUi.loadResource(Rez.Strings.Connected)],
+            ["service absent", WatchUi.loadResource(Rez.Strings.NoService)],
+            ["appairage refuse", WatchUi.loadResource(Rez.Strings.PairRefused)],
+            ["code montre faux", WatchUi.loadResource(Rez.Strings.WrongCode)],
+            ["code montre ?", WatchUi.loadResource(Rez.Strings.CodeNeeded)],
+            ["profil", WatchUi.loadResource(Rez.Strings.Profile)],
+            ["defi", WatchUi.loadResource(Rez.Strings.Challenge)],
+            ["ecriture", WatchUi.loadResource(Rez.Strings.WriteErr)]
+        ];
+    }
+
+    // État traduit, suivi du détail éventuel (« ecriture 8 » -> « write error 8 »).
+    function stateText(st) {
+        for (var i = 0; i < _tState.size(); i++) {
+            var k = _tState[i][0];
+            if (st.find(k) == 0) {
+                return _tState[i][1] + st.substring(k.length(), st.length());
+            }
+        }
+        return st;
     }
 
     var _stepDone = false;
@@ -136,9 +173,9 @@ class StepFieldView extends WatchUi.DataField {
             return (c[2] / 100.0).format("%.1f") + "-" + (c[3] / 100.0).format("%.1f") + " km/h";
         }
         if (c[0] == T_HR) {
-            return "FC " + c[2] + "-" + c[3];
+            return _tHr + " " + c[2] + "-" + c[3];
         }
-        return "sans cible";
+        return _tNoTarget;
     }
 
     function compute(info) {
@@ -196,7 +233,7 @@ class StepFieldView extends WatchUi.DataField {
         var sendKey = timer + "|" + _index + "|" + key + "|" + n.toString() + "|" + nextValid;
         _link.update(b, sendKey, System.getTimer());
         _seq = (_seq + 1) & 0xFF;
-        _line2 = active ? ((_index + 1) + ": " + label(c)) : "pas d'entrainement";
+        _line2 = active ? ((_index + 1) + ": " + label(c)) : _tNoWorkout;
         if (_err != null) {
             _line2 = "exception " + _err;
         }
@@ -224,9 +261,9 @@ class StepFieldView extends WatchUi.DataField {
             c = dark ? 0xFB923C : 0xC2410C;
         }
         dc.setColor(c, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(w / 2, y, f, st, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(w / 2, y, f, stateText(st), Graphics.TEXT_JUSTIFY_CENTER);
         dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
         dc.drawText(w / 2, y + lh, f, _line2, Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(w / 2, y + 2 * lh, f, "envois " + _link.sent, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(w / 2, y + 2 * lh, f, _tSent + " " + _link.sent, Graphics.TEXT_JUSTIFY_CENTER);
     }
 }

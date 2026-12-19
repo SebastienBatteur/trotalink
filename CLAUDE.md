@@ -535,6 +535,27 @@ ondes, point orange #fb923c. Accent bleu #2563eb (sombre : #60a5fa sur le site),
 Polices système. Champ montre : texte de la couleur de la montre, 1re ligne bleue une fois connecté,
 orange en cas d'erreur.
 
+## Langues (2026-12-19)
+
+- **Le français est la seule source.** Page du boîtier, champ de la montre et site en français, anglais, néerlandais et
+  allemand ; manuel et « Déposer un essai » en français et anglais seulement (les pages nl / de y renvoient).
+- `tools/langues.py` : `site` écrit `docs/en|nl|de/` et `docs/sitemap.xml` (générés, dans git, ne pas modifier à la main) ;
+  `verifier` (CI) : textes manquants ou périmés, mêmes nombres, balises et `<code>`, libellés cités par le site identiques à
+  ceux de la page ; `manquants <langue> page|site`. Dictionnaires `traductions/<langue>/{page,messages,site}.json`
+  (« texte français » → traduction) ; `traductions/ignorer.json` : textes gardés tels quels. `/*x*/'…'` dans le JavaScript :
+  texte jamais traduit (valeur comparée ou envoyée). Après tout changement d'un texte français : traduire, `site`, `verifier`.
+- Page du boîtier : `tools/page_langues.py` (avant la compilation du relais) écrit `relay/src/web/gen/index_<langue>.html.gz`
+  (ignoré par git) ; `h_index` choisit : cookie `tl_lang` (Réglages → Langue), sinon `Accept-Language`, sinon anglais ; sans
+  en-tête, français. Un texte non traduit reste en français.
+- Les cartes ne parlent que français (ASCII) : la page traduit à l'affichage (`srv()`, `messages.json`, `{1}` = partie
+  variable). Les comparaisons se font toujours sur le texte français. Journal et console : français.
+- Champ de la montre : `resources*/strings.xml` (anglais par défaut, `-fre`, `-dut`, `-deu`) ; `state` et le journal restent
+  en français, traduits à l'affichage (`stateText`). Nom « Etape tapis » identique partout.
+- `README`, `SECURITY`, `CONTRIBUTING`, `NOTICE`, `CODE_OF_CONDUCT` : anglais, version française en `.fr.md` ; tenir les deux à jour.
+- Vérifié : sur PC (page servie par un faux boîtier, 4 langues, 320 px ; site ; champ lancé dans le simulateur). **À
+  vérifier sur le matériel** : page servie par le relais, changement de langue, champ sur la montre. Relecture par un
+  néerlandophone et un germanophone souhaitée. À publier ensemble : version 0.3.0 et site (il cite les libellés traduits).
+
 ## Réglages et accès
 
 - Wi-Fi : point d'accès « Trotalink », WPA2, http://192.168.4.1. Mot de passe dans
@@ -857,7 +878,7 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
 
 ## Licence
 
-AGPL-3.0-or-later (`LICENSE`) ; participation : `CONTRIBUTING.md` ; sécurité : `SECURITY.md` ;
+AGPL-3.0-or-later (`LICENSE`) ; participation : `CONTRIBUTING.md` ; sécurité : `SECURITY.md` (versions françaises `.fr.md`) ;
 avertissement et marques : `NOTICE.md`.
 
 ## Références

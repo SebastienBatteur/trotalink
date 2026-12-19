@@ -1,0 +1,22 @@
+<resources>
+    <strings>
+        <string id="AppName">Etape tapis</string>
+        <string id="WatchCodeTitle">Code montre</string>
+        <string id="WatchCodePrompt">Le code choisi dans la page Trotalink (Reglages, Montre). Vide si aucun.</string>
+        <string id="NoTarget">sans cible</string>
+        <string id="NoWorkout">pas d'entrainement</string>
+        <string id="Sent">envois</string>
+        <string id="HR">FC</string>
+        <string id="Searching">recherche</string>
+        <string id="Connecting">connexion</string>
+        <string id="Connected">connecte</string>
+        <string id="ConnectedCode">connecte (code)</string>
+        <string id="NoService">service absent</string>
+        <string id="PairRefused">appairage refuse</string>
+        <string id="WrongCode">code montre faux</string>
+        <string id="CodeNeeded">code montre ?</string>
+        <string id="Profile">profil</string>
+        <string id="Challenge">defi</string>
+        <string id="WriteErr">ecriture</string>
+    </strings>
+</resources>

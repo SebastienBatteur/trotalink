@@ -6,6 +6,13 @@
 <title>Télécharger Trotalink : firmware ESP32-C3 et champ Garmin</title>
 <meta name="description" content="Dernière version de Trotalink, installation des deux ESP32-C3 par USB depuis le navigateur, mise à jour et champ de données Connect IQ pour montre Garmin.">
 <link rel="canonical" href="https://trotalink.com/telechargement.html">
+<!--hreflang-->
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/telechargement.html">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/download.html">
+<link rel="alternate" hreflang="nl" href="https://trotalink.com/nl/download.html">
+<link rel="alternate" hreflang="de" href="https://trotalink.com/de/download.html">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/download.html">
+<!--/hreflang-->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Trotalink">
 <meta property="og:locale" content="fr_FR">
@@ -34,6 +41,7 @@
     <a href="compatibilite.html">Compatibilité</a>
     <a href="telechargement.html" aria-current="page">Téléchargement</a>
   </nav>
+  <!--langues--><span class="langs" role="group" aria-label="Language"><a href="telechargement.html" hreflang="fr" lang="fr" title="Français" aria-current="true">FR</a><a href="en/download.html" hreflang="en" lang="en" title="English">EN</a><a href="nl/download.html" hreflang="nl" lang="nl" title="Nederlands">NL</a><a href="de/download.html" hreflang="de" lang="de" title="Deutsch">DE</a></span><!--/langues-->
   <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Soutenir Trotalink sur GitHub Sponsors (facultatif)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Soutenir</span></a>
 </div></header>
 
@@ -74,7 +82,7 @@
       <li>Avec le Wi-Fi de la maison : <span class="ui">Vérifier sur GitHub</span>, puis <span class="ui">Installer</span>. Rien à télécharger.</li>
       <li>Sinon : téléchargez <code>trotalink-…bin</code> ci-dessus, puis <span class="ui">Installer un fichier téléchargé</span> → choisissez-le → <span class="ui">Mettre à jour</span>.</li>
     </ul></li>
-  <li>Le relais installe sa partie, puis transmet celle de la carte principale par le fil (voyants bleus rapides, environ 2 min). Chaque carte n'est réinstallée que si sa version change. Après l'installation, rechargez la page : réglages, code et appairage sont conservés. <strong>Ne coupez pas l'alimentation.</strong></li>
+  <li>Le relais installe sa partie, puis transmet celle de la carte principale par le fil (voyants bleus rapides, environ 2 min). Chaque carte n'est réinstallée que si sa version change. Après l'installation, la page se recharge toute seule (sinon, rechargez-la) : réglages, code et appairage sont conservés. <strong>Ne coupez pas l'alimentation.</strong></li>
 </ol>
 
 <h2 id="premiere-installation">Première installation par USB</h2>
@@ -152,7 +160,7 @@
   }
 
   function size(b) {
-    if (b >= 1048576) return (b / 1048576).toFixed(2).replace('.', ',') + ' Mo';
+    if (b >= 1048576) return (b / 1048576).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' Mo';
     return Math.max(1, Math.round(b / 1024)) + ' Ko';
   }
 

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<!-- Fabriqué par tools/langues.py : modifier docs/deposer.html et traductions/en/site.json -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submit a test | Trotalink</title>
+<meta name="description" content="Check the test report produced by the Trotalink box and submit it on GitHub for the Compatibility page.">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://trotalink.com/en/submit.html">
+<!--hreflang-->
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/deposer.html">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/submit.html">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/submit.html">
+<!--/hreflang-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Submit a test | Trotalink">
+<meta property="og:description" content="Check the test report produced by the Trotalink box and submit it on GitHub for the Compatibility page.">
+<meta property="og:url" content="https://trotalink.com/en/submit.html">
+<meta property="og:image" content="https://trotalink.com/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trotalink: a Garmin watch controls a treadmill">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://trotalink.com/en/"}, {"@type": "ListItem", "position": 2, "name": "Submit a test", "item": "https://trotalink.com/en/submit.html"}]}</script>
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#contenu">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="./"><img src="../icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="./">Home</a>
+    <a href="guide.html">Guide</a>
+    <a href="manual.html">Manual</a>
+    <a href="compatibility.html">Compatibility</a>
+    <a href="download.html">Download</a>
+  </nav>
+  <!--langues--><span class="langs" role="group" aria-label="Language"><a href="../deposer.html" hreflang="fr" lang="fr" title="Français">FR</a><a href="submit.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a></span><!--/langues-->
+  <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Support Trotalink on GitHub Sponsors (optional)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Support</span></a>
+</div></header>
+
+<main id="contenu" class="wrap depot">
+
+<h1>Submit a test</h1>
+<p class="lead">The box's “Hardware test” assistant produces a report (<code>essai-….json</code> file). This page checks it, shows what will be published, then opens the GitHub form that adds it to the <a href="compatibility.html">Compatibility</a> page.</p>
+
+<div class="callout warn">
+  <p><strong>Everything you submit becomes public</strong>, in the public domain (CC0 1.0). The report contains no Bluetooth address, serial number or access code: the box replaces your treadmill and your watch with identifiers that cannot be traced back. Read your comment again: no names, addresses or passwords.</p>
+</div>
+
+<h2 id="rapport-titre">1. The report</h2>
+<p>Paste the report below, or drag the file into the box, or choose it.</p>
+<label class="ui" for="rapport">JSON report</label>
+<textarea id="rapport" spellcheck="false" placeholder='{ "schema": "trotalink-essai/1", … }'></textarea>
+<div class="actions">
+  <button class="btn" id="verifier" type="button">Check</button>
+  <label class="btn sec" for="fichier">Choose a file</label>
+  <input type="file" id="fichier" accept=".json,application/json" hidden>
+</div>
+<div id="resultat" aria-live="polite"></div>
+
+<div id="apercu" hidden>
+  <h2>2. What will be published</h2>
+  <p>The report is split into two records: one for the treadmill, one for the watch. One record per machine and per firmware version: a new test of the same machine is added to its record; after a firmware update, a new record begins.</p>
+  <div class="grid two" id="fiches"></div>
+
+  <h2>3. Send</h2>
+  <p>The button opens GitHub's “Essai du matériel” form, with the report already filled in (a GitHub account is needed). Tick both boxes, then <span class="ui">Submit new issue</span>. An action checks the report again and replies in the issue. A maintainer reviews it, then accepts it: the action then prepares the pull request that adds it to the Compatibility page. If you edit the issue after it has been accepted, it will need to be reviewed again.</p>
+  <div class="actions">
+    <a class="btn" id="envoyer" href="#" target="_blank" rel="noopener noreferrer" hidden>Send to GitHub</a>
+    <button class="btn sec" id="copier" type="button">Copy the report</button>
+  </div>
+  <p class="mute small" id="envoi-note"></p>
+</div>
+
+<div id="tests" hidden>
+  <h2>Test of the check</h2>
+  <p class="counts" id="tests-resume"></p>
+  <div class="table-wrap"><table id="tests-table"></table></div>
+</div>
+
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p>Trotalink is free software distributed under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL-3.0 licence or later</a>, <strong>without any warranty</strong>. Use at your own risk: always keep the treadmill's safety key attached. Trotalink is not a medical device. Free, with no paid features: <a href="https://github.com/sponsors/SebastienBatteur">support the project</a> (optional). The test reports are in the public domain (<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0 1.0</a>).</p>
+  <p>Garmin, Connect IQ and the model names are trademarks of Garmin Ltd.; Decathlon and Domyos are trademarks of Decathlon SE; Bluetooth is a trademark of Bluetooth SIG, Inc. These names only indicate compatibility: Trotalink is neither affiliated with nor endorsed by these companies.</p>
+</div></footer>
+
+<script src="../compat-montres.js"></script>
+<script src="compat-data.js"></script>
+<script src="../essai-verif.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var RACINE = document.documentElement.lang === 'fr' ? '' : '../';   // pages traduites dans un dossier
+  var LIMITE_URL = 7000;   // au-delà, le rapport passe par le presse-papiers
+  var schema = null, texteValide = null, valide = null;
+
+  // Dépôt GitHub déduit de l'adresse GitHub Pages (https://PROPRIETAIRE.github.io/DEPOT/).
+  var depot = null, m = location.hostname.toLowerCase().match(/^([a-z0-9-]+)\.github\.io$/);
+  if (/^(www\.)?trotalink\.com$/i.test(location.hostname)) depot = 'https://github.com/SebastienBatteur/trotalink';   // domaine du projet
+  if (m) {
+    var first = location.pathname.split('/').filter(Boolean)[0] || '';
+    var repo = (!first || /\.html?$/i.test(first)) ? m[1] + '.github.io' : decodeURIComponent(first);
+    depot = 'https://github.com/' + encodeURIComponent(m[1]) + '/' + encodeURIComponent(repo);
+  }
+
+  // Noms lisibles des tests (fonctions de compat-data.js + détails du scénario).
+  var NOMS = { 'setspd-console': 'Speed shown by the console', 'stop-page': 'STOP on the page', allure: 'Pace shown by the watch',
+    cadence: 'Cadence shown by the watch', distance: 'Distance on the watch' };
+  var C = window.TL_COMPAT || {};
+  (C.tapisFonctions || []).concat(C.montreFonctions || []).forEach(function (f) { if (!NOMS[f.id]) NOMS[f.id] = f.nom; });
+  var BADGE = { ok: ['badge', 'Confirmed'], ko: ['badge bad', 'Not working'], tbc: ['badge warn', 'To be confirmed'], nt: ['badge soft', 'Not testable'] };
+  var SOURCE = { mesure: 'measured by the box', utilisateur: 'seen by the user', 'non-fait': 'not done' };
+
+  function nomMontre(ciq) {
+    var d = ((window.TL_MONTRES || {}).devices || []).filter(function (x) { return x.id === ciq; })[0];
+    return d ? d.name : ciq;
+  }
+  function ficheHtml(titre, f) {
+    var id = f.identite, lignes = [];
+    if (titre === 'Treadmill') {
+      lignes.push(['Model', [id.fabricant, id.modele].filter(Boolean).join(' ') || 'unknown'], ['Firmware', id.firmware || 'unknown (an update cannot be recognised)']);
+      if (id.vitesse) lignes.push(['Speed', id.vitesse.min + ' to ' + id.vitesse.max + ' km/h, increment ' + id.vitesse.pas]);
+      if (id.inclinaison) lignes.push(['Incline', id.inclinaison.min + ' to ' + id.inclinaison.max + ' %, increment ' + id.inclinaison.pas]);
+    } else {
+      lignes.push(['Model', id.ciq ? nomMontre(id.ciq) + ' (' + id.ciq + ')' : (id.saisi || id.piece || 'unknown')],
+        ['Part number', id.piece || '—'], ['Firmware', id.firmware || 'unknown']);
+    }
+    lignes.push(['Machine identifier', id.id || 'none (no “Etape tapis” field)']);
+    var tests = f.essai.tests.map(function (t) {
+      var b = BADGE[t.statut], av = t.attendu || t.lu ? 'expected ' + (t.attendu || '—') + ', read ' + (t.lu || '—') : '';
+      return '<tr><td>' + esc(NOMS[t.id] || t.id) + '<span class="small mute">' + esc(SOURCE[t.source]) + (t.detail ? ' — ' + esc(t.detail) : '') + '</span></td>' +
+        '<td class="c"><span class="' + b[0] + '">' + b[1] + '</span>' + (av ? '<span class="small mute">' + esc(av) + '</span>' : '') + '</td></tr>';
+    }).join('');
+    return '<div class="card fiche"><h3>' + titre + '</h3><p class="cle">' + esc(f.cle) + '</p>' +
+      '<div class="table-wrap"><table><tbody>' + lignes.map(function (l) { return '<tr><th>' + esc(l[0]) + '</th><td>' + esc(l[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      (tests ? '<div class="table-wrap"><table><thead><tr><th>Test</th><th class="c">Result</th></tr></thead><tbody>' + tests + '</tbody></table></div>'
+             : '<p class="mute small">No tests on this side.</p>') + '</div>';
+  }
+
+  function titreIssue(r) {
+    var t = r.tapis ? [r.tapis.fabricant, r.tapis.modele].filter(Boolean).join(' ') || /*x*/'tapis inconnu' : /*x*/'sans tapis';
+    var w = r.montre ? r.montre.ciq || r.montre.saisi || r.montre.piece || /*x*/'montre inconnue' : /*x*/'sans montre';
+    return /*x*/'Essai : ' + t + ' + ' + w;
+  }
+
+  function verifier() {
+    valide = texteValide = null;
+    $('apercu').hidden = true;
+    var texte = $('rapport').value.trim();
+    if (!texte) { $('resultat').innerHTML = ''; return; }
+    if (!schema) { $('resultat').innerHTML = '<div class="callout danger"><p><strong>Schema not found.</strong> Open this page from the website (not from a local file).</p></div>'; return; }
+    var res = TLEssai.verifier(texte, schema);
+    if (!res.rapport) {
+      $('resultat').innerHTML = '<div class="callout danger"><p><strong>Report refused.</strong> Correct these points (or run the box\'s assistant again):</p><ul>' +
+        res.erreurs.slice(0, 50).map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></div>';
+      return;
+    }
+    valide = res.rapport; texteValide = texte;
+    var r = valide, f = TLEssai.fiches(r, schema);
+    $('resultat').innerHTML = '<div class="callout"><p><strong>Valid report.</strong> Test of ' + esc(r.date) + ', ' +
+      esc({ complet: 'complete', partiel: 'partial (steps skipped)', interrompu: 'interrupted' }[r.etat]) + ', ' + r.tests.length + ' test(s).' +
+      (r.commentaire ? ' Comment: “' + esc(r.commentaire) + '”' : '') + '</p></div>';
+    $('fiches').innerHTML = (f.tapis ? ficheHtml('Treadmill', f.tapis) : '') + (f.montre ? ficheHtml('Watch', f.montre) : '');
+    $('apercu').hidden = false;
+    var base = depot ? depot + '/issues/new?template=essai.yml&labels=essai&title=' + encodeURIComponent(titreIssue(r)) : null;
+    var complet = base ? base + '&rapport=' + encodeURIComponent(texte) : null;
+    if (!base) {
+      $('envoyer').hidden = true;
+      $('envoi-note').textContent = 'The send button appears when this page is opened from GitHub Pages. You can copy the report and open an “Essai du matériel” issue in the repository.';
+    } else if (complet.length <= LIMITE_URL) {
+      $('envoyer').href = complet; $('envoyer').hidden = false;
+      $('envoi-note').textContent = 'The report is passed in the address of the form.';
+    } else {
+      $('envoyer').href = base; $('envoyer').hidden = false;
+      $('envoi-note').textContent = 'Report too long for the address: it will be copied to the clipboard; paste it into the “Rapport” field of the form.';
+    }
+  }
+
+  function copier() {
+    if (!texteValide) return Promise.resolve(false);
+    return navigator.clipboard.writeText(texteValide).then(function () { return true; }, function () { return false; });
+  }
+  $('verifier').onclick = verifier;
+  $('copier').onclick = function () {
+    copier().then(function (ok) { $('envoi-note').textContent = ok ? 'Report copied to the clipboard.' : 'Cannot copy: select the report text and copy it.'; });
+  };
+  $('envoyer').onclick = function () {
+    if ($('envoyer').href.indexOf('&rapport=') < 0) copier();
+  };
+  function lireFichier(f) {
+    if (!f) return;
+    if (f.size > 64 * 1024) { $('resultat').innerHTML = '<div class="callout danger"><p><strong>File too large</strong> for a test report.</p></div>'; return; }
+    f.text().then(function (t) { $('rapport').value = t; verifier(); });
+  }
+  $('fichier').onchange = function () { lireFichier(this.files[0]); this.value = ''; };
+  var zone = $('rapport');
+  zone.addEventListener('dragover', function (e) { e.preventDefault(); zone.classList.add('survol'); });
+  zone.addEventListener('dragleave', function () { zone.classList.remove('survol'); });
+  zone.addEventListener('drop', function (e) { e.preventDefault(); zone.classList.remove('survol'); lireFichier(e.dataTransfer.files[0]); });
+
+  // Rapport transmis par la page du boîtier dans l'adresse : #rapport=<JSON encodé> (jamais envoyé au serveur).
+  function depuisAdresse() {
+    var h = location.hash.match(/^#rapport=(.+)$/);
+    if (!h) return;
+    try { $('rapport').value = decodeURIComponent(h[1]); } catch (e) { return; }
+    history.replaceState(null, '', location.pathname + location.search);
+    verifier();
+  }
+
+  // deposer.html?test : vérifie les exemples de docs/essais/exemples/ (les mêmes que tools/essai_rapport.py tester).
+  function tests() {
+    $('tests').hidden = false;
+    var lignes = [], echecs = 0, rep = schema['x-repartition'], ids = schema.properties.tests.items.properties.id['enum'];
+    if (rep.tapis.concat(rep.montre).sort().join() !== ids.slice().sort().join()) { echecs++; lignes.push(['schema', false, 'x-repartition and the list of ids differ']); }
+    return fetch(RACINE + 'essais/exemples/index.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (idx) {
+      return Promise.all(idx.exemples.map(function (e) {
+        return fetch(RACINE + 'essais/exemples/' + encodeURIComponent(e.fichier), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+          var res = TLEssai.verifier(t, schema), bon = !!res.rapport === e.valide, msg = res.erreurs.join(' ; ');
+          if (bon && !e.valide && e.erreur) bon = res.erreurs.some(function (x) { return x.indexOf(e.erreur) >= 0; });
+          if (bon && e.valide) {
+            var f = TLEssai.fiches(res.rapport, schema), cles = {};
+            Object.keys(f).forEach(function (k) { cles[k] = f[k].cle; });
+            bon = JSON.stringify(cles, Object.keys(cles).sort()) === JSON.stringify(e.cles, Object.keys(e.cles || {}).sort());
+            msg = Object.keys(cles).map(function (k) { return k + ' = ' + cles[k]; }).join(' ; ');
+          }
+          return [e.fichier, bon, msg];
+        });
+      }));
+    }).then(function (res) {
+      lignes = lignes.concat(res);
+      echecs += res.filter(function (l) { return !l[1]; }).length;
+      $('tests-resume').textContent = lignes.length + ' cases, ' + echecs + ' failure(s).';
+      $('tests-resume').dataset.echecs = echecs;
+      $('tests-table').innerHTML = '<thead><tr><th>Case</th><th class="c">Result</th><th>Details</th></tr></thead><tbody>' + lignes.map(function (l) {
+        return '<tr><td><code>' + esc(l[0]) + '</code></td><td class="c"><span class="' + (l[1] ? 'badge' : 'badge bad') + '">' + (l[1] ? 'ok' : 'failed') + '</span></td><td class="small">' + esc(l[2]) + '</td></tr>';
+      }).join('') + '</tbody>';
+    });
+  }
+
+  fetch(RACINE + 'essais/schema.json').then(function (r) { return r.json(); }).then(function (s) {
+    schema = s;
+    if (/[?&]test\b/.test(location.search)) tests();
+    depuisAdresse();
+    if ($('rapport').value.trim()) verifier();
+  }, function () { schema = null; });
+  window.addEventListener('hashchange', depuisAdresse);
+})();
+</script>
+</body>
+</html>

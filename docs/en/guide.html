@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<!-- Fabriqué par tools/langues.py : modifier docs/guide.html et traductions/en/site.json -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide: connect a Garmin watch to a Domyos treadmill</title>
+<meta name="description" content="Step by step: install the Trotalink box, pair it as a Garmin foot pod, connect your phone and start your first session on the treadmill.">
+<link rel="canonical" href="https://trotalink.com/en/guide.html">
+<!--hreflang-->
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/guide.html">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/guide.html">
+<link rel="alternate" hreflang="nl" href="https://trotalink.com/nl/gids.html">
+<link rel="alternate" hreflang="de" href="https://trotalink.com/de/anleitung.html">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/guide.html">
+<!--/hreflang-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Guide: connect a Garmin watch to a Domyos treadmill">
+<meta property="og:description" content="Step by step: install the Trotalink box, pair it as a Garmin foot pod, connect your phone and start your first session on the treadmill.">
+<meta property="og:url" content="https://trotalink.com/en/guide.html">
+<meta property="og:image" content="https://trotalink.com/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trotalink: a Garmin watch controls a treadmill">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://trotalink.com/en/"}, {"@type": "ListItem", "position": 2, "name": "Getting started guide", "item": "https://trotalink.com/en/guide.html"}]}</script>
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#contenu">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="./"><img src="../icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="./">Home</a>
+    <a href="guide.html" aria-current="page">Guide</a>
+    <a href="manual.html">Manual</a>
+    <a href="compatibility.html">Compatibility</a>
+    <a href="download.html">Download</a>
+  </nav>
+  <!--langues--><span class="langs" role="group" aria-label="Language"><a href="../guide.html" hreflang="fr" lang="fr" title="Français">FR</a><a href="guide.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a><a href="../nl/gids.html" hreflang="nl" lang="nl" title="Nederlands">NL</a><a href="../de/anleitung.html" hreflang="de" lang="de" title="Deutsch">DE</a></span><!--/langues-->
+  <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Support Trotalink on GitHub Sponsors (optional)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Support</span></a>
+</div></header>
+
+<main id="contenu" class="wrap">
+<h1>Getting started guide</h1>
+<p class="lead">From setting up the box to your first session controlled by the watch, in ten steps. Allow half an hour the first time; after that, you just switch on the treadmill.</p>
+
+<div class="callout danger">
+  <p><strong>Before any test:</strong> attach the treadmill's safety key to your clothes, stay within reach of the Stop button on the console, and keep children and animals away. If the box switches off, the belt keeps its last speed: only the console and the safety key can then stop it.</p>
+</div>
+
+<p class="mute small">The boards must already contain the firmware. If they do not, first see the <a href="download.html#premiere-installation">first installation over USB</a>.</p>
+
+<ol class="steps">
+
+<li id="installer">
+<h3>Install the box</h3>
+<div class="photos">
+  <img src="../img/boitier.png" width="480" height="320" loading="lazy" alt="The open Trotalink box, three-quarter view: places for the two boards">
+  <img src="../img/boitier-dos.png" width="480" height="320" loading="lazy" alt="The box seen from above: the main board on one side, the relay on the other">
+  <img src="../img/boitier-face.png" width="480" height="320" loading="lazy" alt="Side of the closed box with the USB-C power port">
+</div>
+<ul>
+  <li>Place the box <strong>on the treadmill console</strong>. Two metres away, the Bluetooth connection to the treadmill drops and the treadmill beeps at every attempt.</li>
+  <li>Plug the USB-C cable into the <strong>USB port on the console</strong> (or into a 5 V charger): the box switches on and off with the treadmill.</li>
+  <li>Close the Domyos app, Kinomap or any other app connected to the treadmill: it accepts only one connection at a time.</li>
+  <li>Switch on the treadmill. After a few seconds, the blue light on the main board gives <strong>one flash per second</strong>: the treadmill has been found.</li>
+  <li>Once the page is open (see below), look at the <span class="ui">Treadmill</span> indicator: it shows the signal in dBm. It should stay <strong>above −80 dBm</strong>; if not, move the box closer or turn it.</li>
+</ul>
+</li>
+
+<li id="foulee">
+<h3>Add the foot pod on the watch</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 240" role="img" aria-labelledby="w1-t">
+  <title id="w1-t">Watch: list of sensors with “Trotalink” found as a foot pod</title>
+  <circle cx="120" cy="120" r="116" class="s-phone"/>
+  <circle cx="120" cy="120" r="104" fill="#0b0f17"/>
+  <text x="120" y="58" text-anchor="middle" fill="#9ca3af" style="font:600 13px system-ui,sans-serif">Foot Pod</text>
+  <rect x="34" y="92" width="172" height="42" rx="10" fill="#2563eb"/>
+  <text x="120" y="119" text-anchor="middle" fill="#fff" style="font:700 17px system-ui,sans-serif">Trotalink</text>
+  <text x="120" y="160" text-anchor="middle" fill="#9ca3af" style="font:13px system-ui,sans-serif">Searching…</text>
+</svg>
+<figcaption>The box appears under the name “Trotalink”.</figcaption>
+</figure>
+</div>
+<p>On the watch: <span class="ui">Settings</span> → <span class="ui">Sensors &amp; Accessories</span> → <span class="ui">Add New</span> → <span class="ui">Foot Pod</span> → <span class="ui">Trotalink</span>.</p>
+<p>You only do this once: after that, the watch reconnects by itself, even after the box restarts. In the “Treadmill” activity, the pace and distance now come from the belt.</p>
+</li>
+
+<li id="fc">
+<h3>Turn on heart rate broadcast</h3>
+<p>In the settings of the <span class="ui">Treadmill</span> activity: <span class="ui">Broadcast Heart Rate</span> → <span class="ui">On</span>.</p>
+<p>The watch then sends its heart rate to the box throughout the activity. It is used for the display on the page and for sessions with an HR target. A broadcast started outside an activity stops by itself after about 3 minutes.</p>
+</li>
+
+<li id="champ">
+<h3>Add the “Etape tapis” data field</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 240" role="img" aria-labelledby="w2-t">
+  <title id="w2-t">Watch: Etape tapis data field showing connected, step 1 from 9.5 to 10.0 km/h and the number of messages sent</title>
+  <circle cx="120" cy="120" r="116" class="s-phone"/>
+  <circle cx="120" cy="120" r="104" fill="#0b0f17"/>
+  <line x1="24" y1="82" x2="216" y2="82" stroke="#374151" stroke-width="2"/>
+  <line x1="24" y1="164" x2="216" y2="164" stroke="#374151" stroke-width="2"/>
+  <text x="120" y="66" text-anchor="middle" fill="#fff" style="font:700 30px system-ui,sans-serif">5:58</text>
+  <text x="120" y="108" text-anchor="middle" fill="#60a5fa" style="font:600 15px system-ui,sans-serif">connected</text>
+  <text x="120" y="130" text-anchor="middle" fill="#e5e7eb" style="font:700 16px system-ui,sans-serif">1: 9.5-10.0 km/h</text>
+  <text x="120" y="152" text-anchor="middle" fill="#9ca3af" style="font:14px system-ui,sans-serif">sent 12</text>
+  <text x="120" y="196" text-anchor="middle" fill="#fff" style="font:700 26px system-ui,sans-serif">1,24</text>
+</svg>
+<figcaption>The field shows the connection to the box, the current step and the number of messages sent.</figcaption>
+</figure>
+</div>
+<p>This field reads the current step of the workout and passes it on to the box. It must first be installed on the watch (see <a href="download.html#champ-de-donnees">Download → data field</a>).</p>
+<p>Add it to a screen of the “Treadmill” activity (activity settings → data screens → choose a field → Connect IQ → <span class="ui">Etape tapis</span>). The first time it starts, the watch asks you to allow an “open connection”: accept (✓), once only.</p>
+</li>
+
+<li id="telephone">
+<h3>Connect the phone</h3>
+<p>In the phone's Wi-Fi settings, join the <span class="ui">Trotalink</span> network (or scan the “Wi-Fi” QR code on the box's label). Its original password is <code>changez-moi</code>. The page opens by itself; if not, open <code>http://192.168.4.1</code> in the browser.</p>
+<div class="callout"><p><strong>The network does not appear?</strong> The very first time it starts, the relay first waits <strong>3 minutes</strong> for a setup over Bluetooth (blue light: 2 flashes per second). The “Trotalink” network appears after that.</p></div>
+<p class="mute small">Tip: add the page to the phone's home screen (Share menu → “Add to Home Screen”) to open it like an app.</p>
+</li>
+
+<li id="code">
+<h3>Protect access</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 460" role="img" aria-labelledby="p2-t">
+  <title id="p2-t">Phone: Access code card in the settings, with the New code and Confirm fields</title>
+  <rect x="2" y="2" width="236" height="456" rx="32" class="s-phone"/>
+  <rect x="12" y="14" width="216" height="432" rx="24" class="s-screen"/>
+  <rect x="24" y="30" width="192" height="30" rx="8" class="s-box"/>
+  <text x="50" y="50" text-anchor="middle" class="s-ts" style="font-size:11px">Run</text><text x="106" y="50" text-anchor="middle" class="s-ts" style="font-size:11px">Sessions</text><text x="175" y="50" text-anchor="middle" class="s-ta" style="font-size:11px">Settings</text>
+  <rect x="24" y="72" width="192" height="250" rx="12" class="s-box"/>
+  <text x="36" y="96" class="s-ts" style="font-weight:700">ACCESS CODE</text>
+  <text x="36" y="118" class="s-ts" style="font-size:10px">No code: anyone connected</text>
+  <text x="36" y="131" class="s-ts" style="font-size:10px">can control the belt.</text>
+  <text x="36" y="158" class="s-ts" style="font-size:11px">New code (8 characters or more)</text>
+  <rect x="36" y="164" width="168" height="28" rx="6" class="s-fill"/>
+  <text x="46" y="183" class="s-ink" style="font:14px system-ui,sans-serif">••••••••</text>
+  <text x="36" y="212" class="s-ts" style="font-size:11px">Confirm</text>
+  <rect x="36" y="218" width="168" height="28" rx="6" class="s-fill"/>
+  <text x="46" y="237" class="s-ink" style="font:14px system-ui,sans-serif">••••••••</text>
+  <rect x="36" y="262" width="168" height="34" rx="8" class="s-blue"/>
+  <text x="120" y="284" text-anchor="middle" fill="#fff" style="font:600 12px system-ui,sans-serif">Save the code</text>
+  <rect x="24" y="388" width="192" height="44" rx="12" class="s-stop"/>
+  <text x="120" y="417" text-anchor="middle" class="s-white">STOP</text>
+</svg>
+<figcaption>Settings → Access code.</figcaption>
+</figure>
+</div>
+<p>To be done in this order, from the <span class="ui">Trotalink</span> network:</p>
+<ol>
+  <li><strong>Change the access point password</strong>: <span class="ui">Settings</span> → <span class="ui">Home Wi-Fi</span> → <span class="ui">“Trotalink” access point password</span> (8 characters or more). The original one is public: as long as it is in place, the page <strong>refuses every command</strong>, except STOP. Then join the network with the new one, and make a new QR label (<code>tools/qr.html</code>).</li>
+  <li><strong>Choose an access code</strong>: <span class="ui">Settings</span> → <span class="ui">Access code</span>, 8 characters or more, confirm it, then <span class="ui">Save the code</span>. Without a code, anyone connected to the box's network can control the belt.</li>
+</ol>
+<ul>
+  <li>The code is <strong>required</strong> to control the belt from the home Wi-Fi, and the first code can only be chosen from the <span class="ui">Trotalink</span> network.</li>
+  <li>Each device only has to enter it once. The <span class="ui">STOP</span> button never asks for a code.</li>
+</ul>
+<p class="mute small">Forgotten the code? Hold the relay's BOOT button for 10 seconds (see the <a href="manual.html#code-oublie">manual</a>).</p>
+<p class="mute small">Optional: a <strong>watch code</strong> prevents another device in range from sending steps to the treadmill. It needs a field installed from the Connect IQ Store (publication in preparation): see the <a href="manual.html#code-montre">manual</a>. With the field copied by hand, leave it empty.</p>
+</li>
+
+<li id="wifi-maison">
+<h3>Use the home Wi-Fi</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 460" role="img" aria-labelledby="p1-t">
+  <title id="p1-t">Phone: home Wi-Fi settings on the Trotalink page, with the Set up over Bluetooth button</title>
+  <rect x="2" y="2" width="236" height="456" rx="32" class="s-phone"/>
+  <rect x="12" y="14" width="216" height="432" rx="24" class="s-screen"/>
+  <rect x="24" y="30" width="192" height="30" rx="8" class="s-box"/>
+  <text x="50" y="50" text-anchor="middle" class="s-ts" style="font-size:11px">Run</text><text x="106" y="50" text-anchor="middle" class="s-ts" style="font-size:11px">Sessions</text><text x="175" y="50" text-anchor="middle" class="s-ta" style="font-size:11px">Settings</text>
+  <rect x="24" y="72" width="192" height="300" rx="12" class="s-box"/>
+  <text x="36" y="96" class="s-ts" style="font-weight:700">HOME WI-FI</text>
+  <text x="36" y="122" class="s-ts">Network</text>
+  <rect x="36" y="128" width="112" height="28" rx="6" class="s-fill"/>
+  <rect x="154" y="128" width="50" height="28" rx="6" class="s-fill"/><text x="179" y="146" text-anchor="middle" class="s-ts" style="font-size:9px">Search</text>
+  <text x="36" y="176" class="s-ts">Wi-Fi password</text>
+  <rect x="36" y="182" width="168" height="28" rx="6" class="s-fill"/>
+  <rect x="36" y="222" width="104" height="32" rx="8" class="s-blue"/><text x="88" y="243" text-anchor="middle" fill="#fff" style="font:600 12px system-ui,sans-serif">Connect</text>
+  <rect x="146" y="222" width="58" height="32" rx="8" class="s-fill"/><text x="175" y="243" text-anchor="middle" class="s-ts" style="font-size:11px">Forget</text>
+  <rect x="36" y="264" width="168" height="32" rx="8" class="s-fill" stroke="#2563eb" stroke-width="2"/>
+  <text x="120" y="285" text-anchor="middle" class="s-ink" style="font:600 11px system-ui,sans-serif">Set up over Bluetooth…</text>
+  <text x="36" y="318" class="s-ts" style="font-size:10px">“ESP BLE Provisioning” app,</text>
+  <text x="36" y="332" class="s-ts" style="font-size:10px">device PROV_Trotalink…</text>
+  <rect x="24" y="388" width="192" height="44" rx="12" class="s-stop"/>
+  <text x="120" y="417" text-anchor="middle" class="s-white">STOP</text>
+</svg>
+<figcaption>Settings → Home Wi-Fi.</figcaption>
+</figure>
+</div>
+<p>Optional: the box can then be reached without changing networks, and can update itself from GitHub. There are two ways:</p>
+<ul>
+  <li><strong>From the page</strong>: <span class="ui">Settings</span> → <span class="ui">Home Wi-Fi</span> → <span class="ui">Search</span>, choose the network, enter its password, then <span class="ui">Connect</span>.</li>
+  <li><strong>Over Bluetooth</strong>, without using the page: install the free <strong>“ESP BLE Provisioning”</strong> app by Espressif (iPhone, Android). Scan the “Bluetooth” QR code on the label, or choose the device <span class="ui">PROV_Trotalink</span> and enter the access point password as the code. Then choose your network and its password.<br> This mode opens for 3 min the very first time the relay starts, and for 5 min after a short press on the relay's BOOT button or on <span class="ui">Set up over Bluetooth…</span>. The relay's light then flashes twice per second.</li>
+</ul>
+<div class="callout"><p>The box only connects to <strong>2.4 GHz</strong> networks. On the home Wi-Fi, the page is at <code>http://trotalink.local</code> or at the IP address shown in <span class="ui">Settings</span> → <span class="ui">Home Wi-Fi</span>.</p></div>
+</li>
+
+<li id="reglages">
+<h3>Set the maximum speed</h3>
+<p>In <span class="ui">Settings</span> → <span class="ui">Speed and heart rate</span>:</p>
+<ul>
+  <li><span class="ui">Box maximum speed (km/h)</span>: the box will never exceed this speed (6 km/h to begin with). Choose it according to your level; it is kept in memory.</li>
+  <li><span class="ui">Step without target (km/h)</span>: speed used when the watch step has no target (4 km/h to begin with).</li>
+  <li><span class="ui">HR target: min speed</span> / <span class="ui">HR target: max speed</span>: speed limits when a watch step has a heart rate target.</li>
+</ul>
+<p>Then <span class="ui">Save</span>.</p>
+<div class="callout"><p><strong>Does your watch already have a profile?</strong> It is created the first time its field connects, and its values replace the step without target and the HR bounds above. In that case, edit them in <span class="ui">Settings</span> → <span class="ui">Watches and profiles</span> → <span class="ui">Edit</span>. The box maximum speed, however, always applies to all watches (see the <a href="manual.html#profils">manual</a>).</p></div>
+</li>
+
+<li id="courir">
+<h3>Run with a workout from the watch</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 460" role="img" aria-labelledby="p3-t">
+  <title id="p3-t">Phone: Run tab with the belt speed at 9.5 km/h, the heart rate, the distance and the current step</title>
+  <rect x="2" y="2" width="236" height="456" rx="32" class="s-phone"/>
+  <rect x="12" y="14" width="216" height="432" rx="24" class="s-screen"/>
+  <circle cx="25" cy="34" r="4" class="s-ok"/><text x="32" y="38" class="s-ts" style="font-size:10px">Treadmill</text>
+  <circle cx="80" cy="34" r="4" class="s-ok"/><text x="87" y="38" class="s-ts" style="font-size:10px">Watch</text>
+  <circle cx="132" cy="34" r="4" class="s-ok"/><text x="140" y="38" class="s-ts" style="font-size:10px">♥ 142</text>
+  <circle cx="180" cy="34" r="4" class="s-ok"/><text x="188" y="38" class="s-ts" style="font-size:10px">Relay</text>
+  <rect x="24" y="48" width="192" height="26" rx="8" class="s-box"/>
+  <text x="50" y="66" text-anchor="middle" class="s-ta" style="font-size:11px">Run</text><text x="106" y="66" text-anchor="middle" class="s-ts" style="font-size:11px">Sessions</text><text x="175" y="66" text-anchor="middle" class="s-ts" style="font-size:11px">Settings</text>
+  <rect x="24" y="82" width="192" height="104" rx="12" class="s-box"/>
+  <text x="36" y="100" class="s-ts" style="font-size:11px">Belt speed</text>
+  <text x="36" y="152" class="s-tb" style="font-size:50px">9.5</text><text x="126" y="152" class="s-ts">km/h</text>
+  <text x="36" y="174" class="s-ts" style="font-size:10px">6:19 /km · set speed 9.5</text>
+  <rect x="24" y="194" width="93" height="66" rx="12" class="s-box"/>
+  <text x="32" y="211" class="s-ts" style="font-size:8.5px">Heart rate</text>
+  <text x="34" y="246" class="s-hr" style="font:700 28px system-ui,sans-serif">142</text>
+  <rect x="123" y="194" width="93" height="66" rx="12" class="s-box"/>
+  <text x="133" y="211" class="s-ts" style="font-size:10px">Distance</text>
+  <text x="133" y="246" class="s-ink" style="font:700 28px system-ui,sans-serif">2.31</text>
+  <rect x="24" y="268" width="192" height="104" rx="12" class="s-box"/>
+  <text x="36" y="288" class="s-ts" style="font-size:10px;font-weight:700">IN PROGRESS</text>
+  <text x="36" y="310" class="s-ink" style="font:700 13px system-ui,sans-serif">Watch: running</text>
+  <text x="36" y="328" class="s-ts" style="font-size:10px">step 2: 9.5–10.0 km/h · 5:00</text>
+  <text x="36" y="342" class="s-ts" style="font-size:10px">next: 12.0–12.5 km/h</text>
+  <rect x="36" y="352" width="168" height="6" rx="3" class="s-fill"/><rect x="36" y="352" width="70" height="6" rx="3" class="s-blue"/>
+  <rect x="24" y="388" width="192" height="44" rx="12" class="s-stop"/>
+  <text x="120" y="417" text-anchor="middle" class="s-white">STOP</text>
+</svg>
+<figcaption>Run tab during a workout.</figcaption>
+</figure>
+<figure>
+<svg class="mock" viewBox="0 0 240 460" role="img" aria-labelledby="p4-t">
+  <title id="p4-t">Phone: orange warning screen, speeding up in 5 seconds to 12.0 km/h</title>
+  <rect x="2" y="2" width="236" height="456" rx="32" class="s-phone"/>
+  <rect x="12" y="14" width="216" height="432" rx="24" fill="#ea580c"/>
+  <text x="120" y="150" text-anchor="middle" fill="#fff" style="font:600 20px system-ui,sans-serif">Speeding up in</text>
+  <text x="120" y="280" text-anchor="middle" fill="#fff" style="font:800 140px system-ui,sans-serif">5</text>
+  <text x="120" y="330" text-anchor="middle" fill="#fff" style="font:600 20px system-ui,sans-serif">→ 12.0 km/h</text>
+  <rect x="24" y="388" width="192" height="44" rx="12" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+  <text x="120" y="417" text-anchor="middle" class="s-white">STOP</text>
+</svg>
+<figcaption>5 s warning, with beeps, before every increase of 0.5 km/h or more.</figcaption>
+</figure>
+</div>
+<ol>
+  <li>On the page: <span class="ui">Sessions</span> → <span class="ui">Follow the watch</span>. To stop having to use the page, tick <span class="ui">Start with the watch timer, without using this page</span> once in the settings: the box then arms itself.</li>
+  <li>On the watch: <span class="ui">Treadmill</span> activity, choose a workout (pace or heart rate targets).</li>
+  <li>Wait until the <span class="ui">Etape tapis</span> field shows <strong>“connected”</strong> (about fifteen seconds after opening the activity).</li>
+  <li>Get on the treadmill, safety key attached, then <strong>start the timer</strong> on the watch. The page and the light announce the start for 5 s, then the belt starts.</li>
+  <li>At each step, the belt takes the new speed. An increase of 0.5 km/h or more is always announced 5 s beforehand; decreases are immediate.</li>
+</ol>
+<p>You can also run without a workout (timer only: the belt starts at the “step without target” speed, then you set everything at the console) or start a session from the page's <span class="ui">Sessions</span> tab (see the <a href="manual.html#seances">manual</a>).</p>
+</li>
+
+<li id="arreter">
+<h3>Pause and stop</h3>
+<ul>
+  <li><strong>Pause</strong> on the watch: the belt pauses. Start the timer again: 5 s warning, then the belt starts again.</li>
+  <li><strong>End of the workout</strong> or timer reset: the belt stops.</li>
+  <li><strong>Immediate stop</strong>, at any time: the big <span class="ui">STOP</span> button on the page, the Stop button on the console, the safety key, or the BOOT button on the main board.</li>
+  <li>If you press “+”, “−” or Stop on the console, the box <strong>suspends</strong> its control and leaves you in charge. To give control back to it: <span class="ui">Resume</span> (big green button on the page), pause then resume on the watch, or start at the console.</li>
+  <li><strong>STOP only stops the belt</strong>: stop the timer too. During a structured workout, the watch did not pause by itself in our tests.</li>
+</ul>
+</li>
+
+</ol>
+
+<h2 id="voyants">The lights at a glance</h2>
+<p>Each board has a red light (power) and a blue light (status).</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Blue light</th><th>Main board</th><th>Relay</th></tr></thead>
+  <tbody>
+    <tr><td><span class="led off"></span>Off</td><td>Treadmill not found</td><td>Normal (no step being received right now)</td></tr>
+    <tr><td><span class="led blink1"></span>1 flash per second</td><td>Treadmill connected</td><td>—</td></tr>
+    <tr><td><span class="led flash"></span>Brief flash</td><td>—</td><td>A step received from the watch</td></tr>
+    <tr><td><span class="led"></span>Steady</td><td>The box is controlling the belt</td><td>For 3 s: code erased (BOOT held for 10 s)</td></tr>
+    <tr><td><span class="led blink2"></span>2 times per second</td><td>—</td><td>Wi-Fi setup over Bluetooth</td></tr>
+    <tr><td><span class="led blink10"></span>Very fast</td><td>Warning before speeding up or starting, or update</td><td>Update</td></tr>
+  </tbody>
+</table></div>
+
+<div class="actions">
+  <a class="btn" href="manual.html">Read the full manual</a>
+  <a class="btn sec" href="manual.html#depannage">Troubleshooting</a>
+</div>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p>Trotalink is free software distributed under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL-3.0 licence or later</a>, <strong>without any warranty</strong>. Use at your own risk: always keep the treadmill's safety key attached. Trotalink is not a medical device. Free, with no paid features: <a href="https://github.com/sponsors/SebastienBatteur">support the project</a> (optional).</p>
+  <p>Garmin, Connect IQ and Epix are trademarks of Garmin Ltd.; Decathlon and Domyos are trademarks of Decathlon SE; Bluetooth is a trademark of Bluetooth SIG, Inc. These names only indicate compatibility: Trotalink is neither affiliated with nor endorsed by these companies.</p>
+</div></footer>
+</body>
+</html>

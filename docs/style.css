@@ -88,10 +88,15 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .site-nav a:hover { background: var(--surface-2); color: var(--ink); }
 .site-nav a[aria-current="page"] { color: var(--acc); background: var(--acc-soft); }
+.langs { display: inline-flex; gap: 2px; font-size: 13px; font-weight: 650; }
+.langs a { padding: 5px 6px; border-radius: 6px; color: var(--mute); text-decoration: none; }
+.langs a:hover { background: var(--surface-2); }
+.langs a[aria-current] { color: var(--acc); background: var(--acc-soft); }
 @media (max-width: 520px) {
   .site-header .wrap { gap: 4px; }
   .brand { width: 100%; }
-  .site-nav { width: 100%; gap: 0; }
+  .langs a { padding: 5px 4px; }
+  .site-nav { width: 100%; gap: 0; flex-wrap: wrap; }
   .site-nav a { flex: 1 1 auto; text-align: center; padding: 7px 2px; font-size: clamp(11px, 3.6vw, 14px); }   /* cinq liens visibles dès 320 px */
 }
 
@@ -274,7 +279,7 @@ button.btn { font: inherit; font-weight: 650; cursor: pointer; }
 .sponsor-card h2 svg { color: #f97316; }
 .sponsor-card p { margin: 0; }
 .sponsor-card .sponsor { padding: 10px 18px; font-size: 15px; }
-@media (max-width: 760px) { .site-header .wrap { position: relative; } .site-header .sponsor { position: absolute; top: 9px; right: 16px; padding: 4px 10px; } }
+@media (max-width: 760px) { .site-header .wrap { position: relative; } .site-header .sponsor { position: absolute; top: 9px; right: 16px; padding: 4px 10px; } .site-header .langs { position: absolute; top: 10px; right: 64px; } .site-header .sponsor span { display: none; } .site-header .sponsor { padding: 6px 9px; } }
 .site-footer { border-top: 1px solid var(--line); background: var(--surface); color: var(--mute); font-size: 14px; }
 .site-footer .wrap { padding-top: 20px; padding-bottom: 28px; }
 .site-footer p { margin: 0 0 8px; }
