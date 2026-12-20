@@ -337,11 +337,7 @@ def entete(p):
 
 
 def choix(p, lang):
-    s = '<span class="langs" role="group" aria-label="Language">'
-    for g in langues_de(p):
-        s += '<a href="%s" hreflang="%s" lang="%s" title="%s"%s>%s</a>' % (
-            rel(p, g, lang), g, g, NOMS[g], ' aria-current="true"' if g == lang else "", g.upper())
-    return s + "</span>"
+    return articles.menu_langues([(g, NOMS[g], rel(p, g, lang)) for g in langues_de(p)], lang)
 
 
 def bloc(t, nom, contenu):

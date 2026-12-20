@@ -116,7 +116,6 @@
 "telechargement...": "wird heruntergeladen...",
 "installee, redemarrage": "installiert, Neustart",
 "memoire insuffisante, reessayer plus tard": "nicht genug Speicher, später erneut versuchen",
-"memoire insuffisante ({1} octets libres)": "nicht genug Speicher ({1} Bytes frei)",
 "GitHub injoignable ({1}, {2} octets libres)": "GitHub nicht erreichbar ({1}, {2} Bytes frei)",
 "reponse illisible": "Antwort unlesbar",
 "nouvelle version disponible": "neue Version verfügbar",

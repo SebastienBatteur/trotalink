@@ -28,6 +28,8 @@
 
 static const char *TAG = "github";
 #define CHECK_EVERY_MS (12u * 3600u * 1000u)
+#define CHECK_MIN_HEAP 34000u
+#define RETRY_MS (10u * 60u * 1000u)   // après un échec : souvent un manque de mémoire passager
 
 static volatile bool s_check_req, s_install_req;
 static char s_state[64] = "jamais verifie";
@@ -52,7 +54,9 @@ static long ver_num(const char *v)
     return a * 1000000L + b * 1000L + c;
 }
 
-static esp_err_t http_get(const char *url, char *buf, int max, int *len)
+// Début de la réponse (max - 1 octets au plus) dans *out, à libérer. Réservé seulement une fois connecté : la
+// vérification du certificat prend presque toute la mémoire libre (mesuré le 2026-12-20 : 112 octets restants).
+static esp_err_t http_get(const char *url, char **out, int max, int *status)
 {
     esp_http_client_config_t c = {
         .url = url,
@@ -67,46 +71,46 @@ static esp_err_t http_get(const char *url, char *buf, int max, int *len)
     esp_err_t e = esp_http_client_open(h, 0);
     if (e == ESP_OK) {
         esp_http_client_fetch_headers(h);
-        int st = esp_http_client_get_status_code(h), got = 0, n;
-        while (got < max - 1 && (n = esp_http_client_read(h, buf + got, max - 1 - got)) > 0) got += n;
-        buf[got] = 0;
-        *len = got;
+        int st = *status = esp_http_client_get_status_code(h), got = 0, n;
         if (st != 200) {
             ESP_LOGW(TAG, "HTTP %d", st);
             e = ESP_FAIL;
+        } else if (!(*out = malloc(max))) {
+            e = ESP_ERR_NO_MEM;
+        } else {
+            while (got < max - 1 && (n = esp_http_client_read(h, *out + got, max - 1 - got)) > 0) got += n;
+            (*out)[got] = 0;
         }
     }
     esp_http_client_cleanup(h);
     return e;
 }
 
-static void check(void)
+static bool check(void)
 {
     if (!TL_GITHUB_REPO[0]) {
         set_state("depot GitHub non configure (version locale)");
-        return;
+        return true;
     }
     if (!net_home_connected()) {
         set_state("Wi-Fi de la maison necessaire");
-        return;
+        return false;
     }
     set_state("verification...");
     // Seul « tag_name » est lu : il est dans les 2 premiers Ko de la réponse (une dizaine de Ko
     // avec la liste des fichiers). 4 Ko suffisent, sans cJSON : l'ancienne version prenait 24 Ko
     // plus l'arbre JSON, refusés quand le TLS occupe déjà le tas, et restait sur « verification... ».
     const int max = 4096;
-    char *buf = malloc(max);
-    if (!buf) {
-        char m[64];
-        snprintf(m, sizeof m, "memoire insuffisante (%u octets libres)", (unsigned)esp_get_free_heap_size());
-        set_state(m);
-        app_event("Verification GitHub : %s", m);
-        return;
+    char *buf = NULL;
+    int st = 0;
+    esp_err_t e = ESP_FAIL;
+    for (int k = 0; k < 3; k++) {   // sans réponse : souvent un manque de mémoire passager (page ouverte, Wi-Fi chargé)
+        if (k) vTaskDelay(pdMS_TO_TICKS(4000));
+        e = http_get("https://api.github.com/repos/" TL_GITHUB_REPO "/releases/latest", &buf, max, &st);
+        if (e == ESP_OK || st > 0) break;
     }
-    int len = 0;
-    esp_err_t e = http_get("https://api.github.com/repos/" TL_GITHUB_REPO "/releases/latest", buf, max, &len);
     char tag[32] = "";
-    const char *p = e == ESP_OK ? strstr(buf, "\"tag_name\"") : NULL;
+    const char *p = e == ESP_OK && buf ? strstr(buf, "\"tag_name\"") : NULL;
     if (p && (p = strchr(p + 10, '"')) != NULL) {
         p++;
         size_t n = 0;
@@ -118,12 +122,13 @@ static void check(void)
     }
     free(buf);
     if (!tag[0]) {
-        char m[64];
-        snprintf(m, sizeof m, "GitHub injoignable (%s, %u octets libres)", e == ESP_OK ? "reponse illisible" : esp_err_to_name(e),
-                 (unsigned)esp_get_free_heap_size());
+        char m[80], why[32];
+        if (st > 0 && st != 200) snprintf(why, sizeof why, "HTTP %d", st);
+        else snprintf(why, sizeof why, "%s", e == ESP_OK ? "reponse illisible" : esp_err_to_name(e));
+        snprintf(m, sizeof m, "GitHub injoignable (%s, %u octets libres)", why, (unsigned)esp_get_free_heap_size());
         set_state(m);
         app_event("Verification GitHub : %s", m);
-        return;
+        return false;
     }
     const char *cur = esp_app_get_description()->version;
     long vl = ver_num(tag), vc = ver_num(cur);
@@ -132,7 +137,10 @@ static void check(void)
     s_avail = vl > 0 && (vc == 0 || vl > vc);
     snprintf(s_state, sizeof s_state, "%s", s_avail ? "nouvelle version disponible" : "a jour");
     app_unlock();
+    app_event("Verification GitHub faite (memoire au plus bas depuis le demarrage : %u octets)",
+              (unsigned)esp_get_minimum_free_heap_size());
     if (s_avail) app_event("Nouvelle version sur GitHub : %s (installee : %s)", tag, cur);
+    return true;
 }
 
 // Lecture du paquet avec reprise : si le flux s'interrompt (coupure, pause pendant l'écriture en
@@ -323,7 +331,7 @@ static void install(void)
 // La tâche n'existe que le temps d'une vérification ou d'une installation : ses 6 Ko de pile
 // (TLS) ne sont pris qu'à ce moment-là. Un minuteur la relance toutes les 12 h.
 static volatile bool s_running;
-static uint32_t s_last_check_ms;
+static uint32_t s_last_check_ms, s_wait_ms = CHECK_EVERY_MS;
 static bool s_checked_once;
 
 static bool kick(void);
@@ -337,7 +345,7 @@ static void task(void *arg)
                 s_checked_once = true;
                 s_last_check_ms = app_now_ms();
             }
-            check();
+            s_wait_ms = check() ? CHECK_EVERY_MS : RETRY_MS;
         }
         if (s_install_req) {
             s_install_req = false;
@@ -372,11 +380,19 @@ static bool kick(void)
 static void timer_cb(TimerHandle_t t)
 {
     if (!net_home_connected() || s_running) return;
-    if (!s_checked_once && app_now_ms() < 60000) return;   // au démarrage, le tas est encore pris (Bluetooth, page) : TLS refusé
-    if (!s_checked_once || app_now_ms() - s_last_check_ms > CHECK_EVERY_MS) {
-        s_check_req = true;
-        kick();
+    const uint32_t now = app_now_ms();
+    if (now < 60000 || (s_checked_once && now - s_last_check_ms <= s_wait_ms)) return;
+    // Pas pendant que la montre est là : le TLS prend presque toute la mémoire.
+    if (relay_watch_authed()) return;
+    // Point d'accès encore allumé (première minute, téléphone connecté) : il manque ~6 Ko. On attend, 10 min au plus.
+    static uint32_t s_low_ms;
+    if (esp_get_free_heap_size() < CHECK_MIN_HEAP) {
+        if (!s_low_ms) s_low_ms = now;
+        if (now - s_low_ms < 10u * 60u * 1000u) return;
     }
+    s_low_ms = 0;
+    s_check_req = true;
+    kick();
 }
 
 void ghu_start(void)

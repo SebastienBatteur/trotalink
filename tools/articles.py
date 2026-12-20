@@ -511,6 +511,21 @@ def lien_depuis_site(base, lang):
     return DOSSIER[lang].split("/", 1)[1] + (charger(lang, cle)["slug"] + ".html" if cle else "")
 
 
+# Liste des langues de l'en-tête : s'ouvre sans JavaScript ; le script la ferme par un appui à côté ou par Échap.
+GLOBE = ('<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">'
+         '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.8 6 3.8 9s-.8 6-3.8 9c-3-3-3.8-6-3.8-9S9 6 12 3Z"/></svg>')
+FERMER = ("<script>(function(){var d=document.querySelector('.langs');"
+          "document.addEventListener('click',function(e){if(!d.contains(e.target))d.open=false});"
+          "document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.open){d.open=false;d.firstChild.focus()}})})()</script>")
+
+
+def menu_langues(choix, lang):
+    """choix : [(langue, nom, lien)]."""
+    return '<details class="langs"><summary title="Language">%s%s</summary><div>%s</div></details>%s' % (
+        GLOBE, lang.upper(), "".join('<a href="%s" hreflang="%s" lang="%s"%s>%s</a>' % (
+            u, g, g, ' aria-current="true"' if g == lang else "", n) for g, n, u in choix), FERMER)
+
+
 def cadre(page, lang, langs):
     """En-tête et pied de la page guide.html, remis pour un dossier plus bas."""
     def r(m):
@@ -538,9 +553,7 @@ def fabriquer(out, adresse, noms_langues):
             def rel(h):
                 f = sites[h].fichier(cle) if cle else ""
                 return (f or "./") if h == g else ("../" if g == "fr" else "../../") + DOSSIER[h] + f
-            langs = '<span class="langs" role="group" aria-label="Language">%s</span>' % "".join(
-                '<a href="%s" hreflang="%s" lang="%s" title="%s"%s>%s</a>' % (
-                    rel(h), h, h, noms_langues[h], ' aria-current="true"' if h == g else "", h.upper()) for h in LANGS)
+            langs = menu_langues([(h, noms_langues[h], rel(h)) for h in LANGS], g)
             c = cadre(out[adresse("guide.html", g, True).replace(SITE, "docs/")], g, langs)
             p = s.index(c, alt) if cle is None else s.lexique(c, alt) if cle == "lexique" else s.article(c, cle, alt)
             out["docs/" + DOSSIER[g] + (s.fichier(cle) if cle else "index.html")] = p

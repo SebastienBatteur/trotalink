@@ -116,7 +116,6 @@
 "telechargement...": "downloading...",
 "installee, redemarrage": "installed, restarting",
 "memoire insuffisante, reessayer plus tard": "not enough memory, try again later",
-"memoire insuffisante ({1} octets libres)": "not enough memory ({1} bytes free)",
 "GitHub injoignable ({1}, {2} octets libres)": "GitHub unreachable ({1}, {2} bytes free)",
 "reponse illisible": "unreadable reply",
 "nouvelle version disponible": "new version available",
