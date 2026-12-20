@@ -841,6 +841,8 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
    **Blocage non expliqué** (2026-12-20 vers 20 h, v0.3.0) : carte principale figée à ~75 % d'un transfert de l'image du relais par
    `flash_relais.py` (UART et USB muets, COM5 en erreur 31) jusqu'à une coupure d'alimentation ; bande arrêtée. Les 3 autres
    transferts du jour ont réussi ; pas reproduit, trace perdue.
+   v0.3.1 publiée le 2026-12-20 et **installée depuis GitHub** par la page (les deux cartes, validées, réglages et code gardés) ;
+   1re recherche automatique ensuite « a jour », mais 148 octets restants au plus bas : marge encore faible.
 14. Sauvegarde / restauration (2026-12-16) : faite (voir Réglages et accès).
 
 ## À faire
