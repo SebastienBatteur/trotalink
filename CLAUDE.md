@@ -557,7 +557,9 @@ orange en cas d'erreur.
 - `README`, `SECURITY`, `CONTRIBUTING`, `NOTICE`, `CODE_OF_CONDUCT` : anglais, version française en `.fr.md` ; tenir les deux à jour.
 - Vérifié : sur PC (page servie par un faux boîtier, 4 langues, 320 px ; site ; champ lancé dans le simulateur). Le
   2026-12-20 sur le matériel : champ sur l'Epix Pro (fr, en, nl) et page du relais sur iPhone (fr, en, nl). Relecture par un
-  néerlandophone et un germanophone souhaitée. À publier ensemble : version 0.3.0 et site (il cite les libellés traduits).
+  néerlandophone et un germanophone souhaitée. Version 0.3.0 publiée et installée le 2026-12-20, site en ligne.
+- Choix de la langue sur le site (2026-12-20) : liste déroulante `menu_langues` de `tools/articles.py` (`<details>`, s'ouvre sans
+  JavaScript), la même pour les pages et les articles.
 
 ## Articles « Apprendre » (2026-12-19)
 
@@ -830,6 +832,10 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
    et redémarre aussi après un échec (cause gardée en NVS). **Installation depuis GitHub réussie le
    2026-12-16** : v0.1.8 → v0.1.9 par « Installer v0.1.9 » (les deux cartes, validées). Les images
    locales n'ont pas `TL_GITHUB_REPO` : ce chemin ne se teste qu'avec des images de la CI.
+   Vérification GitHub en échec sur le boîtier en v0.3.0 (2026-12-20) : mémoire du relais, il restait 112 octets pendant la
+   vérification du certificat, point d'accès allumé (30 Ko libres avant). Corrigé pour la 0.3.1 : tampon de réponse pris après la
+   connexion, envoi TLS de 2 Ko, pas de vérification automatique champ connecté ou sous 34 Ko libres (10 min au plus), 3 essais puis
+   10 min. Mesuré sur le boîtier : « a jour » au 1er essai automatique, 4,5 Ko restants au plus bas.
 14. Sauvegarde / restauration (2026-12-16) : faite (voir Réglages et accès).
 
 ## À faire

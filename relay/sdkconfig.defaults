@@ -41,6 +41,8 @@ CONFIG_LWIP_MAX_SOCKETS=10
 # Mises à jour depuis GitHub (HTTPS) : certificats racines courants, tampons TLS à la demande.
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_CMN=y
+# Envoi : 2 Ko suffisent (demandes courtes), 2 Ko de moins au moment le plus juste en mémoire.
+CONFIG_MBEDTLS_SSL_OUT_CONTENT_LEN=2048
 CONFIG_MBEDTLS_DYNAMIC_BUFFER=y
 CONFIG_MBEDTLS_DYNAMIC_FREE_CONFIG_DATA=y
 CONFIG_MBEDTLS_DYNAMIC_FREE_CA_CERT=y
