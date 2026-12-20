@@ -90,6 +90,52 @@ Tested on Epix Pro (Gen 2) 47 mm; other models are built but not yet tested.
 
 Independent open-source project, not affiliated with Garmin, Decathlon or Domyos.
 
+### Beschrijving (Nederlands)
+
+Dataveld voor het Trotalink-kastje: je loopband volgt de training die je op je horloge start.
+
+Zet "Etape tapis" op een gegevensscherm van de activiteit Loopband. Het veld leest de huidige stap van de training
+(doel voor tempo of hartslag, duur) en stuurt die via Bluetooth naar het Trotalink-kastje, dat de snelheid van de
+loopband instelt (Bluetooth FTMS-loopbanden; getest op de Domyos T900D). Het toont de status van de verbinding, het
+omgerekende doel en een teller van verzonden berichten. De tekst op het horloge volgt de taal van het horloge: Engels,
+Frans, Nederlands of Duits.
+
+Vereist het Trotalink-kastje (opensourcesoftware, zelf te bouwen, zie trotalink.com). Zonder kastje toont het veld
+alleen "zoeken".
+
+Optionele instelling "Horlogecode": de code die je op de webpagina van het kastje kiest. Met een code aanvaardt het
+kastje alleen stappen van dit horloge.
+
+Veiligheid: houd de veiligheidssleutel van de loopband altijd vastgeklikt. Het kastje kondigt elke snelheidsverhoging
+van 0,5 km/u of meer 5 s vooraf aan, en stopt met het aansturen van de loopband zodra je de console aanraakt.
+
+Getest op Epix Pro (Gen 2) 47 mm; de andere modellen zijn gecompileerd, maar nog niet getest.
+
+Onafhankelijk opensourceproject, niet verbonden met Garmin, Decathlon of Domyos.
+
+### Beschreibung (Deutsch)
+
+Datenfeld für die Trotalink-Box: Ihr Laufband folgt dem Training, das Sie auf der Uhr starten.
+
+Fügen Sie "Etape tapis" einer Datenseite der Aktivität Laufband hinzu. Das Feld liest den aktuellen Trainingsschritt
+(Ziel für Pace oder Herzfrequenz, Dauer) und sendet ihn per Bluetooth an die Trotalink-Box, die die Geschwindigkeit
+des Laufbands einstellt (Bluetooth-FTMS-Laufbänder; getestet mit dem Domyos T900D). Es zeigt den Verbindungsstatus,
+das umgerechnete Ziel und einen Zähler der Sendungen. Der Text auf der Uhr folgt der Sprache der Uhr: Englisch,
+Französisch, Niederländisch oder Deutsch.
+
+Erfordert die Trotalink-Box (Open-Source-Software, zum Selbstbauen, siehe trotalink.com). Ohne Box zeigt das Feld nur
+"Suche".
+
+Optionale Einstellung "Uhrencode": der Code, den Sie auf der Webseite der Box wählen. Mit einem Code nimmt die Box nur
+Schritte von dieser Uhr an.
+
+Sicherheit: Lassen Sie den Sicherheitsschlüssel des Laufbands immer eingesteckt. Die Box kündigt jede Erhöhung der
+Geschwindigkeit um 0,5 km/h oder mehr 5 s im Voraus an und steuert das Laufband nicht mehr, sobald Sie die Konsole
+berühren.
+
+Getestet mit Epix Pro (Gen 2) 47 mm; die anderen Modelle sind kompiliert, aber noch nicht getestet.
+
+Unabhängiges Open-Source-Projekt, nicht mit Garmin, Decathlon oder Domyos verbunden.
 ### Autorisations demandées (à justifier si Garmin le demande)
 
 - **Bluetooth Low Energy** : liaison avec le boîtier Trotalink (service « étape »).
