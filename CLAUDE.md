@@ -883,6 +883,10 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
   annulé la reprise ; appui ou signal du tapis, non établi, pas reproduit à 23 h 27.
   v0.2.0 publiée le 2026-12-19 (PR n° 2 fusionnée en un seul commit, seule méthode permise par le dépôt) ; même code que
   v0.1.9-70, essayé sur le tapis le même jour : départ, pause et reprise, Stop puis Start à la console, STOP de la page.
+  Essai pour la 0.3.0 **fait le 2026-12-20 à 18 h 07** (relais v0.2.0-13, carte principale v0.1.9-70, nouveau champ, limite 8 km/h ;
+  3 min à 4 km/h puis étape FC) : départ 5 s après le chrono, hausse 4 → 8 km/h annoncée 5 s et envoyée 10,7 s avant la fin de
+  l'étape (bande à 8 km/h au changement), pause → arrêt demandé tout de suite, relance → 5 s d'alerte, STOP de la page confirmé
+  par le tapis en 0,2 s et rien n'est reparti (chrono encore en marche 5 s).
   Après un Start à la console, la bande est remontée seule à son ancienne vitesse deux fois, et repartie à 1 km/h une
   fois (cause inconnue).
   Sauvegarde et restauration des profils **vérifiées le 2026-12-18** (Chrome, PC ; profil renommé et vitesses
