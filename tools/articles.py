@@ -216,6 +216,11 @@ def termes(lang):
     return sorted(t, key=lambda x: ancre(x[1]))
 
 
+def partage(lang):
+    """Image de partage de la langue (tools/partage.ps1)."""
+    return "partage.png" if lang == "fr" else "partage-%s.png" % lang
+
+
 class Site:
     def __init__(self, lang, adresse):
         self.lang, self.adresse, self.err = lang, adresse, []
@@ -357,7 +362,7 @@ class Site:
 <meta property="og:title" content="%(titre)s">
 <meta property="og:description" content="%(desc)s">
 <meta property="og:url" content="%(url)s">
-<meta property="og:image" content="%(site)simg/partage.png">
+<meta property="og:image" content="%(site)simg/%(partage)s">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -377,7 +382,7 @@ class Site:
 %(pied)s
 </body>
 </html>
-""" % dict(lang=self.lang, titre=e(titre), desc=e(desc), url=url, alt=alt, md=md, og=type_og, site=SITE, pre=pre, corps=corps,
+""" % dict(lang=self.lang, titre=e(titre), desc=e(desc), url=url, alt=alt, md=md, og=type_og, site=SITE, partage=partage(self.lang), pre=pre, corps=corps,
            loc=LOCALES[self.lang], haut=cadre[0], pied=cadre[1],
            ld=json.dumps({"@context": "https://schema.org", "@graph": ld}, ensure_ascii=False).replace("</", "<\\/"))
 
@@ -422,7 +427,7 @@ class Site:
         ld = [{"@type": ["Article", "TechArticle"], "@id": self.url(cle) + "#article", "headline": a["titre"], "description": a["desc"],
                "abstract": re.sub(r"\[([^\]]+)\]\([^)]+\)|\*\*", lambda m: m.group(1) or "", a["clair"]), "inLanguage": self.lang,
                "datePublished": a["publie"], "dateModified": a["maj"], "mainEntityOfPage": self.url(cle), "articleSection": t["themes"][theme][0],
-               "image": SITE + "img/partage.png", "isAccessibleForFree": True, "author": dict(AUTEUR, url=self.adresse("a-propos.html", self.lang, True)), "publisher": EDITEUR,
+               "image": SITE + "img/" + partage(self.lang), "isAccessibleForFree": True, "author": dict(AUTEUR, url=self.adresse("a-propos.html", self.lang, True)), "publisher": EDITEUR,
                "citation": [u for u in re.findall(r"\]\((https://[^)]+)\)", a["corps"].split("## " + t["sources"])[-1])]}, ldf]
         return self.page(cadre, cle, a["titre_seo"], a["desc"], c, ld, alt)
 

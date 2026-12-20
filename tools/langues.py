@@ -404,6 +404,7 @@ def page_site(p, lang, jeu):
     t = t.replace('content="fr_FR"', 'content="%s"' % LOCALES[lang], 1)
     t = re.sub(r'(<link rel="canonical" href="|<meta property="og:url" content=")[^"]*',
                lambda m: m.group(1) + url(p, lang), t)
+    t = t.replace("img/partage.png", "img/partage-%s.png" % lang)   # tools/partage.ps1
     t = liens(t, lang).replace("agpl-3.0.fr.html", "agpl-3.0.html" if lang == "en" else "agpl-3.0.%s.html" % lang)
     t = guillemets(t.replace("/deed.fr", "/deed." + lang), lang)
     t = avec_langues(t, p, lang)

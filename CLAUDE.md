@@ -724,7 +724,8 @@ dans `garmin\stepfield\bin\release` ; seule l'Epix Pro 47 mm est essayée. Les n
 son adresse `canonical` et ses balises de partage ; `sitemap.xml` (mettre `lastmod` à jour), `robots.txt`, `404.html`
 (adresses depuis la racine). Page « À propos » (`a-propos.html`, 4 langues, lien en pied de page, auteur des articles) : matériel, méthode, ce qui
 n’est pas vérifié ; à tenir à jour. Ne pas écrire « allure juste » : la montre reçoit la vitesse **annoncée** par le tapis. `deposer.html` et `404.html` ne sont pas indexées. Image de partage
-`docs/img/partage.png` : capture de `tools/partage.html` (commande dans le fichier).
+(une par langue, `docs/img/partage*.png`) et aperçu du dépôt GitHub (`.github/social-preview.png`, en anglais, à envoyer à la main dans
+les réglages du dépôt) : captures de `tools/partage.html` par `tools\partage.ps1` (Chrome ; Edge sans fenêtre se bloque sur ce PC).
 
 ## Validation à refaire (code régénéré)
 
