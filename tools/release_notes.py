@@ -72,7 +72,7 @@ def main():
     # puis ajouté à la release : voir CLAUDE.md, « Champ de données dans les releases ».
     print(f"Champ de données Connect IQ « Etape tapis » pour l'**Epix Pro (Gen 2) 47 mm** : "
           f"`trotalink-champ-{tag}-epix2pro47mm.prg`, à copier dans `GARMIN\\APPS` (ajouté à la release "
-          f"après sa création ; autres montres : compiler depuis `garmin/stepfield/`, voir le site, page Téléchargement).")
+          f"après sa création ; autres montres récentes : un fichier par modèle dans `trotalink-champ-{tag}-toutes-montres.zip`). Détail : https://trotalink.com/telechargement.html")
 
 
 if __name__ == "__main__":

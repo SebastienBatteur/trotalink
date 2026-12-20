@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<!-- Fabriqué par tools/langues.py : modifier docs/manuel.html et traductions/en/site.json -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual: workouts, heart rate, treadmill incline | Trotalink</title>
+<meta name="description" content="Everything Trotalink does: following Garmin workouts, heart rate speed control, GPX courses on the treadmill, safety, updates and troubleshooting.">
+<link rel="canonical" href="https://trotalink.com/en/manual.html">
+<!--hreflang-->
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/manuel.html">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/manual.html">
+<link rel="alternate" hreflang="nl" href="https://trotalink.com/nl/handleiding.html">
+<link rel="alternate" hreflang="de" href="https://trotalink.com/de/handbuch.html">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/manual.html">
+<!--/hreflang-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Manual: workouts, heart rate, treadmill incline | Trotalink">
+<meta property="og:description" content="Everything Trotalink does: following Garmin workouts, heart rate speed control, GPX courses on the treadmill, safety, updates and troubleshooting.">
+<meta property="og:url" content="https://trotalink.com/en/manual.html">
+<meta property="og:image" content="https://trotalink.com/img/partage-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trotalink: a Garmin watch controls a treadmill">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://trotalink.com/en/"}, {"@type": "ListItem", "position": 2, "name": "Manual", "item": "https://trotalink.com/en/manual.html"}]}</script>
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#contenu">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="./"><img src="../icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="./">Home</a>
+    <a href="guide.html">Guide</a>
+    <a href="manual.html" aria-current="page">Manual</a>
+    <a href="compatibility.html">Compatibility</a>
+    <a href="download.html">Download</a>
+    <a href="learn/">Learn</a>
+  </nav>
+  <!--langues--><span class="langs" role="group" aria-label="Language"><a href="../manuel.html" hreflang="fr" lang="fr" title="Français">FR</a><a href="manual.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a><a href="../nl/handleiding.html" hreflang="nl" lang="nl" title="Nederlands">NL</a><a href="../de/handbuch.html" hreflang="de" lang="de" title="Deutsch">DE</a></span><!--/langues-->
+  <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Support Trotalink on GitHub Sponsors (optional)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Support</span></a>
+</div></header>
+
+<main id="contenu" class="wrap">
+<h1>Trotalink manual</h1>
+<p class="lead">Everything the box, the web page and watch following can do. If you are setting it up for the first time, start with the <a href="guide.html">guide</a> instead.</p>
+
+<nav class="toc" aria-labelledby="toc-t">
+  <h2 id="toc-t">Contents</h2>
+  <ol>
+    <li><a href="#principe">Principle</a></li>
+    <li><a href="#securite">Safety rules</a></li>
+    <li><a href="#installation">Installation and wiring</a></li>
+    <li><a href="#connexion">Connecting to the page</a></li>
+    <li><a href="#code">Access code</a></li>
+    <li><a href="#page">The web page</a></li>
+    <li><a href="#seances">Sessions without the watch</a></li>
+    <li><a href="#montre">Following the watch</a> and <a href="#profils">profiles</a></li>
+    <li><a href="#anticipation">Anticipating increases</a></li>
+    <li><a href="#regulation">Heart rate control</a></li>
+    <li><a href="#parcours">Courses and incline</a></li>
+    <li><a href="#footpod">Foot pod</a></li>
+    <li><a href="#voyants">Lights and buttons</a></li>
+    <li><a href="#mises-a-jour">Updates</a>, <a href="#sauvegarde">backup</a>, <a href="#remise-a-zero">reset</a></li>
+    <li><a href="#depannage">Troubleshooting</a></li>
+    <li><a href="#console">Serial console</a></li>
+    <li><a href="#technique">Technical specifications</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="principe">1. Principle</h2>
+<p>The box contains two ESP32-C3 boards connected by a wire:</p>
+<ul>
+  <li>the <strong>main board</strong> connects to the treadmill over Bluetooth (FTMS service), reads its speed and sends it commands. It appears to the watch as a <strong>foot pod</strong> named “Trotalink” and reads the heart rate broadcast by the watch over that same connection. Everything related to the belt and to safety is decided here;</li>
+  <li>the <strong>relay</strong> receives the workout steps sent by the watch's “Etape tapis” data field, serves the web page (Wi-Fi), holds the access code, the log and the history, and installs updates.</li>
+</ul>
+<p>Two boards are needed: the watch accepts only one Bluetooth connection with any given chip. The foot pod takes up the main board's, so the data field has to talk to another chip.</p>
+<p>Without the relay, the page stops responding, but the console, the safety key and the main board's BOOT button always stop the belt.</p>
+
+<!-- ============================================================ -->
+<h2 id="securite">2. Safety rules</h2>
+<div class="callout danger">
+  <p><strong>Always keep the safety key attached.</strong> If the box switches off or restarts, the belt <strong>keeps running at its last speed</strong>: only the console and the safety key can then stop it. Stay within reach of the Stop button on the console. Do not use the box with children or animals near the treadmill.</p>
+  <p>Trotalink is not a medical device: heart rate is used to adjust the pace, not to monitor your health. Software supplied without any warranty, use at your own risk.</p>
+</div>
+<p>The firmware applies these rules at all times, whatever the source of the command (page, watch, serial console):</p>
+<ul>
+  <li><strong>Speed capped</strong> by the <span class="ui">Maximum speed</span> in the settings (6 km/h to begin with, kept in memory), itself limited to the maximum read from the treadmill (18 km/h for the T900D).</li>
+  <li><strong>5 s warning</strong> (orange screen, beeps, phone vibration, fast light) before any increase of 0.5 km/h or more, and before every start of the belt. Decreases take effect straight away.</li>
+  <li><strong>No start without an explicit action</strong>: button on the page, watch timer started <em>after</em> arming (a timer that was already running starts nothing), or start at the console.</li>
+  <li><strong>The box never fights you</strong>: “+”, “−”, Stop on the console or removing the safety key suspend its control. It sends nothing more until you give control back to it.</li>
+  <li><strong>Doubtful heart rate</strong> (missing, at 0, inconsistent or more than 5 s old): the speed no longer changes.</li>
+  <li><strong>Connection to the treadmill lost</strong>: the session is suspended and no command is sent again on reconnection.</li>
+  <li><strong>Command not applied</strong> by the treadmill: it is sent again twice, then control is suspended (and noted in the log).</li>
+  <li><strong>STOP</strong> always available: big button on the page (never a code or a confirmation), BOOT button on the main board, <code>stop</code> command, console and safety key. A stop that the treadmill does not confirm is sent again; if nothing works, the log tells you to use the console.</li>
+  <li><strong>Updates refused</strong> if the belt is moving, if a session is in progress, if the file is not signed by the project, or if it is older than the installed version.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="installation">3. Installation and wiring</h2>
+<h3>Placement</h3>
+<p>Place the box <strong>on the console</strong>, with nothing metallic on top, and plug it into its USB port. The treadmill's signal is weak: two metres away, it falls to around −85 to −115 dBm, the connection drops and may need about fifteen attempts to come back (the treadmill beeps at every attempt); placed on the console, it stays around −60 to −70 dBm and the connection succeeds first time.</p>
+<p>Check the placement on the page: the <span class="ui">Treadmill</span> indicator shows the signal in dBm. Aim for <strong>above −80 dBm</strong> (−70 is better than −80). The indicator turns orange below −85 dBm: move the box closer or turn it. The log records the signal at every connection and every disconnection.</p>
+<h3>Power supply</h3>
+<p>A single USB-C cable powers both boards, preferably from the <strong>USB port on the console</strong> (checked on the T900D): the box switches on and off with the treadmill, stays powered as long as the treadmill is on (half an hour idle without interruption), and finds the treadmill again about one minute after it is switched back on, with its settings kept. A 5 V charger is also suitable.</p>
+<h3>Wiring between the two boards</h3>
+<p>Four wires, all on the same side of the Super Mini board. The data wires are crossed:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Relay</th><th>Main board</th></tr></thead>
+  <tbody>
+    <tr><td>Pin “1” (TX, GPIO1)</td><td>Pin “0” (RX, GPIO0)</td></tr>
+    <tr><td>Pin “0” (RX, GPIO0)</td><td>Pin “1” (TX, GPIO1)</td></tr>
+    <tr><td>G (GND)</td><td>G (GND)</td></tr>
+    <tr><td>5V</td><td>5V</td></tr>
+  </tbody>
+</table></div>
+<p class="mute small">Do not use the pins marked RX/TX (GPIO20/21): they receive messages at start-up.</p>
+<h3>The treadmill</h3>
+<p>The T900D accepts only one Bluetooth connection: close the Domyos app, Kinomap or any other app connected to the treadmill.</p>
+
+<!-- ============================================================ -->
+<h2 id="connexion">4. Connecting to the page</h2>
+<h3>“Trotalink” access point</h3>
+<p>When it starts, the relay creates a protected Wi-Fi network (WPA2) named <span class="ui">Trotalink</span>. Join it with the phone (or scan the “Wi-Fi” QR code on the box's label): <strong>the page opens by itself</strong> (captive portal). If not, open <code>http://192.168.4.1</code>. The phone may report that this network has no Internet access: choose to stay connected. On iPhone, if the page does not open for a network that is already saved, <strong>forget the network</strong> (Settings → Wi-Fi → ⓘ → Forget This Network) then join it again. The very first time it starts, this network only appears after 3 min: the relay first waits for a setup over Bluetooth.</p>
+<p>Once the home Wi-Fi and an access code are set up, the access point only stays on for about <strong>1 minute after the box starts</strong>, or as long as a device is connected to it, then switches off; it switches back on by itself if the home Wi-Fi is lost for more than 20 s. To join it, switch the treadmill off and on again, then connect within the minute. As long as no access code has been chosen, it stays on.</p>
+<p>At most four devices can be connected to the access point at the same time. Its password is changed in <span class="ui">Settings</span> → <span class="ui">Home Wi-Fi</span> → <span class="ui">“Trotalink” access point password</span> (8 characters or more); then reconnect your devices with the new one.</p>
+
+<h3>Home Wi-Fi</h3>
+<p>When connected to the home Wi-Fi, the box can be reached from all your devices without changing networks, and can look for its updates on GitHub. The box only sees <strong>2.4 GHz</strong> networks.</p>
+<p><strong>From the page</strong> (after changing the original password and choosing an <a href="#code">access code</a>): <span class="ui">Settings</span> → <span class="ui">Home Wi-Fi</span>. <span class="ui">Search</span> lists the visible networks (then tap the <span class="ui">Network</span> field), enter the <span class="ui">Wi-Fi password</span>, then <span class="ui">Connect</span>. <span class="ui">Forget</span> erases this network.</p>
+<p><strong>Over Bluetooth</strong>, with the free <strong>“ESP BLE Provisioning”</strong> app by Espressif (iPhone and Android):</p>
+<ol>
+  <li>Put the relay in setup mode: it enters it by itself for <strong>3 min</strong> the very first time it starts without a home Wi-Fi; otherwise, short press (less than 2 s) on the <strong>relay's BOOT button</strong> or the <span class="ui">Set up over Bluetooth…</span> button on the page (<strong>5 min</strong>). The relay restarts and its blue light flashes twice per second: until it flashes like this, the app cannot find it.
+    <ul>
+      <li>The relay is the board connected to the other one by four wires, <strong>not the one plugged into the treadmill or the PC</strong>: the main board's BOOT button is a <strong>STOP</strong>, it does not start the setup.</li>
+      <li>Do not hold the button: 10 s erase the access code and restore the original access point password.</li>
+    </ul></li>
+  <li>In the app, scan the “Bluetooth” QR code on the box's label, or choose the device <span class="ui">PROV_Trotalink</span> (tap ↻ if the list is empty). Leave <span class="ui">Encrypted Communication</span> turned on; the <span class="ui">Username</span> fields are not used.</li>
+  <li>The <span class="ui">Proof of possession PIN</span> is the <strong>“Trotalink” access point password</strong>, the one used to join its Wi-Fi: on the box's label, or in the phone's Wi-Fi settings if it has already joined this network. Capital letters and hyphens matter. After wrong codes, the app gives up: make another short press on the relay's BOOT button.</li>
+  <li>Choose your network and enter its password. The relay tries it, saves it and restarts normally.</li>
+</ol>
+<p>In this mode, the page and watch following are unavailable. It is refused if the belt is moving or a session is in progress.</p>
+
+<h3>Address of the page</h3>
+<ul>
+  <li>On the home Wi-Fi: <code>http://trotalink.local</code>, or the IP address shown in <span class="ui">Settings</span> → <span class="ui">Home Wi-Fi</span> (useful if your phone does not support <code>.local</code> addresses).</li>
+  <li>On the access point: <code>http://192.168.4.1</code>.</li>
+</ul>
+<p><strong>A single address</strong>: the browser stores the access code separately for each address. When opened from an IP address (<code>192.168.4.1</code> or the home one), the page therefore switches by itself to <code>http://trotalink.local</code> when that name responds from your device; otherwise it stays on the IP address. This way, the code is only asked for once per device.</p>
+<p>Before joining the home Wi-Fi, the page warns you: the access point may cut out for a few seconds (the box switches to your router's channel); then join your Wi-Fi and open <code>http://trotalink.local</code>. To open the page like an app, add it to the phone's home screen.</p>
+
+<!-- ============================================================ -->
+<h2 id="code">5. Access code</h2>
+<div class="callout warn"><p><strong>First, the access point password.</strong> With a published version, as long as the original password (<code>changez-moi</code>) is in place, the page refuses every command except STOP, including choosing the first code: <a href="#mot-de-passe-ap">change it</a>, then choose the code.</p></div>
+<p>The code protects all the commands on the page (sessions, following, settings, Wi-Fi, updates). <strong>STOP and viewing the status always remain open to everyone.</strong></p>
+<ul>
+  <li><strong>On the home Wi-Fi</strong>, a code is <strong>required</strong> to control the belt. The <strong>first code can only be chosen from the</strong> “Trotalink” access point.</li>
+  <li><strong>On the access point</strong>, the code is only asked for if you have chosen one.</li>
+  <li>Each device only has to enter it once (in private browsing, it may be asked for again).</li>
+</ul>
+<p>To choose or change it: <span class="ui">Settings</span> → <span class="ui">Access code</span>, <span class="ui">Current code</span> (if there is one), <span class="ui">New code (8 characters or more)</span>, <span class="ui">Confirm</span>, then <span class="ui">Save the code</span>. The other devices will have to enter the new one.</p>
+<p><span class="ui">Authorised devices</span> lists the phones and computers that have entered the code (6 at most); <span class="ui">Forget</span> removes a lost or lent device. A device that has not been used for 90 days is forgotten.</p>
+<h3 id="code-oublie">Forgotten access code or access point password</h3>
+<p>Hold down the <strong>relay's BOOT button</strong> for <strong>10 seconds</strong>. The relay's blue light stays on for 3 s: the access code is erased and the original access point password is restored (<code>changez-moi</code> for a published version). The home Wi-Fi is kept. With the original password, commands are blocked again: change it, then choose a new code.</p>
+<p class="mute small">Caution: a <em>short</em> press on this same button starts the Wi-Fi setup over Bluetooth.</p>
+<h3 id="code-montre">Watch code (data field → relay connection)</h3>
+<p>Without a watch code, any Bluetooth device in range can send steps to the relay (they are still subject to the maximum speed and the 5 s warning). With a code, the relay sends a random challenge at each connection; the “Etape tapis” field replies with an HMAC-SHA-256 calculation based on the code, without ever sending the code. Steps from an unauthorised field are refused and the log says so.</p>
+<ul>
+  <li>Page: <span class="ui">Settings</span> → <span class="ui">Watch (“Etape tapis” field)</span> → <span class="ui">Watch code</span> (8 to 32 characters, no spaces or accents) → <span class="ui">Save</span>. <span class="ui">Delete</span> opens the connection again.</li>
+  <li>Watch: the field must come from the <strong>Connect IQ Store</strong> (publication in preparation), because the Garmin Connect app does not show the settings of a field copied by hand into <code>GARMIN\APPS</code>. Then: Garmin Connect app → <span class="ui">Device</span> → <span class="ui">Activities &amp; Apps</span> → <span class="ui">Etape tapis</span> → <span class="ui">Settings</span> → <span class="ui">Watch code</span>: the same code.</li>
+  <li>The field shows “connected (code)” when all is well, otherwise “wrong watch code” or “watch code?”. The <span class="ui">Watch</span> card on the page says whether the connected field is authorised.</li>
+</ul>
+<h3 id="mot-de-passe-ap">Access point password</h3>
+<p>The original password of published versions is public: <code>changez-moi</code>, the same for every box. Change it the first time you use the box: <span class="ui">Settings</span> → <span class="ui">Home Wi-Fi</span> → <span class="ui">“Trotalink” access point password</span>. Until it has been changed, the page reminds you in orange and only accepts STOP. It is also the code for setting up the Wi-Fi over Bluetooth. After a change, make a new label with <code>tools/qr.html</code> (opened in a browser, nothing leaves the computer).</p>
+
+<!-- ============================================================ -->
+<h2 id="page">6. The web page</h2>
+<p>At the top, indicators sum up the status; below them are five tabs. The big red <span class="ui">STOP</span> button always stays visible (at the bottom, or on the right on a phone in landscape). When control is suspended, a big green <span class="ui">Resume</span> button appears just above it.</p>
+<h3>Status indicators</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Indicator</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><span class="ui">Treadmill</span> / <span class="ui">Treadmill…</span> / <span class="ui">No treadmill</span></td><td>Treadmill ready / connecting / not found</td></tr>
+    <tr><td><span class="ui">Watch</span> / <span class="ui">No watch</span></td><td>Foot pod connected to the watch, or not</td></tr>
+    <tr><td><span class="ui">♥ 142</span> / <span class="ui">No HR</span></td><td>Heart rate received from the watch, or no recent measurement</td></tr>
+    <tr><td><span class="ui">Relay</span> / <span class="ui">No relay</span></td><td>The relay is passing on the steps, or is no longer responding to the main board</td></tr>
+    <tr><td><span class="ui">Control</span> / <span class="ui">Suspended</span></td><td>The box can control the belt / it has left you in charge (action at the console, safety key…)</td></tr>
+    <tr><td><span class="ui">max 6.0</span></td><td>Maximum speed currently applied</td></tr>
+    <tr><td><span class="ui">Main board unreachable</span></td><td>The relay can no longer talk to the main board: check the wire and the power supply. Stop the belt with the console or the safety key.</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Run tab</h3>
+<p>The dashboard: <span class="ui">Belt speed</span> in large figures (with the pace, the set speed and the cadence), <span class="ui">Heart rate</span> (and the target), <span class="ui">Distance</span>, the <span class="ui">In progress</span> card (session or watch step, time left, progress bar, reason for a suspension) and the <span class="ui">Resume</span> button when control is suspended. Two charts track the speed (belt, and set speed as a dotted line) and the heart rate.</p>
+<p>Before every increase of 0.5 km/h or more, and before every start, the page turns <strong>orange</strong> with a countdown “Speeding up in 5”, the target speed, beeps and a vibration. Touch the page once after opening it to allow the beeps.</p>
+
+<h3>Sessions tab</h3>
+<p><span class="ui">Follow the watch</span> / <span class="ui">Stop following</span>: see <a href="#montre">Following the watch</a>. <span class="ui">Course (incline)</span>: see <a href="#parcours">Courses</a>. <span class="ui">Session without the watch</span>: see <a href="#seances">Sessions without the watch</a>.</p>
+
+<h3>Settings tab</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Card</th><th>Setting</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="6">Speed and heart rate</td><td><span class="ui">Box maximum speed (km/h)</span></td><td>Absolute speed cap (6 km/h to begin with), kept in memory, for all watches.</td></tr>
+    <tr><td><span class="ui">Step without target (km/h)</span></td><td>Speed of a watch step without a target, and start of a free run (4 km/h to begin with). Used for watches without a profile and as the starting value of a new profile.</td></tr>
+    <tr><td><span class="ui">HR target: min speed</span> / <span class="ui">HR target: max speed</span></td><td>Speed limits when a watch step has a heart rate target (watch without a profile, new profile).</td></tr>
+    <tr><td><span class="ui">Start with the watch timer, without using this page</span></td><td>Arms watch following automatically, and arms it again after each run.</td></tr>
+    <tr><td><span class="ui">Learned starting speed</span></td><td>Ticked to begin with. If unticked, HR steps start from the current speed and nothing is learned. See <a href="#regulation">Heart rate control</a>.</td></tr>
+    <tr><td><span class="ui">Save</span></td><td>Applies and stores the settings above.</td></tr>
+    <tr><td rowspan="2">Watches and profiles</td><td><span class="ui">Followed watch</span></td><td>“The first watch that connects”, or one particular watch: another watch's field is then disconnected and its steps are ignored. See <a href="#profils">Several watches</a>.</td></tr>
+    <tr><td><span class="ui">Edit</span>: one block per profile</td><td>With a single watch, the card fits on one line; <span class="ui">Edit</span> opens the profile. Name, personal limit, step without target, HR bounds, learned speeds; <span class="ui">Save</span>, <span class="ui">Forget the learned speeds</span>, <span class="ui">Delete</span>.</td></tr>
+    <tr><td>Access code</td><td colspan="2">See <a href="#code">Access code</a>.</td></tr>
+    <tr><td>Watch (“Etape tapis” field)</td><td colspan="2">Status of the connected field and <span class="ui">Watch code</span>: see <a href="#code-montre">Watch code</a>.</td></tr>
+    <tr><td>Home Wi-Fi</td><td colspan="2">Network, password, <span class="ui">Set up over Bluetooth…</span>, access point password: see <a href="#connexion">Connecting</a>.</td></tr>
+    <tr><td>Language</td><td colspan="2">English, French, Dutch or German, for this device. If you do not choose, the page uses the phone's language (English if it is not in the list). Warnings and buttons are translated; the log stays in French. The watch data field follows the watch's language.</td></tr>
+    <tr><td>Maintenance</td><td colspan="2">Versions of both boards, <span class="ui">Check on GitHub</span>, <span class="ui">Install</span>, installing a downloaded file: see <a href="#mises-a-jour">Updates</a>. <span class="ui">Back up to a file…</span> / <span class="ui">Restore</span>: see <a href="#sauvegarde">Backup</a>. <span class="ui">Erase everything…</span>: see <a href="#remise-a-zero">Reset</a>.</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Log tab</h3>
+<p>Recent events with the time since start-up: connections, commands sent, suspensions and their reason, warnings, updates. Attach it to any problem report, after removing personal data from it (network names, addresses).</p>
+
+<h3 id="essai">Test tab</h3>
+<p>The <strong>“Hardware test”</strong> assistant checks, step by step, what your treadmill (about 10 min) and your watch (about 6 min) can do with Trotalink. It is mainly useful for hardware that is not yet on the <a href="compatibility.html">Compatibility</a> page.</p>
+<ul>
+  <li><strong>Nobody on the belt</strong>, safety key attached, Stop button on the console within reach, other apps closed: the page asks you to confirm these points before starting.</li>
+  <li>The speed does not exceed 4 km/h, every start or increase is announced 5 s beforehand, and STOP stays active. If there is no answer for 60 s, or if the page stops responding for 15 s, the belt stops.</li>
+  <li>At the end, <span class="ui">Download the report</span>, then <a href="submit.html">submit it</a> if you want to help others. It contains no Bluetooth address or serial number.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="seances">7. Sessions without the watch</h2>
+<p><span class="ui">Sessions</span> tab → <span class="ui">Session without the watch</span>. Write one step per line (or separate them with <code>;</code>): <strong>the duration, then the target</strong>. The total duration is shown below the field. Then <span class="ui">Start the session</span>: 5 s warning, then the belt starts.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>What you write</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>30</code>, <code>10:00</code>, <code>1:05:00</code></td><td>Duration: seconds, minutes:seconds or hours:minutes:seconds</td></tr>
+    <tr><td><code>10:00 10.3</code> (or <code>10,3</code>)</td><td>10 minutes at 10.3 km/h</td></tr>
+    <tr><td><code>15:00 5:50</code></td><td>15 minutes at a pace of 5:50 per km (≈ 10.3 km/h)</td></tr>
+    <tr><td><code>38:00 fc 135 9.5 8 11.5</code></td><td>38 minutes holding 135 bpm: start at 9.5 km/h, speed between 8 and 11.5 km/h (all four numbers are required)</td></tr>
+    <tr><td><code># commentaire</code></td><td>Line ignored</td></tr>
+  </tbody>
+</table></div>
+<p>Example: <code>10:00 5:50</code>, <code>15:00 12.6</code>, <code>38:00 fc 135 9.5 8 11.5</code> (one per line). 40 steps at most.</p>
+<div class="callout warn"><p><strong>The maximum speed always applies.</strong> With the initial setting (6 km/h), a step at 12 km/h will be limited to 6 km/h: raise the <span class="ui">Maximum speed</span> in the settings if needed.</p></div>
+
+<h3>Presets</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Button</th><th>Content</th></tr></thead>
+  <tbody>
+    <tr><td><span class="ui">Short test</span></td><td>30 s at 3 km/h, 30 s at 4.5 km/h, 30 s at 3 km/h: to check that everything responds.</td></tr>
+    <tr><td><span class="ui">Threshold</span></td><td>10 min at 5:50 /km, 15 min at 4:45 /km, 10 min at 5:50 /km.</td></tr>
+    <tr><td><span class="ui">Base</span></td><td>38 min at 135 bpm, start 9.5 km/h, between 8 and 11.5 km/h.</td></tr>
+    <tr><td><span class="ui">HR test</span></td><td>10 min at 100 bpm, start 4 km/h, between 3 and 6 km/h.</td></tr>
+    <tr><td><span class="ui">Interval test</span></td><td>1 min at 4 km/h, 4 × 45 s at 7 km/h with 1 min at 4 km/h in between, 1 min cool-down.</td></tr>
+    <tr><td><span class="ui">Anaerobic</span></td><td>10 min at 9.2 km/h, 10 × 45 s at 16.5 km/h with 1:15 at 9.2 km/h in between, 10 min cool-down.</td></tr>
+  </tbody>
+</table></div>
+<p>The <span class="ui">Interval generator</span> writes an interval session: <span class="ui">Warm-up</span> (duration and speed), number of <span class="ui">Repeats</span> (duration and speed), <span class="ui">Recovery</span> (duration and speed, also used for the cool-down) and <span class="ui">Cool-down</span> (duration). <span class="ui">Generate</span> fills in the field, which you can still edit.</p>
+
+<h3>During the session</h3>
+<ul>
+  <li>The step's time stops during a suspension (action at the console, safety key, connection lost).</li>
+  <li><span class="ui">Resume</span> restarts the session after a 5 s warning.</li>
+  <li>Increases towards the next step are anticipated (see <a href="#anticipation">Anticipation</a>).</li>
+  <li>In an “fc” step, the limits are those on the line, not those in the page settings.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="montre">8. Following the watch</h2>
+<p>The treadmill follows the workout started in the watch's “Treadmill” activity, thanks to the <span class="ui">Etape tapis</span> data field placed on one of the activity's screens.</p>
+<h3>Arming and starting</h3>
+<ul>
+  <li>Arm following with <span class="ui">Follow the watch</span>, or tick <span class="ui">Start with the watch timer, without using this page</span> once: following then arms itself, and arms itself again after each run.</li>
+  <li>Wait until the <span class="ui">Etape tapis</span> field shows <strong>“connected”</strong>: after the activity is opened or the workout is loaded, it needs about fifteen seconds (about 14 s measured) to find the relay and connect to it.</li>
+  <li>Start the watch timer <strong>after</strong> arming: 5 s warning, then the belt starts. The box must first have seen the timer stopped: a timer that was already running, or that was started before the field was connected, starts nothing. In that case, pause the timer for about ten seconds, then start it again.</li>
+</ul>
+<h3>Step targets</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Step target (Garmin Connect)</th><th>What the belt does</th></tr></thead>
+  <tbody>
+    <tr><td>Pace or speed</td><td>Middle of the range (e.g. 5:30–6:00 /km → ≈ 10.5 km/h).</td></tr>
+    <tr><td>Heart rate (values or zone)</td><td>Control towards the middle of the range, between the <span class="ui">HR target: min speed</span> / <span class="ui">HR target: max speed</span> limits. A zone is converted using the watch's HR zones.</td></tr>
+    <tr><td>No target</td><td>Speed kept. For the 1<sup>st</sup> step: <span class="ui">Step without target</span> speed.</td></tr>
+    <tr><td>Cadence, power</td><td>Ignored: speed kept.</td></tr>
+  </tbody>
+</table></div>
+<h3>During the run</h3>
+<ul>
+  <li><strong>Timer paused</strong> on the watch: the belt pauses. Timer started again: 5 s warning, then it resumes.</li>
+  <li><strong>End of the workout</strong> or timer reset: the belt stops.</li>
+  <li><strong>Free run</strong> (timer without a workout): the belt starts at the <span class="ui">Step without target</span> speed, then the console sets everything; the box only handles pausing and stopping.</li>
+  <li><strong>Steps lost</strong> for more than 15 s (data field closed, watch too far away): the page shows “STEPS LOST”, the speed is kept, and following resumes by itself when the steps come back.</li>
+  <li><strong>After a suspension</strong> (action at the console): <span class="ui">Resume</span> button, pause then resume the timer on the watch, or start at the console. <strong>Caution:</strong> when started at the console, the T900D may go back up to its previous speed by itself, before any command from the box.</li>
+</ul>
+<p>The data field shows the status of its connection to the box (“connected”), the current step after conversion (“1: 9.5-10.0 km/h”, “HR 130-140” or “no target”) and the number of messages sent. It sends the step at every change and every 5 s.</p>
+<p class="mute small">STOP and stopping at the console only stop the belt: the box cannot pause the activity on the watch. <strong>During a structured workout, stop the timer by hand as well</strong>: auto pause did not trigger there in our tests on the Epix Pro. It did work once turned on in the watch (Auto Pause “When Stopped” in the Treadmill activity) in an earlier test. The simplest way: pause the watch, and the belt stops with it.</p>
+
+<h3 id="profils">Several watches (profiles)</h3>
+<p>Each watch whose <span class="ui">Etape tapis</span> field connects gets its own <strong>profile</strong>. It is recognised by an identifier hashed on the watch then salted by the box: nothing makes it possible to trace the watch. The profile is created by itself at the first connection, with the box settings, and named after the model (“Montre B4313”): rename it and adjust it in <span class="ui">Settings</span> → <span class="ui">Watches and profiles</span>. Four profiles at most: the least recently used one gives up its place.</p>
+<ul>
+  <li><strong>Content of a profile</strong>: name, personal limit (never above the box maximum speed; empty = the box's), <span class="ui">Step without target</span> speed, HR bounds and <a href="#regulation">learned speeds</a>. Starting with the watch timer remains a box setting.</li>
+  <li><strong>Active profile</strong>: that of the last watch identified, until another one connects, even for a session started from the page. It is shown at the top of the <span class="ui">Run</span> tab with the maximum speed applied (“Anne · max 10.0”). Before any watch is identified, the box settings apply.</li>
+  <li><strong>Followed watch</strong>: the relay accepts only one field at a time, normally the first one that connects. If two watches are in range, choose the right one in <span class="ui">Followed watch</span>: another watch's field is disconnected and refused for one minute, and its steps are ignored. This choice is refused while the belt is following another watch.</li>
+  <li><strong>Inconsistent HR</strong>: if the belt has been running at 6 km/h or more for 3 min and the HR stays below 75 bpm, the log reports it (the HR may be coming from another watch). Nothing changes on the belt.</li>
+  <li>The foot pod (pace and distance) remains available to all paired watches (3 at most).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="anticipation">9. Anticipating increases</h2>
+<p>The belt takes time to speed up (about 0.45 km/h per second). So that it is at the right speed at the beginning of the next step, the increase starts <strong>early</strong>: 2 s plus 1 s for every 0.45 km/h of difference, at most half of the current step. The 5 s warning comes before this command, in full.</p>
+<ul>
+  <li>Time-based step: the remaining time follows the timer (frozen while paused).</li>
+  <li>Distance-based step: the remaining time is estimated from the belt distance.</li>
+  <li>Next step with an HR target: anticipated if its <a href="#regulation">starting speed has been learned</a> (watch following); otherwise the belt keeps its current speed.</li>
+  <li>Step ended with the Lap button: no anticipation possible.</li>
+  <li>Decreases take effect when the step changes.</li>
+</ul>
+<p>Example: from 8 to 12 km/h, the 4 km/h difference gives about 2 + 9 = 11 s of lead time, preceded by the 5 s warning.</p>
+
+<!-- ============================================================ -->
+<h2 id="regulation">10. Heart rate control</h2>
+<p>When the step has a heart rate target:</p>
+<ol>
+  <li>the starting speed is held for <strong>90 s</strong> (the heart takes time to respond);</li>
+  <li>then, every <strong>30 s</strong>, the average HR over the period is compared with the target:
+    <ul>
+      <li>difference of 3 bpm or less: nothing changes;</li>
+      <li>otherwise: 0.1 km/h for every 3 bpm of difference, at most 0.4 km/h per correction (below the 0.5 km/h warning threshold);</li>
+    </ul></li>
+  <li>the min and max limits are never exceeded.</li>
+</ol>
+<p><strong>Learned starting speed</strong> (watch following, with a <a href="#profils">profile</a>): at moderate effort, HR rises roughly in proportion to speed. The box stores “HR → speed” measurements and draws the line that fits them best; the next HR step starts at the speed read from this line, even for an HR you have never held.</p>
+<ul>
+  <li><strong>Step with an HR target</strong> of at least 5 min: measured at the end, if the HR stayed on target (difference of 3 bpm or less over the last period).</li>
+  <li><strong>Pace step</strong> of at least 4 min, at 7 km/h or more: measured as soon as the HR stops changing (2 bpm at most between the last two minutes).</li>
+  <li>Treadmill flat (1% at most): nothing is stored on an incline. Nothing either when the maximum speed or an HR bound prevents the belt from reaching the required speed.</li>
+  <li>With a single measurement, the usual slope is used: 10 bpm per km/h. It adjusts to yours once the measurements are far enough apart.</li>
+  <li>Each new measurement corrects the line little by little, to follow your fitness. Six measurements per profile.</li>
+  <li>More than 15 bpm away from the measured HRs, the line is not used: the belt starts from its current speed.</li>
+  <li><strong>Checked every time</strong>: an HR step of about 4 min or more that started at a learned speed gives a measurement when it ends. If the start was too fast or too slow, the line corrects itself.</li>
+  <li><strong>No early increase</strong>: HR takes several minutes to catch up with the belt. When it starts from a learned speed, heart rate control waits 3 min before increasing the speed. Decreases remain possible from 90 s.</li>
+  <li><strong>Never without HR</strong>: if no HR has arrived for 5 s, the belt does not go to the learned speed. It keeps its speed (at the start: that of a step without target), then the increase is announced when the HR comes back.</li>
+</ul>
+<p>This is only a starting speed: heart rate control then corrects it. An increase is <a href="#anticipation">anticipated</a> before the end of the previous step; if it is 0.5 km/h or more, it keeps its 5 s warning, and the bounds and the limit always apply. During such a step, the <span class="ui">In progress</span> card shows “Learned start for 135 bpm: 9.8 km/h”. The profile shows the estimated speeds and the measurements; <span class="ui">Forget the learned speeds</span> erases them. If you do not want to use it: untick <span class="ui">Learned starting speed</span> (<span class="ui">Settings</span> → <span class="ui">Speed and heart rate</span>).</p>
+<p>If the HR is missing, at 0, inconsistent or more than 5 s old, the speed no longer changes. You therefore need to turn on <strong>heart rate broadcast</strong> in the watch's “Treadmill” activity.</p>
+<p class="mute">In the reference test (“Base”, 38 min at 135 bpm), the average HR stayed at 137 bpm (between 132 and 142), with no back and forth in speed.</p>
+
+<!-- ============================================================ -->
+<h2 id="parcours">11. Courses and incline</h2>
+<p>The treadmill can follow the terrain of a real course: load its <strong>GPX</strong> or <strong>TCX</strong> file in the <span class="ui">Sessions</span> tab, <span class="ui">Course (incline)</span> card. The page shows the profile (distance, elevation gain and loss, gradients), then <span class="ui">Send to treadmill</span> stores it in the box, even after a restart.</p>
+<ul>
+  <li><strong>Same file for the watch</strong>: import this GPX into Garmin Connect and send the course to the watch. The position on the profile comes from the belt distance, which the watch also receives through the foot pod: the watch and the treadmill stay at the same point on the course.</li>
+  <li>The position goes back to <span class="ui">Start at km</span> (0 by default) every time a session or the watch timer starts. <span class="ui">Correct position…</span> corrects it along the way.</li>
+  <li><span class="ui">Intensity</span>: 100% = real gradients, 50% = half. <span class="ui">Max incline</span>: 6% by default, never more than the treadmill allows.</li>
+  <li>The incline changes slightly before the gradient does (the deck takes a few seconds to rise), at most every 5 s, in increments of at least 0.5%. Downhill sections stay flat if the treadmill cannot go below 0%.</li>
+  <li>Changing the incline at the console suspends incline following (the speed is not affected): <span class="ui">Resume</span> restarts it. Turning following off, removing the course or reaching the end brings the treadmill back to flat.</li>
+</ul>
+<div class="callout warn"><p>The incline only changes while the belt is moving. It is not announced 5 s in advance like speed increases: keep the safety key attached.</p></div>
+<h2 id="footpod">12. Foot pod</h2>
+<ul>
+  <li><strong>Speed</strong>: estimate of the belt's real speed (the treadmill only sends its set speed; the belt catches up with it at about 0.45 km/h per second). The pace shown therefore follows the belt while the speed changes.</li>
+  <li><strong>Distance</strong>: calculated by the box from this speed (the treadmill's own distance, in steps of 100 m, is too coarse).</li>
+  <li><strong>Cadence</strong>: estimated, 66 + 9.5 × km/h steps per minute (≈ 104 at 4 km/h, 180 at 12 km/h).</li>
+  <li>Treadmill silent for 2 s: speed 0.</li>
+  <li>One measurement per second, sent as soon as the watch connects.</li>
+</ul>
+<p>Pairing: <span class="ui">Settings</span> → <span class="ui">Sensors &amp; Accessories</span> → <span class="ui">Add New</span> → <span class="ui">Foot Pod</span> → <span class="ui">Trotalink</span>. The connection is encrypted and remembered: the watch reconnects by itself after the box restarts.</p>
+
+<!-- ============================================================ -->
+<h2 id="voyants">13. Lights and buttons</h2>
+<p>Each board has a red light (power) and a blue light (status).</p>
+<h3>Main board</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Blue light</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><span class="led off"></span>Off</td><td>Treadmill not found</td></tr>
+    <tr><td><span class="led blink1"></span>1 flash per second</td><td>Treadmill connected</td></tr>
+    <tr><td><span class="led"></span>Steady</td><td>The board is controlling the belt</td></tr>
+    <tr><td><span class="led blink10"></span>Very fast (10 times per second)</td><td>Warning before speeding up or starting, or update in progress</td></tr>
+  </tbody>
+</table></div>
+<h3>Relay</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Blue light</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><span class="led flash"></span>Brief flash</td><td>A step received from the watch</td></tr>
+    <tr><td><span class="led blink2"></span>2 times per second</td><td>Wi-Fi setup over Bluetooth</td></tr>
+    <tr><td><span class="led blink10"></span>Very fast</td><td>Update in progress</td></tr>
+    <tr><td><span class="led"></span>Steady for 3 s</td><td>Access code erased, original access point password restored</td></tr>
+  </tbody>
+</table></div>
+<h3>BOOT buttons</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Button</th><th>Action</th></tr></thead>
+  <tbody>
+    <tr><td>BOOT on the main board</td><td><strong>STOP</strong>: stops the belt.</td></tr>
+    <tr><td>BOOT on the relay, short press (less than 2 s)</td><td>Home Wi-Fi setup over Bluetooth (5 min).</td></tr>
+    <tr><td>BOOT on the relay, held for 10 s</td><td>Erases the access code and restores the original access point password.</td></tr>
+  </tbody>
+</table></div>
+<p class="mute small">The RST button on a board restarts it: the belt then keeps its speed. To stop, use BOOT on the main board, the console or the safety key.</p>
+
+<!-- ============================================================ -->
+<h2 id="mises-a-jour">14. Updates</h2>
+<p>A single file, <code>trotalink-vX.Y.Z.bin</code>, updates both boards. Each one is reinstalled only if its version changes. The belt must be stopped and no session in progress, otherwise the update is refused.</p>
+<ul>
+  <li><strong>From GitHub</strong> (home Wi-Fi required): <span class="ui">Settings</span> → <span class="ui">Maintenance</span> → <span class="ui">Check on GitHub</span>, then <span class="ui">Install</span> if a new version is offered.</li>
+  <li><strong>From a file</strong> (also works on the access point): download <code>trotalink-…bin</code> from the <a href="download.html">Download</a> page, then <span class="ui">Settings</span> → <span class="ui">Maintenance</span> → <span class="ui">Install a downloaded file</span> → choose the file → <span class="ui">Update</span>. Do not close the page while it is being sent.</li>
+</ul>
+<p>If the update is refused, the page gives the exact reason, including the one from the main board (signature, older version, belt moving…).</p>
+<p>The relay installs its part, then passes the main board's part on over the wire (fast blue lights, about 2 min). <strong>Do not cut the power.</strong> Each board checks the signature of its image and refuses an older version; to go back to an older version on purpose, reprogram over USB. A new version is only kept after 30 s of correct operation; otherwise the board goes back to the previous version by itself.</p>
+<p>The <a href="download.html#premiere-installation">first installation</a> is done over USB.</p>
+
+<h3 id="sauvegarde">Backing up the configuration</h3>
+<p><span class="ui">Settings</span> → <span class="ui">Maintenance</span> → <span class="ui">Back up to a file…</span> (access code required): a <code>trotalink-config-AAAA-MM-JJ.json</code> file, encrypted in the page with a passphrase of at least 8 characters, which never leaves your device. When it is ready, press <span class="ui">Save the file</span>; if the browser reports it as insecure (http page), choose “Keep”. It contains the settings, the course, the <a href="#profils">watch profiles</a> (with their learned speeds) and the choice of followed watch, the home Wi-Fi, the access point password, the watch code and the access code. It does not contain the watch pairing (to be done again after a reset).</p>
+<p><span class="ui">Restore</span> puts all of this back, for example after a reset or on a new box; with the belt stopped. On a box with its original password, this takes two steps: the access point password first, then, once reconnected, the rest. The restored profiles replace those in the box, and each watch gets its own back.</p>
+
+<h3 id="remise-a-zero">Full reset</h3>
+<p>Before giving away, selling or disposing of the box: <span class="ui">Settings</span> → <span class="ui">Maintenance</span> → <span class="ui">Full reset</span> → <span class="ui">Erase everything…</span> (or the <code>usine</code> command on the serial console). It erases from both boards the access code, the Wi-Fi, the access point password, the watch code, the settings, the profiles, the course and the watch pairing; the firmware stays. After the restart, allow 3 min before the “Trotalink” network comes back.</p>
+
+<!-- ============================================================ -->
+<h2 id="depannage">15. Troubleshooting</h2>
+
+<details><summary>The treadmill keeps beeping, or the indicator stays on “No treadmill”</summary>
+<p>The box is too far away: move it closer to the console (a few metres away the connection fails, right against the treadmill it holds). Close the Domyos app, Kinomap or any app connected to the treadmill: it accepts only one connection. Check that the treadmill is switched on.</p></details>
+
+<details><summary>The watch cannot find “Trotalink”</summary>
+<p>Check that the box is powered (red light). Make sure you search for a <span class="ui">Foot Pod</span> sensor. If the sensor had already been added, remove it from the watch then add it again.</p></details>
+
+<details><summary>The pace on the watch is wrong or missing</summary>
+<p>Use the “Treadmill” activity and check that the Trotalink foot pod is connected there (green <span class="ui">Watch</span> indicator on the page).</p></details>
+
+<details><summary>“No HR” on the page</summary>
+<p>Turn on <span class="ui">Broadcast Heart Rate</span> in the settings of the “Treadmill” activity. Outside an activity, the broadcast stops by itself after about 3 min. Without HR, steps with a heart rate target keep their speed. Bluetooth heart rate straps are not supported yet.</p></details>
+
+<details><summary>The “Etape tapis” field shows “searching” or “pairing refused”</summary>
+<p>The relay must be powered and must not be in Bluetooth setup mode (light flashing 2 times per second). Accept the watch's “open connection” request (✓). Move the watch closer to the box.</p></details>
+
+<details><summary>“STEPS LOST” or “no relay”</summary>
+<p>The data field is no longer displayed or the watch is too far from the box. The speed is kept and following resumes by itself. For “no relay”: check the four wires between the boards.</p></details>
+
+<details><summary>The page does not open</summary>
+<p>On the access point, open <code>http://192.168.4.1</code> and agree to stay on a network without Internet. On the home Wi-Fi, try the IP address instead of <code>trotalink.local</code>. If the home Wi-Fi is lost for more than 20 s, the “Trotalink” access point switches back on. The box cannot see 5 GHz networks.</p></details>
+
+<details><summary>“Main board unreachable”</summary>
+<p>The relay can no longer talk to the main board: check the wire between the boards and the power supply. In the meantime, stop the belt with the console or the safety key.</p></details>
+
+<details><summary>The page refuses every command</summary>
+<p>The access point still has its original password: <a href="#mot-de-passe-ap">change it</a>, then choose an access code. On the home Wi-Fi, a code is required. STOP always remains possible.</p></details>
+
+<details><summary>The belt no longer follows (“Suspended”)</summary>
+<p>An action at the console, the safety key or a command that was not applied has suspended control: this is intended. The reason is shown in the <span class="ui">In progress</span> card and in the <span class="ui">Log</span>. To resume: <span class="ui">Resume</span>, pause then resume on the watch, or start at the console.</p></details>
+
+<details><summary>The speed is capped</summary>
+<p>The <span class="ui">Maximum speed</span> in the settings limits everything (6 km/h to begin with). The watch's <a href="#profils">profile</a> can also have a lower personal limit, and its <span class="ui">HR target: max speed</span> bound applies to steps with an HR target. Raise the right one according to your level.</p></details>
+
+<details><summary>An expected increase does not happen</summary>
+<p>In a heart rate session, the speed only changes every 30 s, after the first 90 s (3 min for an increase if the starting speed is learned), and only if the HR is recent. A step ended with Lap is not anticipated.</p></details>
+
+<details><summary>Forgotten access code or access point password</summary>
+<p>Hold the relay's BOOT button for 10 s (see <a href="#code-oublie">Access code</a>).</p></details>
+
+<details><summary>Update refused</summary>
+<p>Stop the belt and the current session. From GitHub, the home Wi-Fi is required; otherwise, install the downloaded file. Check that you chose <code>trotalink-…bin</code> and not a <code>-usb.bin</code> file. An older version, or a file not signed by the project, is also refused: the page gives the reason.</p></details>
+
+<details><summary>The box switched off during the run</summary>
+<p>The belt keeps running at its last speed: stop it with the console or the safety key. When it restarts, the box does not send any command by itself.</p></details>
+
+<!-- ============================================================ -->
+<h2 id="console">16. Serial console</h2>
+<p>For the curious and for testing: connect the main board to a computer over USB and open a serial terminal at 115 200 baud (for example <code>pio device monitor -p COMx -b 115200</code>). The commands and replies are in French, whatever the language of the page.</p>
+<div class="callout warn"><p><strong>Caution:</strong> some software restarts the board when opening the port. A restart leaves the belt running at its last speed.</p></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Control</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><code>etat</code></td><td>Shows the status</td></tr>
+    <tr><td><code>stop</code></td><td>Stops the belt</td></tr>
+    <tr><td><code>armer</code></td><td>Takes control of the treadmill in manual mode</td></tr>
+    <tr><td><code>demarrer</code></td><td>Starts the belt (after <code>armer</code>): it starts at 1 km/h after a 5 s warning</td></tr>
+    <tr><td><code>vitesse 3</code></td><td>Set speed in km/h (after <code>armer</code>, capped); 5 s warning before an increase of 0.5 km/h or more</td></tr>
+    <tr><td><code>limite 6</code></td><td>Maximum speed in km/h (stored)</td></tr>
+    <tr><td><code>reprendre</code></td><td>Resumes after a suspension</td></tr>
+    <tr><td><code>suivre</code> / <code>nonsuivre</code></td><td>Arms or disarms watch following</td></tr>
+    <tr><td><code>seance 30 3;30 4.5;30 3</code></td><td>Starts a session (written the same way as on the page)</td></tr>
+    <tr><td><code>journal</code></td><td>Shows the log</td></tr>
+    <tr><td><code>wifi</code> / <code>wifi_oublie</code></td><td>Wi-Fi status / forgets the home Wi-Fi (passed on to the relay)</td></tr>
+    <tr><td><code>code_efface</code></td><td>Erases the access code (passed on to the relay)</td></tr>
+    <tr><td><code>usine</code></td><td><strong>Full reset</strong> of both boards, without confirmation (belt stopped)</td></tr>
+    <tr><td><code>coupe</code></td><td>Test: cuts the connection to the treadmill</td></tr>
+  </tbody>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="technique">17. Technical specifications</h2>
+<div class="table-wrap"><table>
+  <tbody>
+    <tr><th>Boards</th><td>2 × ESP32-C3 Super Mini (4 MB, USB-C), ESP-IDF, NimBLE</td></tr>
+    <tr><th>Treadmill</th><td>Bluetooth FTMS (service 0x1826): Treadmill Data 4 times per second, Control Point, Status. Range read on the T900D: 1.0 to 18.0 km/h in steps of 0.1.</td></tr>
+    <tr><th>Watch — foot pod</th><td>Running Speed and Cadence (0x1814) + Device Information + Battery, name “Trotalink”, encrypted pairing, advertised every 100 ms</td></tr>
+    <tr><th>Watch — HR</th><td>Heart Rate (0x180D) read over the connection opened by the watch</td></tr>
+    <tr><th>Watch — steps</th><td>Connect IQ data field → relay, 20-byte message (version 3, CRC-8) at every change and every 5 s</td></tr>
+    <tr><th>Connection between boards</th><td>UART 460 800 baud 8N1 on GPIO0/GPIO1, frames <code>A5 5A type len données CRC-16</code></td></tr>
+    <tr><th>Wi-Fi</th><td>WPA2 access point “Trotalink” (192.168.4.1, captive portal, 4 devices) and 2.4 GHz home Wi-Fi (mDNS <code>trotalink.local</code>)</td></tr>
+    <tr><th>Page</th><td>Local HTTP, anti-forgery header, access code, commands signed by each device; no external resources</td></tr>
+    <tr><th>Light / button</th><td>Blue light GPIO8; BOOT button GPIO9</td></tr>
+    <tr><th>Updates</th><td>Signed images (RSA-3072), two slots (ota_0, ota_1), validation after 30 s, automatic rollback</td></tr>
+  </tbody>
+</table></div>
+<p>For details (message formats, architecture, tests), see the source code and the <code>CLAUDE.md</code> file in the repository.</p>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p><a href="about.html">About the project and the method</a></p>
+  <p>Trotalink is free software distributed under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL-3.0 licence or later</a>, <strong>without any warranty</strong>. Use at your own risk: always keep the treadmill's safety key attached. Trotalink is not a medical device. Free, with no paid features: <a href="https://github.com/sponsors/SebastienBatteur">support the project</a> (optional).</p>
+  <p>Garmin, Connect IQ and Epix are trademarks of Garmin Ltd.; Decathlon and Domyos are trademarks of Decathlon SE; Bluetooth is a trademark of Bluetooth SIG, Inc. These names only indicate compatibility: Trotalink is neither affiliated with nor endorsed by these companies.</p>
+</div></footer>
+</body>
+</html>

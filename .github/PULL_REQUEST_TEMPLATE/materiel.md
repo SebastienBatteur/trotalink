@@ -20,7 +20,8 @@
      Inclinaison (facultatif, seulement pour la fonction Parcours) : bits du Feature 0x2ACC, plage 0x2AD5,
      consigne 0x03, Status 0x06 (inclinaison changée à la console).
      Montre : capteur de foulée, diffusion FC, champ « Etape tapis », suivi de l'entraînement, pause automatique.
-     Une montre « Probable » doit d'abord être ajoutée à garmin/stepfield/manifest.xml et le champ recompilé. -->
+     Champ : le fichier de votre modèle est dans le zip « toutes-montres » de la release ; s'il n'y est pas, ajoutez le
+     modèle à garmin/stepfield/manifest.xml et recompilez. -->
 
 | Fonction | Statut | Observation |
 |---|---|---|

@@ -1,0 +1,47 @@
+# Trotalink
+
+> Artikelen en woordenlijst over de slimme loopband en het sporthorloge: afstand en tempo, kalibreren, voetsensor, bluetooth FTMS, hartslag, intervallen, helling, stroom.
+
+Trotalink is gratis en vrije software (AGPL-3.0) voor twee ESP32-C3-kaarten: ze geeft de snelheid van de loopband aan een Garmin-horloge door als een bluetooth-voetsensor, en laat de loopband de training van het horloge volgen. Getest met een Domyos T900D-loopband en een Garmin Epix Pro (Gen 2) 47 mm. Het is geen medisch hulpmiddel.
+
+Elk artikel bestaat in Markdown: vervang `.html` door `.md`. De volledige tekst staat in [llms-full.txt](https://trotalink.com/nl/llms-full.txt).
+
+## Meten: afstand en tempo
+
+- [Waarom tonen het horloge en de loopband een andere afstand?](https://trotalink.com/nl/leren/afstand-horloge-loopband.md): Het horloge schat de afstand op basis van je armen, de loopband telt de omwentelingen van de band. Hoe je weet welke klopt en hoe je ze gelijk krijgt.
+- [Je Garmin-horloge kalibreren op een loopband](https://trotalink.com/nl/leren/garmin-horloge-kalibreren.md): De afstand van een Garmin-horloge op de loopband corrigeren: wanneer je het doet, de stappen in het menu en de juiste instellingen met een voetsensor.
+- [De voetsensor (footpod): waarvoor dient hij?](https://trotalink.com/nl/leren/voetsensor.md): Wat een voetsensor meet, waarom hij vooral op de loopband helpt, welke Garmin-horloges hem via bluetooth aanvaarden en hoe je hem toevoegt.
+- [Schoensensor, bandsensor of Trotalink: wat kies je?](https://trotalink.com/nl/leren/stryd-runn-of-trotalink.md): Schoensensor zoals Stryd, bandsensor zoals Runn of het Trotalink-kastje: wat elk ervan meet, wat de beperkingen zijn en welke bij jou past.
+- [Km/h en min/km omrekenen: tabel voor de loopband](https://trotalink.com/nl/leren/tempo-snelheid-omrekenen.md): Tabel om de snelheid van de loopband in km/h om te rekenen naar tempo in min/km, met tijden voor 5 km, 10 km en de halve marathon, en de formule.
+
+## Verbinden: horloge, sensoren, loopband
+
+- [Waarom vindt mijn Garmin-horloge mijn loopband niet?](https://trotalink.com/nl/leren/horloge-vindt-loopband-niet.md): Je loopband heeft bluetooth, maar je Garmin-horloge vindt hem niet? De meest voorkomende reden, de controles op volgorde en de mogelijke oplossingen.
+- [Bluetooth, ANT+ en FTMS eenvoudig uitgelegd](https://trotalink.com/nl/leren/bluetooth-ant-ftms.md): Bluetooth en ANT+ vervoeren de gegevens, FTMS is de taal van fitnesstoestellen. Wie praat met wie tussen de loopband, het horloge en de telefoon.
+- [Hoe weet je of een app je loopband kan aansturen?](https://trotalink.com/nl/leren/loopband-aansturen.md): ‘Verbonden’ betekent niet ‘aan te sturen’. Drie controles, van de handleiding tot een test via bluetooth, om te weten of een app de snelheid kan regelen.
+- [Wat gebeurt er als bluetooth wegvalt terwijl je loopt?](https://trotalink.com/nl/leren/bluetooth-valt-weg.md): Als de bluetoothverbinding wegvalt, kan de loopband op zijn laatste snelheid doorlopen. Wat de band en het horloge doen, wat jij doet en hoe je het vermijdt.
+
+## Lopen: hartslag, intervallen, hoogteverschil
+
+- [Met een constante hartslag lopen op de loopband](https://trotalink.com/nl/leren/constante-hartslag.md): Waarom je hartslag stijgt terwijl de snelheid gelijk blijft, en hoe je de loopband met kleine stapjes bijstelt om in een hartslagzone te blijven.
+- [Intervaltraining op een loopband](https://trotalink.com/nl/leren/intervaltraining-loopband.md): De band heeft tijd nodig om te versnellen, en dat verandert alles bij korte intervallen. Gemeten tijden, een voorbeeldsessie en hoe je ze programmeert.
+- [De helling instellen en een echte route lopen op de loopband](https://trotalink.com/nl/leren/helling-echte-route.md): Moet je altijd 1 % instellen? Hoe je hoogtemeters op een loopband berekent, en hoe je het reliëf van een echte wedstrijd volgt vanuit een GPX-bestand.
+
+## Stroom: verbruik en storingen
+
+- [Hoeveel stroom verbruikt een loopband?](https://trotalink.com/nl/leren/stroomverbruik-loopband.md): Gemeten vermogen, kosten per sessie en per jaar, invloed van snelheid en gewicht, en hoe je je eigen loopband meet met een energiemeter in het stopcontact.
+- [De loopband doet de stroom uitvallen: wat nu?](https://trotalink.com/nl/leren/loopband-stroom-valt-uit.md): Automaat of verliesstroomschakelaar (aardlekschakelaar)? Herken welke uitvalt, de vaakste oorzaken bij een loopband, veilige controles en wanneer je stopt.
+
+## Woordenlijst
+
+- [Woordenlijst van de loopband en het sporthorloge](https://trotalink.com/nl/leren/woordenlijst.md): Tempo, cadans, FTMS, footpod, hartslagzone, verliesstroomschakelaar: de woorden van de loopband en het sporthorloge, uitgelegd in een of twee zinnen.
+
+## Het Trotalink-kastje
+
+- [Startgids](https://trotalink.com/nl/gids.html)
+- [Handleiding](https://trotalink.com/nl/handleiding.html)
+- [Compatibiliteit van loopbanden en horloges](https://trotalink.com/nl/compatibiliteit.html)
+- [Download](https://trotalink.com/nl/download.html)
+- [Over: auteur, apparatuur en werkwijze](https://trotalink.com/nl/over.html)
+- [GitHub](https://github.com/SebastienBatteur/trotalink)
+- [Engelse versie](https://trotalink.com/llms.txt)

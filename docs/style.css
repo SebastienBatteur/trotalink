@@ -88,11 +88,17 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .site-nav a:hover { background: var(--surface-2); color: var(--ink); }
 .site-nav a[aria-current="page"] { color: var(--acc); background: var(--acc-soft); }
+.langs { display: inline-flex; gap: 2px; font-size: 13px; font-weight: 650; }
+.langs a { padding: 5px 6px; border-radius: 6px; color: var(--mute); text-decoration: none; }
+.langs a:hover { background: var(--surface-2); }
+@media (min-width: 761px) and (max-width: 1080px) { .site-nav a { padding: 8px 6px; font-size: 14px; } .site-header .sponsor span { display: none; } .site-header .sponsor { padding: 6px 9px; } }
+.langs a[aria-current] { color: var(--acc); background: var(--acc-soft); }
 @media (max-width: 520px) {
   .site-header .wrap { gap: 4px; }
   .brand { width: 100%; }
-  .site-nav { width: 100%; gap: 0; }
-  .site-nav a { flex: 1 1 auto; text-align: center; padding: 7px 2px; font-size: clamp(11px, 3.6vw, 14px); }   /* cinq liens visibles dès 320 px */
+  .langs a { padding: 5px 4px; }
+  .site-nav { width: 100%; gap: 0; display: grid; grid-template-columns: repeat(3, auto); }   /* six liens : deux lignes de trois */
+  .site-nav a { text-align: center; padding: 5px 2px; font-size: clamp(12px, 3.7vw, 14px); }
 }
 
 .wrap { max-width: var(--maxw); margin: 0 auto; padding-left: 16px; padding-right: 16px; }
@@ -274,7 +280,7 @@ button.btn { font: inherit; font-weight: 650; cursor: pointer; }
 .sponsor-card h2 svg { color: #f97316; }
 .sponsor-card p { margin: 0; }
 .sponsor-card .sponsor { padding: 10px 18px; font-size: 15px; }
-@media (max-width: 760px) { .site-header .wrap { position: relative; } .site-header .sponsor { position: absolute; top: 9px; right: 16px; padding: 4px 10px; } }
+@media (max-width: 760px) { .site-header .wrap { position: relative; } .site-header .sponsor { position: absolute; top: 9px; right: 16px; padding: 4px 10px; } .site-header .langs { position: absolute; top: 10px; right: 64px; } .site-header .sponsor span { display: none; } .site-header .sponsor { padding: 6px 9px; } }
 .site-footer { border-top: 1px solid var(--line); background: var(--surface); color: var(--mute); font-size: 14px; }
 .site-footer .wrap { padding-top: 20px; padding-bottom: 28px; }
 .site-footer p { margin: 0 0 8px; }
@@ -284,3 +290,23 @@ button.btn { font: inherit; font-weight: 650; cursor: pointer; }
   body { background: #fff; color: #000; }
   .card, .table-wrap, details { box-shadow: none; }
 }
+
+/* ---- Rubrique « Apprendre » (pages fabriquées par tools/articles.py) ---- */
+.texte { max-width: 760px; }
+.fil { font-size: 14px; color: var(--mute); margin-bottom: 4px; }
+.callout.clair { font-size: 17px; }
+.callout.clair p:first-child { margin-bottom: 4px; color: var(--acc); }
+.diagram.petit { max-width: 480px; }
+.lien { text-decoration: none; color: inherit; }
+.lien h3 { color: var(--acc); }
+.lien p { margin: 0; color: var(--mute); }
+.lien:hover { border-color: var(--acc); }
+.lexique dt { font-weight: 700; margin-top: 14px; }
+.lexique dd { margin: 2px 0 0; }
+.lettres { display: flex; flex-wrap: wrap; gap: 4px; }
+.lettres a { min-width: 34px; padding: 5px 6px; text-align: center; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; font-weight: 650; }
+.bas { margin-top: 32px; }
+.bas h2, .auteur h2 { font-size: 18px; margin: 0 0 6px; padding: 0; }
+.bas p { margin: 0; }
+.auteur { margin-top: 22px; font-size: 15px; }
+@media (max-width: 760px) { html { scroll-padding-top: 132px; } }

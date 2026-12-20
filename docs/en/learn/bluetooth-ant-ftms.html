@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<!-- Fabriqué par tools/langues.py site : modifier articles/en/ -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bluetooth, ANT+ and FTMS: understand your smart treadmill</title>
+<meta name="description" content="Bluetooth and ANT+ carry the data, FTMS is the language of fitness machines. Who talks to whom between the treadmill, the watch and the phone.">
+<link rel="canonical" href="https://trotalink.com/en/learn/bluetooth-ant-ftms.html">
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/apprendre/bluetooth-ant-ftms.html">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/learn/bluetooth-ant-ftms.html">
+<link rel="alternate" hreflang="nl" href="https://trotalink.com/nl/leren/bluetooth-ant-ftms.html">
+<link rel="alternate" hreflang="de" href="https://trotalink.com/de/ratgeber/bluetooth-ant-ftms.html">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/learn/bluetooth-ant-ftms.html">
+<link rel="alternate" type="text/markdown" href="bluetooth-ant-ftms.md">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Bluetooth, ANT+ and FTMS: understand your smart treadmill">
+<meta property="og:description" content="Bluetooth and ANT+ carry the data, FTMS is the language of fitness machines. Who talks to whom between the treadmill, the watch and the phone.">
+<meta property="og:url" content="https://trotalink.com/en/learn/bluetooth-ant-ftms.html">
+<meta property="og:image" content="https://trotalink.com/img/partage-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": ["Article", "TechArticle"], "@id": "https://trotalink.com/en/learn/bluetooth-ant-ftms.html#article", "headline": "Bluetooth, ANT+ and FTMS explained simply", "description": "Bluetooth and ANT+ carry the data, FTMS is the language of fitness machines. Who talks to whom between the treadmill, the watch and the phone.", "abstract": "Bluetooth and ANT+ are two ways of carrying data without wires. FTMS is a common language, spoken on top of Bluetooth, that lets a treadmill give its speed and sometimes take commands. A Garmin watch reads a foot pod, but a running activity does not control an FTMS treadmill: something has to sit in between.", "inLanguage": "en", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "mainEntityOfPage": "https://trotalink.com/en/learn/bluetooth-ant-ftms.html", "articleSection": "Connecting: watch, sensors, treadmill", "image": "https://trotalink.com/img/partage-en.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "sameAs": ["https://github.com/SebastienBatteur", "https://sbg-energy.com/a-propos/"], "url": "https://trotalink.com/en/about.html"}, "publisher": {"@type": "Organization", "@id": "https://trotalink.com/#editeur", "name": "Trotalink", "url": "https://trotalink.com/", "logo": {"@type": "ImageObject", "url": "https://trotalink.com/apple-touch-icon.png"}}, "citation": ["https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/", "https://www.bluetooth.com/specifications/specs/running-speed-and-cadence-service-1-0/", "https://github.com/Decathlon/domyos-developers", "https://github.com/cagnulein/qdomyos-zwift"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://trotalink.com/en/"}, {"@type": "ListItem", "position": 2, "name": "Learn", "item": "https://trotalink.com/en/learn/"}, {"@type": "ListItem", "position": 3, "name": "Bluetooth, ANT+ and FTMS explained simply", "item": "https://trotalink.com/en/learn/bluetooth-ant-ftms.html"}]}]}</script>
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#contenu">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="../"><img src="../../icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="../">Home</a>
+    <a href="../guide.html">Guide</a>
+    <a href="../manual.html">Manual</a>
+    <a href="../compatibility.html">Compatibility</a>
+    <a href="../download.html">Download</a>
+    <a href="./" aria-current="page">Learn</a>
+  </nav>
+  <span class="langs" role="group" aria-label="Language"><a href="../../apprendre/bluetooth-ant-ftms.html" hreflang="fr" lang="fr" title="Français">FR</a><a href="bluetooth-ant-ftms.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a><a href="../../nl/leren/bluetooth-ant-ftms.html" hreflang="nl" lang="nl" title="Nederlands">NL</a><a href="../../de/ratgeber/bluetooth-ant-ftms.html" hreflang="de" lang="de" title="Deutsch">DE</a></span>
+  <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Support Trotalink on GitHub Sponsors (optional)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Support</span></a>
+</div></header>
+
+<main id="contenu" class="wrap">
+<nav class="fil" aria-label="Breadcrumb"><a href="../">Home</a> › <a href="./">Learn</a> › <span>Bluetooth, ANT+ and FTMS explained simply</span></nav>
+<article class="texte">
+<h1>Bluetooth, ANT+ and FTMS explained simply</h1>
+<p class="mute small">By <a href="../about.html" rel="author">Sébastien Batteur</a> · Published <time datetime="2026-12-20">20 December 2026</time></p>
+<div class="callout clair"><p><strong>In short</strong></p><p><strong>Bluetooth</strong> and <strong>ANT+</strong> are two ways of carrying data without wires. <strong>FTMS</strong> is a common language, spoken on top of Bluetooth, that lets a treadmill give its speed and sometimes take commands. A Garmin watch reads a foot pod, but a running activity does not control an FTMS treadmill: something has to sit in between.</p></div>
+<nav class="toc" aria-labelledby="toc-t"><h2 id="toc-t">Contents</h2><ol><li><a href="#the-transport-bluetooth-or-ant">The transport: Bluetooth or ANT+</a></li><li><a href="#the-language-bluetooth-profiles">The language: Bluetooth profiles</a></li><li><a href="#what-ftms-allows">What FTMS allows</a></li><li><a href="#why-the-watch-does-not-see-the-treadmill">Why the watch does not see the treadmill</a></li><li><a href="#proprietary-protocols">Proprietary protocols</a></li><li><a href="#frequently-asked-questions">Frequently asked questions</a></li><li><a href="#sources">Sources</a></li></ol></nav>
+<h2 id="the-transport-bluetooth-or-ant">The transport: Bluetooth or ANT+</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col"></th><th scope="col">Bluetooth Low Energy</th><th scope="col">ANT+</th></tr></thead>
+<tbody>
+<tr><td>Found on phones</td><td>Yes, nearly all</td><td>Rarely</td></tr>
+<tr><td>Found on Garmin watches</td><td>Yes</td><td>Yes, on most</td></tr>
+<tr><td>Number of receivers</td><td>Limited by the device, often just one</td><td>Several at once</td></tr>
+<tr><td>Common use</td><td>Treadmills, watches, heart rate straps</td><td>Sports sensors</td></tr>
+</tbody></table></div>
+<p>The most annoying difference is the <strong>number of connections</strong>. Many treadmills accept only one Bluetooth app at a time. If the maker's app is open, another one will not find the treadmill.</p>
+<p>Three things that are easy to confuse:</p>
+<ul>
+<li><strong>Classic Bluetooth and Bluetooth Low Energy.</strong> The first is mainly for sound. Sports sensors use the second. A treadmill that plays your music therefore does not necessarily send its speed.</li>
+<li><strong>Connecting and pairing.</strong> A connection is the link of the moment. During pairing, the devices exchange keys. They can then keep them to reconnect more easily. Not every device asks for it.</li>
+<li><strong>Linking the watch to the phone and adding a sensor to it.</strong> A watch can do the first over Bluetooth without accepting the second.</li>
+</ul>
+<h2 id="the-language-bluetooth-profiles">The language: Bluetooth profiles</h2>
+<p>Being connected is not enough: the two devices must understand each other. For this, Bluetooth defines <strong>services</strong>, each with a number.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Service</th><th scope="col">Number</th><th scope="col">What it carries</th></tr></thead>
+<tbody>
+<tr><td>FTMS (Fitness Machine)</td><td><code>0x1826</code></td><td>Treadmill speed, distance and incline, plus commands</td></tr>
+<tr><td>RSC (Running Speed and Cadence)</td><td><code>0x1814</code></td><td>Speed and cadence of a foot pod, sometimes distance</td></tr>
+<tr><td>Heart Rate</td><td><code>0x180D</code></td><td>Heart rate</td></tr>
+</tbody></table></div>
+<figure>
+<svg class="diagram petit" role="img" aria-labelledby="f-roles" viewBox="0 0 360 290" xmlns="http://www.w3.org/2000/svg">
+<title id="f-roles">The treadmill speaks FTMS to a bridge, which speaks to the watch as a foot pod</title>
+<defs><marker id="fr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-accf"/></marker></defs>
+<rect x="60" y="8" width="240" height="56" rx="12" class="s-box"/>
+<text x="180" y="32" text-anchor="middle" class="s-t">Treadmill</text>
+<text x="180" y="52" text-anchor="middle" class="s-ts">gives its speed, takes commands</text>
+<path d="M180 68V112" class="s-wire" marker-start="url(#fr)" marker-end="url(#fr)"/>
+<text x="192" y="95" class="s-ta">FTMS · 0x1826</text>
+<rect x="60" y="116" width="240" height="56" rx="12" class="s-acc"/>
+<text x="180" y="140" text-anchor="middle" class="s-t">Bridge</text>
+<text x="180" y="160" text-anchor="middle" class="s-ts">translates</text>
+<path d="M180 176V220" class="s-wire" marker-end="url(#fr)"/>
+<text x="192" y="203" class="s-ta">RSC · 0x1814</text>
+<rect x="60" y="224" width="240" height="56" rx="12" class="s-box"/>
+<text x="180" y="248" text-anchor="middle" class="s-t">Watch</text>
+<text x="180" y="268" text-anchor="middle" class="s-ts">thinks it is reading a foot pod</text>
+</svg>
+<figcaption>The treadmill speaks FTMS, the watch expects a foot pod (RSC): a translator is needed between them.</figcaption>
+</figure>
+<h2 id="what-ftms-allows">What FTMS allows</h2>
+<ul>
+<li><strong>Reading:</strong> speed, distance, incline, sometimes heart rate.</li>
+<li><strong>Controlling:</strong> start, stop, change speed or incline.</li>
+</ul>
+<p>The second point is <strong>optional</strong>. A treadmill can advertise "FTMS compatible" and refuse every command. See <a href="controllable-treadmill.html">how to tell whether your treadmill can be controlled</a>.</p>
+<h2 id="why-the-watch-does-not-see-the-treadmill">Why the watch does not see the treadmill</h2>
+<p>A Garmin watch looks for sensors: heart rate, foot pod, bike. An FTMS treadmill does not present itself as a foot pod, so it is not in the list. A few treadmills can do both. For the others, you need a device that reads FTMS on one side and presents itself as a sensor on the other. That is what <a href="../">Trotalink</a> does.</p>
+<h2 id="proprietary-protocols">Proprietary protocols</h2>
+<p>Before FTMS, every brand had its own language, and some keep it: older Domyos, iFit (NordicTrack, ProForm), WalkingPad, Echelon. These treadmills work with the brand's app. The open-source project <strong>QZ (qdomyos-zwift)</strong> makes many of them talk to other apps.</p>
+<h2 id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 id="my-treadmill-has-bluetooth-is-it-ftms">My treadmill has Bluetooth: is it FTMS?</h3>
+<p>Not necessarily. Bluetooth may be there only for music or for the maker's app. Look for the word "FTMS" in the manual, or for the service <code>0x1826</code> with a diagnostic app.</p>
+<h3 id="can-ant-control-a-treadmill">Can ANT+ control a treadmill?</h3>
+<p>We have not found any treadmill whose speed is controlled that way. The FE-C variant is mainly for bike trainers.</p>
+<h3 id="is-bluetooth-a-risk-for-treadmill-safety">Is Bluetooth a risk for treadmill safety?</h3>
+<p>A remote command is still a command: you need the safety key clipped on and the console within reach. Prefer a system protected by a code.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/">Bluetooth SIG: Fitness Machine Service 1.0</a></li>
+<li><a href="https://www.bluetooth.com/specifications/specs/running-speed-and-cadence-service-1-0/">Bluetooth SIG: Running Speed and Cadence Service 1.0</a></li>
+<li><a href="https://github.com/Decathlon/domyos-developers">Decathlon: information for Domyos developers</a></li>
+<li><a href="https://github.com/cagnulein/qdomyos-zwift">QZ (qdomyos-zwift): open-source project and device list</a></li>
+</ul>
+<h2 id="suite">Read next</h2>
+<ul><li><a href="watch-cannot-find-treadmill.html">Why can&#x27;t my Garmin watch find my treadmill?</a></li><li><a href="controllable-treadmill.html">How to tell whether an app can control your treadmill</a></li><li><a href="foot-pod.html">What is a foot pod for?</a></li></ul>
+<p class="mute small">Not sure about a term? <a href="glossary.html">Glossary</a> · <a href="bluetooth-ant-ftms.md">Text version (Markdown)</a></p>
+</article>
+<section class="card bas"><h2>Trotalink in two sentences</h2>
+<p>An open-source project you build yourself (free software, hardware to buy): it gives a Garmin watch the speed of the treadmill and makes the treadmill follow the watch's workout. Tested on a Domyos T900D and an Epix Pro. <a href="../guide.html">See the getting started guide</a>.</p></section>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p><a href="../about.html">About the project and the method</a></p>
+  <p>Trotalink is free software distributed under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL-3.0 licence or later</a>, <strong>without any warranty</strong>. Use at your own risk: always keep the treadmill's safety key attached. Trotalink is not a medical device. Free, with no paid features: <a href="https://github.com/sponsors/SebastienBatteur">support the project</a> (optional).</p>
+  <p>Garmin, Connect IQ and Epix are trademarks of Garmin Ltd.; Decathlon and Domyos are trademarks of Decathlon SE; Bluetooth is a trademark of Bluetooth SIG, Inc. These names only indicate compatibility: Trotalink is neither affiliated with nor endorsed by these companies.</p>
+</div></footer>
+</body>
+</html>

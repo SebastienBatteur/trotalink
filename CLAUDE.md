@@ -535,6 +535,42 @@ ondes, point orange #fb923c. Accent bleu #2563eb (sombre : #60a5fa sur le site),
 Polices système. Champ montre : texte de la couleur de la montre, 1re ligne bleue une fois connecté,
 orange en cas d'erreur.
 
+## Langues (2026-12-19)
+
+- **Le français est la seule source.** Page du boîtier, champ de la montre et site en français, anglais, néerlandais et
+  allemand, manuel, « À propos » et articles compris ; « Déposer un essai » en français et anglais seulement (les pages nl / de
+  y renvoient, libellé « (EN) »).
+- `tools/langues.py` : `site` écrit `docs/en|nl|de/` et `docs/sitemap.xml` (générés, dans git, ne pas modifier à la main) ;
+  `verifier` (CI) : textes manquants ou périmés, mêmes nombres, balises et `<code>`, libellés cités par le site identiques à
+  ceux de la page ; `manquants <langue> page|site`. Dictionnaires `traductions/<langue>/{page,messages,site}.json`
+  (« texte français » → traduction) ; `traductions/ignorer.json` : textes gardés tels quels. `/*x*/'…'` dans le JavaScript :
+  texte jamais traduit (valeur comparée ou envoyée). Après tout changement d'un texte français : traduire, `site`, `verifier`.
+- Page du boîtier : `tools/page_langues.py` (avant la compilation du relais) écrit `relay/src/web/gen/index_<langue>.html.gz`
+  (ignoré par git) ; `h_index` choisit : cookie `tl_lang` (Réglages → Langue), sinon `Accept-Language`, sinon anglais ; sans
+  en-tête, français. Un texte non traduit reste en français.
+- Les cartes ne parlent que français (ASCII) : la page traduit à l'affichage (`srv()`, `messages.json`, `{1}` = partie
+  variable ; `fr/messages.json` : accents des états les plus affichés). Les comparaisons se font toujours sur le texte français. Journal et console : français.
+- Champ de la montre : `resources*/strings.xml` (anglais par défaut, `-fre`, `-dut`, `-deu`) ; `state` et le journal restent
+  en français, traduits à l'affichage (`stateText`). Nom « Etape tapis » identique partout.
+- Messages de `docs/essai-verif.js` : français, identiques à `tools/essai_rapport.py` ; traduits à l'affichage par `MESSAGES` dans
+  `docs/deposer.html` (un nouveau message doit y être ajouté). `?test` les vérifie avec les exemples.
+- `README`, `SECURITY`, `CONTRIBUTING`, `NOTICE`, `CODE_OF_CONDUCT` : anglais, version française en `.fr.md` ; tenir les deux à jour.
+- Vérifié : sur PC (page servie par un faux boîtier, 4 langues, 320 px ; site ; champ lancé dans le simulateur). Le
+  2026-12-20 sur le matériel : champ sur l'Epix Pro (fr, en, nl) et page du relais sur iPhone (fr, en, nl). Relecture par un
+  néerlandophone et un germanophone souhaitée. À publier ensemble : version 0.3.0 et site (il cite les libellés traduits).
+
+## Articles « Apprendre » (2026-12-19)
+
+- Sources `articles/fr|en|nl|de/<clé>.md` (même clé dans chaque langue) et `articles/figures/*.svg` (textes `{fr|en|nl|de}`).
+  `tools/articles.py`, appelé par `tools/langues.py site`, écrit `docs/apprendre/`, `docs/en/learn/`, `docs/nl/leren/`, `docs/de/ratgeber/` (page HTML + copie `.md`,
+  sommaire, lexique), `docs/[en|nl|de/]llms.txt`, `llms-full.txt` et le sitemap (générés, dans git, ne pas modifier à la main).
+- Ajouter un article : les quatre fichiers, la clé dans `THEMES` de `tools/articles.py`, puis `site` et `verifier` (mêmes blocs,
+  nombres et liens que le français, sources obligatoires). Liens : `art:clé#ancre` (ancre du titre français),
+  `lex:clé`, `site:page.html#ancre`. Textes nl / de écrits le 2026-12-19, sans relecture par un natif
+  (à faire d'abord pour `disjoncte`, `coupure`, `commander` et la partie sécurité du manuel).
+- Contenu : réponse courte « En clair » d'abord, chiffres sourcés ou mesurés, ni plan d'entraînement ni conseil médical,
+  jamais « retirer le différentiel ». SBG Energy et Ampliplan : liens seulement dans les articles qui les citent. `publie` / `maj` : à mettre à la date réelle de publication.
+
 ## Réglages et accès
 
 - Wi-Fi : point d'accès « Trotalink », WPA2, http://192.168.4.1. Mot de passe dans
@@ -684,6 +720,13 @@ ou plus du SDK (62 modèles, copie temporaire du manifeste ; compteurs et GPS ex
 dans `garmin\stepfield\bin\release` ; seule l'Epix Pro 47 mm est essayée. Les notes de version
 (`tools/release_notes.py`) l'annoncent déjà ; la page Téléchargement le reconnaît (`.prg`).
 
+**Site** (`docs/`, GitHub Pages, branche `main`, https://trotalink.com) : chaque page a son titre, sa description,
+son adresse `canonical` et ses balises de partage ; `sitemap.xml` (mettre `lastmod` à jour), `robots.txt`, `404.html`
+(adresses depuis la racine). Page « À propos » (`a-propos.html`, 4 langues, lien en pied de page, auteur des articles) : matériel, méthode, ce qui
+n’est pas vérifié ; à tenir à jour. Ne pas écrire « allure juste » : la montre reçoit la vitesse **annoncée** par le tapis. `deposer.html` et `404.html` ne sont pas indexées. Image de partage
+(une par langue, `docs/img/partage*.png`) et aperçu du dépôt GitHub (`.github/social-preview.png`, en anglais, à envoyer à la main dans
+les réglages du dépôt) : captures de `tools/partage.html` par `tools\partage.ps1` (Chrome ; Edge sans fenêtre se bloque sur ce PC).
+
 ## Validation à refaire (code régénéré)
 
 Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**. Constats :
@@ -793,8 +836,8 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
 
 - Code montre : l'app Garmin Connect n'affiche pas les paramètres d'un champ installé à la main
   (`.prg` dans `GARMIN\APPS`). Choix du 2026-12-17 : **publication sur le Connect IQ Store**
-  (préparée : `garmin/stepfield/STORE.md`, paquet `.iq` par `tools\champ_montres.ps1 -Store`) ; dépôt
-  à faire avec le compte développeur Garmin, d'abord en app bêta.
+  (`garmin/stepfield/STORE.md`, paquet `.iq` par `tools\champ_montres.ps1 -Store`). App bêta déposée le
+  2026-12-17 ; une bêta ne peut pas devenir publique : la version publique demandera un nouvel identifiant.
 - Raison d'un refus d'image affichée par la page : **vérifiée le 2026-12-18** (paquet à signature
   abîmée refusé par la carte principale, motif affiché ; version plus ancienne refusée par la page avant
   l'envoi). Page sur iPhone : champs à 16 px (Safari zoomait en touchant un champ), plus de défilement
@@ -838,6 +881,14 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
   à la console. **Vérifié sur le tapis à 23 h 45** (v0.1.9-68, activité arrêtée après 57 s puis relancée, avec une
   pause de 14 s) : consigne de 8 km/h 10 s avant la fin de l'étape. Essai de 23 h 18 : un « arrêt console » 18 s après notre pause a
   annulé la reprise ; appui ou signal du tapis, non établi, pas reproduit à 23 h 27.
+  v0.2.0 publiée le 2026-12-19 (PR n° 2 fusionnée en un seul commit, seule méthode permise par le dépôt) ; même code que
+  v0.1.9-70, essayé sur le tapis le même jour : départ, pause et reprise, Stop puis Start à la console, STOP de la page.
+  Essai pour la 0.3.0 **fait le 2026-12-20 à 18 h 07** (relais v0.2.0-13, carte principale v0.1.9-70, nouveau champ, limite 8 km/h ;
+  3 min à 4 km/h puis étape FC) : départ 5 s après le chrono, hausse 4 → 8 km/h annoncée 5 s et envoyée 10,7 s avant la fin de
+  l'étape (bande à 8 km/h au changement), pause → arrêt demandé tout de suite, relance → 5 s d'alerte, STOP de la page confirmé
+  par le tapis en 0,2 s et rien n'est reparti (chrono encore en marche 5 s).
+  Après un Start à la console, la bande est remontée seule à son ancienne vitesse deux fois, et repartie à 1 km/h une
+  fois (cause inconnue).
   Sauvegarde et restauration des profils **vérifiées le 2026-12-18** (Chrome, PC ; profil renommé et vitesses
   oubliées, puis restaurés à l'identique, réglages et code compris). Le fichier s'enregistre par un appui direct
   (« Enregistrer le fichier ») : lancé par la page seule, le téléchargement ne donnait rien dans Chrome.
@@ -848,7 +899,7 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
 
 ## Licence
 
-AGPL-3.0-or-later (`LICENSE`) ; participation : `CONTRIBUTING.md` ; sécurité : `SECURITY.md` ;
+AGPL-3.0-or-later (`LICENSE`) ; participation : `CONTRIBUTING.md` ; sécurité : `SECURITY.md` (versions françaises `.fr.md`) ;
 avertissement et marques : `NOTICE.md`.
 
 ## Références

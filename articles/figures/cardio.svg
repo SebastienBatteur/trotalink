@@ -1,0 +1,12 @@
+<svg viewBox="0 0 360 240" xmlns="http://www.w3.org/2000/svg">
+<title>{Courbe de principe : vitesse constante, fréquence cardiaque qui monte vite puis dérive lentement|Schematic curve: constant speed, heart rate rising quickly and then drifting slowly|Principecurve: constante snelheid, hartslag die snel stijgt en daarna langzaam oploopt|Prinzipkurve: konstante Geschwindigkeit, Herzfrequenz steigt erst schnell und driftet dann langsam}</title>
+<line x1="30" y1="200" x2="350" y2="200" class="s-line"/>
+<line x1="30" y1="24" x2="30" y2="200" class="s-line"/>
+<path d="M30 160H350" class="s-dash"/>
+<text x="344" y="180" text-anchor="end" class="s-ts">{vitesse constante|constant speed|constante snelheid|konstante Geschwindigkeit}</text>
+<path d="M30 140C50 96 76 86 112 82L350 44" class="s-wire"/>
+<text x="344" y="32" text-anchor="end" class="s-ta">{fréquence cardiaque|heart rate|hartslag|Herzfrequenz}</text>
+<line x1="112" y1="48" x2="112" y2="200" class="s-dash"/>
+<text x="70" y="218" text-anchor="middle" class="s-ts">{adaptation|adjustment|aanpassing|Anpassung}</text>
+<text x="232" y="218" text-anchor="middle" class="s-ts">{dérive|drift|drift|Drift}</text>
+</svg>

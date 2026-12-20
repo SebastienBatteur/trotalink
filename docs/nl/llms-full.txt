@@ -1,0 +1,1412 @@
+# Waarom tonen het horloge en de loopband een andere afstand?
+
+**Kort gezegd.** Op een loopband kan gps de afstand niet meten, want je blijft op dezelfde plaats: het horloge **schat** de afstand op basis van je armbewegingen. De loopband berekent de afstand met de snelheid van zijn band. Een goed onderhouden loopband zit vaak dichter bij de werkelijkheid, maar hij kan er ook enkele procenten naast zitten. Wil je dat ze overeenkomen, kalibreer dan het horloge of geef het de snelheid van de loopband door met een [voetsensor](https://trotalink.com/nl/leren/voetsensor.html).
+
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/afstand-horloge-loopband.html
+
+## Twee apparaten, twee methodes
+
+| Apparaat | Wat het meet | Wat het misleidt |
+|---|---|---|
+| Alleen het horloge | Het ritme en de omvang van je armbewegingen | Handen aan de steunen, een pas die verandert, een ongewone snelheid |
+| Horloge met voetsensor | De beweging van je voet, of de snelheid van de band | Slechte kalibratie, bijna lege batterij |
+| Loopband | De omwentelingen van de motor of de rol, waaruit hij de snelheid en de afstand afleidt | Band die slipt, verkeerd ingestelde roldiameter, slijtage |
+
+Buiten volgt het horloge zijn positie via satellieten. Binnen valt dat houvast weg. Het telt je passen en geeft ze een gemiddelde lengte, geleerd tijdens je looprondes of je kalibraties. Loop je anders dan gewoonlijk, dan wijkt de schatting af.
+
+## De meest voorkomende oorzaken
+
+- **Je houdt de steunen vast.** Je arm beweegt niet meer normaal: het horloge telt verkeerd.
+- **Je pas verandert.** Op een loopband zet je vaak kortere passen dan buiten.
+- **Je tempo wisselt sterk.** Een kalibratie bij 8 km/h klopt niet per se bij 14 km/h.
+- **Het horloge en de loopband starten niet tegelijk.** Dertig seconden verschil bij 10 km/h is al 83 m.
+- **Je kijkt naar de console.** De arm met het horloge blijft langer stil dan je denkt.
+
+## Heeft de loopband altijd gelijk?
+
+Nee. Een studie mat de snelheid van vier loopbanden terwijl mensen erop wandelden en liepen: de gemiddelde snelheid van de band lag tussen ongeveer **98 en 103 %** van de gevraagde snelheid. Op 10 getoonde km kan dat 200 tot 300 m schelen. De band vertraagt ook een beetje telkens als je voet neerkomt, vooral met een zwaardere loper.
+
+Thuis kan een slappe of slecht onderhouden band slippen en trager bewegen dan het scherm aangeeft.
+
+Je moet dus drie snelheden onderscheiden:
+
+| Snelheid | Wat het is |
+|---|---|
+| Gevraagd | De opdracht die jij of een app aan de loopband geeft |
+| Gemeld | Het cijfer dat de loopband toont en via bluetooth verstuurt |
+| Werkelijk | De beweging van de band onder je voeten |
+
+Een apparaat dat de loopband via bluetooth uitleest, krijgt de **gemelde** snelheid. Klopt die niet, dan geeft het dezelfde fout door aan het horloge.
+
+## De werkelijke snelheid van de band meten
+
+1. Meet de totale lengte van de band met de loopband **uit en de stekker uitgetrokken**: zet een streepje, schuif de band met de hand door en verplaats de meter telkens, tot het streepje terugkomt.
+2. Kleef een klein gekleurd merkteken op de rand van de band.
+3. Zet de loopband weer aan op een stabiele snelheid. Iemand filmt het merkteken, zonder dicht bij de band te komen.
+4. Tel op de video 30 omwentelingen en noteer de duur.
+5. Bereken: snelheid (km/h) = lengte (m) × omwentelingen ÷ duur (s) × 3,6.
+
+Voorbeeld: een band van 3 m maakt 30 omwentelingen in 32,4 s. Hij heeft 90 m afgelegd, dus 2,78 m/s, ofwel **10 km/h**. Toont de console 10,2 km/h, dan meldt ze 2 % te veel.
+
+Meet eerst zonder loper en daarna, als het kan, met een loper: het gewicht en het neerkomen van de voeten vertragen de band een beetje.
+
+> Raak een draaiende band nooit aan, leg er niets op en houd kinderen uit de buurt. Doe deze meting met de veiligheidssleutel binnen handbereik.
+
+## Hoe je de twee gelijk krijgt
+
+- **Zonder extra materiaal:** [kalibreer het horloge](https://trotalink.com/nl/leren/garmin-horloge-kalibreren.html) aan het einde van een loopsessie, met de afstand van de loopband.
+- **Met een voetsensor:** die meet je voet in plaats van je arm. Het verschil wordt kleiner, vooral bij een gelijkmatig tempo.
+- **Met de snelheid van de loopband:** sommige loopbanden sturen die naar het horloge, en daar dient ook een kastje zoals Trotalink voor. Het horloge en de loopband gebruiken dan dezelfde bron.
+
+In onze tests gaf een sessie met Trotalink 3.100 m op het horloge, met gemiddeld 0,02 km/h verschil tussen de snelheid die het horloge registreerde en die het kastje berekende. Dat bewijst dat de snelheid goed wordt doorgegeven, niet dat de loopband juist is: we hebben de band zelf niet gemeten.
+
+## Veelgestelde vragen
+
+### Welke afstand noteer ik in mijn logboek?
+
+Meestal die van de loopband, behalve als je hebt gemerkt dat de band slipt of dat het scherm niet klopt. Het belangrijkste is dat je altijd dezelfde methode gebruikt, zodat je je sessies kunt vergelijken.
+
+### Waarom klopt het horloge bij 10 km/h en niet bij 14?
+
+Omdat de lengte van je passen verandert met de snelheid. Een kalibratie is vooral goed rond het tempo waarop je ze hebt gedaan.
+
+### Moet ik gps aan laten op een loopband?
+
+Nee. Kies de activiteit ‘Loopband’: die schakelt gps uit, want dat zou binnen alleen fouten toevoegen.
+
+## Bronnen
+
+- [Willwacher et al., 2021, Scientific Reports (in het Engels): snelheidsvariaties van de band op vier loopbanden](https://pubmed.ncbi.nlm.nih.gov/33500528/)
+- [Garmin (in het Engels): de loopbandafstand kalibreren](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/EN-US/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
+- [Decathlon (in het Frans): ondersteuning voor de T900D-loopband (slappe band, snelheid die daalt)](https://support.decathlon.fr/t900d)
+- Metingen van Trotalink op een Domyos T900D en een Garmin Epix Pro, december 2026
+
+---
+
+# Je Garmin-horloge kalibreren op een loopband
+
+**Kort gezegd.** Loop tot **het horloge** minstens **2,4 km** toont (1,5 km op oudere modellen), stop de activiteit, kies **Kalibreren/opsl** en voer de afstand in die de console toont. Doe het opnieuw als je van loopband verandert of duidelijk van tempo. Met een sensor die de snelheid van de band doorstuurt, kalibreer je niet: het horloge neemt rechtstreeks de snelheid over die de loopband meldt.
+
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/garmin-horloge-kalibreren.html
+
+## De stappen
+
+1. Open de activiteit **Loopband** en start de timer op hetzelfde moment als de band.
+2. Loop in je gewone tempo, zonder de steunen vast te houden, tot de minimumafstand **op het horloge**.
+3. Stop de timer.
+4. Kies de eerste keer **Sla op**: het horloge stelt de kalibratie voor. Kies de volgende keren **Kalibreren/opsl**.
+5. Lees de afstand af op de console van de loopband en voer ze in op het horloge.
+
+Deze stappen komen uit de handleiding van Garmin. De exacte woorden verschillen een beetje per model en per taal: op de Forerunner 935 in het Frans staat bijvoorbeeld **Étalon. + enregistr.** in het menu.
+
+| Horloge | Minimumafstand |
+|---|---|
+| Epix (Gen 2) en Epix Pro, fēnix 7, Forerunner 955, Enduro 2 | 2,4 km |
+| Forerunner 745 en 935, fēnix 6 | 1,5 km |
+
+Zoek voor een ander model ‘De loopbandafstand kalibreren’ in de handleiding.
+
+> Noteer de afstand van de loopband **voordat** je de console uitzet: sommige wissen ze meteen bij het stoppen.
+
+## Wanneer doe je het opnieuw?
+
+- Als je van loopband verandert: Garmin raadt aan om voor elke loopband te kalibreren.
+- Als je tempo duidelijk verandert, bijvoorbeeld van rustige duurloop naar intervaltraining.
+- Als het verschil met de loopband weer stoort.
+
+Je hoeft het niet bij elke loopsessie te doen als het verschil klein blijft.
+
+## En als de loopband zich vergist?
+
+De kalibratie neemt de afstand van de loopband over. Loopt de band 2 % te traag, dan leert het horloge die fout aan. [Controleer bij twijfel eerst de snelheid van de band](https://trotalink.com/nl/leren/afstand-horloge-loopband.html#de-werkelijke-snelheid-van-de-band-meten).
+
+## Met een voetsensor
+
+Een [voetsensor](https://trotalink.com/nl/leren/voetsensor.html) heeft zijn eigen instellingen, in **Sensors en accessoires** en dan de naam van de sensor.
+
+| Instelling | Sensor op je schoen | Sensor die de snelheid van de band doorstuurt |
+|---|---|---|
+| Snelheid en afstand | Binnen, of Altijd, volgens de fabrikant | Binnen |
+| Automatische kalibratie | Volgens de fabrikant | Uit |
+| Kalibratiefactor | Ingesteld na een test | 100,0 |
+
+**Binnen** betekent dat het horloge de sensor gebruikt als gps uitstaat. **Altijd** betekent dat het hem ook buiten gebruikt.
+
+Stuurt de sensor de snelheid van de band door, dan voegt een andere factor dan 100 een fout toe. Dat is het geval met Trotalink.
+
+## De kalibratieoptie is verdwenen
+
+De hulppagina van Garmin noemt twee oorzaken:
+
+- **Het horloge heeft de minimumafstand niet bereikt.** De afstand van het horloge telt, niet die van de loopband. Toont de loopband 2,5 km en het horloge 2,2 km, dan verschijnt de optie niet: loop nog iets langer.
+- **Een sensor geeft het tempo en de afstand al door.** Het horloge gebruikt dan die gegevens en stelt geen kalibratie meer voor. Dat is normaal. Wil je alleen het horloge kalibreren, schakel de sensor dan uit voordat je loopt.
+
+## Veelgestelde vragen
+
+### Hoelang duurt het kalibreren?
+
+De tijd om de minimumafstand te lopen, plus enkele seconden om de afstand in te voeren. Bij 10 km/h duurt 2,4 km 14 minuten en 24 seconden.
+
+### Kan ik kalibreren terwijl ik wandel?
+
+Ja, maar de kalibratie is dan vooral goed voor wandelen. Doe het in het tempo dat je het meest gebruikt.
+
+### Verandert de kalibratie iets aan mijn looprondes buiten?
+
+Buiten gebruikt het horloge eerst gps. De loopbandkalibratie dient voor activiteiten binnen.
+
+## Bronnen
+
+- [Garmin Epix (Gen 2) en Epix Pro (in het Engels): de loopbandafstand kalibreren](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/EN-US/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
+- [Garmin (in het Engels): snelheid en afstand van de voetsensor (Binnen of Altijd)](https://www8.garmin.com/manuals/webhelp/GUID-A298EB1C-21D9-430F-8D06-A2CC74E5D5E9/EN-US/GUID-ECD3DF02-17CF-48E7-9B93-FCED901BBB22.html)
+- [Garmin-hulppagina (in het Engels): loopbandactiviteit, minimumafstand en ontbrekende optie](https://support.garmin.com/en-US/?faq=bpO2rljrqH2yUG1wSG73s9)
+
+---
+
+# De voetsensor (footpod): waarvoor dient hij?
+
+**Kort gezegd.** Een voetsensor, of **footpod**, stuurt je snelheid, je cadans en, afhankelijk van het model, je afstand naar het horloge. Hij is vooral nuttig waar je niets aan gps hebt: op een loopband. Het kan een kleine sensor op je schoen zijn, of een apparaat dat de **snelheid die de loopband meldt** doorstuurt en zich daarbij als voetsensor meldt.
+
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/voetsensor.html
+
+## Twee soorten sensoren
+
+*Het horloge krijgt in beide gevallen dezelfde informatie; alleen de herkomst van de snelheid verschilt.*
+
+| | Sensor op je schoen | Snelheid van de loopband |
+|---|---|---|
+| Herkomst van de snelheid | De beweging van je voet | Het cijfer dat de loopband meldt |
+| Werkt buiten | Ja | Nee |
+| Hangt af van je pas | Ja, een beetje | Nee |
+| Kalibratie | Aanbevolen | Niet nodig als de loopband klopt |
+| Cadans | Gemeten | Soms geschat |
+
+Trotalink hoort bij de tweede soort. Tijdens het versnellen en vertragen schat het de snelheid van de band, want de loopband meldt meteen de gevraagde snelheid. De cadans die het verstuurt, is **geschat** op basis van de snelheid: ongeveer 104 passen per minuut bij 4 km/h en 180 bij 12 km/h. Je werkelijke cadans kan heel anders zijn. Om die te kennen, heb je een sensor nodig die je zelf draagt.
+
+De afstand wordt niet altijd verstuurd: ze is optioneel in het bluetoothprotocol van voetsensoren. Trotalink verstuurt ze wel.
+
+## Welke Garmin-horloges aanvaarden hem?
+
+Afhankelijk van het model lezen Garmin-horloges **ANT+**-sensoren, **bluetooth**-sensoren of allebei. Voor een bluetoothsensor heb je een horloge nodig dat bluetoothsensoren aanvaardt, en dat doen ze niet allemaal.
+
+- **Modellen die sinds 2018 zijn uitgekomen** aanvaarden hem meestal, volgens de handleidingen en de getuigenissen die we voor onze pagina Compatibiliteit hebben verzameld. We hebben het op één horloge gecontroleerd, de Epix Pro (Gen 2) 47 mm.
+- **De Forerunner 165 zonder muziek** aanvaardt geen enkele bluetoothsensor: dat staat in de handleiding. De Music-versie aanvaardt ze wel.
+- **Oudere modellen** aanvaarden vaak alleen ANT+.
+
+De lijst per model staat op de pagina [Compatibiliteit](https://trotalink.com/nl/compatibiliteit.html#montres-garmin).
+
+## Een sensor toevoegen aan het horloge
+
+1. Maak de sensor wakker: beweeg je schoen, of zet het apparaat aan.
+2. Op het horloge: **Instellingen**, **Sensors en accessoires**, **Voeg toe**, **Voetsensor**.
+3. Kies de sensor in de lijst.
+4. Open de activiteit **Loopband**: de volgende keren vindt het horloge hem vanzelf terug.
+
+Aanvaardt het horloge meerdere voetsensoren, schakel dan de sensor uit die je niet gebruikt. Anders weet je niet welke het tempo geeft.
+
+## Veelvoorkomende problemen
+
+- **Het horloge vindt de sensor niet.** Een bluetoothsensor die al met een telefoon is verbonden, kan onzichtbaar worden. Sluit de andere apps.
+- **De cadans is verdubbeld.** Sommige loopbanden sturen de passen van beide benen door, terwijl het horloge die van één been verwacht en de waarde verdubbelt. De correctie moet aan de kant van de loopband gebeuren, met een update van de fabrikant, of in een apparaat tussen de twee.
+- **Het tempo wijkt af met een vast percentage.** Controleer de [kalibratiefactor](https://trotalink.com/nl/leren/garmin-horloge-kalibreren.html#met-een-voetsensor).
+
+## Veelgestelde vragen
+
+### Heb je een voetsensor nodig om op een loopband te lopen?
+
+Nee. Het horloge kan de afstand zelf schatten. Een sensor wordt interessant als je precieze tempo's volgt of als het verschil met de loopband je stoort.
+
+### ANT+ of bluetooth?
+
+Biedt de sensor beide, dan raadt Garmin ANT+ aan. Biedt hij alleen bluetooth, controleer dan eerst je horloge. Zie [Bluetooth, ANT+ en FTMS](https://trotalink.com/nl/leren/bluetooth-ant-ftms.html).
+
+### Werkt de automatische pauze?
+
+Op onze Epix Pro wel: de activiteit pauzeert als de sensor 0 km/h meldt. Maar niet tijdens een gestructureerde training: daar liep de timer door.
+
+## Bronnen
+
+- [Garmin Forerunner 165 (in het Engels): draadloze sensoren (bluetooth alleen op de Music-versie)](https://www8.garmin.com/manuals-apac/webhelp/forerunner165series/EN-SG/GUID-3FE02F8C-CD4E-4F31-8D01-A094DA444826-1551.html)
+- [Garmin Forerunner 170 (in het Engels): de voetsensor vervangt gps binnen](https://www8.garmin.com/manuals-apac/webhelp/forerunner170/EN-SG/GUID-2C685779-9C25-4C29-A979-F4E2A880120F-7959.html)
+- [Garmin fēnix E (in het Engels): ANT+ aanbevolen als een sensor beide biedt](https://www8.garmin.com/manuals-apac/webhelp/fenixe/EN-SG/GUID-F38743AC-EEB3-4651-A428-FC8749B1CAF3-6705.html)
+- [Garmin-forum (in het Engels): verdubbelde cadans met een loopband als sensor](https://forums.garmin.com/outdoor-recreation/outdoor-recreation/f/fenix-6-series/274880/fenix-6-pro-and-technogym-myrun-treadmill-as-footpod---distance-ok-but-cadence-double)
+- Tests van Trotalink op een Garmin Epix Pro, december 2026
+
+---
+
+# Schoensensor, bandsensor of Trotalink: wat kies je?
+
+**Kort gezegd.** Loop je ook buiten, neem dan een **schoensensor**. Wil je een meting die niet van de console afhangt, neem dan een **bandsensor**. Heb je een Domyos T900D en wil je dat de loopband het horloge volgt, dan is **Trotalink** daarvoor gemaakt. Stoort alleen de afstand je, begin dan met het horloge te kalibreren: dat is gratis.
+
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/stryd-runn-of-trotalink.html
+
+> Wij ontwikkelen Trotalink: onze mening is dus niet neutraal. We hebben Stryd en Runn niet getest. Wat we erover zeggen, komt van hun officiële hulppagina's en van een onafhankelijke test.
+
+## Drie manieren om te meten
+
+| | Schoensensor | Bandsensor | Trotalink |
+|---|---|---|---|
+| Voorbeeld | Stryd | NPE Runn | Kastje om zelf te bouwen |
+| Wat wordt gemeten | De beweging van je voet | Het voorbijkomen van merktekens die op de band kleven | Niets: het leest de snelheid die de loopband meldt |
+| Werkt buiten | Ja | Nee | Nee |
+| Hangt af van de loopband | Nee | Een beetje: de merktekens moeten blijven kleven | Ja: je hebt een FTMS-loopband nodig |
+| Cadans | Gemeten | Gemeten | Geschat |
+| Helling | Nee | Ja | Aangestuurd, niet gemeten |
+| Kan de loopband instellen | Nee | Nee | Ja |
+
+## De schoensensor
+
+Hij zit vast aan je veters en gaat overal mee. Stryd geeft ook een loopvermogen.
+
+- **Voordeel:** hij werkt op elke loopband, en buiten.
+- **Nadeel:** hij schat de snelheid op basis van je voet. Hij kan van de loopband afwijken zonder dat je weet welke van de twee gelijk heeft.
+
+Op een Garmin-horloge vraagt Stryd om de sensor alleen via **ANT+** toe te voegen: volgens de hulppagina kan toevoegen via bluetooth problemen geven. Met een horloge zonder ANT+ ben je dus minder goed af.
+
+## De bandsensor
+
+De Runn staat aan de rand van de loopband en klokt kleine merktekens die op de band kleven. Hij meet dus de band zelf, los van de console. Dat is zijn grote voordeel. Zijn nauwkeurigheid hangt wel af van de plaatsing, van de kalibratie en van de staat van de merktekens.
+
+Hij meldt zich bij het horloge als een voetsensor, via ANT+ en via bluetooth. Zijn beperkingen, volgens de test van DC Rainmaker:
+
+- de merktekens komen snel los op een heel ruwe band;
+- de batterij gaat 10 tot 12 uur mee, daarna moet je opladen;
+- je moet merktekens kunnen kleven: vraag het eerst als je in een fitnesszaal loopt.
+
+## Trotalink
+
+Het kastje leest de loopband via bluetooth, geeft de snelheid door aan het horloge en kan **de band aansturen**: die volgt de training van het horloge.
+
+- **Voordeel:** je hoeft niets te kleven of te dragen, en de loopband verandert vanzelf van snelheid.
+- **Nadeel:** je moet het zelf bouwen, met twee kleine elektronische kaarten. Het is getest op één loopband en één horloge. Als de loopband een verkeerde snelheid meldt, krijgt het horloge die ook.
+
+De verzonden cadans wordt berekend op basis van de snelheid: gebruik ze niet om aan je pas te werken.
+
+## Wat kies je voor jouw behoefte?
+
+| Jouw behoefte | Ons advies |
+|---|---|
+| Een iets juistere afstand, zonder kosten | [Het horloge kalibreren](https://trotalink.com/nl/leren/garmin-horloge-kalibreren.html) |
+| Buiten en op de loopband lopen met dezelfde sensor | Schoensensor |
+| Een loopband controleren die niet lijkt te kloppen | Bandsensor, of [meten met een video](https://trotalink.com/nl/leren/afstand-horloge-loopband.html#de-werkelijke-snelheid-van-de-band-meten) |
+| In een fitnesszaal lopen | Schoensensor |
+| Een T900D de training laten volgen | Trotalink |
+| Een andere FTMS-loopband aansturen | Bekijk de [compatibiliteit](https://trotalink.com/nl/compatibiliteit.html#tapis) voordat je iets koopt |
+
+## Kun je ze combineren?
+
+Ja, maar het horloge mag maar **één bron voor het tempo** hebben. Voeg gerust beide sensoren toe en schakel dan de sensor uit die je niet gebruikt. Anders weet je niet welke het getoonde cijfer geeft.
+
+Een bandsensor kan ook één keer dienen, om te controleren of de snelheid die de loopband meldt, klopt.
+
+## Veelgestelde vragen
+
+### Welke is het nauwkeurigst?
+
+Op een loopband heeft de bandsensor een streepje voor: hij meet de band zelf. We hebben de drie niet naast elkaar vergeleken, dus geven we geen cijfer.
+
+### Kan een hartslagband een voetsensor vervangen?
+
+Sommige Garmin-borstbanden geven binnen ook het tempo en de afstand. Kijk in de handleiding van de jouwe.
+
+### Moet je een Stryd-sensor kalibreren?
+
+De hulppagina raadt aan om meestal geen correctiefactor te gebruiken, dus 100 op een Garmin-horloge.
+
+## Bronnen
+
+- [Stryd (in het Engels): een Garmin-horloge instellen, alleen ANT+](https://help.stryd.com/en/articles/8903411-configuring-your-garmin-watch-to-take-pace-distance-from-stryd-other-sensor-pairings)
+- [Stryd (in het Engels): nauwkeurigheid en kalibratiefactor](https://help.stryd.com/en/articles/6879062-pace-distance-accuracy-how-to-understand-test-and-fine-tune-stryd-s-pace-distance)
+- [DC Rainmaker, 2020 (in het Engels): test van de bandsensor NPE Runn](https://www.dcrainmaker.com/2020/01/treadmill-sensor-everything.html)
+- [Garmin Epix (Gen 2) en Epix Pro (in het Engels): tempo en afstand van een hartslagaccessoire](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/EN-US/GUID-60BF550F-9C03-4935-AC5C-14A5F59C3E85.html)
+- Tests van Trotalink op een Domyos T900D en een Garmin Epix Pro, december 2026
+
+---
+
+# Km/h en min/km omrekenen: tabel voor de loopband
+
+**Kort gezegd.** De loopband toont **km/h**, het horloge **minuten per kilometer**. Zo reken je het ene om naar het andere: **60 ÷ snelheid = tempo** in minuten. Bij 10 km/h is dat 60 ÷ 10 = 6 minuten per kilometer. Bij 12 km/h is dat 60 ÷ 12 = 5 minuten per kilometer.
+
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/tempo-snelheid-omrekenen.html
+
+## De tabel
+
+| km/h | Tempo (min/km) | mph | 5 km | 10 km | Halve (21,1 km) |
+| --- | --- | --- | --- | --- | --- |
+| 4,0 | 15:00 | 2,5 | 1:15:00 | 2:30:00 | 5:16:28 |
+| 5,0 | 12:00 | 3,1 | 1:00:00 | 2:00:00 | 4:13:10 |
+| 6,0 | 10:00 | 3,7 | 50:00 | 1:40:00 | 3:30:58 |
+| 7,0 | 8:34 | 4,3 | 42:51 | 1:25:43 | 3:00:50 |
+| 7,5 | 8:00 | 4,7 | 40:00 | 1:20:00 | 2:48:47 |
+| 8,0 | 7:30 | 5,0 | 37:30 | 1:15:00 | 2:38:14 |
+| 8,5 | 7:04 | 5,3 | 35:18 | 1:10:35 | 2:28:55 |
+| 9,0 | 6:40 | 5,6 | 33:20 | 1:06:40 | 2:20:39 |
+| 9,5 | 6:19 | 5,9 | 31:35 | 1:03:09 | 2:13:15 |
+| 10,0 | 6:00 | 6,2 | 30:00 | 1:00:00 | 2:06:35 |
+| 10,5 | 5:43 | 6,5 | 28:34 | 57:09 | 2:00:33 |
+| 11,0 | 5:27 | 6,8 | 27:16 | 54:33 | 1:55:05 |
+| 11,5 | 5:13 | 7,1 | 26:05 | 52:10 | 1:50:04 |
+| 12,0 | 5:00 | 7,5 | 25:00 | 50:00 | 1:45:29 |
+| 12,5 | 4:48 | 7,8 | 24:00 | 48:00 | 1:41:16 |
+| 13,0 | 4:37 | 8,1 | 23:05 | 46:09 | 1:37:22 |
+| 13,5 | 4:27 | 8,4 | 22:13 | 44:27 | 1:33:46 |
+| 14,0 | 4:17 | 8,7 | 21:26 | 42:51 | 1:30:25 |
+| 15,0 | 4:00 | 9,3 | 20:00 | 40:00 | 1:24:23 |
+| 16,0 | 3:45 | 9,9 | 18:45 | 37:30 | 1:19:07 |
+| 17,0 | 3:32 | 10,6 | 17:39 | 35:18 | 1:14:28 |
+| 18,0 | 3:20 | 11,2 | 16:40 | 33:20 | 1:10:20 |
+
+De tijden gaan uit van een constante snelheid en een vlakke loopband.
+
+## De valkuil van de decimalen
+
+60 ÷ 11 is 5,45. Dat is **niet** 5 minuten 45: het is 5 minuten en 0,45 minuut. Vermenigvuldig het deel na de komma met 60: 0,45 × 60 = 27. Het tempo is dus **5 min 27 s** per kilometer.
+
+In de andere richting, voor 5 min 30 s: 30 ÷ 60 = 0,5, dus 5,5 minuten. Daarna 60 ÷ 5,5 = **10,9 km/h**.
+
+## Een kleine stap heeft niet altijd hetzelfde effect
+
+Van 8 naar 8,5 km/h win je 26 seconden per kilometer. Van 16 naar 16,5 km/h win je er maar 7. Daarom lijkt het tempo heel gevoelig als je wandelt, en bijna onbeweeglijk als je snel loopt.
+
+Het horloge kan het tempo ook afronden of afvlakken. Bij 4 km/h toont het onze 15:10 in plaats van 15:00, terwijl het wel degelijk 4,0 km/h ontvangt; bij 12 km/h toont het precies 5:00. We weten niet waar dat verschil vandaan komt, waarschijnlijk van een interne berekening in het horloge.
+
+## En loopbanden in mijl per uur?
+
+Sommige loopbanden en apps gebruiken **mph**. Een mijl is 1,609 km: vermenigvuldig mph met 1,6 voor een ruwe schatting. 6 mph is ongeveer 9,7 km/h. Controleer de eenheid in de instellingen voor een snelle sessie: 12 mph is meer dan 19 km/h.
+
+## Veelgestelde vragen
+
+### Hoe snel moet ik lopen voor 5 km in 30 minuten?
+
+10 km/h, ofwel 6 minuten per kilometer, als je die snelheid van begin tot eind volhoudt.
+
+### Hoe snel moet ik lopen voor 10 km in minder dan een uur?
+
+Iets sneller dan 10 km/h. Op een loopband volstaat op papier 10,1 km/h, omdat de band eerst nog op snelheid moet komen.
+
+### Is een tijd op de loopband evenveel waard als een tijd op de weg?
+
+Niet helemaal. Op een loopband heb je geen wind en geen bochten. Zie [het effect van een helling van 1 %](https://trotalink.com/nl/leren/helling-echte-route.html#moet-je-altijd-1-instellen).
+
+## Bronnen
+
+- Berekeningen: tempo = 60 ÷ snelheid; 1 mijl = 1,609 km; halve marathon = 21,1 km (21.097,5 m)
+- Weergave afgelezen door Trotalink op een Garmin Epix Pro, december 2026
+
+---
+
+# Waarom vindt mijn Garmin-horloge mijn loopband niet?
+
+**Kort gezegd.** Meestal is het **geen defect**. Het horloge zoekt een **voetsensor**, en de meeste loopbanden melden zich niet zo: ze spreken FTMS, een ander bluetoothprotocol. Kijk eerst of je loopband een modus ‘sensor’ of ‘horloge’ heeft. Zo niet, kalibreer dan het horloge, of voeg een sensor toe of een kastje dat de vertaling doet.
+
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/horloge-vindt-loopband-niet.html
+
+## De meest voorkomende reden
+
+Het horloge en de loopband hebben allebei bluetooth, maar ze verwachten niet hetzelfde:
+
+| Apparaat | Wat het via bluetooth doet |
+|---|---|
+| Garmin-horloge | Het zoekt sensoren: voetsensor, hartslag, fiets |
+| Slimme loopband | Hij wacht op een app, in FTMS (`0x1826`) of in de taal van zijn merk |
+| Loopband die zich als sensor meldt | Hij kondigt ook de service voor voetsensoren aan (`0x1814`): het horloge kan hem vinden |
+
+Een app zoals Zwift vindt dus een loopband die het horloge niet ziet. De details staan in [Bluetooth, ANT+ en FTMS](https://trotalink.com/nl/leren/bluetooth-ant-ftms.html).
+
+## De controles, op volgorde
+
+1. **De handleiding van de loopband.** Zoek ‘voetsensor’, ‘footpod’, ‘RSC’ of ‘horloge’. Op sommige loopbanden zet je deze modus aan in de instellingen.
+2. **Het horloge.** Aanvaardt het bluetoothsensoren? Dat doen ze niet allemaal. Zie de pagina [Compatibiliteit](https://trotalink.com/nl/compatibiliteit.html#montres-garmin).
+3. **De andere apps.** Sluit de apps die met de loopband verbonden zijn, op alle telefoons en tablets. Veel loopbanden aanvaarden maar één verbinding en worden dan onzichtbaar.
+4. **De afstand.** Voor het toevoegen vraagt Garmin om het horloge op minder dan 3 m van de sensor te houden en 10 m van andere draadloze sensoren weg te blijven.
+5. **Het juiste menu.** Ga via **Sensors en accessoires**, **Voeg toe**, **Voetsensor**. Het telefoonmenu dient om de app Garmin Connect te verbinden, niet een loopband.
+6. **Een herstart.** Zet de loopband en het horloge uit en weer aan, en begin opnieuw.
+
+> Als de loopband geen sensormodus heeft, veranderen stap 3 tot 6 daar niets aan: het horloge kan hem niet zelf uitlezen.
+
+## Ontdekken wat de loopband aankondigt
+
+Een gratis app zoals **nRF Connect** toont de bluetoothservices van een apparaat. Maak verbinding met de loopband, met stilstaande band en niemand erop, en kijk:
+
+- `0x1814` aanwezig: het horloge zou hem als voetsensor moeten kunnen vinden;
+- alleen `0x1826`: er is een vertaler tussen de twee nodig;
+- geen van beide: de loopband gebruikt waarschijnlijk de taal van zijn merk.
+
+Kijk alleen, schrijf niets. De volledige methode staat in [het artikel over loopbanden aansturen](https://trotalink.com/nl/leren/loopband-aansturen.html).
+
+## De oplossingen
+
+| Oplossing | Wat je krijgt | Wat je nodig hebt |
+|---|---|---|
+| [Het horloge kalibreren](https://trotalink.com/nl/leren/garmin-horloge-kalibreren.html) | Een juistere afstand | Niets |
+| Sensor op je schoen of op de band | Tempo en afstand | Een sensor die je moet kopen |
+| Vertaalkastje | Tempo en afstand van de loopband, soms ook de aansturing | Een FTMS-loopband en een kastje |
+
+Trotalink hoort bij de laatste groep. Het is getest op één loopband, de Domyos T900D, en één horloge, de Epix Pro. Om de oplossingen te vergelijken, zie [schoensensor, bandsensor of Trotalink](https://trotalink.com/nl/leren/stryd-runn-of-trotalink.html).
+
+## Het horloge vond de sensor eerst wel, maar nu niet meer
+
+- **De sensor slaapt.** Beweeg je schoen, of zet de loopband aan.
+- **Hij is met iets anders verbonden.** Een telefoon of tablet kan de plaats hebben ingenomen.
+- **De batterij is bijna leeg.** Vervang ze of laad de sensor op.
+- **De oude registratie zit in de weg.** Verwijder de sensor op het horloge en voeg hem opnieuw toe. Wij moesten dat doen nadat we ons kastje een andere naam hadden gegeven.
+
+## Veelgestelde vragen
+
+### Kan ik de loopband toevoegen in de app Garmin Connect?
+
+Niet als voetsensor. Toevoegen doe je op het horloge, bij de sensoren.
+
+### Bestaat er een horloge-app die een FTMS-loopband uitleest?
+
+Er zijn er in de Connect IQ Store. We hebben ze niet getest. Op een fēnix 8 Pro meldde een ontwikkelaar dat deze verbinding na ongeveer 96 seconden wegviel.
+
+### Het horloge vindt mijn loopband, maar het tempo klopt niet: wat nu?
+
+De verbinding werkt, het is de meting die niet goed zit. Bekijk de [kalibratiefactor](https://trotalink.com/nl/leren/garmin-horloge-kalibreren.html#met-een-voetsensor) en daarna de [werkelijke snelheid van de band](https://trotalink.com/nl/leren/afstand-horloge-loopband.html#de-werkelijke-snelheid-van-de-band-meten).
+
+## Bronnen
+
+- [Garmin Epix (Gen 2) en Epix Pro (in het Engels): een draadloze sensor toevoegen](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/EN-US/GUID-0AA57B88-BA13-4983-ADAC-7EA7DABC735D.html)
+- [Bluetooth SIG (in het Engels): Running Speed and Cadence Service 1.0](https://www.bluetooth.com/specifications/specs/running-speed-and-cadence-service-1-0/)
+- [Bluetooth SIG (in het Engels): Fitness Machine Service 1.0](https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/)
+- [Garmin-forum (in het Engels): verbinding met een FTMS-loopband verbroken na 96 seconden](https://forums.garmin.com/developer/connect-iq/f/discussion/447513/fenix-8-pro-and-fenix-e-ble-link-to-ftms-treadmill-drops-at-96-s-every-time-connect-iq-treadmill-stops)
+- Tests van Trotalink op een Domyos T900D en een Garmin Epix Pro, december 2026
+
+---
+
+# Bluetooth, ANT+ en FTMS eenvoudig uitgelegd
+
+**Kort gezegd.** **Bluetooth** en **ANT+** zijn twee manieren om gegevens draadloos te versturen. **FTMS** is een gemeenschappelijke taal die via bluetooth wordt gesproken. Daarmee kan een loopband zijn snelheid doorgeven en soms opdrachten ontvangen. Een Garmin-horloge leest een voetsensor uit, maar een loopactiviteit stuurt geen FTMS-loopband aan: daar moet iets tussen.
+
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/bluetooth-ant-ftms.html
+
+## Het transport: bluetooth of ANT+
+
+| | Bluetooth Low Energy | ANT+ |
+|---|---|---|
+| Aanwezig op telefoons | Ja, bijna allemaal | Zelden |
+| Aanwezig op Garmin-horloges | Ja | Ja, op de meeste |
+| Aantal ontvangers | Beperkt door het apparaat, vaak maar één | Meerdere tegelijk |
+| Gebruikelijk voor | Loopbanden, horloges, hartslagbanden | Sportsensoren |
+
+Het vervelendste verschil is het **aantal verbindingen**. Veel loopbanden aanvaarden maar één bluetooth-app tegelijk. Als de app van de fabrikant open is, vindt een andere app de loopband niet.
+
+Drie dingen die je niet mag verwarren:
+
+- **Klassieke bluetooth en Bluetooth Low Energy.** De eerste dient vooral voor geluid. Sportsensoren gebruiken de tweede. Een loopband die je muziek afspeelt, verstuurt dus niet per se zijn snelheid.
+- **Verbinden en koppelen.** Een verbinding is het contact van dat moment. Tijdens het koppelen wisselen de apparaten sleutels uit. Die kunnen ze daarna bewaren om makkelijker opnieuw te verbinden. Niet elk apparaat vraagt erom.
+- **Het horloge met de telefoon verbinden en er een sensor aan toevoegen.** Een horloge kan het eerste via bluetooth doen zonder het tweede te aanvaarden.
+
+## De taal: de bluetoothprofielen
+
+Verbonden zijn is niet genoeg: de twee apparaten moeten elkaar begrijpen. Daarvoor definieert bluetooth **services**, elk met een nummer.
+
+| Service | Nummer | Wat hij doorgeeft |
+|---|---|---|
+| FTMS (Fitness Machine) | `0x1826` | Snelheid, afstand en helling van de loopband, en de opdrachten |
+| RSC (Running Speed and Cadence) | `0x1814` | Snelheid en cadans van een voetsensor, soms de afstand |
+| Heart Rate | `0x180D` | Hartslag |
+
+*De loopband spreekt FTMS, het horloge verwacht een voetsensor (RSC): er is een vertaler tussen de twee nodig.*
+
+## Wat FTMS mogelijk maakt
+
+- **Lezen:** snelheid, afstand, helling, soms de hartslag.
+- **Aansturen:** starten, stoppen, de snelheid of de helling wijzigen.
+
+Het tweede punt is **optioneel**. Een loopband kan ‘compatibel met FTMS’ vermelden en toch elke opdracht weigeren. Zie [hoe je weet of je loopband aangestuurd kan worden](https://trotalink.com/nl/leren/loopband-aansturen.html).
+
+## Waarom het horloge de loopband niet ziet
+
+Een Garmin-horloge zoekt sensoren: hartslag, voetsensor, fiets. Een FTMS-loopband meldt zich niet als een voetsensor en staat dus niet in de lijst. Enkele loopbanden kunnen beide. Voor de andere heb je een apparaat nodig dat aan de ene kant FTMS leest en zich aan de andere kant als een sensor meldt. Dat is de rol van [Trotalink](https://trotalink.com/nl/).
+
+## Eigen protocollen van merken
+
+Voor FTMS had elk merk zijn eigen taal, en sommige houden die: oudere Domyos, iFit (NordicTrack, ProForm), WalkingPad, Echelon. Deze loopbanden werken met de app van het merk. Het open project **QZ (qdomyos-zwift)** laat er veel met andere apps praten.
+
+## Veelgestelde vragen
+
+### Mijn loopband heeft bluetooth: is hij FTMS?
+
+Niet per se. Bluetooth kan er alleen zijn voor muziek of voor de app van de fabrikant. Zoek het woord ‘FTMS’ in de handleiding, of de service `0x1826` met een diagnose-app.
+
+### Kan ANT+ een loopband aansturen?
+
+We hebben geen enkele loopband gevonden waarvan je de snelheid zo kunt aansturen. De variant FE-C dient vooral voor fietstrainers.
+
+### Is bluetooth gevaarlijk voor de veiligheid van de loopband?
+
+Een opdracht op afstand blijft een opdracht: de veiligheidssleutel moet aan je kleding vastzitten en de console moet binnen handbereik zijn. Kies liever een systeem dat met een code is beveiligd.
+
+## Bronnen
+
+- [Bluetooth SIG (in het Engels): Fitness Machine Service 1.0](https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/)
+- [Bluetooth SIG (in het Engels): Running Speed and Cadence Service 1.0](https://www.bluetooth.com/specifications/specs/running-speed-and-cadence-service-1-0/)
+- [Decathlon (in het Engels): informatie voor Domyos-ontwikkelaars](https://github.com/Decathlon/domyos-developers)
+- [QZ (qdomyos-zwift, in het Engels): open project en lijst met apparaten](https://github.com/cagnulein/qdomyos-zwift)
+
+---
+
+# Hoe weet je of een app je loopband kan aansturen?
+
+**Kort gezegd.** Een ‘slimme’ loopband kan zijn snelheid doorsturen **zonder opdrachten te aanvaarden**. Sommige sturen zelfs niets naar andere apps dan die van het merk. Zo kom je het te weten: zoek in de handleiding naar ‘FTMS’ en ‘snelheidsregeling’, bekijk een compatibiliteitslijst en controleer dan via bluetooth of de service `0x1826` het bedieningspunt `0x2AD9` bevat. Alleen een voorzichtige test geeft zekerheid.
+
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/loopband-aansturen.html
+
+## Drie niveaus van ‘verbonden’
+
+| Niveau | Wat de app kan doen | Voorbeeld van gebruik |
+|---|---|---|
+| Geen standaardgegevens | Niets, behalve de app van het merk | Muziek, coaching van het merk |
+| Alleen gegevens | De snelheid en de afstand lezen | Vooruitgaan in Zwift |
+| Gegevens en opdrachten | De snelheid regelen, soms ook de helling | Sessie die vanzelf van snelheid verandert |
+
+De app Runna zegt het duidelijk: niet alle FTMS-loopbanden laten volledige besturing toe, sommige delen alleen hun gegevens.
+
+## Controle 1: de handleiding
+
+Zoek deze woorden: **FTMS**, ‘automatische besturing’, ‘compatibel met Zwift, Kinomap of Runna’. Let op: ‘compatibel met Zwift’ betekent vaak dat Zwift de snelheid **leest**, niet dat Zwift ze regelt.
+
+## Controle 2: de lijsten
+
+- Onze pagina [Compatibiliteit](https://trotalink.com/nl/compatibiliteit.html#tapis): loopbanden die getest, aangekondigd of nog te controleren zijn.
+- De lijst van het QZ-project: de ruimste, maar ze haalt FTMS en eigen protocollen van merken door elkaar.
+
+Controleer de **exacte** naam van het model. Twee loopbanden uit dezelfde reeks kunnen een andere console hebben.
+
+## Controle 3: kijken via bluetooth
+
+Met een gratis diagnose-app zoals **nRF Connect**:
+
+1. Sluit alle apps die met de loopband verbonden zijn.
+2. Zet de loopband aan, met stilstaande band en niemand erop.
+3. Zoek het apparaat en maak verbinding.
+4. Zoek de service **Fitness Machine** (`0x1826`).
+5. Kijk of die **Fitness Machine Control Point** (`0x2AD9`) bevat.
+6. Lees **Fitness Machine Feature** (`0x2ACC`): daar vermeldt de loopband wat hij kan. Sommige apps zetten die waarde om in gewone taal.
+
+| Element | Nummer | Als het ontbreekt |
+|---|---|---|
+| Treadmill Data | `0x2ACD` | Geen snelheid via FTMS |
+| Fitness Machine Feature | `0x2ACC` | Functies van de loopband onbekend |
+| Control Point | `0x2AD9` | Geen aansturing |
+| Supported Speed Range | `0x2AD4` | Snelheidsbereik onbekend |
+| Supported Inclination Range | `0x2AD5` | Helling waarschijnlijk niet aan te sturen |
+
+> Kijk alleen. Schrijf niets naar deze elementen met een diagnose-app: een opdracht kan de band doen starten.
+
+## Waarom een test nodig blijft
+
+Het bedieningspunt garandeert niet dat je de snelheid **en** de helling kunt regelen: een loopband kan er maar één van aanvaarden, of de opdrachten weigeren. Wat hij aankondigt, is niet altijd wat hij doet. En elke loopband heeft zijn eigenaardigheden. Dit hebben we gemeten op de **Domyos T900D**:
+
+- hij aanvaardt een snelheid van 1 tot 18 km/h en een helling van 0 tot 10 %;
+- een snelheidsopdracht terwijl de band stilstaat, wordt aanvaard, maar **de band start niet**: er is eerst een startopdracht nodig;
+- hij aanvaardt maar één verbinding tegelijk;
+- als het apparaat dat aanstuurt uitgaat of als de bluetoothverbinding wegvalt, **houdt de band zijn laatste snelheid**.
+
+Dat laatste punt is het belangrijkste: bediening op afstand vervangt nooit de veiligheidssleutel.
+
+## De regels voor een voorzichtige test
+
+- Veiligheidssleutel aan je kleding vastgemaakt, console binnen handbereik.
+- Eerste test met **niemand** op de band, op de minimumsnelheid.
+- Een lage snelheidslimiet in de app.
+- Test de Stop-knop van de console voordat je een sessie start.
+
+De testassistent van Trotalink volgt deze volgorde en maakt een [rapport om te delen](https://trotalink.com/en/submit.html).
+
+## Veelgestelde vragen
+
+### Waarom beperken fabrikanten de aansturing?
+
+Door een band die zonder waarschuwing versnelt, kun je vallen. Sommige merken houden de aansturing daarom voor hun eigen apps of voor partners.
+
+### Kan een loopband zonder bluetooth toch aan te sturen zijn?
+
+Niet zomaar. Je zou aan de elektronica van de console moeten werken, en dat raden we af: je verliest de garantie en de oorspronkelijke beveiligingen.
+
+### Kan Zwift de snelheid van mijn loopband regelen?
+
+In de regel niet. Zwift leest de snelheid van de loopband en laat je personage vooruitgaan.
+
+## Bronnen
+
+- [Runna (in het Engels): FTMS-loopbanden met besturing of alleen gegevens](https://support.runna.com/en/articles/18489877-how-to-record-a-treadmill-workout)
+- [QZ (in het Engels): compatibiliteitslijst](https://github.com/cagnulein/qdomyos-zwift/wiki/Equipment-Compatibility)
+- [Bluetooth SIG (in het Engels): Fitness Machine Service 1.0](https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/)
+- Metingen van Trotalink op een Domyos T900D, december 2026
+
+---
+
+# Wat gebeurt er als bluetooth wegvalt terwijl je loopt?
+
+**Kort gezegd.** **Reken er niet op dat de band stopt als de verbinding wegvalt.** Bij de loopband die we hebben getest, loopt de band door op zijn laatste snelheid. Regel dan de snelheid op de console, of druk op **Stop**. Maak de veiligheidssleutel altijd vast aan je kleding: die stopt de band zonder bluetooth.
+
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/bluetooth-valt-weg.html
+
+> De veiligheidssleutel en de Stop-knop van de console zijn je echte noodstops. Een app, een horloge of een kastje vervangt ze nooit.
+
+## Wat de band doet
+
+Op de **Domyos T900D** hebben we de verbinding verbroken en het apparaat dat aanstuurde uitgezet: **de band houdt zijn laatste snelheid**. Dat is onaangenaam, maar door een bruuske stop kun je ook vallen.
+
+Een snelheidswijziging die net **voor** de onderbreking is gevraagd, kan ook nog helemaal worden uitgevoerd: de band blijft dan enkele seconden versnellen of vertragen.
+
+Andere loopbanden kunnen anders reageren, bijvoorbeeld door te stoppen. Zo kom je te weten wat de jouwe doet:
+
+1. Niemand op de band, veiligheidssleutel op zijn plaats.
+2. Start de band op de minimumsnelheid met de app.
+3. Zet de bluetooth van de telefoon uit, of zet het apparaat uit dat aanstuurt.
+4. Kijk een minuut lang wat de band doet en stop hem dan op de console.
+
+## Wat het horloge doet
+
+Dat hangt af van welke verbinding is weggevallen:
+
+| Verbroken verbinding | Gevolg |
+|---|---|
+| Loopband ↔ app of kastje | Geen snelheid meer ontvangen, geen aansturing meer mogelijk |
+| Voetsensor ↔ horloge | Het horloge verliest het tempo van de sensor |
+| Horloge ↔ telefoon | Geen gevolg voor het lopen: de activiteit blijft in het horloge |
+| Hartslagsensor ↔ horloge | De hartslag ontbreekt of komt van de pols |
+
+Als een voetsensor wegvalt, gebruikt het horloge dan weer zijn eigen schatting? De getuigenissen spreken elkaar tegen: volgens sommigen neemt het horloge het over; volgens een ander liep de afstand niet meer op tijdens een onderbreking van een of twee seconden. We hebben het nog niet gemeten op een loopband. Controleer dus de afstand aan het einde van je loopsessie.
+
+## Wat Trotalink doet
+
+| Wat wegvalt | Reactie |
+|---|---|
+| Verbinding met de loopband | De sessie wordt onderbroken. Na 2 seconden zonder nieuws krijgt het horloge een snelheid van 0 |
+| Loopband weer verbonden | Er wordt geen enkele opdracht vanzelf opnieuw verstuurd: je moet op **Hervatten** drukken |
+| Stappen van het horloge, langer dan 15 seconden | De snelheid blijft gelijk, daarna gaat het volgen verder zodra de stappen terug zijn |
+| Hartslag, langer dan 5 seconden | De regeling verhoogt de snelheid niet meer |
+| Kastje uit | De band houdt zijn laatste snelheid |
+
+Een 0 ontvangen betekent niet dat de band stilstaat. Het horloge kan dan pauzeren terwijl jij nog loopt. In onze test vond het kastje de loopband na 6 seconden terug. De details staan in [de handleiding](https://trotalink.com/nl/handleiding.html#securite).
+
+## Wat je op dat moment doet
+
+1. Blijf lopen, ga niet op zoek naar je telefoon.
+2. Verlaag de snelheid of druk op Stop **op de console**.
+3. Kijk pas als de band stilstaat wat er is weggevallen.
+4. Controleer de snelheid van de band voordat je een sessie opnieuw start.
+
+## Onderbrekingen vermijden
+
+- **Zet het apparaat dichter bij de loopband.** Met ons kastje was het signaal −61 tot −67 dBm op de console, en −85 tot −115 dBm op ongeveer 2 m, met onderbrekingen.
+- **Vermijd metaal** tussen de twee apparaten.
+- **Sluit de andere apps** die met de loopband verbinding kunnen maken.
+- **Laad** de telefoon, het horloge en de sensoren op, en schakel de energiebesparing voor de app uit.
+
+De signaalsterkte lees je af in [dBm](https://trotalink.com/nl/leren/woordenlijst.html#dbm): hoe dichter het cijfer bij 0 ligt, hoe beter het signaal.
+
+## Veelgestelde vragen
+
+### Kan de band versnellen door een bluetoothonderbreking?
+
+Zonder verbinding komt er geen nieuwe opdracht aan. Maar een verhoging die al gevraagd was, kan nog worden afgewerkt. Het andere risico ontstaat als de verbinding terugkomt: een systeem dat de laatste opdracht opnieuw verstuurt, zou de snelheid zonder waarschuwing veranderen. Vraag dit na voordat je een systeem kiest.
+
+### Raak ik mijn activiteit kwijt?
+
+Nee, de activiteit wordt in het horloge opgeslagen. Een deel van het tempo of van de afstand kan ontbreken.
+
+### Kan wifi de bluetoothverbinding verbreken?
+
+Wifi kan ze storen: wifi op 2,4 GHz en bluetooth gebruiken dezelfde frequenties. Zet de router verder van de loopband als de verbinding vaak wegvalt.
+
+## Bronnen
+
+- [Garmin-forum (in het Engels): wat er gebeurt als een voetsensor de verbinding verliest](https://forums.garmin.com/sports-fitness/sports-fitness/f/forerunner-935/143436/what-happens-when-a-footpod-disconnects-in-the-middle-of-a-run)
+- [Trotalink: veiligheidsregels](https://trotalink.com/nl/handleiding.html#securite)
+- Metingen van Trotalink op een Domyos T900D en een Garmin Epix Pro, december 2026
+
+---
+
+# Met een constante hartslag lopen op de loopband
+
+**Kort gezegd.** Tijdens een lange inspanning met constante snelheid **stijgt de hartslag vaak beetje bij beetje**. Om in een zone te blijven, moet je dan iets vertragen. Onze methode: houd de startsnelheid minstens **90 seconden** aan, kijk dan naar het gemiddelde over 30 seconden in plaats van naar het cijfer van het moment, en stel bij met kleine stapjes van 0,1 tot 0,4 km/h.
+
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/constante-hartslag.html
+
+> Dit artikel legt een techniek uit. Het is geen trainingsschema en geen medisch advies. Vraag raad aan een arts voordat je opnieuw begint te sporten, en bij een hartziekte, een medische behandeling of pijn. Een horloge is geen medisch apparaat.
+
+## Waarom je hart de snelheid niet volgt
+
+*Bij een constante snelheid stijgt de hartslag eerst snel en loopt daarna langzaam verder op.*
+
+Er gebeuren twee dingen als je versnelt:
+
+1. **Een vertraging.** Je hart heeft een tot enkele minuten nodig om zich aan de nieuwe inspanning aan te passen. Het cijfer dat je na 20 seconden afleest, zegt bijna niets.
+2. **Een geleidelijke stijging.** Zelfs bij constante snelheid blijft de hartslag vaak oplopen. Onderzoekers noemen dat **cardiovasculaire drift**; die verschijnt meestal na 10 tot 20 minuten inspanning. Hoe groot ze is, hangt af van de persoon en de omstandigheden.
+
+Warmte en te weinig drinken versterken dit. In een ruimte zonder wind helpt een ventilator echt.
+
+## Je doel kiezen
+
+De zones vertrekken vaak van de maximale hartslag. De formule ‘220 min je leeftijd’ is bekend, maar een grote analyse van 351 studies stelt eerder **208 − 0,7 × leeftijd** voor. Op je 40e geven beide formules 180 slagen per minuut. Op je 60e geeft de tweede 166 in plaats van 160.
+
+Dat zijn **gemiddelden**. Je echte maximum kan er duidelijk van afwijken. De zones van je horloge, ingesteld met je eigen metingen, zijn een beter vertrekpunt. Ze kunnen ook uitgaan van de hartslagreserve of van de drempel: zie de [woordenlijst](https://trotalink.com/nl/leren/woordenlijst.html#fc-reserve).
+
+## De methode met de hand
+
+Deze cijfers zijn de instellingen van Trotalink, gekozen na onze tests. Het zijn geen normen.
+
+1. Warm op en stel dan een comfortabele snelheid in.
+2. Houd die snelheid minstens 90 seconden aan, zonder iets aan te raken.
+3. Kijk naar het gemiddelde over 30 seconden.
+4. Verschil van 3 slagen of minder: verander niets.
+5. Groter verschil: pas aan met 0,1 km/h per 3 slagen, hoogstens 0,4 km/h per keer.
+6. Kijk na 30 seconden opnieuw naar het gemiddelde. Deze correcties zijn klein: je hoeft niet nog eens 90 seconden te wachten.
+
+> Als de meting wegvalt, verspringt of onzinnig lijkt, **versnel dan nooit**: houd de snelheid aan of vertraag, en controleer de sensor.
+
+De klassieke fout is te snel bijstellen. Je versnelt omdat je hartslag onder het doel ligt, daarna stijgt hij te ver, je vertraagt te veel, enzovoort.
+
+## Wat een automatische regeling oplevert
+
+Trotalink past deze regels vanzelf toe als de stap van het horloge een hartslagdoel heeft. Als het vertrekt van een snelheid die het al heeft geleerd, wacht het zelfs 3 minuten voordat het versnelt. Komt er 5 seconden lang geen meting binnen, dan versnelt het niet meer. Bij een test van 38 minuten met een doel van 135 slagen per minuut was het gemiddelde **137**, tussen 132 en 142. Dat is het resultaat van één persoon op één loopband: geen belofte. De details staan in de [handleiding](https://trotalink.com/nl/handleiding.html#regulation).
+
+## Pols of borstband?
+
+De polssensor werkt goed bij een gelijkmatig tempo. Hij kan zich vergissen als het horloge los zit, als je huid koud is of als de inspanning snel verandert. Een borstband reageert sneller.
+
+Wil je dat het horloge zijn meting naar een ander apparaat stuurt, schakel dan het **delen van de hartslag** in bij de instellingen. Dat verbruikt iets meer batterij.
+
+## Veelgestelde vragen
+
+### Moet ik vertragen of mijn hartslag laten stijgen?
+
+Dat hangt af van je doel. Mikt de sessie op een zone, dan vertraag je. Mikt ze op een tempo, dan houd je de snelheid aan en aanvaard je de stijging.
+
+### Waarom is mijn hartslag hoger op de loopband dan buiten?
+
+Warmte is een veelvoorkomende oorzaak: zonder luchtstroom koelt je lichaam minder goed af.
+
+### Kan ik aan intervaltraining doen met een hartslagdoel?
+
+Voor korte inspanningen niet: je hart heeft geen tijd om te reageren. Gebruik snelheidsdoelen. Zie [intervaltraining op de loopband](https://trotalink.com/nl/leren/intervaltraining-loopband.html).
+
+## Bronnen
+
+- [Coyle en González-Alonso, 2001 (in het Engels): cardiovasculaire drift tijdens langdurige inspanning](https://pubmed.ncbi.nlm.nih.gov/11337829/)
+- [Tanaka et al., 2001 (in het Engels): maximale hartslag geschat op basis van leeftijd](https://pubmed.ncbi.nlm.nih.gov/11153730/)
+- [Garmin (in het Engels): de hartslag delen tijdens een activiteit](https://www8.garmin.com/manuals/webhelp/fenix6-6ssport/EN-US/GUID-57A88A77-3813-4E79-9DB1-FC95B06F01BA.html)
+- Tests van Trotalink op een Domyos T900D, december 2026
+
+---
+
+# Intervaltraining op een loopband
+
+**Kort gezegd.** Op een loopband **heeft de band tijd nodig om van snelheid te veranderen**: 10 seconden van 8 naar 12 km/h bij de loopband die we hebben getest. Inspanningen van 30 seconden verliezen zo een flink deel van hun duur. Kies liever inspanningen van **1 tot 5 minuten**, en start de versnelling iets voor het begin van de inspanning.
+
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/intervaltraining-loopband.html
+
+## De tijd die je verliest tijdens het versnellen
+
+*Van 8 naar 12 km/h heeft de band ongeveer 10 seconden nodig. Als je de verhoging vroeger start, heb je de juiste snelheid bij het begin van de inspanning.*
+
+Dit hebben we gemeten op een Domyos T900D:
+
+| Verandering | Duur |
+|---|---|
+| 8 → 12 km/h | 10 s |
+| 4 → 18 km/h | 30 s |
+| 18 → 4 km/h | 30 s |
+
+Dat is ongeveer 2 seconden reactietijd, en daarna een halve km/h per seconde. Andere loopbanden zijn sneller of trager: klok de jouwe.
+
+Bij een inspanning van 30 seconden tussen 8 en 12 km/h gaat een derde van de tijd naar het versnellen. Bij een inspanning van 3 minuten is dat nog maar 6 %.
+
+## Welk formaat kies je?
+
+| Formaat | Op de loopband | Opmerking |
+|---|---|---|
+| 30 s snel / 30 s traag | Niet erg geschikt | Een groot deel van de tijd gaat naar versnellen en vertragen |
+| 1 min / 1 min | Mogelijk | Houd het snelheidsverschil beperkt |
+| 2 tot 5 min | Goed geschikt | De snelheid is bijna de hele tijd stabiel |
+| Oplopend tempo | Heel geschikt | Kleine stapjes, zonder schokken |
+
+## Een voorbeeldsessie
+
+| Stap | Duur | Snelheid |
+|---|---|---|
+| Opwarming | 10 min | rustig |
+| 6 herhalingen: snel | 2 min | stevig tempo, nog onder controle |
+| 6 herhalingen: traag | 2 min | heel rustig |
+| Cooling-down | 5 min | wandelen of joggen |
+
+Totale duur: 39 minuten. Dit is een voorbeeld van hoe je een sessie opbouwt, geen trainingsschema. Pas de snelheden aan je niveau aan met de [tempotabel](https://trotalink.com/nl/leren/tempo-snelheid-omrekenen.html).
+
+## De sessie programmeren op het horloge
+
+1. Maak de training in Garmin Connect, met stappen op **tijd** of op **afstand**.
+2. Geef elke stap een **tempo** als doel. Vermijd een hartslagdoel bij korte inspanningen.
+3. Vermijd stappen die je met de Lap-knop beëindigt: niemand kan weten wanneer de volgende begint.
+4. Stuur de training naar het horloge.
+
+Zonder extra materiaal kondigt het horloge de stap aan en stel jij de loopband in. Met een systeem dat de band aanstuurt, volgt de loopband. Trotalink start de verhoging **vroeger**, zodat de band bij het begin van de stap de juiste snelheid heeft, en waarschuwt 5 seconden vooraf. Daardoor is het einde van het herstel iets korter: enkele seconden minder op trage snelheid. De verlaging start wel pas bij de wissel van stap.
+
+## Veilig blijven
+
+- Veiligheidssleutel aan je kleding vastgemaakt, altijd.
+- Spring niet op de zijkanten van de loopband terwijl de band snel draait. Laat de band vertragen.
+- Voer de snelheid bij de eerste sessie stap voor stap op.
+- Laat plaats vrij achter de loopband.
+- Stop bij pijn, duizeligheid of ongewone kortademigheid.
+
+## Veelgestelde vragen
+
+### Moet je de steunen vasthouden tijdens het versnellen?
+
+Alleen als je je evenwicht verliest. Als je de steunen vasthoudt terwijl je loopt, verandert je pas en klopt de meting van het horloge niet meer. Heb je de steunen nodig, dan is de snelheid te hoog.
+
+### Hoe doe je heuveltraining?
+
+Houd de snelheid aan en verander de helling. Ook die heeft enkele seconden nodig om te stijgen. Zie [de helling](https://trotalink.com/nl/leren/helling-echte-route.html).
+
+### Waarom loopt het tempo op het horloge achter?
+
+Het horloge vlakt het tempo af om het leesbaar te maken. Tijdens het versnellen of vertragen toont het een iets oudere waarde. Kijk naar de snelheid van de loopband.
+
+## Bronnen
+
+- Tijden gemeten door Trotalink op een Domyos T900D, december 2026
+- [Trotalink: vooruitlopen op verhogingen](https://trotalink.com/nl/handleiding.html#anticipation)
+- [Decathlon (in het Frans): ondersteuning voor de T900D-loopband](https://support.decathlon.fr/t900d)
+
+---
+
+# De helling instellen en een echte route lopen op de loopband
+
+**Kort gezegd.** Een helling van **1 %** compenseert het gebrek aan wind, maar vooral als je snel loopt: bij de twee laagste snelheden van de studie was 0 % ook goed. Hoogtemeters bereken je makkelijk: 1 km aan 5 % is ongeveer **50 m** klimmen. Om een echte wedstrijd na te lopen, vertrek je van het GPX-bestand en zet je de hoogte om in hellingen.
+
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/helling-echte-route.html
+
+## Moet je altijd 1 % instellen?
+
+Deze regel komt uit een studie van 1996. Negen getrainde lopers liepen van 10,5 tot 18 km/h, op een loopband met verschillende hellingen en op een vlakke weg. Het idee: op een loopband remt de lucht de loper niet af, dus is de inspanning iets kleiner.
+
+| Snelheid | Helling die het dichtst bij de weg ligt |
+|---|---|
+| 10,5 en 12 km/h | 0 % of 1 %: geen duidelijk verschil |
+| 13,5 km/h | 1 % |
+| 15 en 16,5 km/h | 1 tot 2 % |
+| 18 km/h | tussen 1 en 2 %, zonder duidelijk verschil |
+
+In de praktijk: loop bij een rustig tempo gerust vlak als je dat liever hebt. Voor een snelle sessie die op de weg moet lijken, stel je 1 % in. De studie gaat over negen getrainde mannen en inspanningen van 6 minuten: zie ze als een richtlijn.
+
+## De hoogtemeters berekenen
+
+Hoogtemeters (m) = afstand (m) × helling (%) ÷ 100
+
+| Afstand | 2 % | 5 % | 8 % |
+|---|---|---|---|
+| 500 m | 10 m | 25 m | 40 m |
+| 1 km | 20 m | 50 m | 80 m |
+| 5 km | 100 m | 250 m | 400 m |
+
+De loopband brengt je niet echt omhoog: het zijn de hoogtemeters die een weg met dezelfde helling zou hebben. Garmin voegt ze niet altijd toe aan de activiteit.
+
+Strikt genomen bereken je een helling met de horizontale afstand, niet met die van de band. Bij 10 % is het verschil maar ongeveer 0,5 %: de formule volstaat.
+
+## Een echte route nalopen
+
+Een **GPX**-bestand bevat de punten van de route en meestal ook hun hoogte. Zonder hoogte kun je de hellingen er niet uit afleiden. Daarna moet je:
+
+1. de afstand tussen de punten meten;
+2. de hoogte afvlakken, want die verspringt van punt tot punt;
+3. de helling van elk stuk berekenen;
+4. de hellingen beperken tot wat de loopband kan;
+5. de helling op het juiste moment veranderen.
+
+Voorbeeld: de **20 km door Brussel** is 20,4 km lang met 160 m klimmen, en heeft hellingen van −6 tot +4,8 % als de hoogte is afgevlakt.
+
+Trotalink doet dit werk vanuit een GPX- of TCX-bestand. Zie [de handleiding](https://trotalink.com/nl/handleiding.html#parcours). In onze test werd elke helling op een twintigtal meter na op de juiste plaats bereikt.
+
+## De grenzen van de loopband
+
+- **Afdalingen.** Veel loopbanden gaan niet onder 0 %. Afdalingen blijven dan vlak.
+- **Stapjes.** De T900D die we hebben gemeten, gaat van 0 tot 10 %, in stapjes van 0,5 %.
+- **Traagheid.** Het loopvlak heeft enkele seconden nodig om te bewegen. Kleine bultjes verdwijnen.
+- **Het totaal.** Na het afvlakken en beperken van de hellingen klim je op de loopband meestal minder dan op de route.
+
+> Een helling maakt de inspanning veel zwaarder. Ga met kleine stapjes omhoog, zorg dat de veiligheidssleutel aan je kleding vastzit en ga niet aan de steunen hangen.
+
+## Veelgestelde vragen
+
+### Heeft wandelen op een helling zin?
+
+Het is een manier om harder te werken zonder te lopen. De inspanning stijgt snel: begin met een kleine helling en houd je [hartslag](https://trotalink.com/nl/leren/constante-hartslag.html) in het oog.
+
+### Is een helling van 10 % hetzelfde als 10 graden?
+
+Nee. 10 % betekent 10 m stijgen per 100 m horizontaal. Dat is ongeveer 5,7 graden.
+
+### Waarom toont mijn horloge een andere hoogte?
+
+Binnen kent het horloge de helling niet. Sommige gebruiken een barometer, en die merkt de helling van een loopband niet.
+
+## Bronnen
+
+- [Jones en Doust, 1996 (in het Engels): helling van 1 % en energieverbruik bij het lopen](https://pubmed.ncbi.nlm.nih.gov/8887211/)
+- [Decathlon (in het Frans): T900D-loopband, helling tot 10 %](https://support.decathlon.fr/t900d)
+- Profiel van de 20 km door Brussel en hellingtest: berekeningen en metingen van Trotalink, december 2026
+
+---
+
+# Hoeveel stroom verbruikt een loopband?
+
+**Kort gezegd.** Een loopband verbruikt meestal tussen **300 en 900 watt** terwijl je loopt, veel minder dan het vermogen dat op de motor staat. Een uur kost dus ongeveer **€ 0,10 tot € 0,30** bij een stroomprijs van € 0,30/kWh. Voor drie sessies van 45 minuten per week reken je op ongeveer € 10 tot € 33 per jaar.
+
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/stroomverbruik-loopband.html
+
+## Gemeten watt, geen paardenkracht
+
+Het vermogen van de motor, in paardenkracht (pk of HP), zegt wat hij kan leveren: continu, of alleen als piek, afhankelijk van de reclame. Het vermogen in watt op het etiket is wat het toestel hoogstens kan vragen. Tijdens een gewone loopsessie vraagt de loopband veel minder. Een artikel van Slate beschrijft in 2010 een test van vijf grote merken: van **280 tot 928 watt**. Het laagste cijfer hoort bij wandelen aan 5,6 km/h.
+
+We hebben de Domyos T900D nog niet gemeten. Deze cijfers geven dus een orde van grootte, niet het verbruik van die loopband zelf, en recente loopbanden kunnen anders zijn.
+
+## Wat het verbruik doet variëren
+
+- **De snelheid:** dat is de belangrijkste factor.
+- **Je gewicht:** een zwaardere loper drukt harder op de band, en de motor moet harder werken.
+- **De staat van de band:** een droge of vuile band geeft wrijving. Slate noemt tot 30 % extra verbruik op een oude loopband.
+- **De helling:** de motor die het loopvlak optilt, draait alleen tijdens het veranderen.
+- **Stand-by:** laag, maar permanent als de loopband aan blijft.
+
+## De kosten berekenen
+
+Energie (kWh) = vermogen (W) × duur (h) ÷ 1.000
+
+| Sessie | Bij 280 W | Bij 928 W |
+|---|---|---|
+| 30 minuten | 0,14 kWh, dus € 0,04 | 0,46 kWh, dus € 0,14 |
+| 1 uur | 0,28 kWh, dus € 0,08 | 0,93 kWh, dus € 0,28 |
+| 3 × 45 min per week, een jaar lang | 33 kWh, dus € 10 | 109 kWh, dus € 33 |
+
+Berekend met € 0,30/kWh. Vervang die prijs door die van je eigen contract. Is het verschil tussen watt en kilowattuur niet duidelijk, dan legt Ampliplan het uit in [Vermogen en energie](https://ampliplan.org/nl/apprendre/puissance-energie.html).
+
+Ter vergelijking: een ecoprogramma van een wasmachine vraagt ongeveer 0,5 kWh. SBG Energy geeft meer voorbeelden in zijn [richtwaarden voor verbruik](https://sbg-energy.com/reperes-consommation) (in het Frans).
+
+## Je eigen loopband meten
+
+1. Neem een energiemeter voor het stopcontact die geschikt is voor **16 A** en voor toestellen met een motor. Controleer of de handleiding van de loopband het niet verbiedt.
+2. Steek hem rechtstreeks in het stopcontact in de muur, zonder stekkerdoos.
+3. Loop 10 minuten op je gewone snelheid.
+4. Lees de energie in kWh af en vermenigvuldig met 6 om een uur te krijgen.
+5. Meet ook het stand-byverbruik, met de loopband aan maar stilstaand, gedurende enkele uren.
+
+Kijk naar de energie en niet naar de watt: het vermogen verspringt bij elke pas.
+
+## Lopen als de zon stroom levert
+
+Heb je zonnepanelen, dan kan een sessie midden op de dag je eigen productie gebruiken. Een loopband vraagt een bescheiden vermogen, dat een kleine installatie bij mooi weer vaak dekt.
+
+Verwacht geen grote besparing: het gaat om enkele tientallen kWh per jaar. Het principe geldt wel voor het hele huis. SBG Energy legt uit wat [zelfverbruik](https://sbg-energy.com/autoconsommation) is en [wat je met je overschot aan zonnestroom doet](https://sbg-energy.com/surplus-solaire-usages) (beide in het Frans).
+
+## Minder verbruiken
+
+- Zet de schakelaar van de loopband uit na de sessie.
+- Onderhoud de band: spanning, centrering en smering volgens de handleiding.
+- Stofzuig regelmatig rond en onder de loopband, met de stekker uit het stopcontact.
+
+## Veelgestelde vragen
+
+### Verbruikt een loopband meer dan een hometrainer?
+
+Meestal wel. Op een fiets laat je het toestel zelf draaien. Op een gemotoriseerde loopband drijft de motor de band aan.
+
+### Mag je een loopband op een stekkerdoos aansluiten?
+
+Dat is af te raden: handleidingen vragen meestal een stopcontact in de muur, soms op een aparte stroomkring. Zie [waarom een loopband de stroom doet uitvallen](https://trotalink.com/nl/leren/loopband-stroom-valt-uit.html).
+
+### Verbruikt het Trotalink-kastje veel?
+
+We hebben het niet gemeten. De USB-poort van de console volstaat om het te voeden, dus heel weinig vergeleken met de motor. Op onze T900D gaat het samen met de loopband uit.
+
+## Bronnen
+
+- [Slate, 2010 (in het Engels): gemeten vermogen van vijf loopbanden, invloed van gewicht en slijtage](https://slate.com/technology/2010/11/what-s-the-greenest-way-to-exercise-in-the-winter.html)
+- [SBG Energy (in het Frans): richtwaarden voor verbruik en gemiddelde prijs van € 0,30/kWh](https://sbg-energy.com/reperes-consommation)
+- [Decathlon (in het Frans): onderhoud van de T900D-loopband](https://support.decathlon.fr/t900d)
+
+---
+
+# De loopband doet de stroom uitvallen: wat nu?
+
+**Kort gezegd.** Kijk eerst **wat er is uitgevallen**. Is het de **automaat** (automatische zekering), dan loopt er te veel stroom: een overbelaste stroomkring, een geblokkeerde motor of kortsluiting. Is het de **verliesstroomschakelaar** (ook differentieel, of aardlekschakelaar in Nederland), dan lekt er stroom weg naar de aarde, in de loopband of ergens anders. **Probeer niets meer** bij een brandgeur, ongewone warmte, een beschadigde kabel, vocht of tintelingen: schakel de stroom uit in de verdeelkast en laat alles nakijken. Merk je niets van dat alles, probeer dan **één enkele keer** de loopband alleen op een stopcontact in de muur. Valt de beveiliging weer uit, trek dan de stekker uit en neem contact op met de klantendienst. **Verwijder nooit de verliesstroomschakelaar.**
+
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/loopband-stroom-valt-uit.html
+
+> Open de afdekking van de motor niet en werk niet in de verdeelkast. Voel je tintelingen als je de loopband aanraakt, schakel dan de stroom uit in de verdeelkast, trek de stekker uit en gebruik het toestel niet meer.
+
+## Wanneer je meteen stopt
+
+| Wat je merkt | Wat je doet |
+|---|---|
+| Brandgeur, rook, zwarte vlek | Stroom uitschakelen in de verdeelkast, stekker uittrekken, niet meer gebruiken |
+| Stopcontact, stekker of kabel warm of beschadigd | Het stopcontact en de loopband niet meer gebruiken |
+| Loopband of stopcontact nat, vochtige ruimte | Stroom uitschakelen in de verdeelkast voordat je iets aanraakt |
+| Tintelingen bij het aanraken | Stroom uitschakelen in de verdeelkast en stekker uittrekken |
+| De beveiliging valt een tweede keer uit | Ze niet meer inschakelen terwijl de loopband aangesloten is |
+
+Laat in al deze gevallen de installatie nakijken door een elektricien, of de loopband door de klantendienst, **voordat** je hem weer gebruikt. Ga bij brand naar buiten en bel de hulpdiensten.
+
+## Automaat of verliesstroomschakelaar?
+
+| | Automaat | Verliesstroomschakelaar |
+|---|---|---|
+| Opschrift in de verdeelkast | Een aantal ampère, zoals C16 of C20 | Een gevoeligheid in mA en een testknop |
+| Wat hij uitschakelt | Eén stroomkring | Meerdere stroomkringen tegelijk |
+| Wat hij heeft gedetecteerd | Te veel stroom | Stroom die weglekt naar de aarde |
+| Typische oorzaak | Te veel toestellen, geblokkeerde motor, kortsluiting | Vocht, beschadigde isolatie, elektrisch filter |
+
+Ampliplan beschrijft de volledige aanpak, met schema's: [de automaat valt uit](https://ampliplan.org/nl/apprendre/disjoncteur-qui-saute.html) en [de verliesstroomschakelaar valt uit](https://ampliplan.org/nl/apprendre/differentiel-qui-saute.html).
+
+Let op: één toestel in de verdeelkast kan beide functies hebben. Dat heet een **differentieelautomaat** (aardlekautomaat in Nederland). Er staan dan zowel een aantal ampère als een gevoeligheid in mA op. Het opschrift alleen zegt dan niet waarom hij is uitgevallen: behandel de storing bij twijfel als een lekstroom.
+
+## Als het de automaat is
+
+Een stroomkring van 16 A op 230 V kan ongeveer 3.680 W leveren aan een eenvoudig toestel zoals een elektrische kachel. Met een motor en zijn elektronica is dat iets minder. De loopband alleen [vraagt veel minder](https://trotalink.com/nl/leren/stroomverbruik-loopband.html). Maar met een elektrische kachel of een droogkast op dezelfde stroomkring is de grens snel bereikt.
+
+1. Trek de stekker uit van de andere toestellen op dezelfde stroomkring.
+2. Sluit de loopband rechtstreeks aan op een stopcontact in de muur, zonder verlengsnoer of stekkerdoos.
+3. Valt de automaat uit zodra je de loopband aanzet, blijf het dan niet proberen. De oorzaak kan de inschakelstroom zijn, een korte piek bij het starten, maar ook kortsluiting, de motor of zijn printplaat.
+4. Als de loopband moeite heeft of vertraagt, controleer dan de band: als die te strak of te droog is, moet de motor harder werken.
+
+Op de T900D wijst code **E5** op de console precies op te veel stroom in de motor. Decathlon vraagt om het toestel een minuut uit te zetten en dan contact op te nemen met de ondersteuning als de code terugkomt.
+
+## Als het de verliesstroomschakelaar is
+
+In een loopband zitten een elektronische snelheidsregelaar en een filter. Dat filter laat een heel kleine stroom naar de aarde door, ook zonder defect. Die komt bij de stroom van de andere toestellen achter dezelfde verliesstroomschakelaar: computer, wasmachine, verlichting.
+
+1. Trek de stekker van de loopband uit en schakel de verliesstroomschakelaar weer in. Valt hij weer uit, dan zit het probleem ergens anders.
+2. Trek de stekker uit van de andere toestellen in dezelfde zone en probeer dan de loopband alleen.
+3. Als de verliesstroomschakelaar met alleen de loopband nog altijd uitvalt, **is de loopband verdacht**: stop daar en bel de klantendienst.
+4. Valt hij alleen uit als alles is aangesloten, vraag dan een elektricien om de stroomkringen te verdelen.
+
+Denk ook aan de plaats: een loopband in een vochtige kelder of garage kan een isolatiefout krijgen. De stroom loopt dan waar hij niet hoort, bijvoorbeeld in de metalen delen. Tegen dat gevaar schakelt de verliesstroomschakelaar de stroom uit.
+
+## In de handleiding staat ‘geen stopcontact met aardlekbeveiliging’
+
+Sommige Amerikaanse handleidingen schrijven het letterlijk, bijvoorbeeld die van de Spirit CT800: nooit een **GFCI**-stopcontact. Pas die zin thuis niet zomaar toe.
+
+- Deze handleidingen gaan over het Amerikaanse stroomnet: die van Spirit spreekt over 120 V en een aparte stroomkring van 20 A.
+- In de Verenigde Staten reageren deze stopcontacten op een lekstroom van ongeveer 5 mA. In Europa gebruiken we vooral 30 mA, veel minder gevoelig.
+- In België is de verliesstroomschakelaar verplicht in elke huisinstallatie. De regels verschillen van land tot land: een elektricien kent die van jouw land. Zie [de rol van de verliesstroomschakelaar](https://ampliplan.org/nl/apprendre/differentiel.html).
+
+De juiste reflex is het lek te zoeken, niet de beveiliging weg te halen. Een elektricien kan een beter aangepaste verliesstroomschakelaar plaatsen, of een aparte stroomkring voor de loopband.
+
+## Wat de band doet als de stroom terugkomt
+
+Als de stroom terugkomt, moet een loopband blijven stilstaan. Haal toch de veiligheidssleutel weg voordat je de stroom in de verdeelkast weer inschakelt, en zorg dat er niemand op de band staat.
+
+## Veelgestelde vragen
+
+### De stroom valt pas na 20 minuten uit: waarom?
+
+Warmte kan een defect aan het licht brengen: een motor die te hard moet werken, een te droge band, versleten isolatie. Noteer de duur en de snelheid, dat helpt de hersteller.
+
+### Kan een stekkerdoos met overspanningsbeveiliging helpen?
+
+Niet bij dit probleem. Er zit soms een filter in dat zijn eigen lekstroom toevoegt.
+
+### Mag ik een verlengsnoer gebruiken?
+
+Liever niet. Staat de handleiding het toe, neem dan een kort snoer met dikke aders, helemaal afgerold en met aarding.
+
+## Bronnen
+
+- [Ampliplan: de verliesstroomschakelaar valt uit, stap voor stap de oorzaak vinden](https://ampliplan.org/nl/apprendre/differentiel-qui-saute.html)
+- [Ampliplan: de automaat valt uit, wat nu](https://ampliplan.org/nl/apprendre/disjoncteur-qui-saute.html)
+- [Decathlon (in het Frans): foutcodes van de T900D-loopband](https://support.decathlon.fr/t900d)
+- [Spirit CT800 (in het Engels): handleiding, elektrische aansluiting](https://www.spiritfitness.com/pub/media/wysiwyg/products/pdfs/CT800_OwnersManual_2020_20200603.pdf)
+
+---
+
+# Woordenlijst van de loopband en het sporthorloge
+
+**Kort gezegd.** De woorden die je tegenkomt in de menu's van het horloge, de handleiding van de loopband en de apps, uitgelegd in een of twee zinnen, met een link naar het artikel erover.
+
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/woordenlijst.html
+
+## Afvlakking
+
+Berekening die de kleine schommelingen van een meting dempt om ze leesbaar te maken. In ruil reageert de weergave iets later.
+
+## ANT+
+
+Draadloze verbinding met laag vermogen, gebruikt door sportsensoren. Meerdere apparaten kunnen naar dezelfde sensor luisteren. Zie [Bluetooth, ANT+ en FTMS](https://trotalink.com/nl/leren/bluetooth-ant-ftms.html).
+
+## Automaat (automatische zekering)
+
+Beveiliging in de verdeelkast die een stroomkring uitschakelt als de stroom te groot is. Zie [wat je doet als hij uitvalt](https://trotalink.com/nl/leren/loopband-stroom-valt-uit.html).
+
+## Automatische pauze (Auto Pause)
+
+Instelling die de timer stopt als je niet meer beweegt. Op een loopband moet het horloge daarvoor de snelheid kennen.
+
+## Band
+
+Oppervlak dat onder je voeten door beweegt. De spanning, centrering en smering beïnvloeden het geluid, de slijtage en het [verbruik](https://trotalink.com/nl/leren/stroomverbruik-loopband.html).
+
+## Bedieningspunt (Control Point)
+
+Deel van [FTMS](https://trotalink.com/nl/leren/woordenlijst.html#ftms) dat de opdrachten ontvangt: starten, stoppen, de snelheid of de helling wijzigen. Het heeft nummer `0x2AD9`.
+
+## Bluetooth Low Energy (BLE)
+
+De vorm van bluetooth die horloges, sensoren en de meeste slimme loopbanden gebruiken. Ze verstuurt weinig gegevens en verbruikt weinig.
+
+## Bluetoothkenmerk (characteristic)
+
+Eén bepaald gegeven in een service: je kunt het lezen, ontvangen of soms schrijven. De snelheid van de loopband is er een.
+
+## bpm
+
+Slagen per minuut (beats per minute): de eenheid van de [hartslag](https://trotalink.com/nl/leren/woordenlijst.html#frequence-cardiaque).
+
+## Brug (gateway)
+
+Apparaat dat vertaalt tussen twee systemen die elkaar niet begrijpen. [Trotalink](https://trotalink.com/nl/) is er een, tussen een loopband en een horloge.
+
+## Cadans
+
+Aantal passen per minuut. Veel sensoren tellen maar één been; het horloge verdubbelt dan de waarde.
+
+## Cardiale drift
+
+Langzame stijging van de hartslag terwijl de snelheid niet verandert. Ze is sterker als het warm is.
+
+## Connect IQ
+
+Systeem van Garmin om apps, wijzerplaten en [gegevensvelden](https://trotalink.com/nl/leren/woordenlijst.html#champ-de-donnees) aan een horloge toe te voegen.
+
+## Console
+
+Bedieningspaneel van de loopband: scherm, knoppen voor snelheid en helling, Stop-knop.
+
+## Cooling-down
+
+Rustig einde van een sessie, waarbij je hartslag geleidelijk weer daalt.
+
+## dBm
+
+Eenheid voor de sterkte van een radiosignaal. Voor een ontvangen signaal is ze bijna altijd negatief: −60 dBm is een goed signaal, −90 dBm een heel zwak signaal.
+
+## Delen van de hartslag
+
+Instelling waarmee het horloge je hartslag naar een ander apparaat stuurt, zoals een loopband of een fietscomputer.
+
+## Doel
+
+Bereik waarin je tijdens een stap moet blijven: een tempo, een hartslag of een andere meting.
+
+## Draadloze update (OTA)
+
+Vervanging van de [firmware](https://trotalink.com/nl/leren/woordenlijst.html#firmware) via wifi of bluetooth, zonder een kabel aan te sluiten.
+
+## Drempeltempo
+
+Stevig tempo waarboven de vermoeidheid veel sneller toeneemt. Een getrainde loper houdt het ongeveer een uur vol. De precieze definitie verschilt per auteur.
+
+## Eigen protocol van een merk
+
+Taal die een merk voor zijn eigen producten heeft bedacht. Een andere app begrijpt ze niet, tenzij iemand ze heeft onderzocht.
+
+## ESP32
+
+Kleine, goedkope chip met wifi en bluetooth, veel gebruikt in doe-het-zelfprojecten. Trotalink werkt op twee ESP32-C3-kaarten.
+
+## FE-C
+
+Variant van [ANT+](https://trotalink.com/nl/leren/woordenlijst.html#ant) waarmee je fitnesstoestellen kunt aansturen, vooral fietstrainers.
+
+## Firmware
+
+Software die in een apparaat is opgeslagen: horloge, console van de loopband, kastje. Je werkt ze bij om functies te verbeteren of toe te voegen.
+
+## FIT
+
+Bestandsformaat van Garmin-horloges. Het bewaart alle metingen van een activiteit, of een training om te volgen.
+
+## FTMS (Fitness Machine Service)
+
+Gemeenschappelijk bluetoothprotocol voor fitnesstoestellen. Het geeft de metingen door en, als de fabrikant dat heeft voorzien, de [opdrachten](https://trotalink.com/nl/leren/loopband-aansturen.html).
+
+## GATT
+
+De manier waarop een [BLE](https://trotalink.com/nl/leren/woordenlijst.html#ble)-apparaat zijn gegevens ordent: in services, die [kenmerken](https://trotalink.com/nl/leren/woordenlijst.html#caracteristique) bevatten.
+
+## Gegevensveld
+
+Klein vak op een scherm van het horloge dat tijdens de activiteit informatie toont. Je kunt er andere installeren vanuit de [Connect IQ Store](https://trotalink.com/nl/leren/woordenlijst.html#connect-iq).
+
+## Gestructureerde training
+
+Sessie die in stappen is verdeeld, elk met een einde (duur, afstand of Lap-knop) en, als je wilt, een doel. Het horloge kondigt de stappen een voor een aan.
+
+## Gevraagde waarde
+
+Snelheid of helling die aan de loopband wordt gevraagd. De band bereikt ze geleidelijk: tijdens de [versnellingstijd](https://trotalink.com/nl/leren/woordenlijst.html#rampe) verschillen de gevraagde en de werkelijke snelheid.
+
+## Gps
+
+Satellietsysteem dat de positie geeft. Het werkt binnen niet goed en ziet de snelheid van een band niet.
+
+## GPX
+
+Bestandsformaat dat een route beschrijft: een reeks punten met hun positie en meestal ook hun hoogte.
+
+## Hartslag (HS)
+
+Aantal slagen van het hart per minuut, genoteerd als bpm. Zie [met een constante hartslag lopen](https://trotalink.com/nl/leren/constante-hartslag.html).
+
+## Hartslagband
+
+Sensor op de borst die de elektrische activiteit van het hart meet. Hij reageert sneller dan een polssensor.
+
+## Hartslagreserve
+
+Verschil tussen de [maximale hartslag](https://trotalink.com/nl/leren/woordenlijst.html#fc-max) en de hartslag in rust. Sommige methodes berekenen de zones ermee.
+
+## Hartslagzone
+
+Bereik van hartslagen dat bij een inspanningsniveau hoort, van heel licht tot heel zwaar. Het horloge telt er vaak 5.
+
+## Helling
+
+Stijging van de loopband, in procent. 5 % betekent 5 m stijgen per 100 m horizontaal. Zie [de helling instellen](https://trotalink.com/nl/leren/helling-echte-route.html).
+
+## Herstel
+
+Rustig deel tussen twee inspanningen. Je kunt wandelen of joggen.
+
+## Hoogtemeters (D+)
+
+Totaal van alle klimmetjes op een route, in meter. Afdalingen worden er niet afgetrokken.
+
+## Inschakelstroom
+
+Korte stroompiek op het moment dat een motor of een voeding start.
+
+## Intervaltraining
+
+Sessie die snelle inspanningen en herstel afwisselt. Zie [intervaltraining op de loopband](https://trotalink.com/nl/leren/intervaltraining-loopband.html).
+
+## Kalibratie
+
+Correctie van een meting op basis van een bekende waarde. Op een horloge voer je de afstand van de loopband in. Zie [hoe je dat doet](https://trotalink.com/nl/leren/garmin-horloge-kalibreren.html).
+
+## Kalibratiefactor
+
+Percentage dat op de meting van een [voetsensor](https://trotalink.com/nl/leren/woordenlijst.html#footpod) wordt toegepast. 100,0 betekent ‘geen correctie’.
+
+## Kilowattuur (kWh)
+
+Eenheid van energie, die van je factuur. Een toestel van 1.000 W dat 1 uur aanstaat, verbruikt 1 kWh.
+
+## Koppeling
+
+Eerste kennismaking tussen twee draadloze apparaten: ze herkennen elkaar en bewaren meestal sleutels om elkaar later vanzelf terug te vinden. Voor een gewone verbinding is ze niet altijd nodig.
+
+## Lap (ronde)
+
+Knop van het horloge waarmee je een ronde markeert of naar de volgende stap van een training gaat.
+
+## Latentie
+
+Vertraging tussen een gebeurtenis en het moment waarop ze wordt getoond of effect heeft.
+
+## Lekstroom
+
+Stroom die weglekt naar de aarde. Een heel kleine lekstroom is normaal bij een filter; een grotere wijst op een defect en doet de [verliesstroomschakelaar](https://trotalink.com/nl/leren/woordenlijst.html#differentiel) uitvallen.
+
+## Loopvlak (dek)
+
+Plaat onder de [band](https://trotalink.com/nl/leren/woordenlijst.html#bande) waarop je loopt. Een motor tilt ze op om de helling te maken.
+
+## MAS (maximale aerobe snelheid)
+
+Laagste snelheid waarbij je lichaam zo veel mogelijk zuurstof verbruikt. Je gebruikt ze om intervaltraining in te stellen.
+
+## Maximale hartslag
+
+Het hoogste ritme dat je hart bij inspanning bereikt. Formules op basis van leeftijd geven een gemiddelde, niet jouw waarde.
+
+## mph (mijl per uur)
+
+Amerikaanse eenheid van snelheid. 1 mph is ongeveer 1,6 km/h. Controleer dit in de instellingen van een geïmporteerde loopband.
+
+## Nominaal vermogen
+
+Vermogen dat op het etiket van een toestel staat. Het werkelijke verbruik is vaak lager.
+
+## Opwarming
+
+Geleidelijk begin van een sessie, om je hart en spieren voor te bereiden op een snellere inspanning.
+
+## Pas
+
+In het dagelijkse gebruik één looppas. Strikt genomen is het de volledige cyclus van één been, dus twee passen.
+
+## RSC (Running Speed and Cadence)
+
+Bluetoothservice van voetsensoren. Hij geeft de snelheid, de cadans en soms de afstand door. Het nummer is `0x1814`.
+
+## RSSI
+
+Sterkte van het ontvangen radiosignaal, uitgedrukt in [dBm](https://trotalink.com/nl/leren/woordenlijst.html#dbm). Ze helpt om te weten of een apparaat te ver weg is.
+
+## Rustige duurloop
+
+Rustig lopen dat je lang volhoudt, terwijl je nog vlot kunt praten.
+
+## Snelheid
+
+De afstand die je in een uur aflegt, in km/h. Dat toont de loopband. 60 gedeeld door de snelheid geeft het [tempo](https://trotalink.com/nl/leren/woordenlijst.html#allure).
+
+## TCX
+
+Bestandsformaat van Garmin voor een activiteit of een route. Het kan de afstand, de hoogte en de hartslag bevatten.
+
+## Tempo
+
+De tijd die je nodig hebt om een kilometer te lopen, in minuten en seconden. Het is het omgekeerde van de snelheid: hoe kleiner het tempo, hoe sneller je gaat. Zie [de omrekentabel](https://trotalink.com/nl/leren/tempo-snelheid-omrekenen.html).
+
+## UUID
+
+Nummer dat een service of een meting in bluetooth aanduidt. Zo staat `0x1826` voor [FTMS](https://trotalink.com/nl/leren/woordenlijst.html#ftms).
+
+## Veiligheidssleutel
+
+Koord dat je aan je kleding vastmaakt. Komt het los van de [console](https://trotalink.com/nl/leren/woordenlijst.html#console), dan stopt de band. Het is de belangrijkste beveiliging van de loopband.
+
+## Verliesstroomschakelaar (aardlekschakelaar)
+
+Beveiliging die uitschakelt als er stroom weglekt naar de aarde, bijvoorbeeld door een persoon heen. Je verwijdert hem nooit. Zie [de loopband die de stroom doet uitvallen](https://trotalink.com/nl/leren/loopband-stroom-valt-uit.html).
+
+## Versnellingsmeter
+
+Klein onderdeel dat bewegingen meet. In het horloge dient het om passen te tellen en de afstand op een loopband te schatten.
+
+## Versnellingstijd (ramp)
+
+Tijd die de band nodig heeft om van de ene snelheid naar de andere te gaan. Zie [intervaltraining op de loopband](https://trotalink.com/nl/leren/intervaltraining-loopband.html).
+
+## VO₂ max
+
+Maximale hoeveelheid zuurstof die je lichaam bij inspanning kan gebruiken. Het horloge geeft een schatting, geen meting.
+
+## Voetsensor (footpod)
+
+Sensor die het horloge de snelheid en de cadans geeft, en vaak ook de afstand, zonder gps. Zie [waarvoor hij dient](https://trotalink.com/nl/leren/voetsensor.html).
+
+## Watt (W)
+
+Eenheid van vermogen: wat een toestel op een bepaald moment vraagt. Zie [het verbruik van een loopband](https://trotalink.com/nl/leren/stroomverbruik-loopband.html).
+
+## Zelfverbruik
+
+Deel van de productie van je zonnepanelen dat je ter plaatse gebruikt. SBG Energy legt het uit in [dit artikel](https://sbg-energy.com/autoconsommation) (in het Frans).

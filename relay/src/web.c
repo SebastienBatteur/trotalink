@@ -1,9 +1,11 @@
 // Relais : page web et API JSON. Les actions sur la bande sont exécutées par la carte principale
 // (mainlink.c) ; Wi-Fi : net.c ; code d'accès : auth.c ; mises à jour : bundle.c, ghupdate.c.
+#include <ctype.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include "app.h"
 #include "esp_app_desc.h"
 #include "esp_http_server.h"
@@ -27,8 +29,19 @@
 #include "sha256.h"
 
 
-extern const char index_html_start[] asm("_binary_index_html_start");
-extern const char index_html_end[] asm("_binary_index_html_end");
+// Page dans les quatre langues, compressée (gzip) : produite par tools/langues.py avant la compilation.
+#define PAGE_LANG(l) \
+    extern const char page_##l##_start[] asm("_binary_index_" #l "_html_gz_start"); \
+    extern const char page_##l##_end[] asm("_binary_index_" #l "_html_gz_end")
+PAGE_LANG(fr);
+PAGE_LANG(en);
+PAGE_LANG(nl);
+PAGE_LANG(de);
+static const struct {
+    char code[3];
+    const char *start, *end;
+} PAGES[] = {{"fr", page_fr_start, page_fr_end}, {"en", page_en_start, page_en_end},
+             {"nl", page_nl_start, page_nl_end}, {"de", page_de_start, page_de_end}};
 
 // ---------- utilitaires ----------
 
@@ -264,6 +277,33 @@ static void json_str(char *out, size_t n, const char *s)
 
 // ---------- pages ----------
 
+static int page_lang(const char *s)
+{
+    for (int i = 0; i < (int)(sizeof PAGES / sizeof PAGES[0]); i++)
+        if (!strncasecmp(s, PAGES[i].code, 2) && !isalpha((unsigned char)s[2])) return i;
+    return -1;
+}
+
+// Langue de la page : choix fait dans les réglages (cookie tl_lang), sinon langue préférée du navigateur
+// (poids « q ») ; aucune des quatre : anglais ; navigateur muet : français.
+static int choose_lang(httpd_req_t *r)
+{
+    char v[128] = "";
+    size_t n = sizeof v;
+    if (httpd_req_get_cookie_val(r, "tl_lang", v, &n) == ESP_OK) {
+        int i = page_lang(v);
+        if (i >= 0) return i;
+    }
+    v[0] = 0;
+    httpd_req_get_hdr_value_str(r, "Accept-Language", v, sizeof v);   // tronqué si trop long : le début suffit
+    if (!v[0]) return 0;
+    const char *codes[sizeof PAGES / sizeof PAGES[0]];
+    const int n_codes = (int)(sizeof codes / sizeof codes[0]);
+    for (int i = 0; i < n_codes; i++) codes[i] = PAGES[i].code;
+    const int i = pa_lang(v, codes, n_codes);
+    return i >= 0 ? i : 1;
+}
+
 static esp_err_t h_index(httpd_req_t *r)
 {
     if (!guard(r, G_READ)) return ESP_OK;
@@ -275,7 +315,10 @@ static esp_err_t h_index(httpd_req_t *r)
                        "form-action 'self'; frame-ancestors 'none'");
     httpd_resp_set_hdr(r, "Cache-Control", "no-cache");
     httpd_resp_set_type(r, "text/html; charset=utf-8");
-    return httpd_resp_send(r, index_html_start, index_html_end - index_html_start - 1);
+    httpd_resp_set_hdr(r, "Content-Encoding", "gzip");
+    httpd_resp_set_hdr(r, "Vary", "Accept-Language, Cookie");
+    int i = choose_lang(r);
+    return httpd_resp_send(r, PAGES[i].start, PAGES[i].end - PAGES[i].start);
 }
 
 // Gros tampons des pages : le serveur HTTP n'a qu'une tâche et traite les requêtes une par une.

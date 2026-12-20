@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<!-- Fabriqué par tools/langues.py : modifier docs/guide.html et traductions/de/site.json -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anleitung: Garmin-Uhr mit Domyos-Laufband koppeln | Trotalink</title>
+<meta name="description" content="Schritt für Schritt: Trotalink-Box installieren, als Garmin-Laufsensor koppeln, Telefon verbinden und die erste Einheit auf dem Laufband starten.">
+<link rel="canonical" href="https://trotalink.com/de/anleitung.html">
+<!--hreflang-->
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/guide.html">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/guide.html">
+<link rel="alternate" hreflang="nl" href="https://trotalink.com/nl/gids.html">
+<link rel="alternate" hreflang="de" href="https://trotalink.com/de/anleitung.html">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/guide.html">
+<!--/hreflang-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Anleitung: Garmin-Uhr mit Domyos-Laufband koppeln | Trotalink">
+<meta property="og:description" content="Schritt für Schritt: Trotalink-Box installieren, als Garmin-Laufsensor koppeln, Telefon verbinden und die erste Einheit auf dem Laufband starten.">
+<meta property="og:url" content="https://trotalink.com/de/anleitung.html">
+<meta property="og:image" content="https://trotalink.com/img/partage-de.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trotalink: Eine Garmin-Uhr steuert ein Laufband">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Startseite", "item": "https://trotalink.com/de/"}, {"@type": "ListItem", "position": 2, "name": "Erste Schritte", "item": "https://trotalink.com/de/anleitung.html"}]}</script>
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#contenu">Zum Inhalt springen</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="./"><img src="../icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <nav class="site-nav" aria-label="Hauptnavigation">
+    <a href="./">Startseite</a>
+    <a href="anleitung.html" aria-current="page">Anleitung</a>
+    <a href="handbuch.html">Handbuch</a>
+    <a href="kompatibilitaet.html">Kompatibilität</a>
+    <a href="download.html">Download</a>
+    <a href="ratgeber/">Ratgeber</a>
+  </nav>
+  <!--langues--><span class="langs" role="group" aria-label="Language"><a href="../guide.html" hreflang="fr" lang="fr" title="Français">FR</a><a href="../en/guide.html" hreflang="en" lang="en" title="English">EN</a><a href="../nl/gids.html" hreflang="nl" lang="nl" title="Nederlands">NL</a><a href="anleitung.html" hreflang="de" lang="de" title="Deutsch" aria-current="true">DE</a></span><!--/langues-->
+  <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Trotalink über GitHub Sponsors unterstützen (freiwillig)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Unterstützen</span></a>
+</div></header>
+
+<main id="contenu" class="wrap">
+<h1>Erste Schritte</h1>
+<p class="lead">Vom Aufstellen der Box bis zur ersten von der Uhr gesteuerten Einheit, in zehn Schritten. Rechnen Sie beim ersten Mal mit einer halben Stunde; danach genügt es, das Laufband einzuschalten.</p>
+
+<div class="callout danger">
+  <p><strong>Vor jedem Versuch:</strong> Befestigen Sie den Sicherheitsschlüssel des Laufbands an Ihrer Kleidung, bleiben Sie in Reichweite der Stopp-Taste der Konsole, und halten Sie Kinder und Tiere fern. Wenn die Box ausgeht, behält das Band seine letzte Geschwindigkeit: Nur die Konsole und der Schlüssel halten es dann an.</p>
+</div>
+
+<p class="mute small">Auf den Platinen muss die Firmware schon installiert sein. Falls nicht, lesen Sie zuerst die <a href="download.html#premiere-installation">Erstinstallation per USB</a>.</p>
+
+<ol class="steps">
+
+<li id="installer">
+<h3>Die Box aufstellen</h3>
+<div class="photos">
+  <img src="../img/boitier.png" width="480" height="320" loading="lazy" alt="Die geöffnete Trotalink-Box in Dreiviertelansicht: Plätze der beiden Platinen">
+  <img src="../img/boitier-dos.png" width="480" height="320" loading="lazy" alt="Die Box von oben: auf einer Seite die Hauptplatine, auf der anderen das Relais">
+  <img src="../img/boitier-face.png" width="480" height="320" loading="lazy" alt="Seite der geschlossenen Box mit dem USB-C-Anschluss für die Stromversorgung">
+</div>
+<ul>
+  <li>Stellen Sie die Box <strong>auf die Konsole des Laufbands</strong>. In zwei Metern Entfernung bricht die Bluetooth-Verbindung zum Laufband ab, und das Laufband piept bei jedem Versuch.</li>
+  <li>Stecken Sie das USB-C-Kabel in den <strong>USB-Anschluss der Konsole</strong>: Die Box schaltet sich dann mit dem Laufband ein und aus. Sie können auch ein 5-V-Ladegerät verwenden; die Box bleibt dann ständig an.</li>
+  <li>Schließen Sie die Domyos-App, Kinomap und jede andere mit dem Laufband verbundene App: Es lässt nur eine Verbindung gleichzeitig zu.</li>
+  <li>Schalten Sie das Laufband ein. Nach einigen Sekunden blinkt die blaue Leuchte der Hauptplatine <strong>einmal pro Sekunde kurz auf</strong>: Das Laufband wurde gefunden.</li>
+  <li>Sobald die Seite geöffnet ist (weiter unten), sehen Sie sich die Anzeige <span class="ui">Laufband</span> an: Sie zeigt das Signal in dBm. Es muss <strong>über −80 dBm</strong> bleiben; sonst stellen Sie die Box näher heran oder drehen Sie sie.</li>
+</ul>
+</li>
+
+<li id="foulee">
+<h3>Den Laufsensor auf der Uhr hinzufügen</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 240" role="img" aria-labelledby="w1-t">
+  <title id="w1-t">Uhr: Sensorliste, in der „Trotalink“ als Laufsensor gefunden wurde</title>
+  <circle cx="120" cy="120" r="116" class="s-phone"/>
+  <circle cx="120" cy="120" r="104" fill="#0b0f17"/>
+  <text x="120" y="58" text-anchor="middle" fill="#9ca3af" style="font:600 13px system-ui,sans-serif">Laufsensor</text>
+  <rect x="34" y="92" width="172" height="42" rx="10" fill="#2563eb"/>
+  <text x="120" y="119" text-anchor="middle" fill="#fff" style="font:700 17px system-ui,sans-serif">Trotalink</text>
+  <text x="120" y="160" text-anchor="middle" fill="#9ca3af" style="font:13px system-ui,sans-serif">Suche…</text>
+</svg>
+<figcaption>Die Box erscheint unter dem Namen „Trotalink“.</figcaption>
+</figure>
+</div>
+<p>Auf der Uhr: <span class="ui">Einstellungen</span> → <span class="ui">Sensoren und Zubehör</span> → <span class="ui">Neu hinzufügen</span> → <span class="ui">Laufsensor</span> → <span class="ui">Trotalink</span>.</p>
+<p>Das ist nur einmal nötig: Danach verbindet sich die Uhr von selbst wieder, auch nach einem Neustart der Box. In der Aktivität „Laufband“ kommen Pace und Distanz jetzt vom Band.</p>
+</li>
+
+<li id="fc">
+<h3>Das Senden der Herzfrequenz aktivieren</h3>
+<p>In den Einstellungen der Aktivität <span class="ui">Laufband</span>: <span class="ui">Herzfrequenz senden</span> → <span class="ui">Ein</span>.</p>
+<p>Die Uhr sendet dann während der ganzen Aktivität ihre Herzfrequenz an die Box. Sie wird für die Anzeige auf der Seite und für Einheiten mit HF-Ziel gebraucht. Wird das Senden außerhalb einer Aktivität gestartet, endet es nach etwa 3 Minuten von selbst.</p>
+</li>
+
+<li id="champ">
+<h3>Das Datenfeld „Etape tapis“ hinzufügen</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 240" role="img" aria-labelledby="w2-t">
+  <title id="w2-t">Uhr: Datenfeld Etape tapis mit der Anzeige verbunden, Schritt 1 von 9,5 bis 10,0 km/h und der Zahl der Sendungen</title>
+  <circle cx="120" cy="120" r="116" class="s-phone"/>
+  <circle cx="120" cy="120" r="104" fill="#0b0f17"/>
+  <line x1="24" y1="82" x2="216" y2="82" stroke="#374151" stroke-width="2"/>
+  <line x1="24" y1="164" x2="216" y2="164" stroke="#374151" stroke-width="2"/>
+  <text x="120" y="66" text-anchor="middle" fill="#fff" style="font:700 30px system-ui,sans-serif">5:58</text>
+  <text x="120" y="108" text-anchor="middle" fill="#60a5fa" style="font:600 15px system-ui,sans-serif">verbunden</text>
+  <text x="120" y="130" text-anchor="middle" fill="#e5e7eb" style="font:700 16px system-ui,sans-serif">1: 9.5-10.0 km/h</text>
+  <text x="120" y="152" text-anchor="middle" fill="#9ca3af" style="font:14px system-ui,sans-serif">gesendet 12</text>
+  <text x="120" y="196" text-anchor="middle" fill="#fff" style="font:700 26px system-ui,sans-serif">1,24</text>
+</svg>
+<figcaption>Das Datenfeld zeigt die Verbindung mit der Box, den aktuellen Schritt und die Zahl der Sendungen.</figcaption>
+</figure>
+</div>
+<p>Dieses Datenfeld liest den aktuellen Trainingsschritt und überträgt ihn an die Box. Es muss zuerst auf der Uhr installiert werden (siehe <a href="download.html#champ-de-donnees">Download → Datenfeld</a>).</p>
+<p>Fügen Sie es auf einer Seite der Aktivität „Laufband“ hinzu (Einstellungen der Aktivität → Datenseiten → Feld auswählen → Connect IQ → <span class="ui">Etape tapis</span>). Beim ersten Start fragt die Uhr, ob sie eine „offene Verbindung“ erlauben soll: Stimmen Sie zu (✓), nur ein einziges Mal.</p>
+</li>
+
+<li id="telephone">
+<h3>Das Telefon verbinden</h3>
+<p>Verbinden Sie sich in den WLAN-Einstellungen des Telefons mit dem Netzwerk <span class="ui">Trotalink</span> (oder scannen Sie den QR-Code „Wi-Fi“ auf dem Etikett der Box). Sein ursprüngliches Passwort lautet <code>changez-moi</code>. Die Seite öffnet sich von selbst; sonst öffnen Sie <code>http://192.168.4.1</code> im Browser.</p>
+<div class="callout"><p><strong>Das Netzwerk erscheint nicht?</strong> Beim allerersten Start wartet das Relais zuerst <strong>3 Minuten</strong> auf eine Einrichtung per Bluetooth (blaue Leuchte: blinkt 2-mal pro Sekunde). Danach erscheint das Netzwerk „Trotalink“.</p></div>
+<p class="mute small">Tipp: Legen Sie die Seite auf den Startbildschirm des Telefons (Menü Teilen → „Zum Home-Bildschirm“), um sie wie eine App zu öffnen.</p>
+</li>
+
+<li id="code">
+<h3>Den Zugang schützen</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 460" role="img" aria-labelledby="p2-t">
+  <title id="p2-t">Telefon: Karte Zugangscode in den Einstellungen, mit den Feldern Neuer Code und Bestätigen</title>
+  <rect x="2" y="2" width="236" height="456" rx="32" class="s-phone"/>
+  <rect x="12" y="14" width="216" height="432" rx="24" class="s-screen"/>
+  <rect x="24" y="30" width="192" height="30" rx="8" class="s-box"/>
+  <text x="50" y="50" text-anchor="middle" class="s-ts" style="font-size:11px">Lauf</text><text x="106" y="50" text-anchor="middle" class="s-ts" style="font-size:11px">Einheiten</text><text x="175" y="50" text-anchor="middle" class="s-ta" style="font-size:11px">Einstellungen</text>
+  <rect x="24" y="72" width="192" height="250" rx="12" class="s-box"/>
+  <text x="36" y="96" class="s-ts" style="font-weight:700">ZUGANGSCODE</text>
+  <text x="36" y="118" class="s-ts" style="font-size:10px">Kein Code: Jeder, der verbunden</text>
+  <text x="36" y="131" class="s-ts" style="font-size:10px">ist, kann das Band steuern.</text>
+  <text x="36" y="158" class="s-ts" style="font-size:11px">Neuer Code (mindestens 8 Zeichen)</text>
+  <rect x="36" y="164" width="168" height="28" rx="6" class="s-fill"/>
+  <text x="46" y="183" class="s-ink" style="font:14px system-ui,sans-serif">••••••••</text>
+  <text x="36" y="212" class="s-ts" style="font-size:11px">Bestätigen</text>
+  <rect x="36" y="218" width="168" height="28" rx="6" class="s-fill"/>
+  <text x="46" y="237" class="s-ink" style="font:14px system-ui,sans-serif">••••••••</text>
+  <rect x="36" y="262" width="168" height="34" rx="8" class="s-blue"/>
+  <text x="120" y="284" text-anchor="middle" fill="#fff" style="font:600 12px system-ui,sans-serif">Code speichern</text>
+  <rect x="24" y="388" width="192" height="44" rx="12" class="s-stop"/>
+  <text x="120" y="417" text-anchor="middle" class="s-white">STOP</text>
+</svg>
+<figcaption>Einstellungen → Zugangscode.</figcaption>
+</figure>
+</div>
+<p>In dieser Reihenfolge, aus dem Netzwerk <span class="ui">Trotalink</span>:</p>
+<ol>
+  <li><strong>Ändern Sie das Passwort des Zugangspunkts</strong>: <span class="ui">Einstellungen</span> → <span class="ui">Heim-WLAN</span> → <span class="ui">Passwort des Zugangspunkts „Trotalink“</span> (mindestens 8 Zeichen). Das ursprüngliche ist öffentlich bekannt: Solange es gilt, <strong>lehnt die Seite jeden Befehl ab</strong>, außer STOP. Verbinden Sie sich danach mit dem neuen Passwort wieder mit dem Netzwerk, und erstellen Sie das QR-Etikett neu (<code>tools/qr.html</code>).</li>
+  <li><strong>Wählen Sie einen Zugangscode</strong>: <span class="ui">Einstellungen</span> → <span class="ui">Zugangscode</span>, mindestens 8 Zeichen, bestätigen Sie ihn, dann <span class="ui">Code speichern</span>. Ohne Code kann jede Person, die mit dem Netzwerk der Box verbunden ist, das Band steuern.</li>
+</ol>
+<ul>
+  <li>Der Code ist <strong>Pflicht</strong>, um das Band aus dem Heim-WLAN zu steuern, und der erste Code lässt sich nur aus dem Netzwerk <span class="ui">Trotalink</span> wählen.</li>
+  <li>Auf jedem Gerät wird er nur einmal eingegeben. Der Knopf <span class="ui">STOP</span> verlangt nie einen Code.</li>
+</ul>
+<p class="mute small">Code vergessen? Halten Sie die BOOT-Taste des Relais 10 Sekunden gedrückt (siehe <a href="handbuch.html#code-oublie">Handbuch</a>).</p>
+<p class="mute small">Optional: Ein <strong>Uhrencode</strong> verhindert, dass ein anderes Gerät in Reichweite Schritte an das Laufband sendet. Er setzt ein aus dem Connect IQ Store installiertes Datenfeld voraus (Veröffentlichung in Vorbereitung): siehe <a href="handbuch.html#code-montre">Handbuch</a>. Wenn Sie das Datenfeld von Hand kopiert haben, lassen Sie ihn leer.</p>
+</li>
+
+<li id="wifi-maison">
+<h3>Das Heim-WLAN benutzen</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 460" role="img" aria-labelledby="p1-t">
+  <title id="p1-t">Telefon: Einstellungen Heim-WLAN auf der Trotalink-Seite, mit dem Knopf Per Bluetooth einrichten</title>
+  <rect x="2" y="2" width="236" height="456" rx="32" class="s-phone"/>
+  <rect x="12" y="14" width="216" height="432" rx="24" class="s-screen"/>
+  <rect x="24" y="30" width="192" height="30" rx="8" class="s-box"/>
+  <text x="50" y="50" text-anchor="middle" class="s-ts" style="font-size:11px">Lauf</text><text x="106" y="50" text-anchor="middle" class="s-ts" style="font-size:11px">Einheiten</text><text x="175" y="50" text-anchor="middle" class="s-ta" style="font-size:11px">Einstellungen</text>
+  <rect x="24" y="72" width="192" height="300" rx="12" class="s-box"/>
+  <text x="36" y="96" class="s-ts" style="font-weight:700">HEIM-WLAN</text>
+  <text x="36" y="122" class="s-ts">Netzwerk</text>
+  <rect x="36" y="128" width="112" height="28" rx="6" class="s-fill"/>
+  <rect x="154" y="128" width="50" height="28" rx="6" class="s-fill"/><text x="179" y="146" text-anchor="middle" class="s-ts" style="font-size:9px">Suchen</text>
+  <text x="36" y="176" class="s-ts">WLAN-Passwort</text>
+  <rect x="36" y="182" width="168" height="28" rx="6" class="s-fill"/>
+  <rect x="36" y="222" width="104" height="32" rx="8" class="s-blue"/><text x="88" y="243" text-anchor="middle" fill="#fff" style="font:600 12px system-ui,sans-serif">Verbinden</text>
+  <rect x="146" y="222" width="58" height="32" rx="8" class="s-fill"/><text x="175" y="243" text-anchor="middle" class="s-ts" style="font-size:11px">Vergessen</text>
+  <rect x="36" y="264" width="168" height="32" rx="8" class="s-fill" stroke="#2563eb" stroke-width="2"/>
+  <text x="120" y="285" text-anchor="middle" class="s-ink" style="font:600 11px system-ui,sans-serif">Per Bluetooth einrichten…</text>
+  <text x="36" y="318" class="s-ts" style="font-size:10px">App „ESP BLE Provisioning“,</text>
+  <text x="36" y="332" class="s-ts" style="font-size:10px">Gerät PROV_Trotalink…</text>
+  <rect x="24" y="388" width="192" height="44" rx="12" class="s-stop"/>
+  <text x="120" y="417" text-anchor="middle" class="s-white">STOP</text>
+</svg>
+<figcaption>Einstellungen → Heim-WLAN.</figcaption>
+</figure>
+</div>
+<p>Optional: Die Box ist dann ohne Netzwerkwechsel erreichbar und kann sich über GitHub aktualisieren. Es gibt zwei Wege:</p>
+<ul>
+  <li><strong>Über die Seite</strong>: <span class="ui">Einstellungen</span> → <span class="ui">Heim-WLAN</span> → <span class="ui">Suchen</span>, wählen Sie das Netzwerk, geben Sie sein Passwort ein, dann <span class="ui">Verbinden</span>.</li>
+  <li><strong>Per Bluetooth</strong>, ohne die Seite: Installieren Sie die kostenlose App <strong>„ESP BLE Provisioning“</strong> von Espressif (iPhone, Android). Scannen Sie den QR-Code „Bluetooth“ auf dem Etikett, oder wählen Sie das Gerät <span class="ui">PROV_Trotalink</span> und geben Sie als Code das Passwort des Zugangspunkts ein. Wählen Sie dann Ihr Netzwerk und sein Passwort.<br> Dieser Modus ist beim allerersten Start des Relais 3 min lang aktiv, und 5 min lang nach kurzem Drücken der BOOT-Taste des Relais oder nach einem Tipp auf <span class="ui">Per Bluetooth einrichten…</span>. Die Leuchte des Relais blinkt dann zweimal pro Sekunde.</li>
+</ul>
+<div class="callout"><p>Die Box verbindet sich nur mit <strong>2,4-GHz</strong>-Netzwerken. Im Heim-WLAN ist die Seite unter <code>http://trotalink.local</code> erreichbar oder unter der IP-Adresse, die in <span class="ui">Einstellungen</span> → <span class="ui">Heim-WLAN</span> angezeigt wird.</p></div>
+</li>
+
+<li id="reglages">
+<h3>Die Höchstgeschwindigkeit einstellen</h3>
+<p>Unter <span class="ui">Einstellungen</span> → <span class="ui">Geschwindigkeit und Herzfrequenz</span>:</p>
+<ul>
+  <li><span class="ui">Höchstgeschwindigkeit der Box (km/h)</span>: Die Box überschreitet diese Geschwindigkeit nie (anfangs 6 km/h). Wählen Sie sie passend zu Ihrem Niveau; sie bleibt gespeichert.</li>
+  <li><span class="ui">Schritt ohne Ziel (km/h)</span>: Geschwindigkeit, wenn der Schritt der Uhr kein Ziel hat (anfangs 4 km/h).</li>
+  <li><span class="ui">HF-Ziel: min. Geschwindigkeit</span> / <span class="ui">HF-Ziel: max. Geschwindigkeit</span>: Geschwindigkeitsgrenzen, wenn ein Schritt der Uhr auf eine Herzfrequenz zielt.</li>
+</ul>
+<p>Dann <span class="ui">Speichern</span>.</p>
+<div class="callout"><p><strong>Ihre Uhr hat schon ein Profil?</strong> Es wird bei der ersten Verbindung ihres Datenfelds angelegt, und seine Werte ersetzen den Schritt ohne Ziel und die HF-Grenzen oben. Ändern Sie sie dann unter <span class="ui">Einstellungen</span> → <span class="ui">Uhren und Profile</span> → <span class="ui">Ändern</span>. Die Höchstgeschwindigkeit der Box gilt dagegen immer für alle Uhren (siehe <a href="handbuch.html#profils">Handbuch</a>).</p></div>
+</li>
+
+<li id="courir">
+<h3>Mit einem Training der Uhr laufen</h3>
+<div class="figs">
+<figure>
+<svg class="mock" viewBox="0 0 240 460" role="img" aria-labelledby="p3-t">
+  <title id="p3-t">Telefon: Tab Lauf mit der Bandgeschwindigkeit 9,5 km/h, der Herzfrequenz, der Distanz und dem aktuellen Schritt</title>
+  <rect x="2" y="2" width="236" height="456" rx="32" class="s-phone"/>
+  <rect x="12" y="14" width="216" height="432" rx="24" class="s-screen"/>
+  <circle cx="25" cy="34" r="4" class="s-ok"/><text x="32" y="38" class="s-ts" style="font-size:10px">Laufband</text>
+  <circle cx="80" cy="34" r="4" class="s-ok"/><text x="87" y="38" class="s-ts" style="font-size:10px">Uhr</text>
+  <circle cx="132" cy="34" r="4" class="s-ok"/><text x="140" y="38" class="s-ts" style="font-size:10px">♥ 142</text>
+  <circle cx="180" cy="34" r="4" class="s-ok"/><text x="188" y="38" class="s-ts" style="font-size:10px">Relais</text>
+  <rect x="24" y="48" width="192" height="26" rx="8" class="s-box"/>
+  <text x="50" y="66" text-anchor="middle" class="s-ta" style="font-size:11px">Lauf</text><text x="106" y="66" text-anchor="middle" class="s-ts" style="font-size:11px">Einheiten</text><text x="175" y="66" text-anchor="middle" class="s-ts" style="font-size:11px">Einstellungen</text>
+  <rect x="24" y="82" width="192" height="104" rx="12" class="s-box"/>
+  <text x="36" y="100" class="s-ts" style="font-size:11px">Bandgeschwindigkeit</text>
+  <text x="36" y="152" class="s-tb" style="font-size:50px">9.5</text><text x="126" y="152" class="s-ts">km/h</text>
+  <text x="36" y="174" class="s-ts" style="font-size:10px">6:19 /km · Soll 9.5</text>
+  <rect x="24" y="194" width="93" height="66" rx="12" class="s-box"/>
+  <text x="32" y="211" class="s-ts" style="font-size:8.5px">Herzfrequenz</text>
+  <text x="34" y="246" class="s-hr" style="font:700 28px system-ui,sans-serif">142</text>
+  <rect x="123" y="194" width="93" height="66" rx="12" class="s-box"/>
+  <text x="133" y="211" class="s-ts" style="font-size:10px">Distanz</text>
+  <text x="133" y="246" class="s-ink" style="font:700 28px system-ui,sans-serif">2.31</text>
+  <rect x="24" y="268" width="192" height="104" rx="12" class="s-box"/>
+  <text x="36" y="288" class="s-ts" style="font-size:10px;font-weight:700">AKTUELL</text>
+  <text x="36" y="310" class="s-ink" style="font:700 13px system-ui,sans-serif">Uhr: läuft</text>
+  <text x="36" y="328" class="s-ts" style="font-size:10px">Schritt 2: 9.5–10.0 km/h · 5:00</text>
+  <text x="36" y="342" class="s-ts" style="font-size:10px">danach: 12.0–12.5 km/h</text>
+  <rect x="36" y="352" width="168" height="6" rx="3" class="s-fill"/><rect x="36" y="352" width="70" height="6" rx="3" class="s-blue"/>
+  <rect x="24" y="388" width="192" height="44" rx="12" class="s-stop"/>
+  <text x="120" y="417" text-anchor="middle" class="s-white">STOP</text>
+</svg>
+<figcaption>Tab Lauf während eines Trainings.</figcaption>
+</figure>
+<figure>
+<svg class="mock" viewBox="0 0 240 460" role="img" aria-labelledby="p4-t">
+  <title id="p4-t">Telefon: orangefarbener Warnbildschirm, Beschleunigung in 5 Sekunden auf 12,0 km/h</title>
+  <rect x="2" y="2" width="236" height="456" rx="32" class="s-phone"/>
+  <rect x="12" y="14" width="216" height="432" rx="24" fill="#ea580c"/>
+  <text x="120" y="150" text-anchor="middle" fill="#fff" style="font:600 20px system-ui,sans-serif">Beschleunigung in</text>
+  <text x="120" y="280" text-anchor="middle" fill="#fff" style="font:800 140px system-ui,sans-serif">5</text>
+  <text x="120" y="330" text-anchor="middle" fill="#fff" style="font:600 20px system-ui,sans-serif">→ 12.0 km/h</text>
+  <rect x="24" y="388" width="192" height="44" rx="12" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+  <text x="120" y="417" text-anchor="middle" class="s-white">STOP</text>
+</svg>
+<figcaption>5 s Vorwarnung mit Pieptönen vor jeder Erhöhung um 0,5 km/h oder mehr.</figcaption>
+</figure>
+</div>
+<ol>
+  <li>Auf der Seite: <span class="ui">Einheiten</span> → <span class="ui">Der Uhr folgen</span>. Um die Seite nicht mehr zu brauchen, haken Sie in den Einstellungen einmal <span class="ui">Mit dem Timer der Uhr starten, ohne diese Seite zu öffnen</span> an: Die Box macht sich dann von selbst bereit.</li>
+  <li>Auf der Uhr: Aktivität <span class="ui">Laufband</span>, wählen Sie ein Training (Pace- oder Herzfrequenz-Ziele).</li>
+  <li>Warten Sie, bis das Datenfeld <span class="ui">Etape tapis</span> <strong>„verbunden“</strong> anzeigt (etwa fünfzehn Sekunden nach dem Öffnen der Aktivität).</li>
+  <li>Steigen Sie auf das Laufband, mit befestigtem Schlüssel, und <strong>starten Sie dann den Timer</strong> der Uhr. Die Seite und die Leuchte kündigen den Start 5 s lang an, dann läuft das Band an.</li>
+  <li>Bei jedem Schritt übernimmt das Band die neue Geschwindigkeit. Eine Erhöhung um 0,5 km/h oder mehr wird immer 5 s vorher angekündigt; Verringerungen erfolgen sofort.</li>
+</ol>
+<p>Sie können auch ohne Training laufen (nur Timer: Das Band läuft mit der Geschwindigkeit „Schritt ohne Ziel“ an, danach stellen Sie alles an der Konsole ein) oder eine Einheit im Tab <span class="ui">Einheiten</span> der Seite starten (siehe <a href="handbuch.html#seances">Handbuch</a>).</p>
+</li>
+
+<li id="arreter">
+<h3>Pause machen, aufhören</h3>
+<ul>
+  <li><strong>Pause</strong> auf der Uhr: Das Band geht in Pause. Starten Sie den Timer wieder: 5 s Vorwarnung, dann läuft das Band wieder an.</li>
+  <li><strong>Ende des Trainings</strong> oder Timer auf null zurückgesetzt: Das Band hält an.</li>
+  <li><strong>Sofort anhalten</strong>, jederzeit: der große <span class="ui">STOP</span>-Knopf der Seite, die Stopp-Taste der Konsole, der Sicherheitsschlüssel oder die BOOT-Taste der Hauptplatine.</li>
+  <li>Wenn Sie „+“, „−“ oder Stopp an der Konsole drücken, <strong>setzt</strong> die Box ihre Steuerung aus und überlässt Ihnen die Kontrolle. Um ihr die Kontrolle zurückzugeben: <span class="ui">Fortsetzen</span> (großer grüner Knopf der Seite), Pause und dann Fortsetzen auf der Uhr oder Start an der Konsole.</li>
+  <li><strong>STOP hält nur das Band an</strong>: Stoppen Sie auch den Timer. Während eines strukturierten Trainings ist die Uhr bei unseren Tests nicht von selbst in Pause gegangen.</li>
+</ul>
+</li>
+
+</ol>
+
+<h2 id="voyants">Die Leuchten auf einen Blick</h2>
+<p>Jede Platine hat eine rote Leuchte (Stromversorgung) und eine blaue Leuchte (Zustand).</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Blaue Leuchte</th><th>Hauptplatine</th><th>Relais</th></tr></thead>
+  <tbody>
+    <tr><td><span class="led off"></span>Aus</td><td>Laufband nicht gefunden</td><td>Normal (gerade wird kein Schritt empfangen)</td></tr>
+    <tr><td><span class="led blink1"></span>1-mal kurz pro Sekunde</td><td>Laufband verbunden</td><td>—</td></tr>
+    <tr><td><span class="led flash"></span>Kurzes Aufleuchten</td><td>—</td><td>Ein Schritt von der Uhr empfangen</td></tr>
+    <tr><td><span class="led"></span>Dauerhaft an</td><td>Die Box steuert das Band</td><td>3 s lang: Code gelöscht (BOOT 10 s gedrückt)</td></tr>
+    <tr><td><span class="led blink2"></span>2-mal pro Sekunde</td><td>—</td><td>WLAN-Einrichtung per Bluetooth</td></tr>
+    <tr><td><span class="led blink10"></span>Sehr schnell</td><td>Vorwarnung vor Beschleunigung oder Start, oder Update</td><td>Update</td></tr>
+  </tbody>
+</table></div>
+
+<div class="actions">
+  <a class="btn" href="handbuch.html">Vollständiges Handbuch lesen</a>
+  <a class="btn sec" href="handbuch.html#depannage">Fehlerbehebung</a>
+</div>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p><a href="ueber.html">Über das Projekt und die Methode</a></p>
+  <p>Trotalink ist freie Software unter der Lizenz <a href="https://www.gnu.org/licenses/agpl-3.0.de.html">GNU AGPL-3.0 oder neuer</a>, <strong>ohne jede Garantie</strong>. Benutzung auf eigene Gefahr: Befestigen Sie den Sicherheitsschlüssel des Laufbands immer an Ihrer Kleidung. Trotalink ist kein Medizinprodukt. Kostenlos, ohne gesperrte Funktionen: <a href="https://github.com/sponsors/SebastienBatteur">das Projekt unterstützen</a> (freiwillig).</p>
+  <p>Garmin, Connect IQ und Epix sind Marken von Garmin Ltd.; Decathlon und Domyos sind Marken von Decathlon SE; Bluetooth ist eine Marke von Bluetooth SIG, Inc. Diese Namen geben nur die Kompatibilität an: Trotalink ist mit diesen Unternehmen weder verbunden noch von ihnen anerkannt.</p>
+</div></footer>
+</body>
+</html>

@@ -1,29 +1,29 @@
-# Code de conduite
+# Code of conduct
 
-Trotalink suit le **Contributor Covenant, version 2.1**
-([texte français](https://www.contributor-covenant.org/fr/version/2/1/code_of_conduct/)), qui
-s'applique à toutes les personnes qui participent au projet : issues, demandes de fusion,
-discussions, et partout où elles représentent le projet.
+**English** · [Français](CODE_OF_CONDUCT.fr.md)
 
-En bref :
+Trotalink follows the **Contributor Covenant, version 2.1**
+([English text](https://www.contributor-covenant.org/version/2/1/code_of_conduct/)), which applies to
+everyone taking part in the project: issues, pull requests, discussions, and wherever they represent
+the project.
 
-- soyez courtois, accueillant et constructif, y compris dans un désaccord ;
-- critiquez le code et les idées, pas les personnes ;
-- pas de propos insultants, discriminatoires ou sexualisés, pas de harcèlement, pas de publication
-  des informations privées de quelqu'un sans son accord ;
-- dans un rapport d'essai ou un journal, retirez les données personnelles (adresses, noms de
-  réseaux Wi-Fi, numéros de série) avant de le publier.
+In short:
 
-## Signaler un comportement
+- be courteous, welcoming and constructive, even when you disagree;
+- criticise code and ideas, not people;
+- no insulting, discriminatory or sexualised remarks, no harassment, no publication of someone's
+  private information without their consent;
+- in a test report or a log, remove personal data (addresses, Wi-Fi network names, serial numbers)
+  before publishing it.
 
-Écrivez au mainteneur, Sebastien Batteur : **contact@trotalink.com** (objet « Trotalink — code de
-conduite »). Les signalements sont traités de façon confidentielle. Un contenu abusif peut aussi
-être signalé directement à GitHub (« Report content »). Pour une faille de sécurité, voir
-[SECURITY.md](SECURITY.md).
+## Reporting a behaviour
 
-## Mesures
+Write to the maintainer, Sebastien Batteur: **contact@trotalink.com** (subject “Trotalink — code of
+conduct”). Reports are handled confidentially. Abusive content can also be reported directly to GitHub
+(“Report content”). For a security vulnerability, see [SECURITY.md](SECURITY.md).
 
-Le mainteneur peut retirer, modifier ou refuser des messages, du code ou d'autres contributions qui
-ne respectent pas ce code, et exclure un participant, temporairement ou définitivement, selon les
-lignes directrices d'application du Contributor Covenant 2.1 (correction, avertissement, exclusion
-temporaire, exclusion définitive).
+## Enforcement
+
+The maintainer can remove, edit or refuse messages, code or other contributions that do not respect
+this code, and exclude a participant, temporarily or permanently, following the enforcement guidelines
+of the Contributor Covenant 2.1 (correction, warning, temporary ban, permanent ban).

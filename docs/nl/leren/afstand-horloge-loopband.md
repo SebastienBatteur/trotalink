@@ -1,0 +1,82 @@
+# Waarom tonen het horloge en de loopband een andere afstand?
+
+**Kort gezegd.** Op een loopband kan gps de afstand niet meten, want je blijft op dezelfde plaats: het horloge **schat** de afstand op basis van je armbewegingen. De loopband berekent de afstand met de snelheid van zijn band. Een goed onderhouden loopband zit vaak dichter bij de werkelijkheid, maar hij kan er ook enkele procenten naast zitten. Wil je dat ze overeenkomen, kalibreer dan het horloge of geef het de snelheid van de loopband door met een [voetsensor](https://trotalink.com/nl/leren/voetsensor.html).
+
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/afstand-horloge-loopband.html
+
+## Twee apparaten, twee methodes
+
+| Apparaat | Wat het meet | Wat het misleidt |
+|---|---|---|
+| Alleen het horloge | Het ritme en de omvang van je armbewegingen | Handen aan de steunen, een pas die verandert, een ongewone snelheid |
+| Horloge met voetsensor | De beweging van je voet, of de snelheid van de band | Slechte kalibratie, bijna lege batterij |
+| Loopband | De omwentelingen van de motor of de rol, waaruit hij de snelheid en de afstand afleidt | Band die slipt, verkeerd ingestelde roldiameter, slijtage |
+
+Buiten volgt het horloge zijn positie via satellieten. Binnen valt dat houvast weg. Het telt je passen en geeft ze een gemiddelde lengte, geleerd tijdens je looprondes of je kalibraties. Loop je anders dan gewoonlijk, dan wijkt de schatting af.
+
+## De meest voorkomende oorzaken
+
+- **Je houdt de steunen vast.** Je arm beweegt niet meer normaal: het horloge telt verkeerd.
+- **Je pas verandert.** Op een loopband zet je vaak kortere passen dan buiten.
+- **Je tempo wisselt sterk.** Een kalibratie bij 8 km/h klopt niet per se bij 14 km/h.
+- **Het horloge en de loopband starten niet tegelijk.** Dertig seconden verschil bij 10 km/h is al 83 m.
+- **Je kijkt naar de console.** De arm met het horloge blijft langer stil dan je denkt.
+
+## Heeft de loopband altijd gelijk?
+
+Nee. Een studie mat de snelheid van vier loopbanden terwijl mensen erop wandelden en liepen: de gemiddelde snelheid van de band lag tussen ongeveer **98 en 103 %** van de gevraagde snelheid. Op 10 getoonde km kan dat 200 tot 300 m schelen. De band vertraagt ook een beetje telkens als je voet neerkomt, vooral met een zwaardere loper.
+
+Thuis kan een slappe of slecht onderhouden band slippen en trager bewegen dan het scherm aangeeft.
+
+Je moet dus drie snelheden onderscheiden:
+
+| Snelheid | Wat het is |
+|---|---|
+| Gevraagd | De opdracht die jij of een app aan de loopband geeft |
+| Gemeld | Het cijfer dat de loopband toont en via bluetooth verstuurt |
+| Werkelijk | De beweging van de band onder je voeten |
+
+Een apparaat dat de loopband via bluetooth uitleest, krijgt de **gemelde** snelheid. Klopt die niet, dan geeft het dezelfde fout door aan het horloge.
+
+## De werkelijke snelheid van de band meten
+
+1. Meet de totale lengte van de band met de loopband **uit en de stekker uitgetrokken**: zet een streepje, schuif de band met de hand door en verplaats de meter telkens, tot het streepje terugkomt.
+2. Kleef een klein gekleurd merkteken op de rand van de band.
+3. Zet de loopband weer aan op een stabiele snelheid. Iemand filmt het merkteken, zonder dicht bij de band te komen.
+4. Tel op de video 30 omwentelingen en noteer de duur.
+5. Bereken: snelheid (km/h) = lengte (m) × omwentelingen ÷ duur (s) × 3,6.
+
+Voorbeeld: een band van 3 m maakt 30 omwentelingen in 32,4 s. Hij heeft 90 m afgelegd, dus 2,78 m/s, ofwel **10 km/h**. Toont de console 10,2 km/h, dan meldt ze 2 % te veel.
+
+Meet eerst zonder loper en daarna, als het kan, met een loper: het gewicht en het neerkomen van de voeten vertragen de band een beetje.
+
+> Raak een draaiende band nooit aan, leg er niets op en houd kinderen uit de buurt. Doe deze meting met de veiligheidssleutel binnen handbereik.
+
+## Hoe je de twee gelijk krijgt
+
+- **Zonder extra materiaal:** [kalibreer het horloge](https://trotalink.com/nl/leren/garmin-horloge-kalibreren.html) aan het einde van een loopsessie, met de afstand van de loopband.
+- **Met een voetsensor:** die meet je voet in plaats van je arm. Het verschil wordt kleiner, vooral bij een gelijkmatig tempo.
+- **Met de snelheid van de loopband:** sommige loopbanden sturen die naar het horloge, en daar dient ook een kastje zoals Trotalink voor. Het horloge en de loopband gebruiken dan dezelfde bron.
+
+In onze tests gaf een sessie met Trotalink 3.100 m op het horloge, met gemiddeld 0,02 km/h verschil tussen de snelheid die het horloge registreerde en die het kastje berekende. Dat bewijst dat de snelheid goed wordt doorgegeven, niet dat de loopband juist is: we hebben de band zelf niet gemeten.
+
+## Veelgestelde vragen
+
+### Welke afstand noteer ik in mijn logboek?
+
+Meestal die van de loopband, behalve als je hebt gemerkt dat de band slipt of dat het scherm niet klopt. Het belangrijkste is dat je altijd dezelfde methode gebruikt, zodat je je sessies kunt vergelijken.
+
+### Waarom klopt het horloge bij 10 km/h en niet bij 14?
+
+Omdat de lengte van je passen verandert met de snelheid. Een kalibratie is vooral goed rond het tempo waarop je ze hebt gedaan.
+
+### Moet ik gps aan laten op een loopband?
+
+Nee. Kies de activiteit ‘Loopband’: die schakelt gps uit, want dat zou binnen alleen fouten toevoegen.
+
+## Bronnen
+
+- [Willwacher et al., 2021, Scientific Reports (in het Engels): snelheidsvariaties van de band op vier loopbanden](https://pubmed.ncbi.nlm.nih.gov/33500528/)
+- [Garmin (in het Engels): de loopbandafstand kalibreren](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/EN-US/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
+- [Decathlon (in het Frans): ondersteuning voor de T900D-loopband (slappe band, snelheid die daalt)](https://support.decathlon.fr/t900d)
+- Metingen van Trotalink op een Domyos T900D en een Garmin Epix Pro, december 2026

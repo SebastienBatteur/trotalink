@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+  Images de partage : une par langue pour le site (1200 × 630, docs/img/partage*.png) et une pour l'aperçu du dépôt
+  GitHub (1280 × 640, .github/social-preview.png). Pour les refaire : tools\partage.ps1
+  Adresse : partage.html?l=fr|en|nl|de[&f=github] -->
+<html lang="fr"><head><meta charset="utf-8"><title>Image de partage Trotalink</title>
+<style>
+html,body{margin:0}
+body{width:1200px;height:630px;overflow:hidden;position:relative;background:linear-gradient(135deg,#3b82f6,#1e3a8a);color:#fff;font-family:"Segoe UI",system-ui,sans-serif}
+body.github{width:1280px;height:640px}
+.m{position:absolute;left:60px;right:60px;top:42px;display:flex;align-items:center;gap:16px;font-size:38px;font-weight:700}
+.m img{width:64px;height:64px;border-radius:15px;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.m span{margin-left:auto;font-size:30px;font-weight:600}
+.t{position:absolute;left:60px;right:60px;top:126px}
+h1{font-size:68px;line-height:1.1;margin:0 0 14px;letter-spacing:-.02em;white-space:nowrap}
+p{font-size:32px;line-height:1.3;margin:0;color:#dbeafe;white-space:nowrap}
+.s{position:absolute;left:60px;right:60px;bottom:44px;height:228px;border-radius:30px;background:#f1f5f9;box-shadow:0 20px 50px rgba(0,0,0,.3);color:#0f172a;display:flex;align-items:center;justify-content:center;gap:26px}
+.o{width:250px;text-align:center;font-size:26px;font-weight:600}
+.o>*:first-child{display:block;height:150px;margin:0 auto 4px}
+.b{width:236px;background:url(../docs/img/boitier-ferme.png) center 81%/290px no-repeat}
+.f{width:110px;margin-bottom:34px}
+</style></head><body>
+<div class="m"><img src="../docs/icon.svg" alt="">Trotalink<span>trotalink.com</span></div>
+<div class="t"><h1></h1><p></p></div>
+<div class="s">
+ <div class="o"><svg viewBox="0 0 150 150"><path d="M50 34 56 4h38l6 30M50 116l6 30h38l6-30" fill="#475569"/><rect x="114" y="66" width="9" height="18" rx="4" fill="#334155"/><circle cx="75" cy="75" r="47" fill="#0f172a" stroke="#334155" stroke-width="7"/><path d="M47 94a34 34 0 1 1 56 0" fill="none" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round"/><path d="M47 94a34 34 0 0 1 43-49" fill="none" stroke="#60a5fa" stroke-width="6" stroke-linecap="round"/><text x="75" y="84" text-anchor="middle" font-size="25" font-weight="700" fill="#fff">5:30</text><text x="75" y="101" text-anchor="middle" font-size="13" fill="#94a3b8">/km</text></svg>Garmin Epix Pro</div>
+ <svg class="f" viewBox="0 0 110 40"><path d="M29 20h56" stroke="#2563eb" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 13"/><path d="M18 8 6 20l12 12M92 8l12 12-12 12" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <div class="o"><div class="b"></div>Trotalink · ESP32</div>
+ <svg class="f" viewBox="0 0 110 40"><path d="M29 20h56" stroke="#2563eb" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 13"/><path d="M18 8 6 20l12 12M92 8l12 12-12 12" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <div class="o"><svg viewBox="0 0 230 150"><rect x="8" y="122" width="200" height="18" rx="9" fill="#334155"/><path d="M22 122h150" stroke="#0f172a" stroke-width="6"/><path d="M186 124 168 36" stroke="#475569" stroke-width="12" stroke-linecap="round"/><path d="M146 38l46-9" stroke="#334155" stroke-width="13" stroke-linecap="round"/><path d="M174 64h-44" stroke="#475569" stroke-width="8" stroke-linecap="round"/><g fill="none" stroke="#2563eb" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M90 46 76 80l22 14-4 26"/><path d="M77 81 66 102 42 104"/><path d="M88 50l18 18 18-6M86 50 66 56 58 74"/></g><circle cx="98" cy="25" r="12" fill="#2563eb"/></svg>Domyos T900D</div>
+</div>
+<script>
+var T = {
+  fr: ["Votre montre Garmin<br>pilote votre tapis de course", "Le tapis suit l’entraînement, la montre reçoit sa vitesse."],
+  en: ["Your Garmin watch<br>controls your treadmill", "The treadmill follows your workout, the watch gets its speed."],
+  nl: ["Je Garmin-horloge<br>bestuurt je loopband", "De loopband volgt je training, het horloge krijgt de snelheid."],
+  de: ["Ihre Garmin-Uhr<br>steuert Ihr Laufband", "Das Laufband folgt dem Training, die Uhr erhält die Geschwindigkeit."]
+};
+var q = new URLSearchParams(location.search), l = T[q.get("l")] ? q.get("l") : "fr", g = q.get("f") === "github";
+document.documentElement.lang = l;
+if (g) document.body.className = "github";
+document.querySelector("h1").innerHTML = T[l][0];
+document.querySelector("p").textContent = g ? "Open source · ESP32 · Bluetooth FTMS · Connect IQ" : T[l][1];
+</script>
+</body></html>

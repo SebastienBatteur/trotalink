@@ -183,7 +183,7 @@ body.susp{--resh:78px}body.susp #resume{display:block}
         <label class="chk"><input type="checkbox" id="wstart"> Démarrer avec le chrono de la montre, sans passer par cette page</label>
           <label class="chk"><input type="checkbox" id="learn"> Vitesse de départ apprise (étapes à cible FC de la montre)</label>
         <div class="row"><button id="save">Enregistrer</button></div>
-        <p class="mute">Vitesse maximale du boîtier : jamais dépassée, quelle que soit la montre ou la séance. Étape sans cible : vitesse d'une étape de la montre sans allure ni FC. Cible FC : pendant une étape de la montre à cible de FC, la bande accélère ou ralentit selon ta FC, sans sortir de ces deux vitesses (et jamais au-dessus de la vitesse maximale du boîtier). Ces trois valeurs servent aux montres sans profil et aux nouveaux profils.</p>
+        <p class="mute">Vitesse maximale du boîtier : jamais dépassée, quelle que soit la montre ou la séance. Étape sans cible : vitesse d'une étape de la montre sans allure ni FC. Cible FC : pendant une étape de la montre à cible de FC, la bande accélère ou ralentit selon votre FC, sans sortir de ces deux vitesses (et jamais au-dessus de la vitesse maximale du boîtier). Ces trois valeurs servent aux montres sans profil et aux nouveaux profils.</p>
       </div>
       <div class="card"><h2>Montres et profils</h2>
         <p class="mute" id="pinfo">Aucun profil pour l'instant.</p>
@@ -211,6 +211,10 @@ body.susp{--resh:78px}body.susp #resume{display:block}
       </div>
     </div>
     <div>
+      <div class="card"><h2>Langue (language)</h2>
+        <div class="row"><label>Langue de cette page <select id="lang"><option value="fr">Français</option><option value="en">English</option><option value="nl">Nederlands</option><option value="de">Deutsch</option></select></label></div>
+        <p class="mute">Sans choix, la page prend la langue du téléphone. Le journal reste en français.</p>
+      </div>
       <div class="card"><h2>Wi-Fi de la maison</h2>
         <p class="mute" id="netinfo"></p>
         <div class="row"><label>Réseau <input id="ssid" list="ssids" autocomplete="off"></label><button class="sec" id="scan" style="flex:0 0 auto">Rechercher</button></div>
@@ -227,7 +231,7 @@ body.susp{--resh:78px}body.susp #resume{display:block}
       </div>
       <div class="card"><h2>Entretien</h2>
         <div class="mute" id="ver"></div>
-        <div class="mute" style="font-size:14px;margin-top:4px">Trotalink est gratuit, sans fonction réservée : <a href="https://github.com/sponsors/SebastienBatteur" target="_blank" rel="noopener noreferrer">soutenir le projet</a> (facultatif, Wi-Fi de la maison).</div>
+        <div class="mute" style="font-size:14px;margin-top:4px">Trotalink est gratuit, sans fonction réservée : <a href="https://github.com/sponsors/SebastienBatteur" target="_blank" rel="noopener noreferrer">soutenir le projet</a> (facultatif ; le lien demande Internet).</div>
         <div class="row"><div class="mute" id="ghinfo"></div></div>
         <div class="row"><button class="sec" id="ghcheck">Vérifier sur GitHub</button><button id="ghinst" style="display:none">Installer</button></div>
         <details><summary class="mute">Installer un fichier téléchargé</summary>
@@ -243,10 +247,10 @@ body.susp{--resh:78px}body.susp #resume{display:block}
           <p class="mute">La sauvegarde est prête : appuyez sur « Enregistrer le fichier ». Si le navigateur le signale comme non sécurisé (page en http), choisissez « Conserver » : il est chiffré.</p></div>
         <div class="row"><label>Fichier de sauvegarde (trotalink-config-….json) <input type="file" id="bkfile" accept=".json,application/json"></label></div>
         <div class="row"><button class="sec" id="bkimp">Restaurer</button></div>
-        <p class="mute">Le fichier contient les réglages, le parcours, les mots de passe du Wi-Fi et du point d'accès, le code montre et le code d'accès. Il est chiffré par une phrase de passe (8 caractères au moins) : sans elle il est illisible, et elle ne peut pas être retrouvée. Sur un boîtier remis à zéro, la restauration se fait en deux fois : le mot de passe du point d'accès, puis, une fois reconnecté, tout le reste. L'appairage de la montre n'est pas sauvegardé.</p>
+        <p class="mute">Le fichier contient les réglages, le parcours, les profils des montres, les mots de passe du Wi-Fi et du point d'accès, le code montre et le code d'accès. Il est chiffré par une phrase de passe (8 caractères au moins) : sans elle il est illisible, et elle ne peut pas être retrouvée. Sur un boîtier remis à zéro, la restauration se fait en deux fois : le mot de passe du point d'accès, puis, une fois reconnecté, tout le reste. L'appairage de la montre n'est pas sauvegardé.</p>
         </details>
         <details><summary class="mute">Remise à zéro complète</summary>
-        <div class="mute">Avant de donner, vendre ou jeter le boîtier : efface sur les deux cartes le code d'accès, le Wi-Fi de la maison, le mot de passe du point d'accès, le code montre, les réglages (limite de vitesse revenue à 6 km/h), le parcours et l'appairage de la montre (à refaire). Le firmware reste.</div>
+        <div class="mute">Avant de donner, vendre ou jeter le boîtier : efface sur les deux cartes le code d'accès, le Wi-Fi de la maison, le mot de passe du point d'accès, le code montre, les réglages (limite de vitesse revenue à 6 km/h), les profils des montres, le parcours et l'appairage de la montre (à refaire). Le firmware reste.</div>
         <div class="row"><button class="sec" id="factory">Tout effacer…</button></div>
         </details>
       </div>
@@ -318,6 +322,12 @@ const $=id=>document.getElementById(id);
 const kmh=cs=>(cs/100).toFixed(1);
 const pace=cs=>{if(cs<50)return'–';const s=Math.round(360000/cs);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' /km'};
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+// Textes des cartes (en français) : traduits à l'affichage seulement, jamais avant une comparaison. La table est
+// remplie à la compilation pour les autres langues (tools/langues.py, traductions/<langue>/messages.json).
+const MSG=/*MSG*/{},MSGR=Object.keys(MSG).filter(k=>k.includes('{1}')).map(k=>[new RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\d\}/g,'(.+?)')+'$','s'),k]);
+function srv(m){m=String(m||'');if(Object.hasOwn(MSG,m))return MSG[m];
+  for(const [r,k] of MSGR){const x=r.exec(m);if(x){const n=k.match(/\{\d\}/g);return MSG[k].replace(/\{\d\}/g,t=>srv(x[n.indexOf(t)+1]))}}return m}
+const DEC=document.documentElement.lang=='en'?'.':',';
 let setEdit=0,S=null,hist=[],next=0,actx=null,lastBeep=-1,view='run';
 // Appareil autorisé : identifiant, clé de session (jamais envoyée) et dernier compteur. Navigation
 // privée : localStorage peut être indisponible (le code sera redemandé).
@@ -342,7 +352,7 @@ function askCode(){return new Promise(ok=>{$('dlg').style.display='flex';$('derr
     for(let i=0;i<2&&(!i||/^defi/.test(r.msg||''));i++){const ch=await raw('/api/challenge',undefined,'GET');   // défi périmé : un autre, une fois
       r=ch.nonce?(ch.code?(L=TLA.login(ch,$('dcode').value),await raw('/api/login',form(Object.assign({name:devName()},L.f)))):{ok:false,msg:'aucun code choisi'}):ch;
       if(r.ok&&r.dev)setDev(L.h,ch.nonce,r.dev)}
-    if(r.ok&&r.dev){$('dlg').style.display='none';ok(true)}else $('derr').textContent=r.msg||'erreur'}})}
+    if(r.ok&&r.dev){$('dlg').style.display='none';ok(true)}else $('derr').textContent=srv(r.msg)||'erreur'}})}
 // body : texte, fichier, ou fonction(compteur) → texte (champs chiffrés liés à la requête).
 // prog(fraction envoyée) : envoi par XMLHttpRequest pour suivre la progression (mise à jour par fichier),
 // 11 min au plus (le relais abandonne après 10).
@@ -366,7 +376,7 @@ async function api(url,body,method,prog){let j=await raw(url,body,method,prog);
   if(j.auth&&!j.ctr&&await askCode())j=await raw(url,body,method,prog);
   if(j.apdef)apdefAlert();
   else if(j.nocode)alert('Choisissez d\'abord un code d\'accès (Réglages → Code d\'accès). Sur le Wi-Fi de la maison, il est obligatoire pour commander la bande.');
-  if(j.msg){$('msg').textContent=j.msg;toast(j.msg,j.ok)}return j}
+  if(j.msg){$('msg').textContent=srv(j.msg);toast(srv(j.msg),j.ok)}return j}
 // Message visible quelques secondes en haut de l'écran (aussi dans la fenêtre du portail captif,
 // où les fenêtres surgissantes ne s'affichent pas).
 let toastT=0;function toast(m,ok,warn){const e=$('toast');e.textContent=m;e.style.background=warn?'#ea580c':ok?'#2e7d32':'#c62828';e.style.display='block';
@@ -390,11 +400,11 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=e=>{if(e.isTrusted&
 const dot=(t,c,h)=>'<span class="dot '+c+'"'+(h?' title="'+h+'"':'')+'><i></i>'+t+'</span>';
 // Partie servie par le relais (toujours présente), puis état de la carte principale.
 function renderRelay(s){
-  $('ver').textContent='Carte principale '+(s.fw||'injoignable')+' · relais '+s.rfw+(s.upd?' · '+s.upd:'');
+  $('ver').textContent='Carte principale '+(s.fw||'injoignable')+' · relais '+s.rfw+(s.upd?' · '+srv(s.upd):'');
   {const busy=!!s.ubusy;   // indicateur du relais (le texte « deja a jour », « echec : … » reste affiché après)
    $('umain').disabled=upLocal||busy;$('ghinst').disabled=upLocal||busy;
-   if(!upLocal){const m=s.upd&&/(\d+) %/.exec(s.upd);upShow(busy?s.upd:'',m?Number(m[1])/100:-1)}}
-  const g=s.gh||{};$('ghinfo').textContent=g.repo?('GitHub : '+g.state+(g.latest?' (dernière : '+g.latest+')':'')):'Mises à jour GitHub : non disponibles sur cette version.';
+   if(!upLocal){const m=s.upd&&/(\d+) %/.exec(s.upd);upShow(busy?srv(s.upd):'',m?Number(m[1])/100:-1)}}
+  const g=s.gh||{};$('ghinfo').textContent=g.repo?('GitHub : '+srv(g.state)+(g.latest?' (dernière : '+g.latest+')':'')):'Mises à jour GitHub : non disponibles sur cette version.';
   $('ghcheck').style.display=g.repo?'':'none';$('ghinst').style.display=g.avail?'':'none';$('ghinst').textContent='Installer '+(g.latest||'');
   if(!s.code&&DEV){DEV=null;store.set(null)}   // code effacé : clé d'appareil périmée
   $('codeinfo').textContent=s.code?(s.auth?'Cet appareil est autorisé.':'Un code protège les commandes ; il sera demandé une fois sur cet appareil.'):'Aucun code : n\'importe qui connecté peut commander la bande. Choisissez un code (obligatoire pour le Wi-Fi de la maison).';
@@ -406,14 +416,14 @@ function renderRelay(s){
   $('netinfo').textContent=ni;
   const hint=n.apdef?'Commandes bloquées (sauf STOP) : le mot de passe du point d\'accès « Trotalink » est encore celui d\'origine, le même pour tous les boîtiers. Changez-le dans Réglages → Wi-Fi de la maison → Mot de passe du point d\'accès.':!s.code?'Conseil : choisissez un code d\'accès dans Réglages.':'';
   $('hint').style.display=hint?'':'none';$('hint').textContent=hint;
-  if(s.evt)$('msg').textContent=s.evt;
+  if(s.evt)$('msg').textContent=srv(s.evt);
 }
 function render(s){
   S=s;
   renderRelay(s);
   document.body.classList.toggle('susp',!!s.tm&&(s.run.state=='suspendue'||s.wf.state=='suspendu'||!!(s.crs&&s.crs.susp)));
   if(!s.tm){$('dots').innerHTML=dot('Carte principale injoignable','bad');$('warn').style.display='none';$('v').textContent='–';
-    $('now').textContent='Carte principale injoignable';$('nowinfo').textContent='Vérifiez le fil entre les cartes et l\'alimentation. Pour arrêter la bande : STOP de la console ou clé.';return}
+    $('now').textContent='Carte principale injoignable';$('nowinfo').textContent='Vérifiez le fil entre les cartes et l\'alimentation. Pour arrêter la bande : Stop de la console ou clé.';return}
   $('dots').innerHTML=
     dot((s.tm.ready?'Tapis':s.tm.conn?'Tapis…':'Tapis absent')+(s.tm.conn&&s.tm.rssi?' '+s.tm.rssi+' dBm':''),
       !s.tm.ready?'bad':s.tm.rssi&&s.tm.rssi<-85?'warn':'ok',
@@ -427,13 +437,13 @@ function render(s){
   $('hr').textContent=s.hr.fresh?s.hr.bpm:'–';
   $('dist').textContent=(s.tm.dist/1000).toFixed(2);
   let now='Aucune séance',info='',p=0;
-  if(s.mode=='seance'){now='Palier '+s.run.idx+'/'+s.run.n+' · '+s.run.state;
+  if(s.mode=='seance'){now='Palier '+s.run.idx+'/'+s.run.n+' · '+srv(s.run.state);
     info=mmss(s.run.el)+' / '+mmss(s.run.total)+' · reste '+mmss(s.run.left)+' dans ce palier';
     if(s.run.kind==1)info+=' · FC cible '+s.run.hrt+(s.run.hravg?' (moy. '+s.run.hravg+')':'');
     p=s.run.total?s.run.el/s.run.total:0;$('time').textContent=mmss(s.run.el);}
-  else if(s.mode=='montre'){now='Montre : '+s.wf.state;info=wfText(s.wf);$('time').textContent='';}
+  else if(s.mode=='montre'){now='Montre : '+srv(s.wf.state);info=wfText(s.wf);$('time').textContent='';}
   else $('time').textContent='';
-  if(s.susp&&s.mode!='aucun')info=(info?info+' · ':'')+'commande suspendue : '+s.reason;
+  if(s.susp&&s.mode!='aucun')info=(info?info+' · ':'')+'commande suspendue : '+srv(s.reason);
   if(s.prof&&s.prof.lrn)info+=(info?' · ':'')+'Départ appris pour '+s.prof.lrn+' bpm : '+kmh(s.prof.lcs)+' km/h';
   $('now').textContent=now;$('nowinfo').textContent=info;$('prog').style.width=Math.round(p*100)+'%';
   $('hrinfo').textContent=s.wf.hrt?'cible '+s.wf.hrt:(s.run.hrt&&s.mode=='seance'?'cible '+s.run.hrt:'');
@@ -528,7 +538,7 @@ $('cfile').onchange=async()=>{const f=$('cfile').files[0];CNEW=null;$('cload').d
     $('cinfo').textContent=CNEW.name+' · '+stats(CNEW)+' · pas encore envoyé';drawProf('cprof',CNEW,-1);$('cload').disabled=false}
   catch(e){$('cinfo').textContent='Fichier refusé : '+e.message}};
 $('cload').onclick=async()=>{if(!CNEW)return;const j=await api('/api/course',form({name:CNEW.name.slice(0,60),step:CNEW.step,g:hexOf(CNEW.g)}));
-  if(j.ok){CNEW=null;crsKey='';$('cload').disabled=true;$('cfile').value=''}else if(!j.auth)alert('Parcours refusé : '+(j.msg||'pas de réponse'))};
+  if(j.ok){CNEW=null;crsKey='';$('cload').disabled=true;$('cfile').value=''}else if(!j.auth)alert('Parcours refusé : '+(srv(j.msg)||'pas de réponse'))};
 $('cdel').onclick=async()=>{if(confirm('Retirer le parcours du boîtier ? L\'inclinaison revient à plat si la bande tourne.')){await api('/api/course','');crsKey=''}};
 const num=id=>parseFloat(String($(id).value).replace(',','.'));
 $('cset').onclick=()=>api('/api/course_set',form({on:$('con').checked?1:0,scale:Math.round(num('cscale')),max:Math.round(num('cmax')*10),start:Math.round(num('cstart')*100)}));
@@ -554,13 +564,13 @@ setInterval(poll,1000);setInterval(pollHist,4000);setInterval(pollLog,2000);poll
 
 // Aperçu : vitesse de chaque palier telle que la carte principale la lira (« 6 » = 6 km/h,
 // « 6:00 » = allure 6:00 /km = 10 km/h), et plafond de la vitesse maximale.
-function stepPreview(tok){const k=tok[1]||'',f=s=>s.toFixed(1).replace('.',',');
+function stepPreview(tok){const k=tok[1]||'',f=s=>s.toFixed(1).replace('.',DEC);
   if(/^fc$/i.test(k))return'FC '+(tok[2]||'?')+' bpm, départ '+(tok[3]?f(parseFloat(tok[3].replace(',','.'))):'?')+' km/h';
   let cs;if(k.includes(':')){const p=k.split(':').map(Number);if(p.length!=2||p.some(isNaN))return null;const s=p[0]*60+p[1];if(s<120||s>3600)return null;
     cs=Math.round(360000/s);return'allure '+k+' /km → '+f(cs/100)+' km/h'+capNote(cs)}
   if(!/^\d+([.,]\d+)?$/.test(k))return null;cs=Math.round(parseFloat(k.replace(',','.'))*100);if(!cs||cs>3000)return null;
   return f(cs/100)+' km/h'+capNote(cs)}
-function capNote(cs){const m=S&&S.tm&&S.tm.max;return m&&cs>m?' (plafonnée à '+(m/100).toFixed(1).replace('.',',')+')':''}
+function capNote(cs){const m=S&&S.tm&&S.tm.max;return m&&cs>m?' (plafonnée à '+(m/100).toFixed(1).replace('.',DEC)+')':''}
 function total(){let t=0,ok=true,n=0;const L=[];$('txt').value.split(/[\n;]/).forEach(l=>{l=l.trim();if(!l||l[0]=='#')return;
   const tok=l.split(/\s+/),d=tok[0].split(':').map(Number);if(d.some(isNaN)){ok=false;return}t+=d.reduce((a,b)=>a*60+b,0);
   n++;const p=stepPreview(tok);if(!p)ok=false;if(n<=12)L.push(n+'. '+tok[0]+' · '+(p||'vitesse ou allure illisible'))});
@@ -573,7 +583,7 @@ $('gen').onclick=()=>gen($('g1').value,$('g2').value,+$('g3').value,$('g4').valu
 $('gtest').onclick=()=>gen('1:00',4,4,'0:45',7,'1:00',4,'1:00');
 $('gana').onclick=()=>gen('10:00',9.2,10,'0:45',16.5,'1:15',9.2,'10:00');
 const goRun=()=>document.querySelector('nav button[data-v=run]').click();
-$('go').onclick=async()=>{const j=await api('/api/session',$('txt').value);if(j.ok){hist=[];next=0;goRun()}else if(!j.auth)alert('Séance refusée : '+(j.msg||'pas de réponse'))};
+$('go').onclick=async()=>{const j=await api('/api/session',$('txt').value);if(j.ok){hist=[];next=0;goRun()}else if(!j.auth)alert('Séance refusée : '+(srv(j.msg)||'pas de réponse'))};
 $('resume').onclick=()=>api('/api/resume');
 $('follow').onclick=async()=>{const j=await api('/api/follow?on=1');if(j.ok){hist=[];next=0;goRun()}};
 $('unfollow').onclick=()=>api('/api/follow?on=0');
@@ -583,8 +593,8 @@ let stopping=false;
 $('stop').onclick=async()=>{if(stopping)return;stopping=true;$('msg').textContent='STOP…';let j={};
   for(let i=0;i<3&&!j.ok;i++){const ab=new AbortController(),to=setTimeout(()=>ab.abort(),3500);
     try{j=await(await fetch('/api/stop',{method:'POST',body:'',headers:{'X-TL':'1'},signal:ab.signal})).json()}catch(e){j={}}finally{clearTimeout(to)}}
-  stopping=false;$('msg').textContent=j.msg||'STOP';
-  if(!j.ok)alert('STOP non transmis : '+(j.msg||'pas de réponse')+'\nArrêtez la bande avec la console ou la clé.')};
+  stopping=false;$('msg').textContent=srv(j.msg)||'STOP';
+  if(!j.ok)alert('STOP non transmis : '+(srv(j.msg)||'pas de réponse')+'\nArrêtez la bande avec la console ou la clé.')};
 
 // ---------- essai du matériel (moteur sur la carte principale ; ici : textes, réponses, rapport) ----------
 const ES_STEPS=['Lecture des caractéristiques','Demande de contrôle','Départ','Consigne de vitesse','Baisse de vitesse','Pause et reprise',
@@ -597,19 +607,19 @@ const esNum=n=>n<=17?'T'+n:n==18?'':n<=26?'M'+(n-18):'';
 const esPace=cs=>{const s=Math.round(360000/cs);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};   // « 15:00 »
 const ES_TXT={1:'Mesure en cours…',2:'Alerte : la bande va partir ou accélérer.',
   10:'La bande doit avancer lentement (environ 1 km/h). Avance-t-elle ?',11:'La bande doit s\'arrêter. S\'est-elle arrêtée ?',
-  12:'Rien n\'a été capté. As-tu appuyé sur + (la vitesse affichée a-t-elle changé) ?',13:'Rien n\'a été capté. As-tu appuyé sur Stop (la bande s\'est-elle arrêtée) ?',
-  14:'Rien n\'a été capté. As-tu appuyé sur Start (la bande est-elle repartie) ?',15:'Rien n\'a été capté. As-tu retiré la clé (la bande s\'est-elle arrêtée) ?',
+  12:'Rien n\'a été capté. Avez-vous appuyé sur + (la vitesse affichée a-t-elle changé) ?',13:'Rien n\'a été capté. Avez-vous appuyé sur Stop (la bande s\'est-elle arrêtée) ?',
+  14:'Rien n\'a été capté. Avez-vous appuyé sur Start (la bande est-elle repartie) ?',15:'Rien n\'a été capté. Avez-vous retiré la clé (la bande s\'est-elle arrêtée) ?',
   16:'Le boîtier est-il alimenté par le port USB de la console du tapis ?',
   18:'Rien n\'a été reçu. La diffusion de la FC est-elle activée (paramètres de l\'activité Tapis de course) ?',
   19:'La bande est arrêtée. L\'activité de la montre s\'est-elle mise en pause d\'elle-même dans les 10 s ?',
-  32:a=>'La montre doit afficher une allure de '+esPace(a)+' /km'+(a<=500?' (à cette allure lente, une Epix Pro affiche jusqu\'à 10 s de plus : réponds « Oui » si l\'écart ne dépasse pas 10 s)':'')+'. Est-ce le cas ?',33:a=>'La montre doit afficher une cadence d\'environ '+a+' pas/min. Est-ce le cas ?',
+  32:a=>'La montre doit afficher une allure de '+esPace(a)+' /km'+(a<=500?' (à cette allure lente, une Epix Pro affiche jusqu\'à 10 s de plus : répondez « Oui » si l\'écart ne dépasse pas 10 s)':'')+'. Est-ce le cas ?',33:a=>'La montre doit afficher une cadence d\'environ '+a+' pas/min. Est-ce le cas ?',
   34:a=>'Le boîtier a compté '+(a/1000).toFixed(2)+' km depuis le départ. La montre affiche-t-elle la même distance ?',
-  41:'Démarre maintenant l\'activité Tapis de course sur la montre (chrono lancé, bande arrêtée), puis appuie sur « C\'est fait ».',
-  55:'Relie la montre au footpod : Paramètres → Capteurs et accessoires → Foulée « Trotalink » (ou réveille la montre).',
-  56:'Active la diffusion de la FC : paramètres de l\'activité Tapis de course → Diffusion de la FC → Activé.',17:'Laisse le tapis se mettre en veille. Le voyant rouge du boîtier reste-t-il allumé ?',
+  41:'Démarrez maintenant l\'activité Tapis de course sur la montre (chrono lancé, bande arrêtée), puis appuyez sur « C\'est fait ».',
+  55:'Reliez la montre au footpod : Paramètres → Capteurs et accessoires → Foulée « Trotalink » (ou réveillez la montre).',
+  56:'Activez la diffusion de la FC : paramètres de l\'activité Tapis de course → Diffusion de la FC → Activé.',17:'Laissez le tapis se mettre en veille. Le voyant rouge du boîtier reste-t-il allumé ?',
   30:a=>'La console doit afficher '+(a/100).toFixed(1)+' km/h. Est-ce le cas ?',31:a=>'La console doit afficher '+(a/10).toFixed(1)+' % d\'inclinaison. Est-ce le cas ?',
-  40:'Remets la clé de sécurité.',50:'Appuie une fois sur + à la console.',51:'Appuie sur Stop à la console.',
-  52:'Appuie sur Start à la console : la bande repart à la vitesse de la console.',53:'La bande tourne à vitesse minimale : retire la clé de sécurité (la bande doit s\'arrêter).',54:'Appuie sur le gros bouton STOP de cette page.'};
+  40:'Remettez la clé de sécurité.',50:'Appuyez une fois sur + à la console.',51:'Appuyez sur Stop à la console.',
+  52:'Appuyez sur Start à la console : la bande repart à la vitesse de la console.',53:'La bande tourne à vitesse minimale : retirez la clé de sécurité (la bande doit s\'arrêter).',54:'Appuyez sur le gros bouton STOP de cette page.'};
 const ES_BTN={1:[['Oui',1],['Non',2],['Je ne sais pas',3]],2:[['Oui, exactement',1],['Proche',2],['Non',3]],3:[['C\'est fait',1]]};
 const ES_ST={ok:'Confirmé',ko:'Infirmé',tbc:'À confirmer',nt:'Non testable'};
 let ESR=null,esFetch=0,esShown='';
@@ -644,7 +654,7 @@ function esDetail(r){const [id,st,src,w,v1,v2]=r,n=ESR&&ESR.res?ESR.res:[];
 function esValue(r){const [id,st,src,w,v1,v2,att,lu]=r;if(!att)return null;
   const a=id=='setinc'?(att/10).toFixed(1):id=='allure'?esPace(att):id=='cadence'?String(att):id=='distance'?(att/1000).toFixed(2):(att/100).toFixed(1);return{attendu:a,lu:lu||(st=='ok'&&v1==1?a:'')}}
 async function esLoad(){const r=await raw('/api/essai',undefined,'GET');if(r&&r.rev!==undefined)ESR=r;esShown='';}
-const esVer=v=>{v=String(v||'').replace(/[^0-9A-Za-z.+_-]/g,'-').replace(/^[^0-9A-Za-z]+/,'').slice(0,40);return v||'inconnu'};
+const esVer=v=>{v=String(v||'').replace(/[^0-9A-Za-z.+_-]/g,'-').replace(/^[^0-9A-Za-z]+/,'').slice(0,40);return v||/*x*/'inconnu'};
 // null si impossible : le parcours Tapis exige l'identifiant du tapis.
 function esReport(){const E=ESR;if(!E||!E.res||!E.res.length)return null;const cr=E.c||1;if((cr&1)&&!E.id)return null;
   const d=new Date(),date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -652,7 +662,7 @@ function esReport(){const E=ESR;if(!E||!E.res||!E.res.length)return null;const c
   const W=E.w||{},saisi=$('es-wsaisi').value.trim().slice(0,64);
   const tests=E.res.map(r=>{const o={id:r[0],statut:r[1],source:r[2]},dt=esDetail(r),v=esValue(r);if(dt)o.detail=dt.slice(0,200);
     if(v){o.attendu=v.attendu;if(v.lu)o.lu=v.lu.slice(0,32)}return o});
-  const R={schema:'trotalink-essai/1',date,etat:E.end||'interrompu',trotalink:{principale:esVer(S&&S.fw),relais:S&&S.rfw?esVer(S.rfw):null},
+  const R={schema:'trotalink-essai/1',date,etat:E.end||/*x*/'interrompu',trotalink:{principale:esVer(S&&S.fw),relais:S&&S.rfw?esVer(S.rfw):null},
     tapis:!(cr&1)?null:{id:E.id,fabricant:nz(E.dis[0]),modele:nz(E.dis[1]),firmware:nz(E.dis[2]),materiel:nz(E.dis[3]),
       vitesse:E.vk?{min:E.v[0]/100,max:E.v[1]/100,pas:E.v[2]/100}:null,inclinaison:E.ik?{min:E.i[0]/10,max:E.i[1]/10,pas:E.i[2]/10}:null,
       feature:E.fk?E.feat:null,cibles:E.fk?E.cib:null},
@@ -665,7 +675,7 @@ function essaiRender(s){const e=s.essai;if(!e)return;
   if(e.st=='en cours'||e.st=='pause'){esShow('es-run');
     const nu=esNum(e.step);$('es-title').textContent=(nu?nu+' · ':'')+(ES_STEPS[e.step-1]||'');
     let txt,info='';const left=Math.ceil(e.left/1000);
-    if(e.st=='pause'){txt='Essai en pause : '+e.why+'. La bande est arrêtée.';info='« Continuer » reprend l\'étape depuis son début (avec son alerte).'}
+    if(e.st=='pause'){txt='Essai en pause : '+srv(e.why)+'. La bande est arrêtée.';info='« Continuer » reprend l\'étape depuis son début (avec son alerte).'}
     else{const t=ES_TXT[e.p];txt=typeof t=='function'?t(e.att):(t||'…');if(e.p==2)txt='Alerte : départ ou accélération dans '+left+' s → '+kmh(e.wcs)+' km/h';
       if(e.p==55&&left)info='Liaison attendue encore '+left+' s.';else if(e.p==56&&left)info='Si rien n\'est reçu : question dans '+left+' s.';
       else if(e.step==24&&e.p==1&&left)info='Distance demandée dans '+left+' s (2 min à vitesse constante).';
@@ -682,7 +692,7 @@ function essaiRender(s){const e=s.essai;if(!e)return;
         await api('/api/essai','answer&'+form({p:e.p,c,lu}))})}
     $('es-skip').style.display=e.st=='pause'?'none':'';return}
   if(e.st=='fini'&&ESR&&ESR.res){esShow('es-end');
-    $('es-sum').textContent='Essai '+(e.end||'')+(e.why?' ('+e.why+')':'')+(ESR.dis&&ESR.dis[1]?' · '+[ESR.dis[0],ESR.dis[1]].filter(x=>x).join(' '):'');
+    $('es-sum').textContent='Essai '+srv(e.end)+(e.why?' ('+srv(e.why)+')':'')+(ESR.dis&&ESR.dis[1]?' · '+[ESR.dis[0],ESR.dis[1]].filter(x=>x).join(' '):'');
     const sig=ESR.rev+'/'+ESR.res.length;if($('es-tab').dataset.sig!=sig){$('es-tab').dataset.sig=sig;
       $('es-tab').innerHTML=ESR.res.map(r=>{const v=esValue(r);return'<div class="row" style="margin:4px 0;flex-wrap:nowrap"><b style="flex:0 0 7.5em">'+escH(r[0])+'</b><span style="flex:0 0 7em" class="dot '+(r[1]=='ok'?'ok':r[1]=='ko'?'bad':r[1]=='nt'?'':'warn')+'"><i></i>'+ES_ST[r[1]]+'</span><span class="mute">'+escH(esDetail(r))+(v?' · attendu '+v.attendu+(v.lu?', lu '+escH(v.lu):''):'')+'</span></div>'}).join('')}
     $('es-gh').style.display=S&&S.gh&&S.gh.repo?'':'none';
@@ -696,7 +706,7 @@ document.querySelectorAll('.es-chk').forEach(c=>c.onchange=()=>{$('es-go').disab
 $('es-go').onclick=async()=>{const o={};document.querySelectorAll('.es-chk').forEach(c=>o[c.dataset.k]=c.checked?1:0);
   const par=(document.querySelector('input[name=es-par]:checked')||{}).value||'tapis';
   const j=await api('/api/essai','start&'+form(Object.assign(o,{parcours:par})));
-  if(j.ok){ESR=null;esShown='';document.querySelectorAll('.es-chk').forEach(c=>c.checked=false);$('es-go').disabled=true}else if(!j.auth)alert('Essai refusé : '+(j.msg||'pas de réponse'))};
+  if(j.ok){ESR=null;esShown='';document.querySelectorAll('.es-chk').forEach(c=>c.checked=false);$('es-go').disabled=true}else if(!j.auth)alert('Essai refusé : '+(srv(j.msg)||'pas de réponse'))};
 $('es-skip').onclick=()=>{if(confirm('Passer cette étape ? Ses résultats seront notés « à confirmer ».'))api('/api/essai','skip')};
 $('es-abort').onclick=()=>{if(confirm('Abandonner l\'essai ? La bande s\'arrête ; les résultats déjà obtenus sont gardés (rapport « interrompu »).'))api('/api/essai','abort')};
 // Signe de vie de la page pendant l'essai : sans lui pendant 15 s, la carte arrête la bande.
@@ -710,10 +720,13 @@ $('es-gh').onclick=()=>{const R=esReport();if(!R||!S.gh||!S.gh.repo)return;const
   // Le rapport part dans le fragment (#…) : jamais envoyé à un serveur, lu par la page du site.
   window.open('https://'+o.toLowerCase()+'.github.io/'+n+'/deposer.html#rapport='+encodeURIComponent(JSON.stringify(R)),'_blank','noopener')};
 
+// Langue : le relais choisit la page d'après ce cookie, sinon d'après la langue du navigateur.
+$('lang').value=document.documentElement.lang;
+$('lang').onchange=()=>{document.cookie='tl_lang='+$('lang').value+';path=/;max-age=31536000;samesite=lax';location.reload()};
 const cs=id=>Math.round(parseFloat(String($(id).value).replace(',','.'))*100);
 ['limit','open','hrmin','hrmax','wstart','learn'].forEach(i=>{$(i).addEventListener('input',()=>setEdit=Date.now());$(i).addEventListener('change',()=>setEdit=Date.now())});
 $('save').onclick=async()=>{const j=await api('/api/settings',form({limit:cs('limit'),open:cs('open'),hrmin:cs('hrmin'),hrmax:cs('hrmax'),wstart:$('wstart').checked?1:0,learn:$('learn').checked?1:0}));
-  if(j.ok){setEdit=0;toast(j.msg||'Réglages enregistrés',true)}else if(!j.auth)alert('Réglages refusés : '+(j.msg||'pas de réponse'))};
+  if(j.ok){setEdit=0;toast(srv(j.msg)||'Réglages enregistrés',true)}else if(!j.auth)alert('Réglages refusés : '+(srv(j.msg)||'pas de réponse'))};
 // ---------- profils par montre ----------
 let PR=null,prRev=-1;
 // Révision notée d'après la réponse : le relais peut encore servir l'ancienne liste (ou aucune, sans « act »,
@@ -740,20 +753,20 @@ function renderProf(){if(!PR||!PR.l)return;const L=PR.l,act=L.find(p=>p.id===PR.
     const box=S&&S.set?S.set.limit:0;
     const limHint=el('p',{className:'mute',textContent:box?'Vitesse maximale du boîtier : '+kmh(box)+' km/h. La plus basse des deux s\'applique'+(p.lim>box?' : '+kmh(box)+' km/h pour cette montre.':'.'):''});
     const save=el('button',{textContent:'Enregistrer',onclick:async()=>{const l=v(lim);const j=await api('/api/profile',form({op:'edit',id:p.id,name:nm.value,lim:l,open:v(op),hrmin:v(a),hrmax:v(b)}));
-      if(j.ok){if(box&&l>box)toast('Profil enregistré, mais plafonné à '+kmh(box)+' km/h par la vitesse maximale du boîtier (carte « Vitesse et cardio »).',true,true);pollProf()}else if(!j.auth)alert('Profil refusé : '+(j.msg||'pas de réponse'))}});
+      if(j.ok){if(box&&l>box)toast('Profil enregistré, mais plafonné à '+kmh(box)+' km/h par la vitesse maximale du boîtier (carte « Vitesse et cardio »).',true,true);pollProf()}else if(!j.auth)alert('Profil refusé : '+(srv(j.msg)||'pas de réponse'))}});
     const unl=el('button',{className:'sec',textContent:'Oublier les vitesses apprises',onclick:async()=>{if(confirm('Oublier les vitesses apprises de « '+p.n+' » ?')){await api('/api/profile',form({op:'unlearn',id:p.id}));pollProf()}}});
     const del=el('button',{className:'sec',textContent:'Supprimer',onclick:async()=>{if(confirm('Supprimer le profil « '+p.n+' » ? Il sera recréé avec les réglages du boîtier à la prochaine connexion de cette montre.')){await api('/api/profile',form({op:'del',id:p.id}));pollProf()}}});
     return el('div',{className:'prof'},[el('h3',{},[p.n+' ',el('small',{textContent:p.id===PR.act?'actif':''})]),
       el('div',{className:'row'},[el('label',{},['Nom ',nm])]),el('div',{className:'row'},[lim]),limHint,el('div',{className:'row'},[op]),el('div',{className:'row'},[a,b]),
       el('p',{className:'mute',textContent:learnt+(S&&S.set&&S.set.learn===0?' (vitesse apprise coupée dans Vitesse et cardio)':'')}),el('div',{className:'row'},[save,unl,del])])}))}
-$('plock').onchange=async()=>{const j=await api('/api/profile',form({op:'lock',id:$('plock').value}));if(!j.ok&&!j.auth)alert(j.msg||'Refusé');pollProf()};
+$('plock').onchange=async()=>{const j=await api('/api/profile',form({op:'lock',id:$('plock').value}));if(!j.ok&&!j.auth)alert(srv(j.msg)||'Refusé');pollProf()};
 $('csave').onclick=async()=>{const nw=$('cnew').value;if(nw!=$('cnew2').value){alert('Les deux codes ne sont pas identiques');return}
   // Le relais ne voit jamais le code : la page vérifie la longueur.
   if(nw.length<8||nw.length>32){alert('Le code doit faire 8 à 32 caractères');return}
-  const ch=await raw('/api/challenge',undefined,'GET');if(!ch.nonce){alert(ch.msg||'pas de réponse');return}
+  const ch=await raw('/api/challenge',undefined,'GET');if(!ch.nonce){alert(srv(ch.msg)||'pas de réponse');return}
   const C=TLA.change(ch,$('cold').value,nw);const j=await raw('/api/code',form(Object.assign({name:devName()},C.f)));
   if(j.ok&&j.dev){setDev(C.h,ch.nonce,j.dev);['cold','cnew','cnew2'].forEach(i=>$(i).value='');$('devs').innerHTML='';alert('Code enregistré. Les autres appareils devront le saisir.')}
-  else if(j.apdef)apdefAlert();else alert(j.msg||'erreur')};
+  else if(j.apdef)apdefAlert();else alert(srv(j.msg)||'erreur')};
 $('scan').onclick=async()=>{$('scan').disabled=true;$('msg').textContent='recherche des réseaux…';
   const j=await api('/api/wifi/scan',undefined,'GET');$('scan').disabled=false;
   if(!Array.isArray(j))return;
@@ -867,15 +880,15 @@ async function bkRestore(file,p){
   const st=cfg.set||{};
   const j=await api('/api/restore',c=>sec(c,{limit:st.limit,open:st.open,hrmin:st.hrmin,hrmax:st.hrmax,wstart:st.wstart?1:0,learn:st.learn===0?0:1,ssid:cfg.ssid||''},
     {appass:cfg.appass||'',wpass:cfg.wpass||'',wcode:cfg.wcode||'',asalt:cfg.asalt||'',ahash:cfg.ahash||''}));
-  if(!j.ok){const m=j.msg||(j.auth?'code d\'accès demandé':'pas de réponse');
+  if(!j.ok){const m=srv(j.msg)||(j.auth?'code d\'accès demandé':'pas de réponse');
     if(part)alert('Restauration incomplète : le parcours ou les profils des montres ont déjà été remplacés'+(pfail?' ('+pfail+' profil(s) en échec)':'')+', mais pas le reste ('+m+'). Relancez la restauration avec le même fichier.');
     else if(!j.auth&&!j.apdef)alert('Restauration refusée : '+m);return}
-  if(j.again){alert('Étape 1 faite : '+j.msg);return}
+  if(j.again){alert('Étape 1 faite : '+srv(j.msg));return}
   if(j.relogin){DEV=null;store.set(null)}
-  alert((j.part?'Restauration incomplète : '+j.msg+'.':'Configuration restaurée.')+(pfail?' Attention : '+pfail+' profil(s) de montre non remplacé(s).':'')+(j.relogin?' Le code d\'accès est maintenant celui de la sauvegarde : il sera demandé à la prochaine commande.':'')
+  alert((j.part?'Restauration incomplète : '+srv(j.msg)+'.':'Configuration restaurée.')+(pfail?' Attention : '+pfail+' profil(s) de montre non remplacé(s).':'')+(j.relogin?' Le code d\'accès est maintenant celui de la sauvegarde : il sera demandé à la prochaine commande.':'')
     +(cfg.ssid?' Le boîtier se connecte au Wi-Fi « '+cfg.ssid+' » : la page sera alors à http://trotalink.local.':''))}
 $('factory').onclick=async()=>{if(prompt('Tout effacer sur les deux cartes ? Il faudra refaire l\'appairage de la montre et reconnecter le téléphone au point d\'accès (mot de passe d\'origine). Tapez EFFACER pour confirmer.')!=='EFFACER')return;
-  const j=await api('/api/factory',form({confirm:'EFFACER'}));if(j.ok)alert('Remise à zéro : '+j.msg);else if(!j.auth)alert('Refusé : '+(j.msg||'pas de réponse'))};
+  const j=await api('/api/factory',form({confirm:'EFFACER'}));if(j.ok)alert('Remise à zéro : '+srv(j.msg));else if(!j.auth)alert('Refusé : '+(srv(j.msg)||'pas de réponse'))};
 $('ghcheck').onclick=()=>api('/api/gh/check');
 $('ghinst').onclick=async()=>{if(S&&S.tm&&S.tm.belt>0){alert('Mise à jour impossible : la bande tourne. Arrêtez-la d\'abord.');return}
   if(S&&S.run&&S.run.state!='aucune'&&S.run.state!='terminee'){alert('Mise à jour impossible : une séance est en cours.');return}
@@ -905,7 +918,7 @@ $('umain').onclick=async()=>{const f=$('fmain').files[0];if(!f){toast('Choisisse
   upShow('Envoi et installation… ne fermez pas la page',0);
   const j=await api('/api/ota',f,'POST',p=>upShow(p<1?'Envoi et installation : '+Math.round(p*100)+' % ('+Math.round((Date.now()-t0)/1000)+' s)':'Vérification de la signature et redémarrage…',p<1?p:-1));
   upLocal=false;$('umain').disabled=false;$('ghinst').disabled=false;upShow('',0);
-  if(j.ok){toast(j.msg||'Mise à jour installée',true);reloadAfterUpdate()}else if(!j.auth)alert('Mise à jour refusée : '+(j.msg||'pas de réponse'))};
+  if(j.ok){toast(srv(j.msg)||'Mise à jour installée',true);reloadAfterUpdate()}else if(!j.auth)alert('Mise à jour refusée : '+(srv(j.msg)||'pas de réponse'))};
 // Après une mise à jour : le relais redémarre ; on attend qu'il réponde de nouveau puis on recharge la page
 // (nouveau code de la page, nouvelle version affichée). Au plus 4 min.
 function reloadAfterUpdate(){upLocal=true;upShow('Redémarrage des cartes… la page se rechargera toute seule',-1);const t0=Date.now();

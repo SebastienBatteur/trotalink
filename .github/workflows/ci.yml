@@ -43,6 +43,13 @@ jobs:
       - run: python3 tools/essai_rapport.py tester
       - run: python3 tools/build_compat.py --tester
 
+  langues:
+    name: Traductions (page, messages, site)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 tools/langues.py verifier
+
   firmware:
     name: Firmware (carte principale + relais, non signé)
     needs: tests

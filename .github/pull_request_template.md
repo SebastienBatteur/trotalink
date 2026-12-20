@@ -9,7 +9,7 @@
 
 - [ ] `pio test -e native` passe
 - [ ] Essayé sur le matériel : <!-- tapis, montre, ce qui a été vu -->
-- [ ] README, manuel (`docs/`) et `CLAUDE.md` mis à jour, si le comportement change
+- [ ] README (en et fr), manuel (`docs/`), traductions (`tools/langues.py verifier`) et `CLAUDE.md` mis à jour, si le comportement change
 - [ ] Aucun secret, aucune donnée personnelle ni valeur propre à une installation (mot de passe,
       nom de réseau, adresse, clé `.der`, QR code, binaire)
 

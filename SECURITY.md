@@ -1,110 +1,102 @@
-# Sécurité
+# Security
 
-## Signaler une faille
+**English** · [Français](SECURITY.fr.md)
 
-Ne publiez pas de faille dans une *issue* publique. Utilisez le signalement privé de GitHub :
-onglet **Security → Report a vulnerability** du dépôt. Décrivez le problème, la version touchée
-et, si possible, comment le reproduire. À défaut, écrivez à **contact@trotalink.com** (objet
-« Trotalink — sécurité »). Retirez les données personnelles (mots de passe, noms de réseaux
-Wi-Fi, adresses) des journaux joints. Le projet est maintenu bénévolement : une première réponse
-est visée sous 14 jours, sans engagement.
+## Reporting a vulnerability
 
-Une date de publication est convenue avec vous avant la diffusion du correctif et de l'avis de
-sécurité (GitHub Security Advisory). Vous êtes cité dans l'avis si vous le souhaitez.
+Do not publish a vulnerability in a public *issue*. Use GitHub's private reporting:
+**Security → Report a vulnerability** tab of the repository. Describe the problem, the affected
+version and, if possible, how to reproduce it. Otherwise, write to **contact@trotalink.com**
+(subject “Trotalink — security”). Remove personal data (passwords, Wi-Fi network names, addresses)
+from attached logs. The project is maintained by volunteers: we aim for a first answer within
+14 days, without commitment.
 
-Sont concernés en particulier : tout moyen de faire bouger la bande sans le code d'accès ou sans
-l'alerte de 5 s, de contourner le plafond de vitesse, d'installer un firmware non voulu, ou de
-lire le mot de passe du Wi-Fi de la maison.
+A publication date is agreed with you before the fix and the security advisory (GitHub Security
+Advisory) are released. You are credited in the advisory if you wish.
 
-Hors du champ : le firmware du tapis et de la montre (à signaler à Decathlon ou à Garmin), le SDK
-Connect IQ, ESP-IDF et ses composants (à signaler à Espressif, sauf si Trotalink les utilise mal),
-et les limites décrites plus bas comme connues (liaison montre non chiffrée, page en HTTP, flash
-lisible par USB).
+In scope in particular: any way to move the belt without the access code or without the 5 s
+warning, to bypass the speed cap, to install unwanted firmware, or to read the home Wi-Fi password.
 
-**Ne faites jamais d'essai d'une faille sur un tapis avec quelqu'un dessus**, et gardez la clé de
-sécurité accrochée.
+Out of scope: the firmware of the treadmill and of the watch (report to Decathlon or Garmin), the
+Connect IQ SDK, ESP-IDF and its components (report to Espressif, unless Trotalink misuses them),
+and the limits described below as known (unencrypted watch connection, page over HTTP, flash
+readable over USB).
 
-## Versions suivies
+**Never test a vulnerability on a treadmill with someone on it**, and keep the safety key clipped.
 
-Seule la dernière version publiée (page *Releases*) reçoit des corrections.
+## Supported versions
 
-## Ce que le boîtier protège, et ce qu'il ne protège pas
+Only the latest published version (*Releases* page) receives fixes.
 
-- **Page web** : servie en HTTP sur le réseau local seulement (point d'accès WPA2 « Trotalink »
-  ou Wi-Fi de la maison). Protections : vérification de l'adresse demandée (contre le *DNS
-  rebinding*), en-tête obligatoire sur toute action (contre les requêtes forgées par un autre site),
-  en-têtes de sécurité (pas d'affichage dans le cadre d'un autre site, politique de contenu qui
-  n'autorise que la carte, pas de *Referer*), code d'accès facultatif (8 caractères au moins,
-  dérivé avec sel et 2000 itérations HMAC-SHA-256, 5 essais puis attente croissante, comparaison
-  en temps constant).
-- **Le code d'accès ne passe pas sur le réseau** : connexion par défi-réponse (défi aléatoire à
-  usage unique, réponse HMAC calculée dans la page) ; un nouveau code est envoyé sous forme de clé
-  dérivée, chiffrée par l'ancienne.
-- **Chaque commande est signée** par une clé propre à l'appareil, calculée des deux côtés à la
-  connexion et jamais envoyée : signature HMAC-SHA-256 de la méthode, du chemin, du corps et d'un
-  compteur toujours croissant. Une commande capturée sur le réseau ne peut être ni rejouée ni
-  modifiée. Les mots de passe Wi-Fi et le code montre saisis dans la page sont chiffrés par cette
-  clé (sauf avant le premier code, sur le point d'accès seulement). Liste des appareils autorisés
-  dans Réglages → Code d'accès, avec « Oublier » pour un téléphone perdu ou prêté ; un appareil qui
-  n'a pas servi depuis 90 jours est oublié (compté sur l'horloge des appareils, le boîtier n'a pas
-  d'heure), 6 au plus. Limites : quelqu'un qui écoute une connexion peut chercher un code court hors
-  ligne (d'où les 8 caractères, plus c'est long, mieux c'est) ; la clé dérivée gardée par le relais
-  suffit à se connecter (une copie de la flash vaut donc le code) ; la clé de l'appareil est gardée
-  par le navigateur (stockage local de la page) ; l'état affiché et le STOP restent libres.
-- **Sans code d'accès**, les commandes ne sont possibles que depuis le point d'accès. Sur le Wi-Fi
-  de la maison, la page exige d'abord un code.
-- **Mot de passe d'origine du point d'accès** : public et documenté, « changez-moi », le même pour
-  tous les boîtiers flashés avec une version publiée (il se lirait de toute façon dans le fichier).
-  **Tant qu'il n'a pas été changé, la page refuse toute commande** (sauf STOP et le changement de
-  ce mot de passe), y compris le choix du premier code d'accès. Le nouveau mot de passe passe
-  lui-même sur un réseau dont le mot de passe est public : changez-le dès la première utilisation,
-  seul à portée. Le bouton BOOT du relais tenu 10 s remet le mot de passe d'origine (et bloque à
-  nouveau les commandes). Il sert aussi de code pour la configuration du Wi-Fi par
-  Bluetooth (mode ouvert seulement au premier démarrage, par le bouton BOOT du relais ou depuis la
-  page).
-- **Liaison montre → relais** (Bluetooth) : non chiffrée. Un « code montre » facultatif
-  l'authentifie (défi aléatoire à chaque connexion, réponse HMAC-SHA-256) ; sans lui, une montre ou
-  un appareil à portée peut envoyer des étapes (toujours soumises au plafond de vitesse et à
-  l'alerte de 5 s). Un code court peut être retrouvé hors ligne par quelqu'un qui a enregistré un
-  échange : la page en impose 8 au moins.
-- **Mises à jour** : téléchargées depuis GitHub en HTTPS (certificat vérifié) ou envoyées depuis la
-  page (code d'accès). Les images sont **signées** (RSA-3072 PSS, bloc Secure Boot V2 d'ESP-IDF) et
-  chaque carte vérifie elle-même, à la fin de la réception et avant de la rendre démarrable, que la
-  nouvelle image est signée par une **clé de confiance** : la clé du projet ou la **clé de secours**
-  (gardée hors ligne, hors de la CI), dont les empreintes sont compilées dans le firmware, ou la clé
-  de l'image qui tourne (versions de développement). La carte principale vérifie ce que le relais
-  lui transmet : un relais compromis ne suffit pas. Une clé du projet perdue ou volée se remplace
-  par une version signée avec la clé de secours qui ne fait plus confiance à l'ancienne.
-  **Retour en arrière refusé** : une version publiée plus ancienne que celle qui tourne n'est pas
-  installée (une version réparée ne peut pas être remplacée par celle qui avait la faille) ; pour
-  revenir en arrière volontairement, flashez par USB.
-  Signature des releases : la compilation de la CI ne voit jamais la clé ; un job séparé signe les
-  images, seulement sur un tag de version et après approbation dans l'environnement GitHub
-  protégé « release ». Actions GitHub fixées par empreinte de commit. Il n'y a ni secure boot
-  matériel ni eFuse gravé : le flash par USB reste libre (accès physique), et une carte flashée
-  avec une image signée par une autre clé (ou non signée) n'accepte que les mises à jour signées
-  par une clé de confiance. Les versions antérieures à la signature acceptent encore n'importe
-  quelle image : installez une version signée.
-- **Flash non chiffrée** : quelqu'un qui a la carte en main et un câble USB peut copier sa mémoire
-  en quelques secondes et y lire le mot de passe du Wi-Fi de la maison et celui du point d'accès,
-  le code montre et les clés d'appairage de la montre, et retrouver hors ligne un code d'accès court.
-  Choix assumé : le chiffrement de la flash grave des eFuses de façon irréversible et empêcherait
-  d'installer sa propre version, et sans secure boot un chiffrement de la seule NVS se contourne
-  en flashant un firmware qui la lit. **Avant de donner, vendre, renvoyer ou jeter un boîtier :
-  Réglages → Entretien → Remise à zéro complète** (ou commande `usine` sur la console de la carte
-  principale) : efface la NVS des deux cartes (codes, Wi-Fi, réglages, parcours, appairages) en
-  gardant le firmware. Carte isolée ou injoignable : `esptool --chip esp32c3 -p COMx erase-region
-  0x9000 0x6000` efface la même zone. Ne réutilisez pas ailleurs le code d'accès ; si possible,
-  mettez le boîtier sur un Wi-Fi invité.
-- **Fichier de sauvegarde** (Entretien → Sauvegarder / restaurer) : il contient les mots de passe du
-  Wi-Fi et du point d'accès, le code montre et de quoi se connecter avec le code d'accès. Il est
-  chiffré dans la page par une phrase de passe que le boîtier ne voit jamais ; sa solidité dépend
-  d'elle (20 000 tours de dérivation seulement, la page n'a pas de cryptographie native en HTTP) :
-  choisissez une phrase longue, rangez le fichier comme un mot de passe.
-- **STOP** et la lecture de l'état restent toujours accessibles, volontairement. La lecture comprend
-  les profils des montres (nom, limite, FC et vitesses apprises) : toute personne sur le même réseau
-  peut les voir. Les modifier demande le code d'accès. **Tant qu'aucun code n'est choisi**, tout appareil
-  connecté au point d'accès peut les modifier, comme les autres réglages : choisissez un code.
-- **La sécurité de la bande** ne dépend jamais du relais ni de la page : plafond de vitesse,
-  alerte avant toute hausse de 0,5 km/h ou plus, suspension au moindre geste à la console. La clé de sécurité du
-  tapis reste la protection ultime : gardez-la toujours accrochée.
+## What the box protects, and what it does not
+
+- **Web page**: served over HTTP on the local network only (“Trotalink” WPA2 access point or home
+  Wi-Fi). Protections: check of the requested host (against *DNS rebinding*), mandatory header on
+  every action (against requests forged by another site), security headers (no display inside
+  another site's frame, content policy that allows only the board, no *Referer*), optional access
+  code (at least 8 characters, derived with a salt and 2000 HMAC-SHA-256 iterations, 5 attempts then
+  an increasing wait, constant-time comparison).
+- **The access code does not travel over the network**: challenge-response login (random single-use
+  challenge, HMAC response computed in the page); a new code is sent as a derived key, encrypted
+  with the old one.
+- **Every command is signed** with a key specific to the device, computed on both sides at login and
+  never sent: HMAC-SHA-256 signature of the method, the path, the body and an ever-increasing
+  counter. A command captured on the network can be neither replayed nor modified. Wi-Fi passwords
+  and the watch code typed in the page are encrypted with this key (except before the first code, on
+  the access point only). List of authorised devices in Settings → Access code, with “Forget” for a
+  lost or borrowed phone; a device not used for 90 days is forgotten (based on the devices' clock,
+  the box has none), 6 at most. Limits: someone who listens to a login can search for a short code
+  offline (hence the 8 characters, and the longer the better); the derived key stored by the relay is
+  enough to log in (so a copy of the flash is worth the code); the device key is kept by the browser
+  (local storage of the page); the displayed state and STOP remain open.
+- **Without an access code**, commands are only possible from the access point. On the home Wi-Fi,
+  the page requires a code first.
+- **Original access point password**: public and documented, “changez-moi”, the same for every box
+  flashed with a published version (it could be read from the file anyway). **Until it has been
+  changed, the page refuses every command** (except STOP and the change of this password), including
+  choosing the first access code. The new password itself travels over a network whose password is
+  public: change it at first use, with nobody else in range. Holding the relay's BOOT button for 10 s
+  restores the original password (and blocks commands again). It is also the code for the Wi-Fi setup
+  over Bluetooth (a mode open only at the first start, with the relay's BOOT button or from the page).
+- **Watch → relay connection** (Bluetooth): not encrypted. An optional “watch code” authenticates it
+  (random challenge at each connection, HMAC-SHA-256 response); without it, a watch or a device in
+  range can send steps (always subject to the speed cap and the 5 s warning). A short code can be
+  found offline by someone who recorded an exchange: the page requires at least 8 characters.
+- **Updates**: downloaded from GitHub over HTTPS (verified certificate) or sent from the page
+  (access code). Images are **signed** (RSA-3072 PSS, ESP-IDF Secure Boot V2 block) and each board
+  checks by itself, at the end of the reception and before making it bootable, that the new image is
+  signed by a **trusted key**: the project key or the **backup key** (kept offline, outside the CI),
+  whose digests are compiled into the firmware, or the key of the running image (development
+  versions). The main board checks what the relay sends it: a compromised relay is not enough. A lost
+  or stolen project key is replaced with a version signed with the backup key that no longer trusts
+  the old one.
+  **Downgrade refused**: a published version older than the running one is not installed (a fixed
+  version cannot be replaced with the one that had the flaw); to go back on purpose, flash over USB.
+  Release signing: the CI build never sees the key; a separate job signs the images, only on a version
+  tag and after approval in the protected GitHub environment “release”. GitHub Actions are pinned by
+  commit hash. There is no hardware secure boot and no burned eFuse: flashing over USB remains free
+  (physical access), and a board flashed with an image signed by another key (or unsigned) accepts
+  only updates signed by a trusted key. Versions older than the signature still accept any image:
+  install a signed version.
+- **Unencrypted flash**: someone holding the board and a USB cable can copy its memory in a few
+  seconds and read the home Wi-Fi password and that of the access point, the watch code and the watch
+  pairing keys, and find a short access code offline. This is a deliberate choice: flash encryption
+  burns eFuses irreversibly and would prevent installing your own version, and without secure boot,
+  encrypting only the NVS can be bypassed by flashing a firmware that reads it. **Before giving away,
+  selling, returning or throwing away a box: Settings → Maintenance → Full reset** (or the `usine`
+  command on the main board's console): erases the NVS of both boards (codes, Wi-Fi, settings, course,
+  pairings) and keeps the firmware. Isolated or unreachable board: `esptool --chip esp32c3 -p COMx
+  erase-region 0x9000 0x6000` erases the same area. Do not reuse the access code elsewhere; if
+  possible, put the box on a guest Wi-Fi.
+- **Backup file** (Maintenance → Back up / restore): it contains the Wi-Fi and access point passwords,
+  the watch code and what is needed to log in with the access code. It is encrypted in the page with a
+  passphrase that the box never sees; its strength depends on that passphrase (only 20,000 derivation
+  rounds, as the page has no native cryptography over HTTP): choose a long phrase and store the file
+  like a password.
+- **STOP** and reading the state are always accessible, on purpose. Reading includes the watch
+  profiles (name, limit, HR and learned speeds): anyone on the same network can see them. Changing
+  them requires the access code. **Until a code is chosen**, any device connected to the access point
+  can change them, like the other settings: choose a code.
+- **The safety of the belt** never depends on the relay or the page: speed cap, warning before any
+  increase of 0.5 km/h or more, suspension at the slightest action on the console. The treadmill's
+  safety key remains the ultimate protection: always keep it clipped.

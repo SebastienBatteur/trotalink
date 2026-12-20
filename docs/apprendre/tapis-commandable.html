@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<!-- Fabriqué par tools/langues.py site : modifier articles/fr/ -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon tapis de course peut-il être commandé en Bluetooth ?</title>
+<meta name="description" content="« Connecté » ne veut pas dire « commandable ». Trois vérifications, de la notice à l&#x27;essai en Bluetooth, pour savoir si une application peut régler la vitesse.">
+<link rel="canonical" href="https://trotalink.com/apprendre/tapis-commandable.html">
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/apprendre/tapis-commandable.html">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/learn/controllable-treadmill.html">
+<link rel="alternate" hreflang="nl" href="https://trotalink.com/nl/leren/loopband-aansturen.html">
+<link rel="alternate" hreflang="de" href="https://trotalink.com/de/ratgeber/laufband-steuern.html">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/learn/controllable-treadmill.html">
+<link rel="alternate" type="text/markdown" href="tapis-commandable.md">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Mon tapis de course peut-il être commandé en Bluetooth ?">
+<meta property="og:description" content="« Connecté » ne veut pas dire « commandable ». Trois vérifications, de la notice à l&#x27;essai en Bluetooth, pour savoir si une application peut régler la vitesse.">
+<meta property="og:url" content="https://trotalink.com/apprendre/tapis-commandable.html">
+<meta property="og:image" content="https://trotalink.com/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": ["Article", "TechArticle"], "@id": "https://trotalink.com/apprendre/tapis-commandable.html#article", "headline": "Comment savoir si son tapis peut être commandé par une application ?", "description": "« Connecté » ne veut pas dire « commandable ». Trois vérifications, de la notice à l'essai en Bluetooth, pour savoir si une application peut régler la vitesse.", "abstract": "Un tapis « connecté » peut envoyer sa vitesse sans accepter d'ordres. Certains n'envoient même rien aux autres applications que celle de la marque. Pour le savoir : lisez la notice à la recherche de « FTMS » et de « contrôle de la vitesse », regardez une liste de compatibilité, puis vérifiez en Bluetooth que le service `0x1826` contient le point de commande `0x2AD9`. Seul un essai prudent le confirme.", "inLanguage": "fr", "datePublished": "2026-12-20", "dateModified": "2026-12-20", "mainEntityOfPage": "https://trotalink.com/apprendre/tapis-commandable.html", "articleSection": "Connecter : montre, capteurs, tapis", "image": "https://trotalink.com/img/partage.png", "isAccessibleForFree": true, "author": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "sameAs": ["https://github.com/SebastienBatteur", "https://sbg-energy.com/a-propos/"], "url": "https://trotalink.com/a-propos.html"}, "publisher": {"@type": "Organization", "@id": "https://trotalink.com/#editeur", "name": "Trotalink", "url": "https://trotalink.com/", "logo": {"@type": "ImageObject", "url": "https://trotalink.com/apple-touch-icon.png"}}, "citation": ["https://support.runna.com/en/articles/18489877-how-to-record-a-treadmill-workout", "https://github.com/cagnulein/qdomyos-zwift/wiki/Equipment-Compatibility", "https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://trotalink.com/"}, {"@type": "ListItem", "position": 2, "name": "Apprendre", "item": "https://trotalink.com/apprendre/"}, {"@type": "ListItem", "position": 3, "name": "Comment savoir si son tapis peut être commandé par une application ?", "item": "https://trotalink.com/apprendre/tapis-commandable.html"}]}]}</script>
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="../"><img src="../icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <nav class="site-nav" aria-label="Navigation principale">
+    <a href="../">Accueil</a>
+    <a href="../guide.html">Guide</a>
+    <a href="../manuel.html">Manuel</a>
+    <a href="../compatibilite.html">Compatibilité</a>
+    <a href="../telechargement.html">Téléchargement</a>
+    <a href="./" aria-current="page">Apprendre</a>
+  </nav>
+  <span class="langs" role="group" aria-label="Language"><a href="tapis-commandable.html" hreflang="fr" lang="fr" title="Français" aria-current="true">FR</a><a href="../en/learn/controllable-treadmill.html" hreflang="en" lang="en" title="English">EN</a><a href="../nl/leren/loopband-aansturen.html" hreflang="nl" lang="nl" title="Nederlands">NL</a><a href="../de/ratgeber/laufband-steuern.html" hreflang="de" lang="de" title="Deutsch">DE</a></span>
+  <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Soutenir Trotalink sur GitHub Sponsors (facultatif)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Soutenir</span></a>
+</div></header>
+
+<main id="contenu" class="wrap">
+<nav class="fil" aria-label="Fil d'Ariane"><a href="../">Accueil</a> › <a href="./">Apprendre</a> › <span>Comment savoir si son tapis peut être commandé par une application ?</span></nav>
+<article class="texte">
+<h1>Comment savoir si son tapis peut être commandé par une application ?</h1>
+<p class="mute small">Par <a href="../a-propos.html" rel="author">Sébastien Batteur</a> · Publié le <time datetime="2026-12-20">20 décembre 2026</time></p>
+<div class="callout clair"><p><strong>En clair</strong></p><p>Un tapis « connecté » peut envoyer sa vitesse <strong>sans accepter d'ordres</strong>. Certains n'envoient même rien aux autres applications que celle de la marque. Pour le savoir : lisez la notice à la recherche de « FTMS » et de « contrôle de la vitesse », regardez une liste de compatibilité, puis vérifiez en Bluetooth que le service <code>0x1826</code> contient le point de commande <code>0x2AD9</code>. Seul un essai prudent le confirme.</p></div>
+<nav class="toc" aria-labelledby="toc-t"><h2 id="toc-t">Sommaire</h2><ol><li><a href="#trois-niveaux-de-connecte">Trois niveaux de « connecté »</a></li><li><a href="#verification-1-la-notice">Vérification 1 : la notice</a></li><li><a href="#verification-2-les-listes">Vérification 2 : les listes</a></li><li><a href="#verification-3-regarder-en-bluetooth">Vérification 3 : regarder en Bluetooth</a></li><li><a href="#pourquoi-un-essai-reste-necessaire">Pourquoi un essai reste nécessaire</a></li><li><a href="#les-regles-d-un-essai-prudent">Les règles d'un essai prudent</a></li><li><a href="#questions-frequentes">Questions fréquentes</a></li><li><a href="#sources">Sources</a></li></ol></nav>
+<h2 id="trois-niveaux-de-connecte">Trois niveaux de « connecté »</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Niveau</th><th scope="col">Ce que l'application peut faire</th><th scope="col">Exemple d'usage</th></tr></thead>
+<tbody>
+<tr><td>Aucune donnée standard</td><td>Rien, sauf l'application de la marque</td><td>Musique, coaching de la marque</td></tr>
+<tr><td>Données seulement</td><td>Lire la vitesse et la distance</td><td>Avancer dans Zwift</td></tr>
+<tr><td>Données et commandes</td><td>Régler la vitesse, parfois l'inclinaison</td><td>Séance qui change de vitesse toute seule</td></tr>
+</tbody></table></div>
+<p>L'application Runna le dit clairement : tous les tapis FTMS ne permettent pas le contrôle complet, certains partagent seulement leurs données.</p>
+<h2 id="verification-1-la-notice">Vérification 1 : la notice</h2>
+<p>Cherchez ces mots : <strong>FTMS</strong>, « contrôle automatique », « compatible Zwift, Kinomap ou Runna ». Attention, « compatible Zwift » signifie souvent que Zwift <strong>lit</strong> la vitesse, pas qu'il la règle.</p>
+<h2 id="verification-2-les-listes">Vérification 2 : les listes</h2>
+<ul>
+<li>Notre page <a href="../compatibilite.html#tapis">Compatibilité</a> : tapis essayés, annoncés ou à vérifier.</li>
+<li>La liste du projet QZ : la plus large, mais elle mélange FTMS et protocoles propriétaires.</li>
+</ul>
+<p>Vérifiez le nom <strong>exact</strong> du modèle. Deux tapis d'une même gamme peuvent avoir des consoles différentes.</p>
+<h2 id="verification-3-regarder-en-bluetooth">Vérification 3 : regarder en Bluetooth</h2>
+<p>Avec une application gratuite de diagnostic comme <strong>nRF Connect</strong> :</p>
+<ol>
+<li>Fermez toutes les applications reliées au tapis.</li>
+<li>Allumez le tapis, bande arrêtée, personne dessus.</li>
+<li>Cherchez l'appareil et connectez-vous.</li>
+<li>Trouvez le service <strong>Fitness Machine</strong> (<code>0x1826</code>).</li>
+<li>Regardez s'il contient <strong>Fitness Machine Control Point</strong> (<code>0x2AD9</code>).</li>
+<li>Lisez <strong>Fitness Machine Feature</strong> (<code>0x2ACC</code>) : le tapis y annonce ce qu'il sait faire. Certaines applications traduisent cette valeur en clair.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Élément</th><th scope="col">Numéro</th><th scope="col">S'il est absent</th></tr></thead>
+<tbody>
+<tr><td>Treadmill Data</td><td><code>0x2ACD</code></td><td>Pas de vitesse en FTMS</td></tr>
+<tr><td>Fitness Machine Feature</td><td><code>0x2ACC</code></td><td>Fonctions du tapis inconnues</td></tr>
+<tr><td>Control Point</td><td><code>0x2AD9</code></td><td>Pas de commande</td></tr>
+<tr><td>Supported Speed Range</td><td><code>0x2AD4</code></td><td>Plage de vitesse inconnue</td></tr>
+<tr><td>Supported Inclination Range</td><td><code>0x2AD5</code></td><td>Inclinaison sans doute non commandable</td></tr>
+</tbody></table></div>
+<div class="callout warn"><p>Regardez seulement. N'écrivez rien dans ces éléments avec une application de diagnostic : une commande pourrait lancer la bande.</p></div>
+<h2 id="pourquoi-un-essai-reste-necessaire">Pourquoi un essai reste nécessaire</h2>
+<p>Le point de commande ne garantit pas que la vitesse <strong>et</strong> l'inclinaison se règlent : un tapis peut n'en accepter qu'une, ou refuser les ordres. Ce qu'il annonce n'est pas toujours ce qu'il fait. Et chaque tapis a ses habitudes. Voici ce que nous avons mesuré sur le <strong>Domyos T900D</strong> :</p>
+<ul>
+<li>il accepte une vitesse de 1 à 18 km/h et une inclinaison de 0 à 10 % ;</li>
+<li>une consigne de vitesse envoyée bande arrêtée est acceptée, mais <strong>la bande ne part pas</strong> : il faut d'abord un ordre de départ ;</li>
+<li>il n'accepte qu'une connexion à la fois ;</li>
+<li>si l'appareil qui commande s'éteint ou si le Bluetooth se coupe, <strong>la bande garde sa dernière vitesse</strong>.</li>
+</ul>
+<p>Ce dernier point est le plus important : la commande à distance ne remplace jamais la clé de sécurité.</p>
+<h2 id="les-regles-d-un-essai-prudent">Les règles d'un essai prudent</h2>
+<ul>
+<li>Clé de sécurité accrochée à vos vêtements, console à portée de main.</li>
+<li>Premier essai <strong>sans personne</strong> sur la bande, à la vitesse minimale.</li>
+<li>Une limite de vitesse basse dans l'application.</li>
+<li>Testez le bouton Stop de la console avant toute séance.</li>
+</ul>
+<p>L'assistant d'essai de Trotalink suit cet ordre et produit un <a href="../deposer.html">rapport à partager</a>.</p>
+<h2 id="questions-frequentes">Questions fréquentes</h2>
+<h3 id="pourquoi-les-fabricants-limitent-ils-la-commande">Pourquoi les fabricants limitent-ils la commande ?</h3>
+<p>Une bande qui accélère sans prévenir peut faire tomber. Certaines marques réservent donc la commande à leurs applications ou à des partenaires.</p>
+<h3 id="un-tapis-sans-bluetooth-peut-il-devenir-commandable">Un tapis sans Bluetooth peut-il devenir commandable ?</h3>
+<p>Pas simplement. Il faudrait intervenir dans l'électronique de la console, ce que nous déconseillons : vous perdez la garantie et les sécurités d'origine.</p>
+<h3 id="zwift-peut-il-regler-la-vitesse-de-mon-tapis">Zwift peut-il régler la vitesse de mon tapis ?</h3>
+<p>En règle générale, non. Zwift lit la vitesse du tapis et fait avancer votre personnage.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://support.runna.com/en/articles/18489877-how-to-record-a-treadmill-workout">Runna : tapis FTMS avec contrôle ou données seulement</a></li>
+<li><a href="https://github.com/cagnulein/qdomyos-zwift/wiki/Equipment-Compatibility">QZ : liste de compatibilité</a></li>
+<li><a href="https://www.bluetooth.com/specifications/specs/fitness-machine-service-1-0/">Bluetooth SIG : Fitness Machine Service 1.0</a></li>
+<li>Mesures de Trotalink sur un Domyos T900D, décembre 2026</li>
+</ul>
+<h2 id="suite">À lire aussi</h2>
+<ul><li><a href="coupure-bluetooth-tapis.html">Que se passe-t-il si le Bluetooth se coupe pendant une course ?</a></li><li><a href="bluetooth-ant-ftms.html">Bluetooth, ANT+ et FTMS expliqués simplement</a></li><li><a href="fractionne-sur-tapis.html">Faire du fractionné sur un tapis de course</a></li></ul>
+<p class="mute small">Un terme vous échappe ? <a href="lexique.html">Lexique</a> · <a href="tapis-commandable.md">Version texte (Markdown)</a></p>
+</article>
+<section class="card bas"><h2>Trotalink, en deux mots</h2>
+<p>Un projet libre, à monter soi-même (logiciel gratuit, matériel à acheter), qui donne à une montre Garmin la vitesse du tapis et fait suivre au tapis l'entraînement de la montre. Essayé sur un Domyos T900D et une Epix Pro. <a href="../guide.html">Voir le guide de démarrage</a>.</p></section>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p><a href="../a-propos.html">À propos du projet et de la méthode</a></p>
+  <p>Trotalink est un logiciel libre distribué sous licence <a href="https://www.gnu.org/licenses/agpl-3.0.fr.html">GNU AGPL-3.0 ou ultérieure</a>, <strong>sans aucune garantie</strong>. Usage à vos risques : gardez toujours la clé de sécurité du tapis accrochée. Trotalink n'est pas un appareil médical. Gratuit, sans fonction réservée : <a href="https://github.com/sponsors/SebastienBatteur">soutenir le projet</a> (facultatif).</p>
+  <p>Garmin, Connect IQ et Epix sont des marques de Garmin Ltd. ; Decathlon et Domyos sont des marques de Decathlon SE ; Bluetooth est une marque de Bluetooth SIG, Inc. Ces noms indiquent seulement la compatibilité : Trotalink n'est ni affilié à, ni approuvé par ces sociétés.</p>
+</div></footer>
+</body>
+</html>

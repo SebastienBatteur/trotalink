@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<!-- Fabriqué par tools/langues.py : modifier docs/index.html et traductions/en/site.json -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect a Garmin watch to a Domyos treadmill | Trotalink</title>
+<meta name="description" content="Connect a Garmin watch to a Domyos T900D treadmill: the watch receives the treadmill speed, and the treadmill follows your workout. Open-source ESP32 box to build.">
+<link rel="canonical" href="https://trotalink.com/en/">
+<!--hreflang-->
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/">
+<link rel="alternate" hreflang="nl" href="https://trotalink.com/nl/">
+<link rel="alternate" hreflang="de" href="https://trotalink.com/de/">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/">
+<!--/hreflang-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Connect a Garmin watch to a Domyos treadmill | Trotalink">
+<meta property="og:description" content="Connect a Garmin watch to a Domyos T900D treadmill: the watch receives the treadmill speed, and the treadmill follows your workout. Open-source ESP32 box to build.">
+<meta property="og:url" content="https://trotalink.com/en/">
+<meta property="og:image" content="https://trotalink.com/img/partage-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trotalink: a Garmin watch controls a treadmill">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://trotalink.com/#site", "url": "https://trotalink.com/en/", "name": "Trotalink", "inLanguage": "en", "description": "Connect a Garmin watch to a Domyos T900D treadmill: the watch receives the treadmill speed, and the treadmill follows your workout. Open-source ESP32 box to build."}, {"@type": "SoftwareSourceCode", "name": "Trotalink", "url": "https://trotalink.com/en/", "description": "Connect a Garmin watch to a Domyos T900D treadmill: the watch receives the treadmill speed, and the treadmill follows your workout. Open-source ESP32 box to build.", "codeRepository": "https://github.com/SebastienBatteur/trotalink", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "programmingLanguage": ["C", "Monkey C", "JavaScript"], "runtimePlatform": "ESP32-C3 (ESP-IDF)", "image": "https://trotalink.com/img/partage-en.png", "author": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "url": "https://trotalink.com/en/about.html", "sameAs": ["https://github.com/SebastienBatteur"]}}]}</script>
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#contenu">Skip to content</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="./"><img src="../icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="./" aria-current="page">Home</a>
+    <a href="guide.html">Guide</a>
+    <a href="manual.html">Manual</a>
+    <a href="compatibility.html">Compatibility</a>
+    <a href="download.html">Download</a>
+    <a href="learn/">Learn</a>
+  </nav>
+  <!--langues--><span class="langs" role="group" aria-label="Language"><a href="../" hreflang="fr" lang="fr" title="Français">FR</a><a href="./" hreflang="en" lang="en" title="English" aria-current="true">EN</a><a href="../nl/" hreflang="nl" lang="nl" title="Nederlands">NL</a><a href="../de/" hreflang="de" lang="de" title="Deutsch">DE</a></span><!--/langues-->
+  <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Support Trotalink on GitHub Sponsors (optional)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Support</span></a>
+</div></header>
+
+<main id="contenu" class="wrap">
+
+<section class="hero">
+  <div>
+    <span class="tag">Free software · AGPL-3.0</span>
+    <h1>Your Garmin watch controls your Domyos treadmill</h1>
+    <p class="lead">Trotalink is a small box that sits between a <strong>Garmin Epix Pro</strong> watch and a <strong>Domyos T900D</strong> treadmill. Plug it in and forget about it: the watch receives the treadmill speed, and the treadmill follows the workout started on the watch.</p>
+    <div class="actions">
+      <a class="btn" href="guide.html">Get started with the guide</a>
+      <a class="btn sec" href="download.html">Download</a>
+    </div>
+  </div>
+  <img class="photo" src="../img/boitier-ferme.png" width="640" height="427" fetchpriority="high" alt="The closed Trotalink box (3D model), three-quarter view, with its USB-C port">
+</section>
+
+<div class="callout danger">
+  <p><strong>A treadmill can injure you.</strong> Trotalink controls the speed of the belt. <strong>Always keep the safety key attached</strong> to you: if the box switches off, the belt keeps running at its last speed and only the console and the safety key can stop it. Set a maximum speed suited to your level. This is not a medical device.</p>
+</div>
+
+<h2 id="fonctions">What the box does</h2>
+<div class="grid">
+  <div class="card feature">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 18c3 0 4-3 6-3s3 3 6 3 4-2 4-2"/><path d="M8 11l3-6 3 4 3-2"/></svg></div>
+    <h3>The watch follows the treadmill</h3>
+    <p>The box appears to the watch as a foot pod: the “Treadmill” activity records the treadmill speed, instead of an estimate based on your arm, even while it speeds up.</p>
+  </div>
+  <div class="card feature">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 8v4l3 2"/><path d="M9 2h6M9 22h6"/></svg></div>
+    <h3>The treadmill follows the watch</h3>
+    <p>Start a Garmin Connect workout: at each step, the belt takes the target pace or speed, or adjusts to hold the requested heart rate.</p>
+  </div>
+  <div class="card feature">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div>
+    <h3>Heart rate control</h3>
+    <p>With a heart rate target, the speed is corrected gently every 30 s, without ever going outside the limits you have set. The box learns your relationship between HR and speed over your sessions, and uses it as a starting speed. Each watch in the household has its own profile (limit, bounds, learned speeds).</p>
+  </div>
+  <div class="card feature">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg></div>
+    <h3>A page on your phone</h3>
+    <p>Dashboard (speed, HR, distance, charts), big STOP button, sessions without the watch, settings and updates. Nothing to install.</p>
+  </div>
+  <div class="card feature">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+    <h3>Cautious by design</h3>
+    <p>Capped speed, starts and increases of 0.5 km/h or more announced 5 s beforehand, and as soon as you touch the console, the box hands control back to you.</p>
+  </div>
+  <div class="card feature">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg></div>
+    <h3>Easy to connect</h3>
+    <p>Wi-Fi access point that opens the page automatically, home Wi-Fi that can be set up from the free “ESP BLE Provisioning” app, access code.</p>
+  </div>
+  <div class="card feature">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19l6-10 4 6 3-4 5 8z"/></svg></div>
+    <h3>Real courses</h3>
+    <p>Load a GPX or TCX course: the treadmill's incline follows its terrain, metre by metre, if the treadmill's incline can be set remotely.</p>
+  </div>
+</div>
+
+<h2 id="materiel">What you need</h2>
+<div class="grid two">
+  <div class="card">
+    <h3>Already at home</h3>
+    <ul>
+      <li>A <strong>Domyos T900D</strong> treadmill (Bluetooth FTMS).</li>
+      <li>A <strong>Garmin Epix Pro (Gen 2), 47 mm</strong> watch.</li>
+      <li>A phone or tablet with a browser.</li>
+    </ul>
+    <p class="mute small">Other FTMS treadmills or other watches might work, but have not been tested: see the <a href="compatibility.html">Compatibility</a> page.</p>
+  </div>
+  <div class="card">
+    <h3>The box</h3>
+    <ul>
+      <li>2 <strong>ESP32-C3 Super Mini</strong> boards (4 MB, USB-C): the main board and the relay.</li>
+      <li>4 wires between the two boards (5V, GND and two crossed data wires).</li>
+      <li>A USB-C cable: USB port on the treadmill console or 5 V charger.</li>
+      <li>A small case to protect them (the one in the pictures is a 3D model whose files have not been published yet).</li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="fonctionnement">How it works</h2>
+<p>The box contains two small boards. The <strong>main board</strong> talks to the treadmill and the watch, and handles everything related to safety. The <strong>relay</strong> serves the web page and receives the workout steps from the watch. Two are needed because the watch accepts only one Bluetooth connection with any given chip.</p>
+
+<figure>
+<svg class="diagram only-wide" viewBox="0 0 780 400" role="img" aria-labelledby="dg-t dg-d">
+  <title id="dg-t">Diagram of how Trotalink works</title>
+  <desc id="dg-d">The treadmill exchanges data with the main board over Bluetooth. The main board sends the pace to the watch and reads its heart rate. A wire connects the main board to the relay. The watch's data field sends the steps to the relay over Bluetooth. The phone shows the relay's page over Wi-Fi.</desc>
+  <defs>
+    <marker id="ah1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-accf"/></marker>
+  </defs>
+  <!-- encadré du boîtier -->
+  <rect x="282" y="20" width="206" height="360" rx="18" class="s-dash"/>
+  <text x="385" y="370" text-anchor="middle" class="s-ts">Trotalink box</text>
+  <!-- tapis -->
+  <rect x="20" y="50" width="180" height="90" rx="14" class="s-box"/>
+  <text x="110" y="88" text-anchor="middle" class="s-t">Treadmill</text>
+  <text x="110" y="110" text-anchor="middle" class="s-ts">Domyos T900D</text>
+  <!-- carte principale -->
+  <rect x="295" y="50" width="180" height="90" rx="14" class="s-acc"/>
+  <text x="385" y="88" text-anchor="middle" class="s-t">Main board</text>
+  <text x="385" y="110" text-anchor="middle" class="s-ts">belt and safety</text>
+  <!-- relais -->
+  <rect x="295" y="250" width="180" height="90" rx="14" class="s-acc"/>
+  <text x="385" y="288" text-anchor="middle" class="s-t">Relay</text>
+  <text x="385" y="310" text-anchor="middle" class="s-ts">web page and steps</text>
+  <!-- téléphone -->
+  <rect x="20" y="250" width="180" height="90" rx="14" class="s-box"/>
+  <text x="110" y="288" text-anchor="middle" class="s-t">Phone</text>
+  <text x="110" y="310" text-anchor="middle" class="s-ts">web page</text>
+  <!-- montre -->
+  <circle cx="680" cy="195" r="78" class="s-box"/>
+  <circle cx="680" cy="195" r="64" class="s-fill"/>
+  <text x="680" y="190" text-anchor="middle" class="s-t">Watch</text>
+  <text x="680" y="212" text-anchor="middle" class="s-ts">Epix Pro</text>
+  <!-- liaisons -->
+  <path d="M204 95H291" class="s-wire" marker-start="url(#ah1)" marker-end="url(#ah1)"/>
+  <text x="240" y="82" text-anchor="middle" class="s-ta">Bluetooth</text>
+  <text x="240" y="122" text-anchor="middle" class="s-ts">speed</text>
+  <path d="M479 95C540 95 580 120 612 150" class="s-wire" marker-start="url(#ah1)" marker-end="url(#ah1)"/>
+  <text x="540" y="84" text-anchor="middle" class="s-ta">Bluetooth</text>
+  <text x="532" y="140" text-anchor="middle" class="s-ts">pace ↔ HR</text>
+  <path d="M385 144V246" class="s-wire" marker-start="url(#ah1)" marker-end="url(#ah1)"/>
+  <text x="395" y="200" class="s-ta">wire (UART)</text>
+  <path d="M612 240C580 270 540 295 479 295" class="s-wire" marker-end="url(#ah1)"/>
+  <text x="560" y="318" text-anchor="middle" class="s-ta">Bluetooth</text>
+  <text x="530" y="262" text-anchor="middle" class="s-ts">steps</text>
+  <path d="M204 295H291" class="s-wire" marker-start="url(#ah1)" marker-end="url(#ah1)"/>
+  <text x="240" y="282" text-anchor="middle" class="s-ta">Wi-Fi</text>
+</svg>
+
+<svg class="diagram only-narrow" viewBox="0 0 360 560" role="img" aria-labelledby="dn-t">
+  <title id="dn-t">Diagram of how Trotalink works: treadmill, main board, relay, phone and watch</title>
+  <defs>
+    <marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-accf"/></marker>
+  </defs>
+  <rect x="8" y="128" width="184" height="290" rx="16" class="s-dash"/>
+  <text x="20" y="408" class="s-ts">Box</text>
+  <rect x="20" y="12" width="160" height="66" rx="12" class="s-box"/>
+  <text x="100" y="42" text-anchor="middle" class="s-t">Treadmill</text>
+  <text x="100" y="62" text-anchor="middle" class="s-ts">Domyos T900D</text>
+  <path d="M100 82V136" class="s-wire" marker-start="url(#ah2)" marker-end="url(#ah2)"/>
+  <text x="110" y="113" class="s-ta">Bluetooth</text>
+  <rect x="20" y="140" width="160" height="66" rx="12" class="s-acc"/>
+  <text x="100" y="170" text-anchor="middle" class="s-t">Main board</text>
+  <text x="100" y="190" text-anchor="middle" class="s-ts">belt and safety</text>
+  <path d="M100 210V302" class="s-wire" marker-start="url(#ah2)" marker-end="url(#ah2)"/>
+  <text x="110" y="260" class="s-ta">wire (UART)</text>
+  <rect x="20" y="306" width="160" height="66" rx="12" class="s-acc"/>
+  <text x="100" y="336" text-anchor="middle" class="s-t">Relay</text>
+  <text x="100" y="356" text-anchor="middle" class="s-ts">page and steps</text>
+  <path d="M100 376V472" class="s-wire" marker-start="url(#ah2)" marker-end="url(#ah2)"/>
+  <text x="110" y="430" class="s-ta">Wi-Fi</text>
+  <rect x="20" y="476" width="160" height="66" rx="12" class="s-box"/>
+  <text x="100" y="506" text-anchor="middle" class="s-t">Phone</text>
+  <text x="100" y="526" text-anchor="middle" class="s-ts">web page</text>
+  <circle cx="290" cy="256" r="60" class="s-box"/>
+  <circle cx="290" cy="256" r="48" class="s-fill"/>
+  <text x="290" y="252" text-anchor="middle" class="s-t">Watch</text>
+  <text x="290" y="272" text-anchor="middle" class="s-ts">Epix Pro</text>
+  <path d="M184 173C230 173 262 186 274 198" class="s-wire" marker-start="url(#ah2)" marker-end="url(#ah2)"/>
+  <text x="236" y="160" text-anchor="middle" class="s-ts">pace ↔ HR</text>
+  <path d="M274 314C262 326 230 339 184 339" class="s-wire" marker-end="url(#ah2)"/>
+  <text x="246" y="358" text-anchor="middle" class="s-ts">steps</text>
+</svg>
+<figcaption>Safety never depends on the relay: without it, the page stops responding, but the console, the safety key and the button on the box always stop the belt.</figcaption>
+</figure>
+
+<h3>A typical session</h3>
+<ol>
+  <li>You switch on the treadmill: the box, powered by the console, finds it by itself.</li>
+  <li>On the watch, you start a workout in the “Treadmill” activity.</li>
+  <li>When the timer starts, the page (and the light) announce the start 5 s beforehand, then the belt starts.</li>
+  <li>At each step, the belt takes the new pace. Increases are anticipated so that the belt is at the right speed in time; those of 0.5 km/h or more are always announced 5 s beforehand.</li>
+  <li>Pause on the watch: the belt pauses. End of the workout: the belt stops.</li>
+</ol>
+<p>Any action at the console (“+”, “−”, Stop, safety key removed) takes back control: the box suspends its control and never fights you.</p>
+
+<h2 id="questions">Frequently asked questions</h2>
+<details><summary>Why is my watch's pace wrong on a treadmill?</summary>
+<p>Without GPS or a sensor, the watch estimates your pace from the movement of your arm. Trotalink sends it the speed reported by the treadmill, like a foot pod, and estimates the belt speed while it speeds up or slows down: the watch and the treadmill then agree. If the treadmill is wrong, the watch repeats its error.</p></details>
+<details><summary>Is my treadmill compatible?</summary>
+<p>It must support Bluetooth <strong>FTMS</strong> and accept commands from an app. Only the Domyos T900D has been tested; the <a href="compatibility.html">Compatibility</a> page lists other candidates and explains how to check yours.</p></details>
+<details><summary>Which Garmin watches work?</summary>
+<p>The Epix Pro (Gen 2) 47 mm is confirmed. The data field is also compiled for 61 other recent models (Fenix, Forerunner, Venu…), not tested yet: see the <a href="compatibility.html#montres-garmin">list of watches</a>.</p></details>
+<details><summary>Can I buy a ready-made box?</summary>
+<p>No. The software is free, and you build the box yourself with two ESP32-C3 boards and four wires: see <a href="download.html#premiere-installation">first installation</a>.</p></details>
+<details><summary>Do I need a subscription or the Internet?</summary>
+<p>No. The page is served by the box itself, on your own network. The Internet is only used to look for an update.</p></details>
+<details><summary>Can I use Zwift or Kinomap at the same time?</summary>
+<p>Not on the T900D: it accepts only one Bluetooth connection at a time. Close these apps, as well as the Domyos app, before using Trotalink.</p></details>
+
+<h2 id="apprendre">Understand your treadmill and your watch</h2>
+<p>Short, sourced articles that are useful even without the box.</p>
+<ul>
+  <li><a href="learn/watch-treadmill-distance.html">Why do the watch and the treadmill show different distances?</a></li>
+  <li><a href="learn/watch-cannot-find-treadmill.html">Why can't my Garmin watch find my treadmill?</a></li>
+  <li><a href="learn/controllable-treadmill.html">How can you tell whether your treadmill can be controlled?</a></li>
+  <li><a href="learn/pace-speed-conversion.html">Table of km/h and min/km</a></li>
+  <li><a href="learn/treadmill-power-consumption.html">How much electricity does a treadmill use?</a></li>
+</ul>
+<p><a href="learn/">All articles</a> · <a href="learn/glossary.html">Glossary</a></p>
+
+<h2 id="aller-plus-loin">Find out more</h2>
+<div class="grid">
+  <a class="card" href="guide.html" style="text-decoration:none;color:inherit"><h3 style="color:var(--acc)">Illustrated guide →</h3><p class="mute" style="margin:0">From installation to your first session, step by step.</p></a>
+  <a class="card" href="manual.html" style="text-decoration:none;color:inherit"><h3 style="color:var(--acc)">Full manual →</h3><p class="mute" style="margin:0">All the functions, the lights, the safety rules and troubleshooting.</p></a>
+  <a class="card" href="download.html" style="text-decoration:none;color:inherit"><h3 style="color:var(--acc)">Download →</h3><p class="mute" style="margin:0">Latest version, first installation over USB, data field for the watch.</p></a>
+</div>
+
+<section class="sponsor-card" id="soutenir">
+  <div><h2><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg> Support Trotalink</h2><p>Trotalink is and will remain <strong>entirely free</strong>, with no ads and no paid features. A donation is <strong>optional</strong> and unlocks nothing: it pays for time spent on development, hardware testing and maintenance.</p></div>
+  <div style="flex:0 1 auto"><a class="sponsor" href="https://github.com/sponsors/SebastienBatteur"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Become a sponsor on GitHub</span></a><p class="mute small" style="margin-top:6px">Payment handled by GitHub, on its own site.</p></div>
+</section>
+
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p><a href="about.html">About the project and the method</a></p>
+  <p>Trotalink is free software distributed under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL-3.0 licence or later</a>, <strong>without any warranty</strong>. Use at your own risk: always keep the treadmill's safety key attached. Trotalink is not a medical device. Free, with no paid features: <a href="https://github.com/sponsors/SebastienBatteur">support the project</a> (optional).</p>
+  <p>Garmin, Connect IQ and Epix are trademarks of Garmin Ltd.; Decathlon and Domyos are trademarks of Decathlon SE; Bluetooth is a trademark of Bluetooth SIG, Inc. These names only indicate compatibility: Trotalink is neither affiliated with nor endorsed by these companies.</p>
+</div></footer>
+</body>
+</html>

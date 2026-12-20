@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<!-- Fabriqué par tools/langues.py : modifier docs/index.html et traductions/de/site.json -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garmin-Uhr mit einem Domyos-Laufband verbinden | Trotalink</title>
+<meta name="description" content="Verbinden Sie eine Garmin-Uhr mit dem Laufband Domyos T900D: Die Uhr erhält die Geschwindigkeit des Laufbands, das Laufband folgt dem Training. ESP32-Box mit freier Software zum Selbstbauen.">
+<link rel="canonical" href="https://trotalink.com/de/">
+<!--hreflang-->
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/">
+<link rel="alternate" hreflang="nl" href="https://trotalink.com/nl/">
+<link rel="alternate" hreflang="de" href="https://trotalink.com/de/">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/">
+<!--/hreflang-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Garmin-Uhr mit einem Domyos-Laufband verbinden | Trotalink">
+<meta property="og:description" content="Verbinden Sie eine Garmin-Uhr mit dem Laufband Domyos T900D: Die Uhr erhält die Geschwindigkeit des Laufbands, das Laufband folgt dem Training. ESP32-Box mit freier Software zum Selbstbauen.">
+<meta property="og:url" content="https://trotalink.com/de/">
+<meta property="og:image" content="https://trotalink.com/img/partage-de.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trotalink: Eine Garmin-Uhr steuert ein Laufband">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://trotalink.com/#site", "url": "https://trotalink.com/de/", "name": "Trotalink", "inLanguage": "de", "description": "Verbinden Sie eine Garmin-Uhr mit dem Laufband Domyos T900D: Die Uhr erhält die Geschwindigkeit des Laufbands, das Laufband folgt dem Training. ESP32-Box mit freier Software zum Selbstbauen."}, {"@type": "SoftwareSourceCode", "name": "Trotalink", "url": "https://trotalink.com/de/", "description": "Verbinden Sie eine Garmin-Uhr mit dem Laufband Domyos T900D: Die Uhr erhält die Geschwindigkeit des Laufbands, das Laufband folgt dem Training. ESP32-Box mit freier Software zum Selbstbauen.", "codeRepository": "https://github.com/SebastienBatteur/trotalink", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "programmingLanguage": ["C", "Monkey C", "JavaScript"], "runtimePlatform": "ESP32-C3 (ESP-IDF)", "image": "https://trotalink.com/img/partage-de.png", "author": {"@type": "Person", "@id": "https://trotalink.com/#auteur", "name": "Sébastien Batteur", "url": "https://trotalink.com/de/ueber.html", "sameAs": ["https://github.com/SebastienBatteur"]}}]}</script>
+<meta name="theme-color" content="#2563eb">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#contenu">Zum Inhalt springen</a>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="./"><img src="../icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <nav class="site-nav" aria-label="Hauptnavigation">
+    <a href="./" aria-current="page">Startseite</a>
+    <a href="anleitung.html">Anleitung</a>
+    <a href="handbuch.html">Handbuch</a>
+    <a href="kompatibilitaet.html">Kompatibilität</a>
+    <a href="download.html">Download</a>
+    <a href="ratgeber/">Ratgeber</a>
+  </nav>
+  <!--langues--><span class="langs" role="group" aria-label="Language"><a href="../" hreflang="fr" lang="fr" title="Français">FR</a><a href="../en/" hreflang="en" lang="en" title="English">EN</a><a href="../nl/" hreflang="nl" lang="nl" title="Nederlands">NL</a><a href="./" hreflang="de" lang="de" title="Deutsch" aria-current="true">DE</a></span><!--/langues-->
+  <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Trotalink über GitHub Sponsors unterstützen (freiwillig)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Unterstützen</span></a>
+</div></header>
+
+<main id="contenu" class="wrap">
+
+<section class="hero">
+  <div>
+    <span class="tag">Freie Software · AGPL-3.0</span>
+    <h1>Ihre Garmin-Uhr steuert Ihr Domyos-Laufband</h1>
+    <p class="lead">Trotalink ist eine kleine Box zwischen einer <strong>Garmin Epix Pro</strong> und einem Laufband <strong>Domyos T900D</strong>. Einfach anschließen: Die Uhr erhält die Geschwindigkeit des Laufbands, und das Laufband folgt dem auf der Uhr gestarteten Training.</p>
+    <div class="actions">
+      <a class="btn" href="anleitung.html">Mit der Anleitung beginnen</a>
+      <a class="btn sec" href="download.html">Herunterladen</a>
+    </div>
+  </div>
+  <img class="photo" src="../img/boitier-ferme.png" width="640" height="427" fetchpriority="high" alt="Die geschlossene Trotalink-Box (3D-Modell) in Dreiviertelansicht, mit ihrem USB-C-Anschluss">
+</section>
+
+<div class="callout danger">
+  <p><strong>Ein Laufband kann Verletzungen verursachen.</strong> Trotalink steuert die Geschwindigkeit des Bands. Befestigen Sie den <strong>Sicherheitsschlüssel immer an Ihrer Kleidung</strong>: Wenn die Box ausgeht, behält das Band seine letzte Geschwindigkeit, und nur die Konsole und der Schlüssel halten es an. Stellen Sie eine Höchstgeschwindigkeit ein, die zu Ihrem Niveau passt. Dies ist kein Medizinprodukt.</p>
+</div>
+
+<h2 id="fonctions">Was die Box macht</h2>
+<div class="grid">
+  <div class="card feature">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 18c3 0 4-3 6-3s3 3 6 3 4-2 4-2"/><path d="M8 11l3-6 3 4 3-2"/></svg></div>
+    <h3>Die Uhr folgt dem Laufband</h3>
+    <p>Die Box meldet sich bei der Uhr als Laufsensor: Die Aktivität „Laufband“ zeichnet die Geschwindigkeit des Laufbands auf statt einer Schätzung anhand des Arms, auch beim Beschleunigen.</p>
+  </div>
+  <div class="card feature">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 8v4l3 2"/><path d="M9 2h6M9 22h6"/></svg></div>
+    <h3>Das Laufband folgt der Uhr</h3>
+    <p>Starten Sie ein Training aus Garmin Connect: Bei jedem Schritt übernimmt das Band die vorgesehene Pace oder Geschwindigkeit oder passt sich an, um die gewünschte Herzfrequenz zu halten.</p>
+  </div>
+  <div class="card feature">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div>
+    <h3>Regelung nach Herzfrequenz</h3>
+    <p>Bei einem Herzfrequenz-Ziel wird die Geschwindigkeit alle 30 s sanft korrigiert, ohne je die von Ihnen festgelegten Grenzen zu verlassen. Die Box lernt von Einheit zu Einheit Ihren Zusammenhang zwischen HF und Geschwindigkeit und nutzt ihn als Startgeschwindigkeit. Jede Uhr im Haushalt hat ihr eigenes Profil (Limit, Grenzen, gelernte Geschwindigkeiten).</p>
+  </div>
+  <div class="card feature">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg></div>
+    <h3>Eine Seite auf dem Telefon</h3>
+    <p>Übersicht (Geschwindigkeit, HF, Distanz, Diagramme), großer STOP-Knopf, Einheiten ohne Uhr, Einstellungen und Updates. Sie müssen nichts installieren.</p>
+  </div>
+  <div class="card feature">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+    <h3>Auf Vorsicht ausgelegt</h3>
+    <p>Begrenzte Geschwindigkeit, Starts und Erhöhungen ab 0,5 km/h werden 5 s vorher angekündigt, und sobald Sie die Konsole berühren, überlässt Ihnen die Box die Kontrolle.</p>
+  </div>
+  <div class="card feature">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg></div>
+    <h3>Einfach zu verbinden</h3>
+    <p>WLAN-Zugangspunkt, der die Seite automatisch öffnet, Heim-WLAN über die kostenlose App „ESP BLE Provisioning“ einstellbar, Zugangscode.</p>
+  </div>
+  <div class="card feature">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19l6-10 4 6 3-4 5 8z"/></svg></div>
+    <h3>Echte Strecken</h3>
+    <p>Laden Sie eine GPX- oder TCX-Strecke: Die Steigung des Laufbands folgt dem Gelände, Meter für Meter, wenn sie sich beim Laufband aus der Ferne einstellen lässt.</p>
+  </div>
+</div>
+
+<h2 id="materiel">Was Sie brauchen</h2>
+<div class="grid two">
+  <div class="card">
+    <h3>Schon bei Ihnen zu Hause</h3>
+    <ul>
+      <li>Ein Laufband <strong>Domyos T900D</strong> (Bluetooth FTMS).</li>
+      <li>Eine Uhr <strong>Garmin Epix Pro (Gen 2), 47 mm</strong>.</li>
+      <li>Ein Telefon oder Tablet mit Browser.</li>
+    </ul>
+    <p class="mute small">Andere FTMS-Laufbänder oder andere Uhren könnten funktionieren, wurden aber nicht getestet: siehe die Seite <a href="kompatibilitaet.html">Kompatibilität</a>.</p>
+  </div>
+  <div class="card">
+    <h3>Die Box</h3>
+    <ul>
+      <li>2 Platinen <strong>ESP32-C3 Super Mini</strong> (4 MB, USB-C): die Hauptplatine und das Relais.</li>
+      <li>4 Drähte zwischen den beiden Platinen (5V, GND und zwei gekreuzte Datenleitungen).</li>
+      <li>Ein USB-C-Kabel: USB-Anschluss der Laufband-Konsole oder 5-V-Ladegerät.</li>
+      <li>Ein kleines Gehäuse zum Schutz (das auf den Bildern ist ein 3D-Modell, dessen Dateien noch nicht veröffentlicht sind).</li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="fonctionnement">So funktioniert es</h2>
+<p>Die Box enthält zwei kleine Platinen. Die <strong>Hauptplatine</strong> spricht mit dem Laufband und der Uhr und kümmert sich um alles, was die Sicherheit betrifft. Das <strong>Relais</strong> stellt die Webseite bereit und empfängt die Trainingsschritte der Uhr. Es sind zwei nötig, weil die Uhr nur eine einzige Bluetooth-Verbindung mit demselben Chip zulässt.</p>
+
+<figure>
+<svg class="diagram only-wide" viewBox="0 0 780 400" role="img" aria-labelledby="dg-t dg-d">
+  <title id="dg-t">Funktionsschema von Trotalink</title>
+  <desc id="dg-d">Das Laufband tauscht per Bluetooth Daten mit der Hauptplatine aus. Die Hauptplatine sendet die Pace an die Uhr und liest deren Herzfrequenz. Ein Kabel verbindet die Hauptplatine mit dem Relais. Das Datenfeld der Uhr sendet die Schritte per Bluetooth an das Relais. Das Telefon zeigt die Seite des Relais über WLAN an.</desc>
+  <defs>
+    <marker id="ah1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-accf"/></marker>
+  </defs>
+  <!-- encadré du boîtier -->
+  <rect x="282" y="20" width="206" height="360" rx="18" class="s-dash"/>
+  <text x="385" y="370" text-anchor="middle" class="s-ts">Trotalink-Box</text>
+  <!-- tapis -->
+  <rect x="20" y="50" width="180" height="90" rx="14" class="s-box"/>
+  <text x="110" y="88" text-anchor="middle" class="s-t">Laufband</text>
+  <text x="110" y="110" text-anchor="middle" class="s-ts">Domyos T900D</text>
+  <!-- carte principale -->
+  <rect x="295" y="50" width="180" height="90" rx="14" class="s-acc"/>
+  <text x="385" y="88" text-anchor="middle" class="s-t">Hauptplatine</text>
+  <text x="385" y="110" text-anchor="middle" class="s-ts">Band und Sicherheit</text>
+  <!-- relais -->
+  <rect x="295" y="250" width="180" height="90" rx="14" class="s-acc"/>
+  <text x="385" y="288" text-anchor="middle" class="s-t">Relais</text>
+  <text x="385" y="310" text-anchor="middle" class="s-ts">Webseite und Schritte</text>
+  <!-- téléphone -->
+  <rect x="20" y="250" width="180" height="90" rx="14" class="s-box"/>
+  <text x="110" y="288" text-anchor="middle" class="s-t">Telefon</text>
+  <text x="110" y="310" text-anchor="middle" class="s-ts">Webseite</text>
+  <!-- montre -->
+  <circle cx="680" cy="195" r="78" class="s-box"/>
+  <circle cx="680" cy="195" r="64" class="s-fill"/>
+  <text x="680" y="190" text-anchor="middle" class="s-t">Uhr</text>
+  <text x="680" y="212" text-anchor="middle" class="s-ts">Epix Pro</text>
+  <!-- liaisons -->
+  <path d="M204 95H291" class="s-wire" marker-start="url(#ah1)" marker-end="url(#ah1)"/>
+  <text x="240" y="82" text-anchor="middle" class="s-ta">Bluetooth</text>
+  <text x="240" y="122" text-anchor="middle" class="s-ts">Tempo</text>
+  <path d="M479 95C540 95 580 120 612 150" class="s-wire" marker-start="url(#ah1)" marker-end="url(#ah1)"/>
+  <text x="540" y="84" text-anchor="middle" class="s-ta">Bluetooth</text>
+  <text x="532" y="140" text-anchor="middle" class="s-ts">Pace ↔ HF</text>
+  <path d="M385 144V246" class="s-wire" marker-start="url(#ah1)" marker-end="url(#ah1)"/>
+  <text x="395" y="200" class="s-ta">Kabel (UART)</text>
+  <path d="M612 240C580 270 540 295 479 295" class="s-wire" marker-end="url(#ah1)"/>
+  <text x="560" y="318" text-anchor="middle" class="s-ta">Bluetooth</text>
+  <text x="530" y="262" text-anchor="middle" class="s-ts">Schritte</text>
+  <path d="M204 295H291" class="s-wire" marker-start="url(#ah1)" marker-end="url(#ah1)"/>
+  <text x="240" y="282" text-anchor="middle" class="s-ta">Wi-Fi</text>
+</svg>
+
+<svg class="diagram only-narrow" viewBox="0 0 360 560" role="img" aria-labelledby="dn-t">
+  <title id="dn-t">Funktionsschema von Trotalink: Laufband, Hauptplatine, Relais, Telefon und Uhr</title>
+  <defs>
+    <marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-accf"/></marker>
+  </defs>
+  <rect x="8" y="128" width="184" height="290" rx="16" class="s-dash"/>
+  <text x="20" y="408" class="s-ts">Box</text>
+  <rect x="20" y="12" width="160" height="66" rx="12" class="s-box"/>
+  <text x="100" y="42" text-anchor="middle" class="s-t">Laufband</text>
+  <text x="100" y="62" text-anchor="middle" class="s-ts">Domyos T900D</text>
+  <path d="M100 82V136" class="s-wire" marker-start="url(#ah2)" marker-end="url(#ah2)"/>
+  <text x="110" y="113" class="s-ta">Bluetooth</text>
+  <rect x="20" y="140" width="160" height="66" rx="12" class="s-acc"/>
+  <text x="100" y="170" text-anchor="middle" class="s-t">Hauptplatine</text>
+  <text x="100" y="190" text-anchor="middle" class="s-ts">Band und Sicherheit</text>
+  <path d="M100 210V302" class="s-wire" marker-start="url(#ah2)" marker-end="url(#ah2)"/>
+  <text x="110" y="260" class="s-ta">Kabel (UART)</text>
+  <rect x="20" y="306" width="160" height="66" rx="12" class="s-acc"/>
+  <text x="100" y="336" text-anchor="middle" class="s-t">Relais</text>
+  <text x="100" y="356" text-anchor="middle" class="s-ts">Seite und Schritte</text>
+  <path d="M100 376V472" class="s-wire" marker-start="url(#ah2)" marker-end="url(#ah2)"/>
+  <text x="110" y="430" class="s-ta">Wi-Fi</text>
+  <rect x="20" y="476" width="160" height="66" rx="12" class="s-box"/>
+  <text x="100" y="506" text-anchor="middle" class="s-t">Telefon</text>
+  <text x="100" y="526" text-anchor="middle" class="s-ts">Webseite</text>
+  <circle cx="290" cy="256" r="60" class="s-box"/>
+  <circle cx="290" cy="256" r="48" class="s-fill"/>
+  <text x="290" y="252" text-anchor="middle" class="s-t">Uhr</text>
+  <text x="290" y="272" text-anchor="middle" class="s-ts">Epix Pro</text>
+  <path d="M184 173C230 173 262 186 274 198" class="s-wire" marker-start="url(#ah2)" marker-end="url(#ah2)"/>
+  <text x="236" y="160" text-anchor="middle" class="s-ts">Pace ↔ HF</text>
+  <path d="M274 314C262 326 230 339 184 339" class="s-wire" marker-end="url(#ah2)"/>
+  <text x="246" y="358" text-anchor="middle" class="s-ts">Schritte</text>
+</svg>
+<figcaption>Die Sicherheit hängt nie vom Relais ab: Ohne es reagiert die Seite nicht mehr, aber die Konsole, der Schlüssel und die Taste der Box halten das Band immer an.</figcaption>
+</figure>
+
+<h3>Eine typische Einheit</h3>
+<ol>
+  <li>Sie schalten das Laufband ein: Die Box, von der Konsole versorgt, findet es von selbst.</li>
+  <li>Auf der Uhr starten Sie ein Training in der Aktivität „Laufband“.</li>
+  <li>Wenn der Timer startet, kündigen die Seite (und die Leuchte) den Start 5 s vorher an, dann läuft das Band an.</li>
+  <li>Bei jedem Schritt übernimmt das Band die neue Pace. Erhöhungen beginnen im Voraus, damit das Band rechtzeitig die richtige Geschwindigkeit hat; Erhöhungen ab 0,5 km/h werden immer 5 s vorher angekündigt.</li>
+  <li>Pause auf der Uhr: Das Band geht in Pause. Ende des Trainings: Das Band hält an.</li>
+</ol>
+<p>Ein Eingriff an der Konsole („+“, „−“, Stopp, Schlüssel abgezogen) gibt Ihnen die Kontrolle zurück: Die Box setzt ihre Steuerung aus und arbeitet nie gegen Sie.</p>
+
+<h2 id="questions">Häufige Fragen</h2>
+<details><summary>Warum stimmt die Pace meiner Uhr auf dem Laufband nicht?</summary>
+<p>Ohne GPS und Sensor schätzt die Uhr die Pace anhand der Armbewegungen. Trotalink sendet ihr die vom Laufband gemeldete Geschwindigkeit, wie ein Laufsensor, und schätzt die Bandgeschwindigkeit beim Beschleunigen und Abbremsen: Uhr und Laufband stimmen dann überein. Liegt das Laufband falsch, übernimmt die Uhr diesen Fehler.</p></details>
+<details><summary>Ist mein Laufband kompatibel?</summary>
+<p>Es muss Bluetooth <strong>FTMS</strong> beherrschen und Vorgaben einer App annehmen. Nur das Domyos T900D wurde getestet; die Seite <a href="kompatibilitaet.html">Kompatibilität</a> nennt weitere Kandidaten und erklärt, wie Sie Ihres prüfen.</p></details>
+<details><summary>Welche Garmin-Uhren funktionieren?</summary>
+<p>Die Epix Pro (Gen 2) 47 mm ist bestätigt. Das Datenfeld ist auch für 61 weitere neuere Modelle kompiliert (Fenix, Forerunner, Venu…), die noch nicht getestet sind: siehe die <a href="kompatibilitaet.html#montres-garmin">Liste der Uhren</a>.</p></details>
+<details><summary>Kann ich eine fertige Box kaufen?</summary>
+<p>Nein. Die Software ist kostenlos, und die Box bauen Sie selbst aus zwei ESP32-C3-Platinen und vier Drähten: siehe <a href="download.html#premiere-installation">die Erstinstallation</a>.</p></details>
+<details><summary>Brauche ich ein Abo oder Internet?</summary>
+<p>Nein. Die Seite kommt von der Box selbst, in Ihrem Netzwerk. Internet wird nur für die Suche nach einem Update gebraucht.</p></details>
+<details><summary>Kann ich gleichzeitig Zwift oder Kinomap benutzen?</summary>
+<p>Nicht am T900D: Es lässt nur eine Bluetooth-Verbindung gleichzeitig zu. Schließen Sie diese Apps und auch die Domyos-App, bevor Sie Trotalink benutzen.</p></details>
+
+<h2 id="apprendre">Laufband und Uhr verstehen</h2>
+<p>Kurze Artikel mit Quellen, auch ohne die Box nützlich.</p>
+<ul>
+  <li><a href="ratgeber/distanz-uhr-laufband.html">Warum zeigen Uhr und Laufband verschiedene Distanzen an?</a></li>
+  <li><a href="ratgeber/uhr-findet-laufband-nicht.html">Warum findet meine Garmin-Uhr mein Laufband nicht?</a></li>
+  <li><a href="ratgeber/laufband-steuern.html">Wie erkennen Sie, ob sich Ihr Laufband steuern lässt?</a></li>
+  <li><a href="ratgeber/pace-geschwindigkeit-umrechnen.html">Tabelle km/h und min/km</a></li>
+  <li><a href="ratgeber/stromverbrauch-laufband.html">Wie viel Strom verbraucht ein Laufband?</a></li>
+</ul>
+<p><a href="ratgeber/">Alle Artikel</a> · <a href="ratgeber/glossar.html">Glossar</a></p>
+
+<h2 id="aller-plus-loin">Mehr erfahren</h2>
+<div class="grid">
+  <a class="card" href="anleitung.html" style="text-decoration:none;color:inherit"><h3 style="color:var(--acc)">Bebilderte Anleitung →</h3><p class="mute" style="margin:0">Von der Installation bis zur ersten Einheit, Schritt für Schritt.</p></a>
+  <a class="card" href="handbuch.html" style="text-decoration:none;color:inherit"><h3 style="color:var(--acc)">Vollständiges Handbuch →</h3><p class="mute" style="margin:0">Alle Funktionen, die Leuchten, die Sicherheitsregeln und die Fehlerbehebung.</p></a>
+  <a class="card" href="download.html" style="text-decoration:none;color:inherit"><h3 style="color:var(--acc)">Download →</h3><p class="mute" style="margin:0">Neueste Version, Erstinstallation per USB, Datenfeld der Uhr.</p></a>
+</div>
+
+<section class="sponsor-card" id="soutenir">
+  <div><h2><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg> Trotalink unterstützen</h2><p>Trotalink ist und bleibt <strong>vollständig kostenlos</strong>, ohne Werbung und ohne gesperrte Funktionen. Eine Spende ist <strong>freiwillig</strong> und schaltet nichts frei: Sie finanziert die Zeit für Entwicklung, Tests an der Hardware und Pflege.</p></div>
+  <div style="flex:0 1 auto"><a class="sponsor" href="https://github.com/sponsors/SebastienBatteur"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Sponsor auf GitHub werden</span></a><p class="mute small" style="margin-top:6px">Die Zahlung wird von GitHub auf dessen Website abgewickelt.</p></div>
+</section>
+
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <p><a href="ueber.html">Über das Projekt und die Methode</a></p>
+  <p>Trotalink ist freie Software unter der Lizenz <a href="https://www.gnu.org/licenses/agpl-3.0.de.html">GNU AGPL-3.0 oder neuer</a>, <strong>ohne jede Garantie</strong>. Benutzung auf eigene Gefahr: Befestigen Sie den Sicherheitsschlüssel des Laufbands immer an Ihrer Kleidung. Trotalink ist kein Medizinprodukt. Kostenlos, ohne gesperrte Funktionen: <a href="https://github.com/sponsors/SebastienBatteur">das Projekt unterstützen</a> (freiwillig).</p>
+  <p>Garmin, Connect IQ und Epix sind Marken von Garmin Ltd.; Decathlon und Domyos sind Marken von Decathlon SE; Bluetooth ist eine Marke von Bluetooth SIG, Inc. Diese Namen geben nur die Kompatibilität an: Trotalink ist mit diesen Unternehmen weder verbunden noch von ihnen anerkannt.</p>
+</div></footer>
+</body>
+</html>

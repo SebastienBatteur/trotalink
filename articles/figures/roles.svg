@@ -1,0 +1,17 @@
+<svg viewBox="0 0 360 290" xmlns="http://www.w3.org/2000/svg">
+<title>{Le tapis parle FTMS à une passerelle, qui parle à la montre comme un capteur de foulée|The treadmill speaks FTMS to a bridge, which speaks to the watch as a foot pod|De loopband spreekt FTMS met een brug, die met het horloge praat als een voetsensor|Das Laufband spricht FTMS mit einer Brücke, die mit der Uhr wie ein Laufsensor spricht}</title>
+<defs><marker id="fr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-accf"/></marker></defs>
+<rect x="60" y="8" width="240" height="56" rx="12" class="s-box"/>
+<text x="180" y="32" text-anchor="middle" class="s-t">{Tapis|Treadmill|Loopband|Laufband}</text>
+<text x="180" y="52" text-anchor="middle" class="s-ts">{donne sa vitesse, reçoit des ordres|gives its speed, takes commands|geeft zijn snelheid, krijgt opdrachten|meldet Geschwindigkeit, erhält Befehle}</text>
+<path d="M180 68V112" class="s-wire" marker-start="url(#fr)" marker-end="url(#fr)"/>
+<text x="192" y="95" class="s-ta">FTMS · 0x1826</text>
+<rect x="60" y="116" width="240" height="56" rx="12" class="s-acc"/>
+<text x="180" y="140" text-anchor="middle" class="s-t">{Passerelle|Bridge|Brug|Brücke}</text>
+<text x="180" y="160" text-anchor="middle" class="s-ts">{traduit|translates|vertaalt|übersetzt}</text>
+<path d="M180 176V220" class="s-wire" marker-end="url(#fr)"/>
+<text x="192" y="203" class="s-ta">RSC · 0x1814</text>
+<rect x="60" y="224" width="240" height="56" rx="12" class="s-box"/>
+<text x="180" y="248" text-anchor="middle" class="s-t">{Montre|Watch|Horloge|Uhr}</text>
+<text x="180" y="268" text-anchor="middle" class="s-ts">{croit lire un capteur de foulée|thinks it is reading a foot pod|denkt een voetsensor te lezen|glaubt, einen Laufsensor zu lesen}</text>
+</svg>

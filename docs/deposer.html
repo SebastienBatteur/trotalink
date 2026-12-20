@@ -3,8 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Déposer un essai — Trotalink</title>
+<title>Déposer un essai | Trotalink</title>
 <meta name="description" content="Vérifier le rapport d'essai produit par le boîtier Trotalink et le déposer sur GitHub pour la page Compatibilité.">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://trotalink.com/deposer.html">
+<!--hreflang-->
+<link rel="alternate" hreflang="fr" href="https://trotalink.com/deposer.html">
+<link rel="alternate" hreflang="en" href="https://trotalink.com/en/submit.html">
+<link rel="alternate" hreflang="x-default" href="https://trotalink.com/en/submit.html">
+<!--/hreflang-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trotalink">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Déposer un essai | Trotalink">
+<meta property="og:description" content="Vérifier le rapport d'essai produit par le boîtier Trotalink et le déposer sur GitHub pour la page Compatibilité.">
+<meta property="og:url" content="https://trotalink.com/deposer.html">
+<meta property="og:image" content="https://trotalink.com/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trotalink : une montre Garmin pilote un tapis de course">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://trotalink.com/"}, {"@type": "ListItem", "position": 2, "name": "Déposer un essai", "item": "https://trotalink.com/deposer.html"}]}</script>
 <meta name="theme-color" content="#2563eb">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -13,14 +32,16 @@
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header class="site-header"><div class="wrap">
-  <a class="brand" href="index.html"><img src="icon.svg" alt="" width="30" height="30">Trotalink</a>
+  <a class="brand" href="./"><img src="icon.svg" alt="" width="30" height="30">Trotalink</a>
   <nav class="site-nav" aria-label="Navigation principale">
-    <a href="index.html">Accueil</a>
+    <a href="./">Accueil</a>
     <a href="guide.html">Guide</a>
     <a href="manuel.html">Manuel</a>
     <a href="compatibilite.html">Compatibilité</a>
     <a href="telechargement.html">Téléchargement</a>
+    <a href="apprendre/">Apprendre</a>
   </nav>
+  <!--langues--><span class="langs" role="group" aria-label="Language"><a href="deposer.html" hreflang="fr" lang="fr" title="Français" aria-current="true">FR</a><a href="en/submit.html" hreflang="en" lang="en" title="English">EN</a></span><!--/langues-->
   <a class="sponsor" href="https://github.com/sponsors/SebastienBatteur" title="Soutenir Trotalink sur GitHub Sponsors (facultatif)"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 14.25.345 6.595a4.25 4.25 0 0 1 6.01-6.01L8 2.23l1.645-1.645a4.25 4.25 0 0 1 6.01 6.01Z"/></svg><span>Soutenir</span></a>
 </div></header>
 
@@ -67,6 +88,7 @@
 </main>
 
 <footer class="site-footer"><div class="wrap">
+  <p><a href="a-propos.html">À propos du projet et de la méthode</a></p>
   <p>Trotalink est un logiciel libre distribué sous licence <a href="https://www.gnu.org/licenses/agpl-3.0.fr.html">GNU AGPL-3.0 ou ultérieure</a>, <strong>sans aucune garantie</strong>. Usage à vos risques : gardez toujours la clé de sécurité du tapis accrochée. Trotalink n'est pas un appareil médical. Gratuit, sans fonction réservée : <a href="https://github.com/sponsors/SebastienBatteur">soutenir le projet</a> (facultatif). Les rapports d'essai sont dans le domaine public (<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.fr">CC0 1.0</a>).</p>
   <p>Garmin, Connect IQ et les noms de modèles sont des marques de Garmin Ltd. ; Decathlon et Domyos sont des marques de Decathlon SE ; Bluetooth est une marque de Bluetooth SIG, Inc. Ces noms indiquent seulement la compatibilité : Trotalink n'est ni affilié à, ni approuvé par ces sociétés.</p>
 </div></footer>
@@ -78,6 +100,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var RACINE = document.documentElement.lang === 'fr' ? '' : '../';   // pages traduites dans un dossier
   var LIMITE_URL = 7000;   // au-delà, le rapport passe par le presse-papiers
   var schema = null, texteValide = null, valide = null;
 
@@ -125,9 +148,46 @@
   }
 
   function titreIssue(r) {
-    var t = r.tapis ? [r.tapis.fabricant, r.tapis.modele].filter(Boolean).join(' ') || 'tapis inconnu' : 'sans tapis';
-    var w = r.montre ? r.montre.ciq || r.montre.saisi || r.montre.piece || 'montre inconnue' : 'sans montre';
-    return 'Essai : ' + t + ' + ' + w;
+    var t = r.tapis ? [r.tapis.fabricant, r.tapis.modele].filter(Boolean).join(' ') || /*x*/'tapis inconnu' : /*x*/'sans tapis';
+    var w = r.montre ? r.montre.ciq || r.montre.saisi || r.montre.piece || /*x*/'montre inconnue' : /*x*/'sans montre';
+    return /*x*/'Essai : ' + t + ' + ' + w;
+  }
+
+  // Messages de essai-verif.js (français, les mêmes que l'action GitHub) : traduits ici, à l'affichage seulement.
+  // « » s'écrit \u00ab \u00bb dans les motifs : tools/langues.py change les guillemets des pages traduites.
+  var MESSAGES = [
+    [/^rapport trop gros : (\d+) octets \((\d+) au plus\)$/, 'rapport trop gros : {1} octets ({2} au plus)'],
+    [/^JSON illisible : (.*)$/, 'JSON illisible : {1}'],
+    [/^(.+?) : type attendu (.*)$/, '{1} : type attendu {2}'],
+    [/^(.+?) : valeur attendue (.*)$/, '{1} : valeur attendue {2}'],
+    [/^(.+?) : valeur non permise (.*)$/, '{1} : valeur non permise {2}'],
+    [/^(.+?) : trop court \((\d+) .*$/, '{1} : trop court ({2} caractère(s) au moins)'],
+    [/^(.+?) : trop long \((\d+) .*$/, '{1} : trop long ({2} caractères au plus)'],
+    [/^(.+?) : format non valide$/, '{1} : format non valide'],
+    [/^(.+?) : inférieur à (.*)$/, '{1} : inférieur à {2}'],
+    [/^(.+?) : supérieur à (.*)$/, '{1} : supérieur à {2}'],
+    [/^(.+?) : champ obligatoire manquant \u00ab (.*) \u00bb$/, '{1} : champ obligatoire manquant « {2} »'],
+    [/^(.+?) : champ non permis \u00ab (.*) \u00bb$/, '{1} : champ non permis « {2} »'],
+    [/^(.+?) : (\d+) élément\(s\) au moins$/, '{1} : {2} élément(s) au moins'],
+    [/^(.+?) : (\d+) éléments au plus$/, '{1} : {2} éléments au plus'],
+    [/^(.+?) : \u00ab (.*) \u00bb en double$/, '{1} : « {2} » en double'],
+    [/^(.+?) : ressemble à une adresse Bluetooth ou MAC$/, '{1} : ressemble à une adresse Bluetooth ou MAC'],
+    [/^(.+?) : longue suite hexadécimale .*$/, '{1} : longue suite hexadécimale (identifiant brut, sel ou clé ?)'],
+    [/^(.+?) : il faut au moins (.*)$/, '{1} : il faut au moins {2}'],
+    [/^(.+?) : test \u00ab (.*) \u00bb sans \u00ab (.*) \u00bb$/, '{1} : test « {2} » sans « {3} »'],
+    [/^(.+?) : \u00ab (.*) \u00bb ne correspond pas à la pièce (.*)$/, '{1} : « {2} » ne correspond pas à la pièce {3}']
+  ];
+  var OU = ' ou ', NOM_CHAMP = ' (nom de champ)';
+  function message(e) {
+    for (var i = 0; i < MESSAGES.length; i++) {
+      var m = e.match(MESSAGES[i][0]);
+      if (!m) continue;
+      return MESSAGES[i][1].replace(/\{(\d)\}/g, function (_, n) {
+        return n === '1' ? m[1].replace(/*x*/' (nom de champ)', NOM_CHAMP)
+          : / : (type attendu|il faut au moins) /.test(e) ? m[n].split(/*x*/' ou ').join(OU) : m[n];
+      });
+    }
+    return e;
   }
 
   function verifier() {
@@ -139,7 +199,7 @@
     var res = TLEssai.verifier(texte, schema);
     if (!res.rapport) {
       $('resultat').innerHTML = '<div class="callout danger"><p><strong>Rapport refusé.</strong> Corrigez ces points (ou relancez l\'assistant du boîtier) :</p><ul>' +
-        res.erreurs.slice(0, 50).map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></div>';
+        res.erreurs.slice(0, 50).map(function (e) { return '<li>' + esc(message(e)) + '</li>'; }).join('') + '</ul></div>';
       return;
     }
     valide = res.rapport; texteValide = texte;
@@ -199,9 +259,9 @@
     $('tests').hidden = false;
     var lignes = [], echecs = 0, rep = schema['x-repartition'], ids = schema.properties.tests.items.properties.id['enum'];
     if (rep.tapis.concat(rep.montre).sort().join() !== ids.slice().sort().join()) { echecs++; lignes.push(['schéma', false, 'x-repartition et la liste des ids diffèrent']); }
-    return fetch('essais/exemples/index.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (idx) {
+    return fetch(RACINE + 'essais/exemples/index.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (idx) {
       return Promise.all(idx.exemples.map(function (e) {
-        return fetch('essais/exemples/' + encodeURIComponent(e.fichier), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+        return fetch(RACINE + 'essais/exemples/' + encodeURIComponent(e.fichier), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
           var res = TLEssai.verifier(t, schema), bon = !!res.rapport === e.valide, msg = res.erreurs.join(' ; ');
           if (bon && !e.valide && e.erreur) bon = res.erreurs.some(function (x) { return x.indexOf(e.erreur) >= 0; });
           if (bon && e.valide) {
@@ -224,7 +284,7 @@
     });
   }
 
-  fetch('essais/schema.json').then(function (r) { return r.json(); }).then(function (s) {
+  fetch(RACINE + 'essais/schema.json').then(function (r) { return r.json(); }).then(function (s) {
     schema = s;
     if (/[?&]test\b/.test(location.search)) tests();
     depuisAdresse();

@@ -1,0 +1,47 @@
+# Trotalink
+
+> Articles and glossary about connected treadmills and sports watches: distance and pace, calibration, foot pods, Bluetooth FTMS, heart rate, intervals, incline, electricity.
+
+Trotalink is free, open-source software (AGPL-3.0) for two ESP32-C3 boards: it presents the treadmill's speed to a Garmin watch as a Bluetooth foot pod, and makes the treadmill follow the watch's workout. Tested on a Domyos T900D treadmill and a Garmin Epix Pro (Gen 2) 47 mm watch. It is not a medical device.
+
+Every article exists in Markdown: replace `.html` with `.md`. The full text is in [llms-full.txt](https://trotalink.com/en/llms-full.txt).
+
+## Measuring: distance and pace
+
+- [Why do your watch and your treadmill show different distances?](https://trotalink.com/en/learn/watch-treadmill-distance.md): The watch estimates distance from your arm movements, the treadmill counts belt turns. How to tell which one is right, and how to make them match.
+- [Calibrating a Garmin watch on a treadmill](https://trotalink.com/en/learn/calibrate-garmin-watch.md): How to correct the distance of a Garmin watch on a treadmill: when to do it, the steps in the menu, and the useful settings when you use a foot pod.
+- [What is a foot pod for?](https://trotalink.com/en/learn/foot-pod.md): What a foot pod measures, why it helps most on a treadmill, which Garmin watches accept one over Bluetooth, and how to add it to your watch.
+- [Shoe sensor, belt sensor or Trotalink: which one to choose?](https://trotalink.com/en/learn/stryd-runn-or-trotalink.md): Shoe sensor such as Stryd, belt sensor such as Runn, or the Trotalink box: what each one measures, its limits, and which one suits your needs.
+- [Converting km/h and min/km: a treadmill table](https://trotalink.com/en/learn/pace-speed-conversion.md): Conversion table between treadmill speed in km/h and pace in min/km, with times for 5 km, 10 km and the half marathon, and the formula to remember.
+
+## Connecting: watch, sensors, treadmill
+
+- [Why can't my Garmin watch find my treadmill?](https://trotalink.com/en/learn/watch-cannot-find-treadmill.md): Your treadmill has Bluetooth but the Garmin watch cannot find it? The most common reason, the checks to make step by step, and the possible solutions.
+- [Bluetooth, ANT+ and FTMS explained simply](https://trotalink.com/en/learn/bluetooth-ant-ftms.md): Bluetooth and ANT+ carry the data, FTMS is the language of fitness machines. Who talks to whom between the treadmill, the watch and the phone.
+- [How to tell whether an app can control your treadmill](https://trotalink.com/en/learn/controllable-treadmill.md): "Connected" does not mean "controllable". Three checks, from the manual to a look over Bluetooth, to find out whether an app can set the speed.
+- [What happens if Bluetooth drops during a treadmill run?](https://trotalink.com/en/learn/bluetooth-drops-during-run.md): If the Bluetooth connection drops, the treadmill may keep its last speed. What happens to the belt and the watch, what to do, and how to avoid it.
+
+## Running: heart rate, intervals, hills
+
+- [Running at a constant heart rate on a treadmill](https://trotalink.com/en/learn/constant-heart-rate.md): Why your heart rate climbs although the speed does not change, and how to adjust the treadmill in small steps to stay within a heart rate zone.
+- [Interval training on a treadmill](https://trotalink.com/en/learn/treadmill-intervals.md): The belt takes time to speed up, which changes everything for short intervals. Measured times, a sample session and how to program it on the watch.
+- [Setting the incline and running a real route on a treadmill](https://trotalink.com/en/learn/incline-real-route.md): Should you always set 1%? How to work out elevation gain on a treadmill, and how to follow the hills of a real race from a GPX file.
+
+## Electricity: consumption and faults
+
+- [How much electricity does a treadmill use?](https://trotalink.com/en/learn/treadmill-power-consumption.md): Measured power, the cost of a session and of a year, the effect of speed and body weight, and how to measure your own treadmill with a plug-in meter.
+- [Your treadmill trips the power: what to do](https://trotalink.com/en/learn/treadmill-trips-breaker.md): Circuit breaker or residual current device? How to tell which one trips, the common causes with a treadmill, safe checks to make and when to stop.
+
+## Glossary
+
+- [Treadmill and sports watch glossary](https://trotalink.com/en/learn/glossary.md): Pace, cadence, FTMS, foot pod, heart rate zone, RCD: the words of treadmills and sports watches, each explained in a sentence or two.
+
+## The Trotalink box
+
+- [Getting started guide](https://trotalink.com/en/guide.html)
+- [Manual](https://trotalink.com/en/manual.html)
+- [Treadmill and watch compatibility](https://trotalink.com/en/compatibility.html)
+- [Download](https://trotalink.com/en/download.html)
+- [About: author, equipment and method](https://trotalink.com/en/about.html)
+- [GitHub](https://github.com/SebastienBatteur/trotalink)
+- [French version](https://trotalink.com/llms.txt)
