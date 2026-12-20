@@ -137,6 +137,8 @@ static bool check(void)
     s_avail = vl > 0 && (vc == 0 || vl > vc);
     snprintf(s_state, sizeof s_state, "%s", s_avail ? "nouvelle version disponible" : "a jour");
     app_unlock();
+    app_event("Verification GitHub faite (memoire au plus bas depuis le demarrage : %u octets)",
+              (unsigned)esp_get_minimum_free_heap_size());
     if (s_avail) app_event("Nouvelle version sur GitHub : %s (installee : %s)", tag, cur);
     return true;
 }
