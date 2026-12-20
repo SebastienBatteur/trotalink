@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Image « hero » du Connect IQ Store (1440 × 720), une par langue : tools\store_hero.ps1 (Chrome) l'enregistre dans
+     garmin\stepfield\bin\release\trotalink-store-hero-<langue>.png. Langue : ?l=fr|en|nl|de -->
+<html lang="fr"><head><meta charset="utf-8"><title>Image hero du Store Trotalink</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:720px;overflow:hidden}
+body{position:relative;background:linear-gradient(120deg,#1e3a8a 0%,#1f4fb8 55%,#2563eb 100%);color:#fff;font-family:"Segoe UI",system-ui,sans-serif}
+.arc{position:absolute;border-radius:50%;border:14px solid rgba(255,255,255,.12)}
+.a1{left:680px;top:330px;width:700px;height:700px}
+.a2{left:790px;top:440px;width:480px;height:480px;border-color:rgba(255,255,255,.08)}
+.m{position:absolute;left:90px;top:100px;display:flex;align-items:center;gap:36px;font-size:80px;font-weight:600;letter-spacing:-.5px}
+.m img{width:140px;height:140px;border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.t{position:absolute;left:98px;top:308px;width:590px}
+h1{font-size:44px;font-weight:600;line-height:1.42}
+.bar{width:64px;height:5px;background:#fb923c;margin:28px 0 14px -4px}
+p{font-size:28px;font-weight:300;line-height:1.4;color:#e0eaff}
+.card{position:absolute;left:780px;top:130px;width:580px;height:455px;border-radius:30px;background:#f1f5f9;
+  box-shadow:0 20px 0 rgba(15,23,42,.18),0 18px 40px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card img{width:770px;max-width:none}
+</style></head><body>
+<div class="arc a1"></div><div class="arc a2"></div>
+<div class="m"><img src="../docs/icon.svg" alt="">Trotalink</div>
+<div class="t"><h1></h1><div class="bar"></div><p></p></div>
+<div class="card"><img src="../docs/img/boitier-ferme.png" alt=""></div>
+<script>
+var T = {
+  fr: ['Votre montre Garmin pilote votre tapis de course',
+       'Champ « Etape tapis » + boîtier Trotalink : le tapis suit l\'entraînement de la montre (tapis Bluetooth FTMS).'],
+  en: ['Your Garmin watch drives your treadmill',
+       '"Etape tapis" field + Trotalink box: the treadmill follows your watch workout (Bluetooth FTMS treadmills).'],
+  nl: ['Je Garmin-horloge bestuurt je loopband',
+       'Veld "Etape tapis" + Trotalink-kastje: de loopband volgt de training van je horloge (Bluetooth FTMS-loopbanden).'],
+  de: ['Ihre Garmin-Uhr steuert Ihr Laufband',
+       'Feld „Etape tapis“ + Trotalink-Box: Das Laufband folgt dem Training Ihrer Uhr (Bluetooth-FTMS-Laufbänder).']
+};
+var l = (location.search.match(/l=(\w+)/) || [0, 'fr'])[1];
+document.documentElement.lang = l;
+document.querySelector('h1').textContent = T[l][0];
+document.querySelector('p').textContent = T[l][1];
+</script>
+</body></html>

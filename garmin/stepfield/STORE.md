@@ -149,6 +149,8 @@ voir `WatchIdent.mc`) partent vers le boîtier, en Bluetooth, jamais vers Intern
 
 - Icône du Store : `relay/src/web/icon.svg` exportée en PNG carré (même dessin que
   `resources/launcher_icon.png`).
+- Image « hero » (1440 × 720, une par langue) : `pwsh -File tools\store_hero.ps1 [-Langues nl,de]`, d'après
+  `tools/store_hero.html`, dans `garmin\stepfield\bin\release\trotalink-store-hero-<langue>.png`.
 - Captures : le champ dans le simulateur (Epix Pro 47 mm) en état « connecte » avec une cible
   d'allure, et en « recherche ».
 
