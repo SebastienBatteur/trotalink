@@ -5,7 +5,7 @@ titre: Mit konstanter Herzfrequenz auf dem Laufband laufen
 titre_seo: Mit konstanter Herzfrequenz auf dem Laufband laufen
 desc: Warum der Puls steigt, obwohl die Geschwindigkeit gleich bleibt, und wie Sie das Laufband in kleinen Stufen anpassen, um in einer Zone zu bleiben.
 clair: Bei einer längeren Belastung mit konstanter Geschwindigkeit **steigt die Herzfrequenz oft nach und nach an**. Um in einer Zone zu bleiben, müssen Sie dann etwas langsamer werden. Unsere Methode: die Startgeschwindigkeit mindestens **90 Sekunden** halten, dann auf den Durchschnitt über 30 Sekunden statt auf den aktuellen Wert schauen und in kleinen Stufen von 0,1 bis 0,4 km/h korrigieren.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: fractionne etalonner inclinaison
 ---
 > [!warn] Dieser Artikel erklärt eine Technik, er ist weder ein Trainingsplan noch ein medizinischer Rat. Fragen Sie eine Ärztin oder einen Arzt, bevor Sie wieder mit Sport beginnen, sowie bei einer Herzkrankheit, bei einer medikamentösen Behandlung oder bei Schmerzen. Eine Uhr ist kein Medizinprodukt.

@@ -2,7 +2,7 @@
 
 **In short.** A slope of **1%** makes up for the lack of wind, but mostly when you run fast: at the two lowest speeds of the study, 0% was fine too. Elevation gain is easy to work out: 1 km at 5% makes about **50 m** of climbing. To run a real race again, you start from its GPX file and turn the altitude into slopes.
 
-By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/incline-real-route.html
+By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-20 · https://trotalink.com/en/learn/incline-real-route.html
 
 ## Should you always set 1%?
 

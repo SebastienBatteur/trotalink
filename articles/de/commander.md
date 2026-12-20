@@ -5,7 +5,7 @@ titre: Lässt sich mein Laufband mit einer App steuern?
 titre_seo: Lässt sich mein Laufband per Bluetooth mit einer App steuern?
 desc: „Vernetzt“ heißt nicht „steuerbar“. Drei Prüfungen, von der Anleitung bis zum Bluetooth-Test, zeigen, ob eine App die Geschwindigkeit einstellen kann.
 clair: Ein „vernetztes“ Laufband kann seine Geschwindigkeit senden, **ohne Befehle anzunehmen**. Manche senden an andere Apps als die der Marke sogar überhaupt nichts. So finden Sie es heraus: Suchen Sie in der Anleitung nach „FTMS“ und „Geschwindigkeitssteuerung“, sehen Sie in einer Kompatibilitätsliste nach, und prüfen Sie dann per Bluetooth, ob der Dienst `0x1826` den Steuerpunkt `0x2AD9` enthält. Sicherheit gibt nur ein vorsichtiger Test.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: coupure bluetooth fractionne
 ---
 ## Drei Stufen von „vernetzt“

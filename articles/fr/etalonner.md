@@ -5,7 +5,7 @@ titre: Étalonner sa montre Garmin sur un tapis de course
 titre_seo: Étalonner une montre Garmin sur tapis de course, pas à pas
 desc: Corriger la distance d'une montre Garmin sur tapis de course : quand le faire, les étapes dans le menu, et les réglages utiles avec un capteur de foulée.
 clair: Courez jusqu'à ce que **la montre** affiche au moins **2,4 km** (1,5 km sur les modèles plus anciens), arrêtez l'activité, choisissez **Étalonner et enr.**, puis saisissez la distance affichée par la console. Refaites-le si vous changez de tapis ou nettement d'allure. Avec un capteur qui envoie la vitesse de la bande, n'étalonnez pas : la montre reprend directement la vitesse annoncée par le tapis.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: distance footpod cardio
 ---
 ## Les étapes

@@ -2,7 +2,7 @@
 
 **En clair.** Sur un tapis, le GPS ne peut pas mesurer la distance, car vous restez sur place : la montre l'**estime** d'après les mouvements du bras. Le tapis, lui, calcule la distance avec la vitesse de sa bande. Un tapis bien entretenu est souvent plus proche de la réalité, mais il peut aussi se tromper de quelques pour cent. Pour les mettre d'accord, étalonnez la montre ou donnez-lui la vitesse du tapis avec un [capteur de foulée](https://trotalink.com/apprendre/capteur-de-foulee.html).
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/distance-montre-tapis.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/distance-montre-tapis.html
 
 ## Deux appareils, deux méthodes
 

@@ -2,7 +2,7 @@
 
 **Kurz gesagt.** Ein Laufsensor, auch **Footpod** genannt, sendet Ihre Geschwindigkeit, Ihre Kadenz und je nach Modell Ihre Distanz an die Uhr. Am nützlichsten ist er dort, wo GPS nichts bringt: auf dem Laufband. Es kann ein kleiner Sensor am Schuh sein oder ein Gerät, das die **vom Laufband gemeldete Geschwindigkeit** überträgt und sich dabei als Laufsensor ausgibt.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/laufsensor.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/laufsensor.html
 
 ## Zwei Arten von Sensoren
 

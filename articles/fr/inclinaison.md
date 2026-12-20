@@ -5,7 +5,7 @@ titre: Régler l'inclinaison et refaire un parcours réel sur tapis
 titre_seo: Inclinaison du tapis de course : 1 %, dénivelé et parcours GPX
 desc: Faut-il toujours mettre 1 % ? Comment calculer le dénivelé sur un tapis, et comment suivre le relief d'une vraie course à partir d'un fichier GPX.
 clair: Une pente de **1 %** compense l'absence de vent, mais surtout quand on court vite : aux deux vitesses les plus basses de l'étude, 0 % convenait aussi. Le dénivelé se calcule facilement : 1 km à 5 % fait environ **50 m** de montée. Pour refaire une vraie course, on part de son fichier GPX et on transforme l'altitude en pentes.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: allure fractionne commander
 ---
 ## Faut-il toujours mettre 1 % ?

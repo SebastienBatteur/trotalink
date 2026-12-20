@@ -2,7 +2,7 @@
 
 **En clair.** Courez jusqu'à ce que **la montre** affiche au moins **2,4 km** (1,5 km sur les modèles plus anciens), arrêtez l'activité, choisissez **Étalonner et enr.**, puis saisissez la distance affichée par la console. Refaites-le si vous changez de tapis ou nettement d'allure. Avec un capteur qui envoie la vitesse de la bande, n'étalonnez pas : la montre reprend directement la vitesse annoncée par le tapis.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/etalonner-montre-garmin.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/etalonner-montre-garmin.html
 
 ## Les étapes
 

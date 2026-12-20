@@ -2,7 +2,7 @@
 
 **En clair.** Sur un tapis, **la bande met du temps à changer de vitesse** : 10 secondes de 8 à 12 km/h sur le tapis que nous avons mesuré. Les efforts de 30 secondes perdent donc une bonne partie de leur durée. Préférez des efforts de **1 à 5 minutes**, et lancez l'accélération un peu avant le début de l'effort.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/fractionne-sur-tapis.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/fractionne-sur-tapis.html
 
 ## Le temps perdu pendant la rampe
 

@@ -5,7 +5,7 @@ titre: Hoeveel stroom verbruikt een loopband?
 titre_seo: Stroomverbruik van een loopband: watt en kosten
 desc: Gemeten vermogen, kosten per sessie en per jaar, invloed van snelheid en gewicht, en hoe je je eigen loopband meet met een energiemeter in het stopcontact.
 clair: Een loopband verbruikt meestal tussen **300 en 900 watt** terwijl je loopt, veel minder dan het vermogen dat op de motor staat. Een uur kost dus ongeveer **€ 0,10 tot € 0,30** bij een stroomprijs van € 0,30/kWh. Voor drie sessies van 45 minuten per week reken je op ongeveer € 10 tot € 33 per jaar.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: disjoncte fractionne inclinaison
 ---
 ## Gemeten watt, geen paardenkracht

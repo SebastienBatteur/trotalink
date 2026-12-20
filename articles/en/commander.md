@@ -5,7 +5,7 @@ titre: How to tell whether an app can control your treadmill
 titre_seo: Can an app control my treadmill over Bluetooth?
 desc: "Connected" does not mean "controllable". Three checks, from the manual to a look over Bluetooth, to find out whether an app can set the speed.
 clair: A "connected" treadmill may send its speed **without accepting commands**. Some send nothing at all to apps other than the brand's own. To find out: search the manual for "FTMS" and "speed control", look at a compatibility list, then check over Bluetooth that the service `0x1826` contains the control point `0x2AD9`. Only a careful test confirms it.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: coupure bluetooth fractionne
 ---
 ## Three levels of "connected"

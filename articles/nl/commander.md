@@ -5,7 +5,7 @@ titre: Hoe weet je of een app je loopband kan aansturen?
 titre_seo: Kan een app mijn loopband via bluetooth aansturen?
 desc: ‘Verbonden’ betekent niet ‘aan te sturen’. Drie controles, van de handleiding tot een test via bluetooth, om te weten of een app de snelheid kan regelen.
 clair: Een ‘slimme’ loopband kan zijn snelheid doorsturen **zonder opdrachten te aanvaarden**. Sommige sturen zelfs niets naar andere apps dan die van het merk. Zo kom je het te weten: zoek in de handleiding naar ‘FTMS’ en ‘snelheidsregeling’, bekijk een compatibiliteitslijst en controleer dan via bluetooth of de service `0x1826` het bedieningspunt `0x2AD9` bevat. Alleen een voorzichtige test geeft zekerheid.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: coupure bluetooth fractionne
 ---
 ## Drie niveaus van ‘verbonden’

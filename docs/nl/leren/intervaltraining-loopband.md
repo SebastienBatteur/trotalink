@@ -2,7 +2,7 @@
 
 **Kort gezegd.** Op een loopband **heeft de band tijd nodig om van snelheid te veranderen**: 10 seconden van 8 naar 12 km/h bij de loopband die we hebben getest. Inspanningen van 30 seconden verliezen zo een flink deel van hun duur. Kies liever inspanningen van **1 tot 5 minuten**, en start de versnelling iets voor het begin van de inspanning.
 
-Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-19 · https://trotalink.com/nl/leren/intervaltraining-loopband.html
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/intervaltraining-loopband.html
 
 ## De tijd die je verliest tijdens het versnellen
 

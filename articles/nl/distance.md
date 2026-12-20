@@ -5,7 +5,7 @@ titre: Waarom tonen het horloge en de loopband een andere afstand?
 titre_seo: Andere afstand op horloge en loopband: hoe komt dat?
 desc: Het horloge schat de afstand op basis van je armen, de loopband telt de omwentelingen van de band. Hoe je weet welke klopt en hoe je ze gelijk krijgt.
 clair: Op een loopband kan gps de afstand niet meten, want je blijft op dezelfde plaats: het horloge **schat** de afstand op basis van je armbewegingen. De loopband berekent de afstand met de snelheid van zijn band. Een goed onderhouden loopband zit vaak dichter bij de werkelijkheid, maar hij kan er ook enkele procenten naast zitten. Wil je dat ze overeenkomen, kalibreer dan het horloge of geef het de snelheid van de loopband door met een [voetsensor](art:footpod).
-publie: 2026-12-19
+publie: 2026-12-20
 voir: etalonner footpod allure
 ---
 ## Twee apparaten, twee methodes

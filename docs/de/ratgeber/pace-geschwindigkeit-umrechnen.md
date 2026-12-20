@@ -2,7 +2,7 @@
 
 **Kurz gesagt.** Das Laufband zeigt **km/h** an, die Uhr **Minuten pro Kilometer**. So rechnen Sie das eine in das andere um: **60 ÷ Geschwindigkeit = Pace** in Minuten. Bei 10 km/h sind es 60 ÷ 10 = 6 Minuten pro Kilometer. Bei 12 km/h sind es 60 ÷ 12 = 5 Minuten pro Kilometer.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/pace-geschwindigkeit-umrechnen.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/pace-geschwindigkeit-umrechnen.html
 
 ## Die Tabelle
 

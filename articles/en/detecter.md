@@ -5,7 +5,7 @@ titre: Why can't my Garmin watch find my treadmill?
 titre_seo: Garmin watch not detecting your treadmill? What to do
 desc: Your treadmill has Bluetooth but the Garmin watch cannot find it? The most common reason, the checks to make step by step, and the possible solutions.
 clair: Most of the time, this is **not a fault**. The watch looks for a **foot pod**, and most treadmills do not present themselves that way: they speak FTMS, another Bluetooth language. First check whether your treadmill has a "sensor" or "watch" mode. If not, calibrate the watch, or add a sensor or a box that does the translation.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: choisir bluetooth commander
 ---
 ## The most common reason

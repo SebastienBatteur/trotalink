@@ -2,7 +2,7 @@
 
 **Kurz gesagt.** Auf dem Laufband **braucht das Band Zeit, um die Geschwindigkeit zu ändern**: 10 Sekunden von 8 auf 12 km/h bei dem von uns getesteten Laufband. Bei Belastungen von 30 Sekunden geht dadurch ein guter Teil der Zeit für die Beschleunigung verloren. Wählen Sie lieber Belastungen von **1 bis 5 Minuten**, und starten Sie die Beschleunigung etwas vor Beginn der Belastung.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/intervalltraining-laufband.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/intervalltraining-laufband.html
 
 ## Die verlorene Zeit beim Beschleunigen
 

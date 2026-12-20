@@ -2,7 +2,7 @@
 
 **En clair.** Sur un tapis, le GPS ne peut pas mesurer la distance, car vous restez sur place : la montre l'**estime** d'après les mouvements du bras. Le tapis, lui, calcule la distance avec la vitesse de sa bande. Un tapis bien entretenu est souvent plus proche de la réalité, mais il peut aussi se tromper de quelques pour cent. Pour les mettre d'accord, étalonnez la montre ou donnez-lui la vitesse du tapis avec un [capteur de foulée](https://trotalink.com/apprendre/capteur-de-foulee.html).
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/distance-montre-tapis.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/distance-montre-tapis.html
 
 ## Deux appareils, deux méthodes
 
@@ -87,7 +87,7 @@ Non. Choisissez l'activité « Tapis de course » : elle coupe le GPS, qui ne fe
 
 **En clair.** Courez jusqu'à ce que **la montre** affiche au moins **2,4 km** (1,5 km sur les modèles plus anciens), arrêtez l'activité, choisissez **Étalonner et enr.**, puis saisissez la distance affichée par la console. Refaites-le si vous changez de tapis ou nettement d'allure. Avec un capteur qui envoie la vitesse de la bande, n'étalonnez pas : la montre reprend directement la vitesse annoncée par le tapis.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/etalonner-montre-garmin.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/etalonner-montre-garmin.html
 
 ## Les étapes
 
@@ -167,7 +167,7 @@ Dehors, la montre utilise d'abord le GPS. L'étalonnage du tapis sert aux activi
 
 **En clair.** Un capteur de foulée, ou **footpod**, envoie à la montre votre vitesse, votre cadence et, selon le modèle, votre distance. Il est surtout utile là où le GPS ne sert à rien : sur un tapis. Il peut être un petit capteur fixé à la chaussure, ou un appareil qui transmet la **vitesse annoncée par le tapis** en se présentant comme un capteur de foulée.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/capteur-de-foulee.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/capteur-de-foulee.html
 
 ## Deux familles de capteurs
 
@@ -238,7 +238,7 @@ Sur notre Epix Pro, oui : l'activité se met en pause quand le capteur annonce 0
 
 **En clair.** Vous courez aussi dehors : prenez un **capteur de chaussure**. Vous voulez une mesure indépendante de la console : prenez un **capteur de bande**. Vous avez un Domyos T900D et voulez que le tapis suive la montre : **Trotalink** est fait pour cela. Si seule la distance vous gêne, commencez par étalonner la montre, c'est gratuit.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/stryd-runn-ou-trotalink.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/stryd-runn-ou-trotalink.html
 
 > Nous développons Trotalink : notre avis n'est donc pas neutre. Nous n'avons essayé ni Stryd ni Runn. Ce qui les concerne vient de leur aide officielle et d'un test indépendant.
 
@@ -327,7 +327,7 @@ Son aide conseille de rester sans facteur de correction dans la plupart des cas,
 
 **En clair.** Le tapis affiche des **km/h**, la montre des **minutes par kilomètre**. Pour passer de l'un à l'autre : **60 ÷ vitesse = allure** en minutes. À 10 km/h, 60 ÷ 10 = 6 minutes par kilomètre. À 12 km/h, 60 ÷ 12 = 5 minutes par kilomètre.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/conversion-allure-vitesse.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/conversion-allure-vitesse.html
 
 ## Le tableau
 
@@ -399,7 +399,7 @@ Pas exactement. Sur un tapis, il n'y a ni vent ni virage. Voir [l'effet d'une pe
 
 **En clair.** Le plus souvent, ce n'est **pas une panne**. La montre cherche un **capteur de foulée**, et la plupart des tapis ne se présentent pas ainsi : ils parlent FTMS, un autre langage Bluetooth. Vérifiez d'abord si votre tapis a un mode « capteur » ou « montre ». Sinon, étalonnez la montre, ou ajoutez un capteur ou un boîtier qui fait la traduction.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/montre-ne-detecte-pas-tapis.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/montre-ne-detecte-pas-tapis.html
 
 ## La raison la plus courante
 
@@ -479,7 +479,7 @@ La liaison fonctionne, c'est la mesure qui ne va pas. Regardez le [facteur d'ét
 
 **En clair.** **Bluetooth** et **ANT+** sont deux façons de transporter des données sans fil. **FTMS** est une langue commune, parlée par-dessus le Bluetooth, qui permet à un tapis de donner sa vitesse et parfois de recevoir des ordres. Une montre Garmin lit un capteur de foulée, mais une activité de course ne commande pas un tapis FTMS : il faut un intermédiaire.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/bluetooth-ant-ftms.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/bluetooth-ant-ftms.html
 
 ## Le transport : Bluetooth ou ANT+
 
@@ -552,7 +552,7 @@ Une commande à distance reste une commande : il faut la clé de sécurité accr
 
 **En clair.** Un tapis « connecté » peut envoyer sa vitesse **sans accepter d'ordres**. Certains n'envoient même rien aux autres applications que celle de la marque. Pour le savoir : lisez la notice à la recherche de « FTMS » et de « contrôle de la vitesse », regardez une liste de compatibilité, puis vérifiez en Bluetooth que le service `0x1826` contient le point de commande `0x2AD9`. Seul un essai prudent le confirme.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/tapis-commandable.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/tapis-commandable.html
 
 ## Trois niveaux de « connecté »
 
@@ -643,7 +643,7 @@ En règle générale, non. Zwift lit la vitesse du tapis et fait avancer votre p
 
 **En clair.** **Ne comptez pas sur la coupure pour arrêter la bande.** Sur le tapis que nous avons mesuré, elle continue à sa dernière vitesse. Réglez alors la vitesse à la console, ou appuyez sur **Stop**. Gardez toujours la clé de sécurité accrochée : elle arrête la bande sans Bluetooth.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/coupure-bluetooth-tapis.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/coupure-bluetooth-tapis.html
 
 > La clé de sécurité et le bouton Stop de la console sont vos vrais arrêts d'urgence. Une application, une montre ou un boîtier ne les remplace jamais.
 
@@ -727,7 +727,7 @@ Il peut le gêner : le Wi-Fi 2,4 GHz et le Bluetooth utilisent les mêmes fréqu
 
 **En clair.** Pendant un effort prolongé à vitesse constante, la fréquence cardiaque **monte souvent peu à peu**. Pour rester dans une zone, il faut alors ralentir légèrement. Notre méthode : tenir la vitesse de départ au moins **90 secondes**, puis regarder la moyenne sur 30 secondes plutôt que le chiffre du moment, et corriger par petits pas de 0,1 à 0,4 km/h.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/frequence-cardiaque-constante.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/frequence-cardiaque-constante.html
 
 > Cet article explique une technique, pas un programme d'entraînement ni un conseil médical. Demandez l'avis d'un médecin avant de reprendre le sport, en cas de maladie du cœur, de traitement ou de douleur. Une montre n'est pas un appareil médical.
 
@@ -800,7 +800,7 @@ Pour des efforts courts, non : le cœur n'a pas le temps de réagir. Utilisez de
 
 **En clair.** Sur un tapis, **la bande met du temps à changer de vitesse** : 10 secondes de 8 à 12 km/h sur le tapis que nous avons mesuré. Les efforts de 30 secondes perdent donc une bonne partie de leur durée. Préférez des efforts de **1 à 5 minutes**, et lancez l'accélération un peu avant le début de l'effort.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/fractionne-sur-tapis.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/fractionne-sur-tapis.html
 
 ## Le temps perdu pendant la rampe
 
@@ -881,7 +881,7 @@ La montre lisse l'allure pour la rendre lisible. Pendant une rampe, elle affiche
 
 **En clair.** Une pente de **1 %** compense l'absence de vent, mais surtout quand on court vite : aux deux vitesses les plus basses de l'étude, 0 % convenait aussi. Le dénivelé se calcule facilement : 1 km à 5 % fait environ **50 m** de montée. Pour refaire une vraie course, on part de son fichier GPX et on transforme l'altitude en pentes.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/inclinaison-parcours-reel.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/inclinaison-parcours-reel.html
 
 ## Faut-il toujours mettre 1 % ?
 
@@ -959,7 +959,7 @@ En salle, la montre ne connaît pas la pente. Certaines utilisent un baromètre,
 
 **En clair.** Un tapis consomme en général entre **300 et 900 watts** pendant l'effort, bien moins que la puissance écrite sur le moteur. Une heure coûte donc environ **0,10 à 0,30 €** avec une électricité à 0,30 €/kWh. Pour trois séances de 45 minutes par semaine, comptez environ 10 à 33 € par an.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/consommation-electrique-tapis.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/consommation-electrique-tapis.html
 
 ## Des watts mesurés, pas des chevaux
 
@@ -1037,7 +1037,7 @@ Nous ne l'avons pas mesuré. Le port USB de la console suffit à l'alimenter, do
 
 **En clair.** Regardez d'abord **ce qui a sauté**. Si c'est le **disjoncteur**, il y a trop de courant : circuit trop chargé, moteur bloqué ou court-circuit. Si c'est le **différentiel**, du courant s'échappe vers la terre, dans le tapis ou ailleurs. **N'essayez plus rien** en cas d'odeur de brûlé, de chaleur, de câble abîmé, d'humidité ou de picotement : coupez le courant au tableau et faites contrôler. Sinon, essayez **une seule fois** le tapis seul sur une prise murale. Si la protection saute encore, débranchez-le et contactez le service après-vente. **Ne retirez jamais le différentiel.**
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/tapis-fait-sauter-le-courant.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/tapis-fait-sauter-le-courant.html
 
 > N'ouvrez pas le capot du moteur et ne travaillez pas dans le tableau électrique. Si vous sentez un picotement en touchant le tapis, coupez le courant au tableau, débranchez l'appareil et ne l'utilisez plus.
 
@@ -1129,7 +1129,7 @@ Non pour ce problème. Elle contient parfois un filtre qui ajoute sa propre fuit
 
 **En clair.** Les mots que l'on rencontre dans les menus de la montre, la notice du tapis et les applications, expliqués en une ou deux phrases, avec un lien vers l'article qui en parle.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/lexique.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/lexique.html
 
 ## Accéléromètre
 

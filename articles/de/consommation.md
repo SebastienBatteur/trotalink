@@ -5,7 +5,7 @@ titre: Wie viel Strom verbraucht ein Laufband?
 titre_seo: Stromverbrauch eines Laufbands: Watt und Kosten
 desc: Gemessene Leistung, Kosten pro Einheit und Jahr, Einfluss von Geschwindigkeit und Gewicht, und wie Sie Ihr eigenes Laufband mit einem Messgerät prüfen.
 clair: Ein Laufband zieht beim Laufen meist zwischen **300 und 900 Watt**, viel weniger als die Leistung, die auf dem Motor steht. Eine Stunde kostet also bei einem Strompreis von 0,30 €/kWh etwa **0,10 bis 0,30 €**. Bei drei Einheiten von 45 Minuten pro Woche rechnen Sie mit etwa 10 bis 33 € im Jahr.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: disjoncte fractionne inclinaison
 ---
 ## Gemessene Watt statt PS

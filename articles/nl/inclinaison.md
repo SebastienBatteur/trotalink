@@ -5,7 +5,7 @@ titre: De helling instellen en een echte route lopen op de loopband
 titre_seo: Helling van de loopband: 1 %, hoogtemeters en GPX-routes
 desc: Moet je altijd 1 % instellen? Hoe je hoogtemeters op een loopband berekent, en hoe je het reliëf van een echte wedstrijd volgt vanuit een GPX-bestand.
 clair: Een helling van **1 %** compenseert het gebrek aan wind, maar vooral als je snel loopt: bij de twee laagste snelheden van de studie was 0 % ook goed. Hoogtemeters bereken je makkelijk: 1 km aan 5 % is ongeveer **50 m** klimmen. Om een echte wedstrijd na te lopen, vertrek je van het GPX-bestand en zet je de hoogte om in hellingen.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: allure fractionne commander
 ---
 ## Moet je altijd 1 % instellen?

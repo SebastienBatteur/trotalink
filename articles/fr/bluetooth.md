@@ -5,7 +5,7 @@ titre: Bluetooth, ANT+ et FTMS expliqués simplement
 titre_seo: Bluetooth, ANT+ et FTMS : comprendre son tapis connecté
 desc: Bluetooth et ANT+ transportent les données, FTMS est la langue des appareils de fitness. Qui parle à qui entre le tapis, la montre et le téléphone.
 clair: **Bluetooth** et **ANT+** sont deux façons de transporter des données sans fil. **FTMS** est une langue commune, parlée par-dessus le Bluetooth, qui permet à un tapis de donner sa vitesse et parfois de recevoir des ordres. Une montre Garmin lit un capteur de foulée, mais une activité de course ne commande pas un tapis FTMS : il faut un intermédiaire.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: detecter commander footpod
 ---
 ## Le transport : Bluetooth ou ANT+

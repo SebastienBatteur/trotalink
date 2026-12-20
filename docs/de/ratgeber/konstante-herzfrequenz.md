@@ -2,7 +2,7 @@
 
 **Kurz gesagt.** Bei einer längeren Belastung mit konstanter Geschwindigkeit **steigt die Herzfrequenz oft nach und nach an**. Um in einer Zone zu bleiben, müssen Sie dann etwas langsamer werden. Unsere Methode: die Startgeschwindigkeit mindestens **90 Sekunden** halten, dann auf den Durchschnitt über 30 Sekunden statt auf den aktuellen Wert schauen und in kleinen Stufen von 0,1 bis 0,4 km/h korrigieren.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/konstante-herzfrequenz.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/konstante-herzfrequenz.html
 
 > Dieser Artikel erklärt eine Technik, er ist weder ein Trainingsplan noch ein medizinischer Rat. Fragen Sie eine Ärztin oder einen Arzt, bevor Sie wieder mit Sport beginnen, sowie bei einer Herzkrankheit, bei einer medikamentösen Behandlung oder bei Schmerzen. Eine Uhr ist kein Medizinprodukt.
 

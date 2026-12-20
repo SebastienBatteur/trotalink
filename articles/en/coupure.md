@@ -5,7 +5,7 @@ titre: What happens if Bluetooth drops during a treadmill run?
 titre_seo: What happens if Bluetooth disconnects on a treadmill?
 desc: If the Bluetooth connection drops, the treadmill may keep its last speed. What happens to the belt and the watch, what to do, and how to avoid it.
 clair: **Do not count on a lost connection to stop the belt.** On the treadmill we measured, it keeps running at its last speed. Set the speed on the console, or press **Stop**. Always keep the safety key clipped on: it stops the belt without Bluetooth.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: commander detecter cardio
 ---
 > [!danger] The safety key and the Stop button on the console are your real emergency stops. An app, a watch or a box never replaces them.

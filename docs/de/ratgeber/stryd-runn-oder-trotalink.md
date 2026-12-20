@@ -2,7 +2,7 @@
 
 **Kurz gesagt.** Sie laufen auch draußen: Nehmen Sie einen **Schuhsensor**. Sie möchten eine Messung, die nicht von der Konsole abhängt: Nehmen Sie einen **Bandsensor**. Sie haben ein Domyos T900D und möchten, dass das Laufband der Uhr folgt: Dafür ist **Trotalink** gemacht. Stört Sie nur die Distanz, kalibrieren Sie zuerst die Uhr, das ist kostenlos.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/stryd-runn-oder-trotalink.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/stryd-runn-oder-trotalink.html
 
 > Wir entwickeln Trotalink: Unsere Meinung ist also nicht neutral. Weder Stryd noch Runn haben wir ausprobiert. Was hier über sie steht, stammt aus ihren offiziellen Hilfeseiten und aus einem unabhängigen Test.
 

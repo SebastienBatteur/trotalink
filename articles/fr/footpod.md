@@ -5,7 +5,7 @@ titre: Le capteur de foulée (footpod) : à quoi ça sert ?
 titre_seo: Capteur de foulée (footpod) sur tapis : à quoi ça sert ?
 desc: Ce que mesure un capteur de foulée, pourquoi il aide surtout sur tapis de course, quelles montres Garmin l'acceptent en Bluetooth et comment l'ajouter.
 clair: Un capteur de foulée, ou **footpod**, envoie à la montre votre vitesse, votre cadence et, selon le modèle, votre distance. Il est surtout utile là où le GPS ne sert à rien : sur un tapis. Il peut être un petit capteur fixé à la chaussure, ou un appareil qui transmet la **vitesse annoncée par le tapis** en se présentant comme un capteur de foulée.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: choisir detecter etalonner
 ---
 ## Deux familles de capteurs

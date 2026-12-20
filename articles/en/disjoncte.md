@@ -5,7 +5,7 @@ titre: Your treadmill trips the power: what to do
 titre_seo: Treadmill tripping the breaker or RCD: what to do
 desc: Circuit breaker or residual current device? How to tell which one trips, the common causes with a treadmill, safe checks to make and when to stop.
 clair: First look at **what has tripped**. If it is the **circuit breaker**, there is too much current: overloaded circuit, jammed motor or short circuit. If it is the **residual current device (RCD)**, current is escaping to earth, in the treadmill or elsewhere. **Do not try anything else** if there is a burning smell, heat, a damaged cable, damp or a tingle: cut the power at the panel and have it checked. Otherwise, try the treadmill alone on a wall socket, **once only**. If the protection trips again, unplug it and contact customer service. **Never remove the RCD.**
-publie: 2026-12-19
+publie: 2026-12-20
 voir: consommation commander distance
 ---
 > [!danger] Do not open the motor cover and do not work inside the electrical panel. If you feel a tingle when touching the treadmill, cut the power at the panel, unplug the machine and stop using it.

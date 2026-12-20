@@ -2,7 +2,7 @@
 
 **Kort gezegd.** De loopband toont **km/h**, het horloge **minuten per kilometer**. Zo reken je het ene om naar het andere: **60 ÷ snelheid = tempo** in minuten. Bij 10 km/h is dat 60 ÷ 10 = 6 minuten per kilometer. Bij 12 km/h is dat 60 ÷ 12 = 5 minuten per kilometer.
 
-Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-19 · https://trotalink.com/nl/leren/tempo-snelheid-omrekenen.html
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/tempo-snelheid-omrekenen.html
 
 ## De tabel
 

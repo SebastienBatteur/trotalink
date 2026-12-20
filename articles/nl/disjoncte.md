@@ -5,7 +5,7 @@ titre: De loopband doet de stroom uitvallen: wat nu?
 titre_seo: Loopband doet de stroom uitvallen: oorzaken en wat je doet
 desc: Automaat of verliesstroomschakelaar (aardlekschakelaar)? Herken welke uitvalt, de vaakste oorzaken bij een loopband, veilige controles en wanneer je stopt.
 clair: Kijk eerst **wat er is uitgevallen**. Is het de **automaat** (automatische zekering), dan loopt er te veel stroom: een overbelaste stroomkring, een geblokkeerde motor of kortsluiting. Is het de **verliesstroomschakelaar** (ook differentieel, of aardlekschakelaar in Nederland), dan lekt er stroom weg naar de aarde, in de loopband of ergens anders. **Probeer niets meer** bij een brandgeur, ongewone warmte, een beschadigde kabel, vocht of tintelingen: schakel de stroom uit in de verdeelkast en laat alles nakijken. Merk je niets van dat alles, probeer dan **één enkele keer** de loopband alleen op een stopcontact in de muur. Valt de beveiliging weer uit, trek dan de stekker uit en neem contact op met de klantendienst. **Verwijder nooit de verliesstroomschakelaar.**
-publie: 2026-12-19
+publie: 2026-12-20
 voir: consommation commander distance
 ---
 > [!danger] Open de afdekking van de motor niet en werk niet in de verdeelkast. Voel je tintelingen als je de loopband aanraakt, schakel dan de stroom uit in de verdeelkast, trek de stekker uit en gebruik het toestel niet meer.

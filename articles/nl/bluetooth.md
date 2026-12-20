@@ -5,7 +5,7 @@ titre: Bluetooth, ANT+ en FTMS eenvoudig uitgelegd
 titre_seo: Bluetooth, ANT+ en FTMS: begrijp je slimme loopband
 desc: Bluetooth en ANT+ vervoeren de gegevens, FTMS is de taal van fitnesstoestellen. Wie praat met wie tussen de loopband, het horloge en de telefoon.
 clair: **Bluetooth** en **ANT+** zijn twee manieren om gegevens draadloos te versturen. **FTMS** is een gemeenschappelijke taal die via bluetooth wordt gesproken. Daarmee kan een loopband zijn snelheid doorgeven en soms opdrachten ontvangen. Een Garmin-horloge leest een voetsensor uit, maar een loopactiviteit stuurt geen FTMS-loopband aan: daar moet iets tussen.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: detecter commander footpod
 ---
 ## Het transport: bluetooth of ANT+

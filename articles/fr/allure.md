@@ -5,7 +5,7 @@ titre: Convertir km/h et min/km : tableau pour le tapis
 titre_seo: Tableau km/h en min/km pour tapis de course, de 4 à 18 km/h
 desc: Tableau de conversion entre la vitesse du tapis en km/h et l'allure en min/km, avec les temps sur 5 km, 10 km et semi-marathon, et la formule à retenir.
 clair: Le tapis affiche des **km/h**, la montre des **minutes par kilomètre**. Pour passer de l'un à l'autre : **60 ÷ vitesse = allure** en minutes. À 10 km/h, 60 ÷ 10 = 6 minutes par kilomètre. À 12 km/h, 60 ÷ 12 = 5 minutes par kilomètre.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: fractionne distance inclinaison
 ---
 ## Le tableau

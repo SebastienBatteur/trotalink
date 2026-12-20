@@ -5,7 +5,7 @@ titre: Que se passe-t-il si le Bluetooth se coupe pendant une course ?
 titre_seo: Bluetooth coupé pendant une course sur tapis : que se passe-t-il ?
 desc: Si la liaison Bluetooth se coupe, le tapis peut continuer à sa dernière vitesse. Ce qui arrive à la bande et à la montre, quoi faire et comment l'éviter.
 clair: **Ne comptez pas sur la coupure pour arrêter la bande.** Sur le tapis que nous avons mesuré, elle continue à sa dernière vitesse. Réglez alors la vitesse à la console, ou appuyez sur **Stop**. Gardez toujours la clé de sécurité accrochée : elle arrête la bande sans Bluetooth.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: commander detecter cardio
 ---
 > [!danger] La clé de sécurité et le bouton Stop de la console sont vos vrais arrêts d'urgence. Une application, une montre ou un boîtier ne les remplace jamais.

@@ -2,7 +2,7 @@
 
 **Kurz gesagt.** Sehen Sie zuerst nach, **was ausgelöst hat**. Ist es der **Leitungsschutzschalter (Sicherungsautomat)**, fließt zu viel Strom: überlasteter Stromkreis, blockierter Motor oder Kurzschluss. Ist es der **FI-Schutzschalter (FI)**, fließt Strom zur Erde ab, im Laufband oder anderswo. **Probieren Sie nichts mehr**, wenn es verbrannt riecht, etwas ungewöhnlich warm oder feucht ist, ein Kabel beschädigt ist oder Sie ein Kribbeln spüren: Schalten Sie den Strom am Sicherungskasten ab und lassen Sie alles prüfen. Andernfalls versuchen Sie es **ein einziges Mal** mit dem Laufband allein an einer Wandsteckdose. Löst der Schutz wieder aus, ziehen Sie den Netzstecker und wenden Sie sich an den Kundendienst. **Entfernen Sie niemals den FI-Schutzschalter.**
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/laufband-sicherung-fliegt-raus.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/laufband-sicherung-fliegt-raus.html
 
 > Öffnen Sie nicht die Motorabdeckung und arbeiten Sie nicht im Sicherungskasten. Wenn Sie beim Berühren des Laufbands ein Kribbeln spüren, schalten Sie den Strom am Sicherungskasten ab, ziehen Sie den Netzstecker und benutzen Sie das Gerät nicht mehr.
 

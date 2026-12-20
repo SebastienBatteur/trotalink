@@ -2,7 +2,7 @@
 
 **Kort gezegd.** **Bluetooth** en **ANT+** zijn twee manieren om gegevens draadloos te versturen. **FTMS** is een gemeenschappelijke taal die via bluetooth wordt gesproken. Daarmee kan een loopband zijn snelheid doorgeven en soms opdrachten ontvangen. Een Garmin-horloge leest een voetsensor uit, maar een loopactiviteit stuurt geen FTMS-loopband aan: daar moet iets tussen.
 
-Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-19 · https://trotalink.com/nl/leren/bluetooth-ant-ftms.html
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/bluetooth-ant-ftms.html
 
 ## Het transport: bluetooth of ANT+
 

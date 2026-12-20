@@ -2,7 +2,7 @@
 
 **Kurz gesagt.** Ein „vernetztes“ Laufband kann seine Geschwindigkeit senden, **ohne Befehle anzunehmen**. Manche senden an andere Apps als die der Marke sogar überhaupt nichts. So finden Sie es heraus: Suchen Sie in der Anleitung nach „FTMS“ und „Geschwindigkeitssteuerung“, sehen Sie in einer Kompatibilitätsliste nach, und prüfen Sie dann per Bluetooth, ob der Dienst `0x1826` den Steuerpunkt `0x2AD9` enthält. Sicherheit gibt nur ein vorsichtiger Test.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/laufband-steuern.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/laufband-steuern.html
 
 ## Drei Stufen von „vernetzt“
 

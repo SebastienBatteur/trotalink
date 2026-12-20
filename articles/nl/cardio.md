@@ -5,7 +5,7 @@ titre: Met een constante hartslag lopen op de loopband
 titre_seo: Met een constante hartslag lopen op de loopband
 desc: Waarom je hartslag stijgt terwijl de snelheid gelijk blijft, en hoe je de loopband met kleine stapjes bijstelt om in een hartslagzone te blijven.
 clair: Tijdens een lange inspanning met constante snelheid **stijgt de hartslag vaak beetje bij beetje**. Om in een zone te blijven, moet je dan iets vertragen. Onze methode: houd de startsnelheid minstens **90 seconden** aan, kijk dan naar het gemiddelde over 30 seconden in plaats van naar het cijfer van het moment, en stel bij met kleine stapjes van 0,1 tot 0,4 km/h.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: fractionne etalonner inclinaison
 ---
 > [!warn] Dit artikel legt een techniek uit. Het is geen trainingsschema en geen medisch advies. Vraag raad aan een arts voordat je opnieuw begint te sporten, en bij een hartziekte, een medische behandeling of pijn. Een horloge is geen medisch apparaat.

@@ -2,7 +2,7 @@
 
 **Kort gezegd.** Loop je ook buiten, neem dan een **schoensensor**. Wil je een meting die niet van de console afhangt, neem dan een **bandsensor**. Heb je een Domyos T900D en wil je dat de loopband het horloge volgt, dan is **Trotalink** daarvoor gemaakt. Stoort alleen de afstand je, begin dan met het horloge te kalibreren: dat is gratis.
 
-Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-19 · https://trotalink.com/nl/leren/stryd-runn-of-trotalink.html
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/stryd-runn-of-trotalink.html
 
 > Wij ontwikkelen Trotalink: onze mening is dus niet neutraal. We hebben Stryd en Runn niet getest. Wat we erover zeggen, komt van hun officiële hulppagina's en van een onafhankelijke test.
 

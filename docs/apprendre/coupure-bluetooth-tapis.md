@@ -2,7 +2,7 @@
 
 **En clair.** **Ne comptez pas sur la coupure pour arrêter la bande.** Sur le tapis que nous avons mesuré, elle continue à sa dernière vitesse. Réglez alors la vitesse à la console, ou appuyez sur **Stop**. Gardez toujours la clé de sécurité accrochée : elle arrête la bande sans Bluetooth.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/coupure-bluetooth-tapis.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/coupure-bluetooth-tapis.html
 
 > La clé de sécurité et le bouton Stop de la console sont vos vrais arrêts d'urgence. Une application, une montre ou un boîtier ne les remplace jamais.
 

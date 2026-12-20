@@ -5,7 +5,7 @@ titre: Setting the incline and running a real route on a treadmill
 titre_seo: Treadmill incline: the 1% rule, elevation and GPX routes
 desc: Should you always set 1%? How to work out elevation gain on a treadmill, and how to follow the hills of a real race from a GPX file.
 clair: A slope of **1%** makes up for the lack of wind, but mostly when you run fast: at the two lowest speeds of the study, 0% was fine too. Elevation gain is easy to work out: 1 km at 5% makes about **50 m** of climbing. To run a real race again, you start from its GPX file and turn the altitude into slopes.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: allure fractionne commander
 ---
 ## Should you always set 1%?

@@ -2,7 +2,7 @@
 
 **En clair.** Les mots que l'on rencontre dans les menus de la montre, la notice du tapis et les applications, expliqués en une ou deux phrases, avec un lien vers l'article qui en parle.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/lexique.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/lexique.html
 
 ## Accéléromètre
 

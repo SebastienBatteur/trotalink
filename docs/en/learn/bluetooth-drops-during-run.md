@@ -2,7 +2,7 @@
 
 **In short.** **Do not count on a lost connection to stop the belt.** On the treadmill we measured, it keeps running at its last speed. Set the speed on the console, or press **Stop**. Always keep the safety key clipped on: it stops the belt without Bluetooth.
 
-By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/bluetooth-drops-during-run.html
+By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-20 · https://trotalink.com/en/learn/bluetooth-drops-during-run.html
 
 > The safety key and the Stop button on the console are your real emergency stops. An app, a watch or a box never replaces them.
 

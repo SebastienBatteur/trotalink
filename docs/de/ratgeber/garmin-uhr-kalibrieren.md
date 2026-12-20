@@ -2,7 +2,7 @@
 
 **Kurz gesagt.** Laufen Sie, bis **die Uhr** mindestens **2,4 km** anzeigt (1,5 km bei älteren Modellen), stoppen Sie die Aktivität, wählen Sie **Kalibr. u. sp.** und geben Sie dann die Distanz ein, die die Konsole anzeigt. Wiederholen Sie das, wenn Sie das Laufband wechseln oder deutlich schneller oder langsamer laufen. Mit einem Sensor, der die Geschwindigkeit des Bands sendet, kalibrieren Sie nicht: Die Uhr übernimmt direkt die vom Laufband gemeldete Geschwindigkeit.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/garmin-uhr-kalibrieren.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/garmin-uhr-kalibrieren.html
 
 ## Die Schritte
 

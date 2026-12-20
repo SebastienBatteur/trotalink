@@ -2,7 +2,7 @@
 
 **Kurz gesagt.** **Bluetooth** und **ANT+** sind zwei Wege, Daten drahtlos zu übertragen. **FTMS** ist eine gemeinsame Sprache, die über Bluetooth gesprochen wird: Mit ihr kann ein Laufband seine Geschwindigkeit mitteilen und manchmal auch Befehle empfangen. Eine Garmin-Uhr liest einen Laufsensor aus, aber eine Laufaktivität steuert kein FTMS-Laufband: Dafür braucht es einen Vermittler.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/bluetooth-ant-ftms.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/bluetooth-ant-ftms.html
 
 ## Die Übertragung: Bluetooth oder ANT+
 

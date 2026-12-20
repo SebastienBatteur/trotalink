@@ -2,7 +2,7 @@
 
 **Kurz gesagt.** Eine Steigung von **1 %** gleicht den fehlenden Luftwiderstand aus, aber vor allem, wenn man schnell läuft: Bei den beiden niedrigsten Geschwindigkeiten der Studie passten auch 0 %. Höhenmeter lassen sich leicht berechnen: 1 km mit 5 % ergibt etwa **50 m** Anstieg. Um einen echten Lauf nachzulaufen, nimmt man seine GPX-Datei und rechnet die Höhe in Steigungen um.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/steigung-echte-strecke.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/steigung-echte-strecke.html
 
 ## Muss man immer 1 % einstellen?
 

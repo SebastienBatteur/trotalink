@@ -2,7 +2,7 @@
 
 **Kurz gesagt.** Ein Laufband zieht beim Laufen meist zwischen **300 und 900 Watt**, viel weniger als die Leistung, die auf dem Motor steht. Eine Stunde kostet also bei einem Strompreis von 0,30 €/kWh etwa **0,10 bis 0,30 €**. Bei drei Einheiten von 45 Minuten pro Woche rechnen Sie mit etwa 10 bis 33 € im Jahr.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/stromverbrauch-laufband.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/stromverbrauch-laufband.html
 
 ## Gemessene Watt statt PS
 

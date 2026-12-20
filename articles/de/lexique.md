@@ -4,7 +4,7 @@ titre: Glossar zu Laufband und Sportuhr
 titre_seo: Glossar: Laufband, Sportuhr und Bluetooth
 desc: Pace, Kadenz, FTMS, Laufsensor, Herzfrequenzzone, FI-Schutzschalter: die Begriffe rund um Laufband und Sportuhr, in ein oder zwei Sätzen erklärt.
 clair: Die Begriffe, die Ihnen in den Menüs der Uhr, in der Anleitung des Laufbands und in den Apps begegnen, in ein oder zwei Sätzen erklärt, mit einem Link zum passenden Artikel.
-publie: 2026-12-19
+publie: 2026-12-20
 ---
 ### allure | Pace
 Die Zeit, die man für einen Kilometer braucht, in Minuten und Sekunden. Sie ist der Kehrwert der Geschwindigkeit: Je kleiner die Pace, desto schneller laufen Sie. Siehe [die Umrechnungstabelle](art:allure).

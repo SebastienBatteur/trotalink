@@ -5,7 +5,7 @@ titre: km/h und min/km umrechnen: Tabelle fürs Laufband
 titre_seo: Tabelle km/h in min/km fürs Laufband, von 4 bis 18 km/h
 desc: Tabelle zum Umrechnen der Laufband-Geschwindigkeit in km/h in die Pace in min/km, mit Zeiten für 5 km, 10 km und Halbmarathon und der Formel zum Merken.
 clair: Das Laufband zeigt **km/h** an, die Uhr **Minuten pro Kilometer**. So rechnen Sie das eine in das andere um: **60 ÷ Geschwindigkeit = Pace** in Minuten. Bei 10 km/h sind es 60 ÷ 10 = 6 Minuten pro Kilometer. Bei 12 km/h sind es 60 ÷ 12 = 5 Minuten pro Kilometer.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: fractionne distance inclinaison
 ---
 ## Die Tabelle

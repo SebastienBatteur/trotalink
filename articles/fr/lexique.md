@@ -4,7 +4,7 @@ titre: Lexique du tapis de course et de la montre connectée
 titre_seo: Lexique : tapis de course, montre connectée et Bluetooth
 desc: Allure, cadence, FTMS, footpod, zone cardiaque, différentiel : les mots du tapis de course et de la montre connectée, expliqués en une ou deux phrases.
 clair: Les mots que l'on rencontre dans les menus de la montre, la notice du tapis et les applications, expliqués en une ou deux phrases, avec un lien vers l'article qui en parle.
-publie: 2026-12-19
+publie: 2026-12-20
 ---
 ### allure | Allure
 Le temps qu'il faut pour courir un kilomètre, en minutes et secondes. C'est l'inverse de la vitesse : plus l'allure est petite, plus on va vite. Voir [le tableau de conversion](art:allure).

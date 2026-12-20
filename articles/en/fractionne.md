@@ -5,7 +5,7 @@ titre: Interval training on a treadmill
 titre_seo: Treadmill intervals: durations, speeds and safety
 desc: The belt takes time to speed up, which changes everything for short intervals. Measured times, a sample session and how to program it on the watch.
 clair: On a treadmill, **the belt takes time to change speed**: 10 seconds from 8 to 12 km/h on the treadmill we measured. Efforts of 30 seconds therefore lose a good part of their length. Prefer efforts of **1 to 5 minutes**, and start the acceleration a little before the effort begins.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: allure cardio commander
 ---
 ## The time lost during the ramp

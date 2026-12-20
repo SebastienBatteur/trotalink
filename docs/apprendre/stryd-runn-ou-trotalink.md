@@ -2,7 +2,7 @@
 
 **En clair.** Vous courez aussi dehors : prenez un **capteur de chaussure**. Vous voulez une mesure indépendante de la console : prenez un **capteur de bande**. Vous avez un Domyos T900D et voulez que le tapis suive la montre : **Trotalink** est fait pour cela. Si seule la distance vous gêne, commencez par étalonner la montre, c'est gratuit.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/stryd-runn-ou-trotalink.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/stryd-runn-ou-trotalink.html
 
 > Nous développons Trotalink : notre avis n'est donc pas neutre. Nous n'avons essayé ni Stryd ni Runn. Ce qui les concerne vient de leur aide officielle et d'un test indépendant.
 

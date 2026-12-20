@@ -2,7 +2,7 @@
 
 **Kort gezegd.** Een ‘slimme’ loopband kan zijn snelheid doorsturen **zonder opdrachten te aanvaarden**. Sommige sturen zelfs niets naar andere apps dan die van het merk. Zo kom je het te weten: zoek in de handleiding naar ‘FTMS’ en ‘snelheidsregeling’, bekijk een compatibiliteitslijst en controleer dan via bluetooth of de service `0x1826` het bedieningspunt `0x2AD9` bevat. Alleen een voorzichtige test geeft zekerheid.
 
-Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-19 · https://trotalink.com/nl/leren/loopband-aansturen.html
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/loopband-aansturen.html
 
 ## Drie niveaus van ‘verbonden’
 

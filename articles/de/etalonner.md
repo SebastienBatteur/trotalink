@@ -5,7 +5,7 @@ titre: Eine Garmin-Uhr auf dem Laufband kalibrieren
 titre_seo: Garmin-Uhr auf dem Laufband kalibrieren, Schritt für Schritt
 desc: So korrigieren Sie die Laufband-Distanz einer Garmin-Uhr: wann es sinnvoll ist, die Schritte im Menü und passende Einstellungen mit einem Laufsensor.
 clair: Laufen Sie, bis **die Uhr** mindestens **2,4 km** anzeigt (1,5 km bei älteren Modellen), stoppen Sie die Aktivität, wählen Sie **Kalibr. u. sp.** und geben Sie dann die Distanz ein, die die Konsole anzeigt. Wiederholen Sie das, wenn Sie das Laufband wechseln oder deutlich schneller oder langsamer laufen. Mit einem Sensor, der die Geschwindigkeit des Bands sendet, kalibrieren Sie nicht: Die Uhr übernimmt direkt die vom Laufband gemeldete Geschwindigkeit.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: distance footpod cardio
 ---
 ## Die Schritte

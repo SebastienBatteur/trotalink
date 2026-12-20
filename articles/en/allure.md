@@ -5,7 +5,7 @@ titre: Converting km/h and min/km: a treadmill table
 titre_seo: Treadmill km/h to min/km table, from 4 to 18 km/h
 desc: Conversion table between treadmill speed in km/h and pace in min/km, with times for 5 km, 10 km and the half marathon, and the formula to remember.
 clair: The treadmill shows **km/h**, the watch shows **minutes per kilometre**. To go from one to the other: **60 ÷ speed = pace** in minutes. At 10 km/h, 60 ÷ 10 = 6 minutes per kilometre. At 12 km/h, 60 ÷ 12 = 5 minutes per kilometre.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: fractionne distance inclinaison
 ---
 ## The table

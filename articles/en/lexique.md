@@ -4,7 +4,7 @@ titre: Treadmill and sports watch glossary
 titre_seo: Glossary: treadmills, sports watches and Bluetooth
 desc: Pace, cadence, FTMS, foot pod, heart rate zone, RCD: the words of treadmills and sports watches, each explained in a sentence or two.
 clair: The words you come across in the watch's menus, the treadmill's manual and the apps, explained in a sentence or two, with a link to the article that covers them.
-publie: 2026-12-19
+publie: 2026-12-20
 ---
 ### allure | Pace
 The time it takes to run one kilometre, in minutes and seconds. It is the inverse of speed: the smaller the pace, the faster you go. See [the conversion table](art:allure).

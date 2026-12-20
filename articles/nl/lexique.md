@@ -4,7 +4,7 @@ titre: Woordenlijst van de loopband en het sporthorloge
 titre_seo: Woordenlijst: loopband, sporthorloge en bluetooth
 desc: Tempo, cadans, FTMS, footpod, hartslagzone, verliesstroomschakelaar: de woorden van de loopband en het sporthorloge, uitgelegd in een of twee zinnen.
 clair: De woorden die je tegenkomt in de menu's van het horloge, de handleiding van de loopband en de apps, uitgelegd in een of twee zinnen, met een link naar het artikel erover.
-publie: 2026-12-19
+publie: 2026-12-20
 ---
 ### allure | Tempo
 De tijd die je nodig hebt om een kilometer te lopen, in minuten en seconden. Het is het omgekeerde van de snelheid: hoe kleiner het tempo, hoe sneller je gaat. Zie [de omrekentabel](art:allure).

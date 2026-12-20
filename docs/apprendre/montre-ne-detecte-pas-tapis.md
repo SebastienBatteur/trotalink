@@ -2,7 +2,7 @@
 
 **En clair.** Le plus souvent, ce n'est **pas une panne**. La montre cherche un **capteur de foulée**, et la plupart des tapis ne se présentent pas ainsi : ils parlent FTMS, un autre langage Bluetooth. Vérifiez d'abord si votre tapis a un mode « capteur » ou « montre ». Sinon, étalonnez la montre, ou ajoutez un capteur ou un boîtier qui fait la traduction.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/montre-ne-detecte-pas-tapis.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/montre-ne-detecte-pas-tapis.html
 
 ## La raison la plus courante
 

@@ -2,7 +2,7 @@
 
 **Kort gezegd.** Een helling van **1 %** compenseert het gebrek aan wind, maar vooral als je snel loopt: bij de twee laagste snelheden van de studie was 0 % ook goed. Hoogtemeters bereken je makkelijk: 1 km aan 5 % is ongeveer **50 m** klimmen. Om een echte wedstrijd na te lopen, vertrek je van het GPX-bestand en zet je de hoogte om in hellingen.
 
-Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-19 · https://trotalink.com/nl/leren/helling-echte-route.html
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/helling-echte-route.html
 
 ## Moet je altijd 1 % instellen?
 

@@ -5,7 +5,7 @@ titre: Intervalltraining auf dem Laufband
 titre_seo: Intervalltraining auf dem Laufband: Dauer, Tempo, Sicherheit
 desc: Das Band braucht Zeit zum Beschleunigen, und das ändert alles bei kurzen Intervallen. Gemessene Zeiten, eine Beispieleinheit und das Anlegen auf der Uhr.
 clair: Auf dem Laufband **braucht das Band Zeit, um die Geschwindigkeit zu ändern**: 10 Sekunden von 8 auf 12 km/h bei dem von uns getesteten Laufband. Bei Belastungen von 30 Sekunden geht dadurch ein guter Teil der Zeit für die Beschleunigung verloren. Wählen Sie lieber Belastungen von **1 bis 5 Minuten**, und starten Sie die Beschleunigung etwas vor Beginn der Belastung.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: allure cardio commander
 ---
 ## Die verlorene Zeit beim Beschleunigen

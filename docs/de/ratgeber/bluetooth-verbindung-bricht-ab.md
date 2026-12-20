@@ -2,7 +2,7 @@
 
 **Kurz gesagt.** **Verlassen Sie sich nicht darauf, dass ein Verbindungsabbruch das Band anhält.** Bei dem von uns getesteten Laufband läuft es mit der zuletzt eingestellten Geschwindigkeit weiter. Stellen Sie die Geschwindigkeit dann an der Konsole ein oder drücken Sie **Stopp**. Befestigen Sie den Sicherheitsschlüssel immer an Ihrer Kleidung: Er hält das Band auch ohne Bluetooth an.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/bluetooth-verbindung-bricht-ab.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/bluetooth-verbindung-bricht-ab.html
 
 > Der Sicherheitsschlüssel und die Stopp-Taste der Konsole sind Ihr wirklicher Not-Halt. Eine App, eine Uhr oder eine Box ersetzt sie niemals.
 

@@ -5,7 +5,7 @@ titre: Was passiert, wenn Bluetooth während eines Laufs abbricht?
 titre_seo: Bluetooth bricht beim Lauf auf dem Laufband ab: Was passiert?
 desc: Bricht die Bluetooth-Verbindung ab, kann das Laufband mit der letzten Geschwindigkeit weiterlaufen. Was Band und Uhr tun und wie Sie richtig reagieren.
 clair: **Verlassen Sie sich nicht darauf, dass ein Verbindungsabbruch das Band anhält.** Bei dem von uns getesteten Laufband läuft es mit der zuletzt eingestellten Geschwindigkeit weiter. Stellen Sie die Geschwindigkeit dann an der Konsole ein oder drücken Sie **Stopp**. Befestigen Sie den Sicherheitsschlüssel immer an Ihrer Kleidung: Er hält das Band auch ohne Bluetooth an.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: commander detecter cardio
 ---
 > [!danger] Der Sicherheitsschlüssel und die Stopp-Taste der Konsole sind Ihr wirklicher Not-Halt. Eine App, eine Uhr oder eine Box ersetzt sie niemals.

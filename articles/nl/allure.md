@@ -5,7 +5,7 @@ titre: Km/h en min/km omrekenen: tabel voor de loopband
 titre_seo: Tabel km/h naar min/km voor de loopband, van 4 tot 18 km/h
 desc: Tabel om de snelheid van de loopband in km/h om te rekenen naar tempo in min/km, met tijden voor 5 km, 10 km en de halve marathon, en de formule.
 clair: De loopband toont **km/h**, het horloge **minuten per kilometer**. Zo reken je het ene om naar het andere: **60 ÷ snelheid = tempo** in minuten. Bij 10 km/h is dat 60 ÷ 10 = 6 minuten per kilometer. Bij 12 km/h is dat 60 ÷ 12 = 5 minuten per kilometer.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: fractionne distance inclinaison
 ---
 ## De tabel

@@ -5,7 +5,7 @@ titre: Wat gebeurt er als bluetooth wegvalt terwijl je loopt?
 titre_seo: Bluetooth valt weg op de loopband: wat gebeurt er?
 desc: Als de bluetoothverbinding wegvalt, kan de loopband op zijn laatste snelheid doorlopen. Wat de band en het horloge doen, wat jij doet en hoe je het vermijdt.
 clair: **Reken er niet op dat de band stopt als de verbinding wegvalt.** Bij de loopband die we hebben getest, loopt de band door op zijn laatste snelheid. Regel dan de snelheid op de console, of druk op **Stop**. Maak de veiligheidssleutel altijd vast aan je kleding: die stopt de band zonder bluetooth.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: commander detecter cardio
 ---
 > [!danger] De veiligheidssleutel en de Stop-knop van de console zijn je echte noodstops. Een app, een horloge of een kastje vervangt ze nooit.

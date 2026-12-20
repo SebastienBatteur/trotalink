@@ -5,7 +5,7 @@ titre: Faire du fractionné sur un tapis de course
 titre_seo: Fractionné sur tapis de course : durées, vitesses et sécurité
 desc: La bande met du temps à accélérer, ce qui change tout pour le fractionné court. Durées mesurées, exemple de séance et façon de la programmer sur la montre.
 clair: Sur un tapis, **la bande met du temps à changer de vitesse** : 10 secondes de 8 à 12 km/h sur le tapis que nous avons mesuré. Les efforts de 30 secondes perdent donc une bonne partie de leur durée. Préférez des efforts de **1 à 5 minutes**, et lancez l'accélération un peu avant le début de l'effort.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: allure cardio commander
 ---
 ## Le temps perdu pendant la rampe

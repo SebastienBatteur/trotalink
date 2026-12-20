@@ -2,7 +2,7 @@
 
 **Kort gezegd.** De woorden die je tegenkomt in de menu's van het horloge, de handleiding van de loopband en de apps, uitgelegd in een of twee zinnen, met een link naar het artikel erover.
 
-Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-19 · https://trotalink.com/nl/leren/woordenlijst.html
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/woordenlijst.html
 
 ## Afvlakking
 

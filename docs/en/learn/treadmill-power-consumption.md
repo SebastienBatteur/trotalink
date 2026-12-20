@@ -2,7 +2,7 @@
 
 **In short.** A treadmill usually draws between **300 and 900 watts** while you run, far less than the power written on the motor. One hour therefore costs about **€0.10 to €0.30** with electricity at €0.30/kWh. For three 45-minute sessions a week, expect roughly €10 to €33 a year.
 
-By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/treadmill-power-consumption.html
+By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-20 · https://trotalink.com/en/learn/treadmill-power-consumption.html
 
 ## Measured watts, not horsepower
 

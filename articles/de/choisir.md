@@ -5,7 +5,7 @@ titre: Schuhsensor, Bandsensor oder Trotalink: Was passt zu Ihnen?
 titre_seo: Stryd, Runn oder Trotalink auf dem Laufband: Was wählen?
 desc: Schuhsensor wie Stryd, Bandsensor wie Runn oder die Trotalink-Box: was jedes Gerät misst, wo seine Grenzen liegen und welches zu Ihrem Bedarf passt.
 clair: Sie laufen auch draußen: Nehmen Sie einen **Schuhsensor**. Sie möchten eine Messung, die nicht von der Konsole abhängt: Nehmen Sie einen **Bandsensor**. Sie haben ein Domyos T900D und möchten, dass das Laufband der Uhr folgt: Dafür ist **Trotalink** gemacht. Stört Sie nur die Distanz, kalibrieren Sie zuerst die Uhr, das ist kostenlos.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: footpod detecter etalonner
 ---
 > [!info] Wir entwickeln Trotalink: Unsere Meinung ist also nicht neutral. Weder Stryd noch Runn haben wir ausprobiert. Was hier über sie steht, stammt aus ihren offiziellen Hilfeseiten und aus einem unabhängigen Test.

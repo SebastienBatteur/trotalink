@@ -2,7 +2,7 @@
 
 **In short.** During a long effort at a constant speed, heart rate **often climbs little by little**. To stay in a zone, you then have to slow down slightly. Our method: hold the starting speed for at least **90 seconds**, then look at the average over 30 seconds rather than the number of the moment, and correct in small steps of 0.1 to 0.4 km/h.
 
-By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/constant-heart-rate.html
+By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-20 · https://trotalink.com/en/learn/constant-heart-rate.html
 
 > This article explains a technique. It is neither a training plan nor medical advice. Ask a doctor before taking up sport again, or if you have heart disease, take medication or feel pain. A watch is not a medical device.
 

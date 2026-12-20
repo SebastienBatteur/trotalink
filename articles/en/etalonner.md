@@ -5,7 +5,7 @@ titre: Calibrating a Garmin watch on a treadmill
 titre_seo: Calibrate a Garmin watch on a treadmill, step by step
 desc: How to correct the distance of a Garmin watch on a treadmill: when to do it, the steps in the menu, and the useful settings when you use a foot pod.
 clair: Run until **the watch** shows at least **2.4 km** (1.5 km on older models), stop the activity, choose **Calibrate & Save**, then enter the distance shown on the console. Do it again if you change treadmill or run at a clearly different pace. With a sensor that sends the belt speed, do not calibrate: the watch directly uses the speed reported by the treadmill.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: distance footpod cardio
 ---
 ## The steps

@@ -2,7 +2,7 @@
 
 **Kort gezegd.** Een voetsensor, of **footpod**, stuurt je snelheid, je cadans en, afhankelijk van het model, je afstand naar het horloge. Hij is vooral nuttig waar je niets aan gps hebt: op een loopband. Het kan een kleine sensor op je schoen zijn, of een apparaat dat de **snelheid die de loopband meldt** doorstuurt en zich daarbij als voetsensor meldt.
 
-Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-19 · https://trotalink.com/nl/leren/voetsensor.html
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/voetsensor.html
 
 ## Twee soorten sensoren
 

@@ -5,7 +5,7 @@ titre: De voetsensor (footpod): waarvoor dient hij?
 titre_seo: Voetsensor (footpod) op de loopband: waarvoor dient hij?
 desc: Wat een voetsensor meet, waarom hij vooral op de loopband helpt, welke Garmin-horloges hem via bluetooth aanvaarden en hoe je hem toevoegt.
 clair: Een voetsensor, of **footpod**, stuurt je snelheid, je cadans en, afhankelijk van het model, je afstand naar het horloge. Hij is vooral nuttig waar je niets aan gps hebt: op een loopband. Het kan een kleine sensor op je schoen zijn, of een apparaat dat de **snelheid die de loopband meldt** doorstuurt en zich daarbij als voetsensor meldt.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: choisir detecter etalonner
 ---
 ## Twee soorten sensoren

@@ -2,7 +2,7 @@
 
 **En clair.** **Bluetooth** et **ANT+** sont deux façons de transporter des données sans fil. **FTMS** est une langue commune, parlée par-dessus le Bluetooth, qui permet à un tapis de donner sa vitesse et parfois de recevoir des ordres. Une montre Garmin lit un capteur de foulée, mais une activité de course ne commande pas un tapis FTMS : il faut un intermédiaire.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/bluetooth-ant-ftms.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/bluetooth-ant-ftms.html
 
 ## Le transport : Bluetooth ou ANT+
 

@@ -2,7 +2,7 @@
 
 **Kurz gesagt.** Auf dem Laufband kann GPS die Distanz nicht messen, denn Sie bleiben auf der Stelle: Die Uhr **schätzt** sie anhand der Armbewegungen. Das Laufband berechnet die Distanz dagegen aus der Geschwindigkeit seines Bands. Ein gut gepflegtes Laufband liegt oft näher an der Wirklichkeit, kann aber auch um einige Prozent danebenliegen. Damit beide übereinstimmen, kalibrieren Sie die Uhr oder geben Sie ihr die Geschwindigkeit des Laufbands über einen [Laufsensor](https://trotalink.com/de/ratgeber/laufsensor.html).
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/distanz-uhr-laufband.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/distanz-uhr-laufband.html
 
 ## Zwei Geräte, zwei Methoden
 
@@ -87,7 +87,7 @@ Nein. Wählen Sie die Aktivität „Laufband“: Sie schaltet GPS aus, das in In
 
 **Kurz gesagt.** Laufen Sie, bis **die Uhr** mindestens **2,4 km** anzeigt (1,5 km bei älteren Modellen), stoppen Sie die Aktivität, wählen Sie **Kalibr. u. sp.** und geben Sie dann die Distanz ein, die die Konsole anzeigt. Wiederholen Sie das, wenn Sie das Laufband wechseln oder deutlich schneller oder langsamer laufen. Mit einem Sensor, der die Geschwindigkeit des Bands sendet, kalibrieren Sie nicht: Die Uhr übernimmt direkt die vom Laufband gemeldete Geschwindigkeit.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/garmin-uhr-kalibrieren.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/garmin-uhr-kalibrieren.html
 
 ## Die Schritte
 
@@ -167,7 +167,7 @@ Draußen nutzt die Uhr in erster Linie GPS. Die Laufband-Kalibrierung ist für A
 
 **Kurz gesagt.** Ein Laufsensor, auch **Footpod** genannt, sendet Ihre Geschwindigkeit, Ihre Kadenz und je nach Modell Ihre Distanz an die Uhr. Am nützlichsten ist er dort, wo GPS nichts bringt: auf dem Laufband. Es kann ein kleiner Sensor am Schuh sein oder ein Gerät, das die **vom Laufband gemeldete Geschwindigkeit** überträgt und sich dabei als Laufsensor ausgibt.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/laufsensor.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/laufsensor.html
 
 ## Zwei Arten von Sensoren
 
@@ -238,7 +238,7 @@ Auf unserer Epix Pro ja: Die Aktivität geht in Pause, wenn der Sensor 0 km/h me
 
 **Kurz gesagt.** Sie laufen auch draußen: Nehmen Sie einen **Schuhsensor**. Sie möchten eine Messung, die nicht von der Konsole abhängt: Nehmen Sie einen **Bandsensor**. Sie haben ein Domyos T900D und möchten, dass das Laufband der Uhr folgt: Dafür ist **Trotalink** gemacht. Stört Sie nur die Distanz, kalibrieren Sie zuerst die Uhr, das ist kostenlos.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/stryd-runn-oder-trotalink.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/stryd-runn-oder-trotalink.html
 
 > Wir entwickeln Trotalink: Unsere Meinung ist also nicht neutral. Weder Stryd noch Runn haben wir ausprobiert. Was hier über sie steht, stammt aus ihren offiziellen Hilfeseiten und aus einem unabhängigen Test.
 
@@ -327,7 +327,7 @@ Die Stryd-Hilfe empfiehlt, in den meisten Fällen ohne Korrekturfaktor zu laufen
 
 **Kurz gesagt.** Das Laufband zeigt **km/h** an, die Uhr **Minuten pro Kilometer**. So rechnen Sie das eine in das andere um: **60 ÷ Geschwindigkeit = Pace** in Minuten. Bei 10 km/h sind es 60 ÷ 10 = 6 Minuten pro Kilometer. Bei 12 km/h sind es 60 ÷ 12 = 5 Minuten pro Kilometer.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/pace-geschwindigkeit-umrechnen.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/pace-geschwindigkeit-umrechnen.html
 
 ## Die Tabelle
 
@@ -399,7 +399,7 @@ Nicht ganz. Auf dem Laufband gibt es weder Wind noch Kurven. Siehe [die Wirkung 
 
 **Kurz gesagt.** Meistens ist das **kein Defekt**. Die Uhr sucht einen **Laufsensor**, und die meisten Laufbänder geben sich nicht als solcher aus: Sie sprechen FTMS, ein anderes Bluetooth-Protokoll. Prüfen Sie zuerst, ob Ihr Laufband einen Modus „Sensor“ oder „Uhr“ hat. Wenn nicht, kalibrieren Sie die Uhr, oder nehmen Sie einen Sensor oder eine Box dazu, die übersetzt.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/uhr-findet-laufband-nicht.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/uhr-findet-laufband-nicht.html
 
 ## Der häufigste Grund
 
@@ -479,7 +479,7 @@ Die Verbindung funktioniert, es liegt an der Messung. Prüfen Sie den [Kalibrier
 
 **Kurz gesagt.** **Bluetooth** und **ANT+** sind zwei Wege, Daten drahtlos zu übertragen. **FTMS** ist eine gemeinsame Sprache, die über Bluetooth gesprochen wird: Mit ihr kann ein Laufband seine Geschwindigkeit mitteilen und manchmal auch Befehle empfangen. Eine Garmin-Uhr liest einen Laufsensor aus, aber eine Laufaktivität steuert kein FTMS-Laufband: Dafür braucht es einen Vermittler.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/bluetooth-ant-ftms.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/bluetooth-ant-ftms.html
 
 ## Die Übertragung: Bluetooth oder ANT+
 
@@ -552,7 +552,7 @@ Ein Befehl aus der Ferne bleibt ein Befehl: Der Sicherheitsschlüssel muss an de
 
 **Kurz gesagt.** Ein „vernetztes“ Laufband kann seine Geschwindigkeit senden, **ohne Befehle anzunehmen**. Manche senden an andere Apps als die der Marke sogar überhaupt nichts. So finden Sie es heraus: Suchen Sie in der Anleitung nach „FTMS“ und „Geschwindigkeitssteuerung“, sehen Sie in einer Kompatibilitätsliste nach, und prüfen Sie dann per Bluetooth, ob der Dienst `0x1826` den Steuerpunkt `0x2AD9` enthält. Sicherheit gibt nur ein vorsichtiger Test.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/laufband-steuern.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/laufband-steuern.html
 
 ## Drei Stufen von „vernetzt“
 
@@ -643,7 +643,7 @@ In der Regel nicht. Zwift liest die Geschwindigkeit des Laufbands und lässt Ihr
 
 **Kurz gesagt.** **Verlassen Sie sich nicht darauf, dass ein Verbindungsabbruch das Band anhält.** Bei dem von uns getesteten Laufband läuft es mit der zuletzt eingestellten Geschwindigkeit weiter. Stellen Sie die Geschwindigkeit dann an der Konsole ein oder drücken Sie **Stopp**. Befestigen Sie den Sicherheitsschlüssel immer an Ihrer Kleidung: Er hält das Band auch ohne Bluetooth an.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/bluetooth-verbindung-bricht-ab.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/bluetooth-verbindung-bricht-ab.html
 
 > Der Sicherheitsschlüssel und die Stopp-Taste der Konsole sind Ihr wirklicher Not-Halt. Eine App, eine Uhr oder eine Box ersetzt sie niemals.
 
@@ -727,7 +727,7 @@ Es kann sie stören: WLAN mit 2,4 GHz und Bluetooth nutzen dieselben Frequenzen.
 
 **Kurz gesagt.** Bei einer längeren Belastung mit konstanter Geschwindigkeit **steigt die Herzfrequenz oft nach und nach an**. Um in einer Zone zu bleiben, müssen Sie dann etwas langsamer werden. Unsere Methode: die Startgeschwindigkeit mindestens **90 Sekunden** halten, dann auf den Durchschnitt über 30 Sekunden statt auf den aktuellen Wert schauen und in kleinen Stufen von 0,1 bis 0,4 km/h korrigieren.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/konstante-herzfrequenz.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/konstante-herzfrequenz.html
 
 > Dieser Artikel erklärt eine Technik, er ist weder ein Trainingsplan noch ein medizinischer Rat. Fragen Sie eine Ärztin oder einen Arzt, bevor Sie wieder mit Sport beginnen, sowie bei einer Herzkrankheit, bei einer medikamentösen Behandlung oder bei Schmerzen. Eine Uhr ist kein Medizinprodukt.
 
@@ -800,7 +800,7 @@ Bei kurzen Belastungen nicht: Das Herz hat keine Zeit zu reagieren. Nutzen Sie G
 
 **Kurz gesagt.** Auf dem Laufband **braucht das Band Zeit, um die Geschwindigkeit zu ändern**: 10 Sekunden von 8 auf 12 km/h bei dem von uns getesteten Laufband. Bei Belastungen von 30 Sekunden geht dadurch ein guter Teil der Zeit für die Beschleunigung verloren. Wählen Sie lieber Belastungen von **1 bis 5 Minuten**, und starten Sie die Beschleunigung etwas vor Beginn der Belastung.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/intervalltraining-laufband.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/intervalltraining-laufband.html
 
 ## Die verlorene Zeit beim Beschleunigen
 
@@ -881,7 +881,7 @@ Die Uhr glättet die Pace, damit sie lesbar ist. Während eines Tempowechsels ze
 
 **Kurz gesagt.** Eine Steigung von **1 %** gleicht den fehlenden Luftwiderstand aus, aber vor allem, wenn man schnell läuft: Bei den beiden niedrigsten Geschwindigkeiten der Studie passten auch 0 %. Höhenmeter lassen sich leicht berechnen: 1 km mit 5 % ergibt etwa **50 m** Anstieg. Um einen echten Lauf nachzulaufen, nimmt man seine GPX-Datei und rechnet die Höhe in Steigungen um.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/steigung-echte-strecke.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/steigung-echte-strecke.html
 
 ## Muss man immer 1 % einstellen?
 
@@ -959,7 +959,7 @@ In Innenräumen kennt die Uhr die Steigung nicht. Manche benutzen ein Barometer,
 
 **Kurz gesagt.** Ein Laufband zieht beim Laufen meist zwischen **300 und 900 Watt**, viel weniger als die Leistung, die auf dem Motor steht. Eine Stunde kostet also bei einem Strompreis von 0,30 €/kWh etwa **0,10 bis 0,30 €**. Bei drei Einheiten von 45 Minuten pro Woche rechnen Sie mit etwa 10 bis 33 € im Jahr.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/stromverbrauch-laufband.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/stromverbrauch-laufband.html
 
 ## Gemessene Watt statt PS
 
@@ -1037,7 +1037,7 @@ Wir haben es nicht gemessen. Der USB-Anschluss der Konsole reicht für die Verso
 
 **Kurz gesagt.** Sehen Sie zuerst nach, **was ausgelöst hat**. Ist es der **Leitungsschutzschalter (Sicherungsautomat)**, fließt zu viel Strom: überlasteter Stromkreis, blockierter Motor oder Kurzschluss. Ist es der **FI-Schutzschalter (FI)**, fließt Strom zur Erde ab, im Laufband oder anderswo. **Probieren Sie nichts mehr**, wenn es verbrannt riecht, etwas ungewöhnlich warm oder feucht ist, ein Kabel beschädigt ist oder Sie ein Kribbeln spüren: Schalten Sie den Strom am Sicherungskasten ab und lassen Sie alles prüfen. Andernfalls versuchen Sie es **ein einziges Mal** mit dem Laufband allein an einer Wandsteckdose. Löst der Schutz wieder aus, ziehen Sie den Netzstecker und wenden Sie sich an den Kundendienst. **Entfernen Sie niemals den FI-Schutzschalter.**
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/laufband-sicherung-fliegt-raus.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/laufband-sicherung-fliegt-raus.html
 
 > Öffnen Sie nicht die Motorabdeckung und arbeiten Sie nicht im Sicherungskasten. Wenn Sie beim Berühren des Laufbands ein Kribbeln spüren, schalten Sie den Strom am Sicherungskasten ab, ziehen Sie den Netzstecker und benutzen Sie das Gerät nicht mehr.
 
@@ -1129,7 +1129,7 @@ Lieber nicht. Erlaubt die Anleitung es, nehmen Sie ein kurzes Kabel mit großem 
 
 **Kurz gesagt.** Die Begriffe, die Ihnen in den Menüs der Uhr, in der Anleitung des Laufbands und in den Apps begegnen, in ein oder zwei Sätzen erklärt, mit einem Link zum passenden Artikel.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/glossar.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/glossar.html
 
 ## Ableitstrom und Fehlerstrom
 

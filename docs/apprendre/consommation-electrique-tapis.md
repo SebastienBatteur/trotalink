@@ -2,7 +2,7 @@
 
 **En clair.** Un tapis consomme en général entre **300 et 900 watts** pendant l'effort, bien moins que la puissance écrite sur le moteur. Une heure coûte donc environ **0,10 à 0,30 €** avec une électricité à 0,30 €/kWh. Pour trois séances de 45 minutes par semaine, comptez environ 10 à 33 € par an.
 
-Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-19 · https://trotalink.com/apprendre/consommation-electrique-tapis.html
+Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/consommation-electrique-tapis.html
 
 ## Des watts mesurés, pas des chevaux
 

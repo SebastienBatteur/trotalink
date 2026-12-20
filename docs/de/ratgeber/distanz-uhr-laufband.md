@@ -2,7 +2,7 @@
 
 **Kurz gesagt.** Auf dem Laufband kann GPS die Distanz nicht messen, denn Sie bleiben auf der Stelle: Die Uhr **schätzt** sie anhand der Armbewegungen. Das Laufband berechnet die Distanz dagegen aus der Geschwindigkeit seines Bands. Ein gut gepflegtes Laufband liegt oft näher an der Wirklichkeit, kann aber auch um einige Prozent danebenliegen. Damit beide übereinstimmen, kalibrieren Sie die Uhr oder geben Sie ihr die Geschwindigkeit des Laufbands über einen [Laufsensor](https://trotalink.com/de/ratgeber/laufsensor.html).
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/distanz-uhr-laufband.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/distanz-uhr-laufband.html
 
 ## Zwei Geräte, zwei Methoden
 

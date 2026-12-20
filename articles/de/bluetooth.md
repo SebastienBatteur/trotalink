@@ -5,7 +5,7 @@ titre: Bluetooth, ANT+ und FTMS einfach erklärt
 titre_seo: Bluetooth, ANT+ und FTMS: das vernetzte Laufband verstehen
 desc: Bluetooth und ANT+ übertragen die Daten, FTMS ist die Sprache der Fitnessgeräte. Wer spricht mit wem zwischen Laufband, Uhr und Telefon?
 clair: **Bluetooth** und **ANT+** sind zwei Wege, Daten drahtlos zu übertragen. **FTMS** ist eine gemeinsame Sprache, die über Bluetooth gesprochen wird: Mit ihr kann ein Laufband seine Geschwindigkeit mitteilen und manchmal auch Befehle empfangen. Eine Garmin-Uhr liest einen Laufsensor aus, aber eine Laufaktivität steuert kein FTMS-Laufband: Dafür braucht es einen Vermittler.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: detecter commander footpod
 ---
 ## Die Übertragung: Bluetooth oder ANT+

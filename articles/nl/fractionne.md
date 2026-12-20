@@ -5,7 +5,7 @@ titre: Intervaltraining op een loopband
 titre_seo: Intervaltraining op de loopband: duur, snelheid en veiligheid
 desc: De band heeft tijd nodig om te versnellen, en dat verandert alles bij korte intervallen. Gemeten tijden, een voorbeeldsessie en hoe je ze programmeert.
 clair: Op een loopband **heeft de band tijd nodig om van snelheid te veranderen**: 10 seconden van 8 naar 12 km/h bij de loopband die we hebben getest. Inspanningen van 30 seconden verliezen zo een flink deel van hun duur. Kies liever inspanningen van **1 tot 5 minuten**, en start de versnelling iets voor het begin van de inspanning.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: allure cardio commander
 ---
 ## De tijd die je verliest tijdens het versnellen

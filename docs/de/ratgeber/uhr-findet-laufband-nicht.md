@@ -2,7 +2,7 @@
 
 **Kurz gesagt.** Meistens ist das **kein Defekt**. Die Uhr sucht einen **Laufsensor**, und die meisten Laufbänder geben sich nicht als solcher aus: Sie sprechen FTMS, ein anderes Bluetooth-Protokoll. Prüfen Sie zuerst, ob Ihr Laufband einen Modus „Sensor“ oder „Uhr“ hat. Wenn nicht, kalibrieren Sie die Uhr, oder nehmen Sie einen Sensor oder eine Box dazu, die übersetzt.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/uhr-findet-laufband-nicht.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/uhr-findet-laufband-nicht.html
 
 ## Der häufigste Grund
 

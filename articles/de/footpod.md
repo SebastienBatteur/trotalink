@@ -5,7 +5,7 @@ titre: Laufsensor (Footpod): Wozu ist er gut?
 titre_seo: Laufsensor (Footpod) auf dem Laufband: Wozu ist er gut?
 desc: Was ein Laufsensor misst, warum er vor allem auf dem Laufband hilft, welche Garmin-Uhren ihn per Bluetooth annehmen und wie Sie ihn hinzufügen.
 clair: Ein Laufsensor, auch **Footpod** genannt, sendet Ihre Geschwindigkeit, Ihre Kadenz und je nach Modell Ihre Distanz an die Uhr. Am nützlichsten ist er dort, wo GPS nichts bringt: auf dem Laufband. Es kann ein kleiner Sensor am Schuh sein oder ein Gerät, das die **vom Laufband gemeldete Geschwindigkeit** überträgt und sich dabei als Laufsensor ausgibt.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: choisir detecter etalonner
 ---
 ## Zwei Arten von Sensoren

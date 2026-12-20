@@ -5,7 +5,7 @@ titre: Warum zeigen Uhr und Laufband nicht dieselbe Distanz an?
 titre_seo: Uhr und Laufband zeigen unterschiedliche Distanzen: warum?
 desc: Die Uhr schätzt die Distanz nach Ihren Armbewegungen, das Laufband zählt die Bandumläufe. Wer hat recht, und wie bringen Sie beide in Einklang?
 clair: Auf dem Laufband kann GPS die Distanz nicht messen, denn Sie bleiben auf der Stelle: Die Uhr **schätzt** sie anhand der Armbewegungen. Das Laufband berechnet die Distanz dagegen aus der Geschwindigkeit seines Bands. Ein gut gepflegtes Laufband liegt oft näher an der Wirklichkeit, kann aber auch um einige Prozent danebenliegen. Damit beide übereinstimmen, kalibrieren Sie die Uhr oder geben Sie ihr die Geschwindigkeit des Laufbands über einen [Laufsensor](art:footpod).
-publie: 2026-12-19
+publie: 2026-12-20
 voir: etalonner footpod allure
 ---
 ## Zwei Geräte, zwei Methoden

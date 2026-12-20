@@ -2,7 +2,7 @@
 
 **Kurz gesagt.** Die Begriffe, die Ihnen in den Menüs der Uhr, in der Anleitung des Laufbands und in den Apps begegnen, in ein oder zwei Sätzen erklärt, mit einem Link zum passenden Artikel.
 
-Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-19 · https://trotalink.com/de/ratgeber/glossar.html
+Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/glossar.html
 
 ## Ableitstrom und Fehlerstrom
 

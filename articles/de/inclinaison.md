@@ -5,7 +5,7 @@ titre: Die Steigung einstellen und eine echte Strecke nachlaufen
 titre_seo: Laufband-Steigung: 1 %, Höhenmeter und GPX-Strecken
 desc: Muss man immer 1 % einstellen? Wie Sie auf dem Laufband Höhenmeter berechnen und mit einer GPX-Datei dem Profil eines echten Laufs folgen.
 clair: Eine Steigung von **1 %** gleicht den fehlenden Luftwiderstand aus, aber vor allem, wenn man schnell läuft: Bei den beiden niedrigsten Geschwindigkeiten der Studie passten auch 0 %. Höhenmeter lassen sich leicht berechnen: 1 km mit 5 % ergibt etwa **50 m** Anstieg. Um einen echten Lauf nachzulaufen, nimmt man seine GPX-Datei und rechnet die Höhe in Steigungen um.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: allure fractionne commander
 ---
 ## Muss man immer 1 % einstellen?

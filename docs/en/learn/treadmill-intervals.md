@@ -2,7 +2,7 @@
 
 **In short.** On a treadmill, **the belt takes time to change speed**: 10 seconds from 8 to 12 km/h on the treadmill we measured. Efforts of 30 seconds therefore lose a good part of their length. Prefer efforts of **1 to 5 minutes**, and start the acceleration a little before the effort begins.
 
-By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-19 · https://trotalink.com/en/learn/treadmill-intervals.html
+By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-20 · https://trotalink.com/en/learn/treadmill-intervals.html
 
 ## The time lost during the ramp
 

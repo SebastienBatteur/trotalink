@@ -5,7 +5,7 @@ titre: Running at a constant heart rate on a treadmill
 titre_seo: Running at a constant heart rate on a treadmill
 desc: Why your heart rate climbs although the speed does not change, and how to adjust the treadmill in small steps to stay within a heart rate zone.
 clair: During a long effort at a constant speed, heart rate **often climbs little by little**. To stay in a zone, you then have to slow down slightly. Our method: hold the starting speed for at least **90 seconds**, then look at the average over 30 seconds rather than the number of the moment, and correct in small steps of 0.1 to 0.4 km/h.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: fractionne etalonner inclinaison
 ---
 > [!warn] This article explains a technique. It is neither a training plan nor medical advice. Ask a doctor before taking up sport again, or if you have heart disease, take medication or feel pain. A watch is not a medical device.

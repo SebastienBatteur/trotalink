@@ -2,7 +2,7 @@
 
 **Kort gezegd.** Een loopband verbruikt meestal tussen **300 en 900 watt** terwijl je loopt, veel minder dan het vermogen dat op de motor staat. Een uur kost dus ongeveer **€ 0,10 tot € 0,30** bij een stroomprijs van € 0,30/kWh. Voor drie sessies van 45 minuten per week reken je op ongeveer € 10 tot € 33 per jaar.
 
-Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-19 · https://trotalink.com/nl/leren/stroomverbruik-loopband.html
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/stroomverbruik-loopband.html
 
 ## Gemeten watt, geen paardenkracht
 

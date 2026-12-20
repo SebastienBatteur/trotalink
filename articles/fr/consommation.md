@@ -5,7 +5,7 @@ titre: Combien d'électricité consomme un tapis de course ?
 titre_seo: Consommation électrique d'un tapis de course : watts et coût
 desc: Puissance mesurée, coût d'une séance et d'une année, effet de la vitesse et du poids, et comment mesurer son propre tapis avec une prise wattmètre.
 clair: Un tapis consomme en général entre **300 et 900 watts** pendant l'effort, bien moins que la puissance écrite sur le moteur. Une heure coûte donc environ **0,10 à 0,30 €** avec une électricité à 0,30 €/kWh. Pour trois séances de 45 minutes par semaine, comptez environ 10 à 33 € par an.
-publie: 2026-12-19
+publie: 2026-12-20
 voir: disjoncte fractionne inclinaison
 ---
 ## Des watts mesurés, pas des chevaux

@@ -2,7 +2,7 @@
 
 **Kort gezegd.** Loop tot **het horloge** minstens **2,4 km** toont (1,5 km op oudere modellen), stop de activiteit, kies **Kalibreren/opsl** en voer de afstand in die de console toont. Doe het opnieuw als je van loopband verandert of duidelijk van tempo. Met een sensor die de snelheid van de band doorstuurt, kalibreer je niet: het horloge neemt rechtstreeks de snelheid over die de loopband meldt.
 
-Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-19 · https://trotalink.com/nl/leren/garmin-horloge-kalibreren.html
+Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/garmin-horloge-kalibreren.html
 
 ## De stappen
 
