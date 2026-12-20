@@ -155,3 +155,50 @@ bool pa_host_ok(const char *h)
     }
     return false;
 }
+
+static bool is_alpha(char c)
+{
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+}
+
+// Poids d'une langue en millièmes : « ;q=0.8 » → 800 ; absent ou illisible → 1000.
+static int lang_weight(const char *p)
+{
+    for (; *p && *p != ','; p++) {
+        if (*p != ';') continue;
+        const char *q = p + 1;
+        while (*q == ' ' || *q == '\t') q++;
+        if (*q != 'q' && *q != 'Q') continue;
+        for (q++; *q == ' ' || *q == '\t'; q++) {}
+        if (*q != '=') continue;
+        for (q++; *q == ' ' || *q == '\t'; q++) {}
+        if (*q != '0') return 1000;
+        int w = 0;
+        if (q[1] == '.') {
+            q += 2;
+            for (int unit = 100; unit && *q >= '0' && *q <= '9'; unit /= 10, q++) w += (*q - '0') * unit;
+        }
+        return w;
+    }
+    return 1000;
+}
+
+int pa_lang(const char *hdr, const char *const codes[], int n)
+{
+    int best = -1, best_w = 0;
+    for (const char *p = hdr; p && *p;) {
+        while (*p == ',' || *p == ' ' || *p == '\t') p++;
+        if (is_alpha(p[0]) && is_alpha(p[1]) && !is_alpha(p[2])) {
+            for (int i = 0; i < n; i++) {
+                if ((p[0] | 0x20) != codes[i][0] || (p[1] | 0x20) != codes[i][1]) continue;
+                int w = lang_weight(p);
+                if (w > best_w) {
+                    best = i;
+                    best_w = w;
+                }
+            }
+        }
+        while (*p && *p != ',') p++;
+    }
+    return best;
+}

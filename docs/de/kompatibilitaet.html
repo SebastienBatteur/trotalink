@@ -194,7 +194,7 @@
     var p = null;
     try { p = new URL(String(u)); } catch (e) { /* adresse illisible */ }
     if (!p || p.protocol !== 'https:') return esc(u);
-    return '<a href="../' + esc(p.href) + '" rel="noopener noreferrer">' + esc(p.hostname.replace(/^www\./, '')) + '</a>';
+    return '<a href="' + esc(p.href) + '" rel="noopener noreferrer">' + esc(p.hostname.replace(/^www\./, '')) + '</a>';
   }
   function srcLinks(s) { return (Array.isArray(s) ? s : []).map(srcLink).join('<br>'); }
   // Classement par ce que les sources disent du pilotage (voir compat-data.js).

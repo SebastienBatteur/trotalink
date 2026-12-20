@@ -284,8 +284,8 @@ static int page_lang(const char *s)
     return -1;
 }
 
-// Langue de la page : choix fait dans les réglages (cookie tl_lang), sinon première langue connue parmi
-// celles du navigateur ; aucune des quatre : anglais ; navigateur muet : français.
+// Langue de la page : choix fait dans les réglages (cookie tl_lang), sinon langue préférée du navigateur
+// (poids « q ») ; aucune des quatre : anglais ; navigateur muet : français.
 static int choose_lang(httpd_req_t *r)
 {
     char v[128] = "";
@@ -297,12 +297,11 @@ static int choose_lang(httpd_req_t *r)
     v[0] = 0;
     httpd_req_get_hdr_value_str(r, "Accept-Language", v, sizeof v);   // tronqué si trop long : le début suffit
     if (!v[0]) return 0;
-    for (const char *p = v; p; p = strchr(p, ',')) {
-        while (*p == ',' || *p == ' ') p++;
-        int i = page_lang(p);
-        if (i >= 0) return i;
-    }
-    return 1;
+    const char *codes[sizeof PAGES / sizeof PAGES[0]];
+    const int n_codes = (int)(sizeof codes / sizeof codes[0]);
+    for (int i = 0; i < n_codes; i++) codes[i] = PAGES[i].code;
+    const int i = pa_lang(v, codes, n_codes);
+    return i >= 0 ? i : 1;
 }
 
 static esp_err_t h_index(httpd_req_t *r)

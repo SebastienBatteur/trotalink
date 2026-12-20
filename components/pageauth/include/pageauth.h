@@ -59,6 +59,9 @@ void pa_xor(const uint8_t k[PA_KEY_LEN], const char *ctr, const char *field, uin
 // domaine privé (.local, .lan, .home, .home.arpa, .internal, .localdomain), port compris. Un nom public qui
 // commencerait pareil (« trotalink.exemple.com ») est refusé : il pourrait servir à un « DNS rebinding ».
 bool pa_host_ok(const char *host);
+// Langue préférée d'un en-tête « Accept-Language » parmi n codes de deux lettres : poids « q » le plus haut (1 par défaut),
+// la première citée à égalité, jamais une langue à q=0. Rend son rang, ou -1 si aucune.
+int pa_lang(const char *hdr, const char *const codes[], int n);
 // Compteur décimal (1 à 19 chiffres, sans signe) ; false sinon.
 bool pa_parse_ctr(const char *s, uint64_t *out);
 

@@ -258,6 +258,21 @@ static void test_host(void)
     TEST_ASSERT_FALSE(pa_host_ok(NULL));
 }
 
+static void test_accept_language(void)
+{
+    const char *const c[] = {"fr", "en", "nl", "de"};
+    TEST_ASSERT_EQUAL_INT(2, pa_lang("nl-BE,nl;q=0.9,en;q=0.8", c, 4));
+    TEST_ASSERT_EQUAL_INT(1, pa_lang("de;q=0,en;q=1", c, 4));
+    TEST_ASSERT_EQUAL_INT(1, pa_lang("fr;q=0.2,en;q=1", c, 4));
+    TEST_ASSERT_EQUAL_INT(3, pa_lang("es, DE ; q = 0.75 , fr;q=0.749", c, 4));
+    TEST_ASSERT_EQUAL_INT(0, pa_lang("fr,en", c, 4));                  // à égalité : la première
+    TEST_ASSERT_EQUAL_INT(-1, pa_lang("de;q=0.000, es, *;q=0.5", c, 4));
+    TEST_ASSERT_EQUAL_INT(-1, pa_lang("den, e, f", c, 4));             // code de trois lettres, ou coupé
+    TEST_ASSERT_EQUAL_INT(1, pa_lang("en;q=0.1,fr;q=0.", c, 4));   // poids coupé : 0
+    TEST_ASSERT_EQUAL_INT(-1, pa_lang("", c, 4));
+    TEST_ASSERT_EQUAL_INT(-1, pa_lang(NULL, c, 4));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -270,5 +285,6 @@ int main(void)
     RUN_TEST(test_page_auth);
     RUN_TEST(test_page_requests);
     RUN_TEST(test_host);
+    RUN_TEST(test_accept_language);
     return UNITY_END();
 }

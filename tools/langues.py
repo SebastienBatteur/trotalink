@@ -303,7 +303,8 @@ def page(lang, jeu=None):
     jeu = jeu or Jeu(dico(lang, "page"), ignorer())
     t = traduire_html(src, jeu, jeu)
     t = t.replace('<html lang="fr">', '<html lang="%s">' % lang, 1)
-    return guillemets(t.replace("/*MSG*/{}", msg, 1), lang)
+    # Guillemets d'abord : les clés de MSG doivent rester le texte exact envoyé par les cartes.
+    return guillemets(t, lang).replace("/*MSG*/{}", msg, 1)
 
 
 def faire_page():
@@ -357,7 +358,7 @@ def avec_langues(t, p, lang):
 def liens(t, lang):
     def r(m):
         a, u, q = m.group(1), m.group(2), m.group(3)
-        if re.match(r"[a-z]+:|//|#|data:", u) or u == "":
+        if re.match(r"[a-z]+:|//|#|data:", u) or u == "" or "'" in u:   # « ' » : adresse assemblée en JavaScript
             return m.group(0)
         base, sep, anc = re.match(r"([^#?]*)([#?]?)(.*)", u).groups()
         if base in ("./", "index.html"):
@@ -526,7 +527,10 @@ def verifier():
     for g in LANGS:
         pd = dico(g, "page")
         jp = Jeu(pd, ign)
-        page(g, jp)
+        if json.dumps(dico(g, "messages"), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") not in page(g, jp):
+            err.append("%s/messages : textes des cartes modifiés dans la page" % g)
+        err += [q + " : lien assemblé en JavaScript modifié" for q, t in out.items()
+                if q.startswith("docs/%s/" % g) and re.search(r"""(href|src)="\.\./'""", t)]
         for nom, j in (("page", jp), ("site", jeux[g])):
             err += ["%s/%s : pas traduit : « %s »" % (g, nom, k[:110]) for k in j.manque]
             err += ["%s/%s : ne sert plus : « %s »" % (g, nom, k[:110]) for k in j.d if k not in j.vus]
