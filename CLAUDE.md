@@ -549,14 +549,14 @@ orange en cas d'erreur.
   (ignoré par git) ; `h_index` choisit : cookie `tl_lang` (Réglages → Langue), sinon `Accept-Language`, sinon anglais ; sans
   en-tête, français. Un texte non traduit reste en français.
 - Les cartes ne parlent que français (ASCII) : la page traduit à l'affichage (`srv()`, `messages.json`, `{1}` = partie
-  variable). Les comparaisons se font toujours sur le texte français. Journal et console : français.
+  variable ; `fr/messages.json` : accents des états les plus affichés). Les comparaisons se font toujours sur le texte français. Journal et console : français.
 - Champ de la montre : `resources*/strings.xml` (anglais par défaut, `-fre`, `-dut`, `-deu`) ; `state` et le journal restent
   en français, traduits à l'affichage (`stateText`). Nom « Etape tapis » identique partout.
 - Messages de `docs/essai-verif.js` : français, identiques à `tools/essai_rapport.py` ; traduits à l'affichage par `MESSAGES` dans
   `docs/deposer.html` (un nouveau message doit y être ajouté). `?test` les vérifie avec les exemples.
 - `README`, `SECURITY`, `CONTRIBUTING`, `NOTICE`, `CODE_OF_CONDUCT` : anglais, version française en `.fr.md` ; tenir les deux à jour.
-- Vérifié : sur PC (page servie par un faux boîtier, 4 langues, 320 px ; site ; champ lancé dans le simulateur). **À
-  vérifier sur le matériel** : page servie par le relais, changement de langue, champ sur la montre. Relecture par un
+- Vérifié : sur PC (page servie par un faux boîtier, 4 langues, 320 px ; site ; champ lancé dans le simulateur). Le
+  2026-12-20 sur le matériel : champ sur l'Epix Pro (fr, en, nl) et page du relais sur iPhone (fr, en, nl). Relecture par un
   néerlandophone et un germanophone souhaitée. À publier ensemble : version 0.3.0 et site (il cite les libellés traduits).
 
 ## Articles « Apprendre » (2026-12-19)

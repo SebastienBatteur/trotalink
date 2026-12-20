@@ -296,13 +296,13 @@ def guillemets(t, lang):
 
 def page(lang, jeu=None):
     src = lire(PAGE)
-    if lang == "fr":
-        return src
+    assert "/*MSG*/{}" in src
+    msg = json.dumps(dico(lang, "messages"), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    if lang == "fr":   # seulement les accents des états et messages les plus affichés
+        return src.replace("/*MSG*/{}", msg, 1)
     jeu = jeu or Jeu(dico(lang, "page"), ignorer())
     t = traduire_html(src, jeu, jeu)
     t = t.replace('<html lang="fr">', '<html lang="%s">' % lang, 1)
-    msg = json.dumps(dico(lang, "messages"), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    assert "/*MSG*/{}" in t
     return guillemets(t.replace("/*MSG*/{}", msg, 1), lang)
 
 
@@ -539,6 +539,7 @@ def verifier():
                     break
         if set(dico(g, "messages")) != set(dico("en", "messages")):
             err.append("%s/messages : pas les mêmes textes que l'anglais" % g)
+    err += ["fr/messages : inconnu en anglais : « %s »" % k for k in dico("fr", "messages") if k not in dico("en", "messages")]
     for p, t in out.items():
         q = os.path.join(ROOT, p)
         if not os.path.exists(q) or lire(p) != t:
