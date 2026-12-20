@@ -19,7 +19,7 @@ par une autre. Garder une copie de cette clé hors du PC (gestionnaire de mots d
 de signature du firmware).
 
 L'identifiant de l'app (`manifest.xml`, `4f1c2b8e…`) est celui de l'**app bêta** déposée le 2026-12-17
-(version 0.1.9, visible du seul compte du développeur). Il ne doit pas changer tant qu'on met à jour
+(version 0.1.9 ; version 0.3.1 depuis le 2026-12-20 ; visible du seul compte du développeur). Il ne doit pas changer tant qu'on met à jour
 cette bêta. **Une app bêta ne peut pas devenir publique** (indiqué par Garmin sur la page de l'app) :
 la version publique sera une nouvelle app, avec un autre identifiant dans `manifest.xml`.
 
@@ -53,7 +53,7 @@ montre.
 Ajoutez « Etape tapis » à un écran de l'activité Tapis de course. Le champ lit l'étape en cours de
 l'entraînement (cible d'allure ou de fréquence cardiaque, durée) et l'envoie en Bluetooth au boîtier
 Trotalink, qui règle la vitesse du tapis (tapis Bluetooth FTMS ; essayé sur le Domyos T900D). Il affiche l'état de
-la liaison, la cible convertie et le nombre d'envois.
+la liaison, la cible convertie et le nombre d'envois. Textes en français, anglais, néerlandais ou allemand, selon la langue de la montre.
 
 Nécessite le boîtier Trotalink (logiciel libre, à monter soi-même, voir trotalink.com). Sans boîtier, le champ affiche
 seulement « recherche ».
@@ -75,12 +75,12 @@ Data field for the Trotalink box: your treadmill follows the workout started on 
 Add "Etape tapis" to a data screen of the Treadmill activity. The field reads the current workout
 step (pace or heart-rate target, duration) and sends it over Bluetooth to the Trotalink box, which
 sets the treadmill speed (Bluetooth FTMS treadmills; tested on the Domyos T900D). It shows the link state, the
-converted target and a send counter. The on-watch text is in French.
+converted target and a send counter. The on-watch text follows the watch language: English, French, Dutch or German.
 
 Requires the Trotalink box (open-source software, build it yourself, see trotalink.com). Without it, the field only shows
-"recherche" (searching).
+"searching".
 
-Optional "Code montre" (watch code) setting: the code chosen in the box's web page. With a code, the
+Optional "Watch code" setting ("Code montre" in French): the code chosen in the box's web page. With a code, the
 box only accepts steps from this watch.
 
 Safety: always keep the treadmill safety key clipped on. The box announces every speed increase of
