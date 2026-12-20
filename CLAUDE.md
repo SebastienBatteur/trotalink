@@ -835,7 +835,12 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
    Vérification GitHub en échec sur le boîtier en v0.3.0 (2026-12-20) : mémoire du relais, il restait 112 octets pendant la
    vérification du certificat, point d'accès allumé (30 Ko libres avant). Corrigé pour la 0.3.1 : tampon de réponse pris après la
    connexion, envoi TLS de 2 Ko, pas de vérification automatique champ connecté ou sous 34 Ko libres (10 min au plus), 3 essais puis
-   10 min. Mesuré sur le boîtier : « a jour » au 1er essai automatique, 4,5 Ko restants au plus bas.
+   10 min, 8 tampons Wi-Fi dynamiques au lieu de 16 (52 à 172 octets restants page ouverte avec 16). Mesuré sur le boîtier
+   (v0.3.0-2-g6f913f8) : « a jour » au 1er essai automatique (5,2 Ko au plus bas), puis 7 appuis sur le bouton page ouverte, tous
+   réussis (1,6 Ko au plus bas). La mémoire la plus basse est notée au journal après chaque vérification réussie.
+   **Blocage non expliqué** (2026-12-20 vers 20 h, v0.3.0) : carte principale figée à ~75 % d'un transfert de l'image du relais par
+   `flash_relais.py` (UART et USB muets, COM5 en erreur 31) jusqu'à une coupure d'alimentation ; bande arrêtée. Les 3 autres
+   transferts du jour ont réussi ; pas reproduit, trace perdue.
 14. Sauvegarde / restauration (2026-12-16) : faite (voir Réglages et accès).
 
 ## À faire
