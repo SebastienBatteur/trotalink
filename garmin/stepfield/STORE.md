@@ -18,21 +18,31 @@ les versions suivantes devront être signées par la même clé** : le Store ref
 par une autre. Garder une copie de cette clé hors du PC (gestionnaire de mots de passe, comme les clés
 de signature du firmware).
 
-L'identifiant de l'app (`manifest.xml`, `4f1c2b8e…`) est celui de l'**app bêta** déposée le 2026-12-17
-(version 0.1.9 ; version 0.3.1 depuis le 2026-12-20 ; visible du seul compte du développeur). Il ne doit pas changer tant qu'on met à jour
-cette bêta. **Une app bêta ne peut pas devenir publique** (indiqué par Garmin sur la page de l'app) :
-la version publique sera une nouvelle app, avec un autre identifiant dans `manifest.xml`.
+Deux apps, deux identifiants (**une app bêta ne peut pas devenir publique**, indiqué par Garmin sur la page
+de l'app) :
+
+| App | Identifiant | Paquet |
+|---|---|---|
+| Publique ([fiche](https://apps.garmin.com/apps/2610639f-d0fd-41ba-b3f6-ad2a8a9464b9), version 0.3.1 déposée le 2026-12-21, relecture Garmin en attente) | `2aacf5f8…`, dans `manifest.xml` : **ne plus le changer** | `-Store` |
+| Bêta (déposée le 2026-12-17, version 0.3.1 ; visible du seul compte du développeur, reste « Pending ») | `4f1c2b8e…`, dans `champ_montres.ps1` | `-Store -Beta` |
+
+Les `.prg` des releases GitHub portent l'identifiant de l'app publique (celui de la bêta jusqu'à la v0.3.1).
 
 ## 2. Déposer (compte développeur Garmin)
 
 1. Tableau de bord développeur Connect IQ (apps.garmin.com, rubrique développeur), avec le compte
    Garmin du projet.
-2. « Upload an app » : le fichier `.iq`, puis la fiche (textes ci-dessous), l'icône et les captures.
-3. Nouvelle version de la **bêta** : page de l'app, « Upload New Version », même identifiant. Version
-   publique : « Upload an app » avec un nouvel identifiant ; Garmin la relit (quelques jours).
-4. Sur la montre : **supprimer d'abord le champ installé à la main** (`GARMIN\APPS\StepField.prg`,
-   même identifiant), puis installer depuis l'app Connect IQ du téléphone et remettre le champ sur
-   l'écran de l'activité Tapis de course.
+2. App publique : « Upload an app », le fichier `.iq` (sans « -beta »), **ne pas cocher « Beta App »**,
+   puis la fiche (textes ci-dessous), l'icône et les captures. Garmin la relit (de quelques jours à plus
+   d'une semaine).
+3. Nouvelle version d'une app déjà déposée (publique ou bêta) : page de l'app, « Upload New Version »,
+   avec le paquet de même identifiant.
+4. Sur la montre, une fois l'app approuvée : **supprimer d'abord la bêta** (app Connect IQ) **et tout
+   champ installé à la main** (`GARMIN\APPS`), puis installer l'app publique depuis l'app Connect IQ du
+   téléphone, remettre le champ sur l'écran de l'activité Tapis de course et ressaisir le code montre.
+   Le boîtier verra sans doute une nouvelle montre (l'`uniqueIdentifier` dépend de l'app, **à vérifier**) :
+   nouveau profil, donc limite, bornes FC et vitesses apprises à refaire ; « Montre suivie » à remettre
+   sur la première connectée avant, sinon le nouveau champ est refusé.
 5. Paramètres : app Connect IQ (ou Garmin Connect) → Mes apps → Etape tapis → Paramètres → « Code
    montre » = le code choisi dans la page du boîtier (Réglages → Montre).
 
