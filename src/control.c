@@ -276,6 +276,7 @@ void control_on_tm_link(bool up)
     if (!up) {
         // Aucune consigne ne sera renvoyée à la reconnexion : on repart suspendu.
         safety_suspend(&g_app.safety, SUSP_LINK_LOST);
+        bs_clear(&g_app.beltstop);
         if (g_app.mode == MODE_WORKOUT) runner_suspend(&g_app.runner, now);
         if (g_app.mode == MODE_WATCH) wf_on_link_lost(&g_app.wf, now);
         fp_on_disconnect(&g_app.fp);
@@ -479,6 +480,22 @@ void control_on_features(const ftms_feature_t *f)
     if (!(f->target & FTMS_TARGET_INCLINE)) app_event("Tapis : consigne d'inclinaison non annoncee");
 }
 
+// Bande relancée à la console après un arrêt ou la clé remise (sous verrou) : action explicite, le suivi
+// de la montre reprend. Le T900D peut revenir de lui-même à sa vitesse d'avant l'arrêt et l'annoncer en
+// Status 0x05 : sans safety_note_restart, c'était pris pour un geste « + » et le suivi restait suspendu
+// (vu le 2026-12-21).
+static void console_restart(uint32_t now)
+{
+    bs_clear(&g_app.beltstop);
+    if (g_app.mode != MODE_WATCH) return;
+    wf_state_t before = g_app.wf.state;
+    wf_on_console(&g_app.wf, SEV_CONSOLE_START, g_app.tm_speed_cs, now);
+    if (before == WF_RUNNING || g_app.wf.state != WF_RUNNING) return;
+    safety_resume(&g_app.safety);
+    safety_note_restart(&g_app.safety, g_app.beltstop.stop_cs, now);
+    app_event("Demarrage console : suivi de la montre repris");
+}
+
 void control_on_tm_data(const ftms_treadmill_data_t *d)
 {
     app_lock();
@@ -496,6 +513,7 @@ void control_on_tm_data(const ftms_treadmill_data_t *d)
             app_event("<- tapis rapporte %u.%02u km/h", cand / 100, cand % 100);
         }
         g_app.tm_speed_cs = d->speed_cs;
+        if (bs_on_speed(&g_app.beltstop, d->speed_cs)) console_restart(now);   // Status 0x04 absent ou en retard
         fp_on_treadmill_speed(&g_app.fp, now, d->speed_cs);
     }
     if (d->has_distance) g_app.tm_distance_m = d->distance_m;
@@ -526,16 +544,16 @@ void control_on_tm_status(const ftms_status_t *s)
         // Arrêt, clé ou départ à la console : plus d'arrêt à renvoyer. Pas pour « + », « − » ou un contrôle perdu : la
         // bande tourne encore.
         if (ev != SEV_CONSOLE_SPEED && ev != SEV_CONTROL_LOST) tm_stop_settled(true);
-        app_event("STATUS %s%s", ftms_status_name(s->op),
+        char val[16] = "";
+        if (ev == SEV_CONSOLE_SPEED)
+            snprintf(val, sizeof val, " %u.%02u", (unsigned)s->value / 100, (unsigned)s->value % 100);
+        app_event("STATUS %s%s%s", ftms_status_name(s->op), val,
                   g_app.safety.suspended ? " : commande suspendue" : "");
+        if (ev == SEV_CONSOLE_STOP || ev == SEV_CONSOLE_PAUSE || ev == SEV_SAFETY_KEY)
+            bs_on_stop(&g_app.beltstop, g_app.tm_speed_cs);
         if (g_app.mode == MODE_WORKOUT && ev != SEV_CONSOLE_START) runner_suspend(&g_app.runner, now);
-        if (g_app.mode == MODE_WATCH) {
-            wf_on_console(&g_app.wf, ev, g_app.tm_speed_cs, now);
-            if (ev == SEV_CONSOLE_START && g_app.wf.state == WF_RUNNING) {
-                safety_resume(&g_app.safety);   // démarrage console = action explicite
-                app_event("Demarrage console : suivi de la montre repris");
-            }
-        }
+        if (ev == SEV_CONSOLE_START) console_restart(now);
+        else if (g_app.mode == MODE_WATCH) wf_on_console(&g_app.wf, ev, g_app.tm_speed_cs, now);
     }
     app_unlock();
 }
@@ -621,6 +639,7 @@ void control_stop(const char *source)
     s_pending.start = s_pending.speed = s_pending.pause = false;
     s_man.on = false;   // tout de suite : « armer » peut suivre avant le prochain tour de la tâche
     safety_suspend(&g_app.safety, SUSP_USER_STOP);
+    bs_clear(&g_app.beltstop);
     runner_abort(&g_app.runner);
     g_app.warning = false;
     // Essai du matériel : l'étape T14 attend le STOP de la page ; tout autre STOP l'interrompt.
@@ -1124,7 +1143,10 @@ static void task(void *arg)
         pause |= s_pending.pause;
         memset(&s_pending, 0, sizeof s_pending);
 
-        if (start) safety_resume(&g_app.safety);   // départ/reprise après alerte = action explicite
+        if (start) {
+            safety_resume(&g_app.safety);   // départ/reprise après alerte = action explicite
+            bs_clear(&g_app.beltstop);
+        }
         if (g_app.safety.suspended && !start) speed = false;   // jamais de consigne en suspension
         if (stop) {
             start = false;
@@ -1550,7 +1572,7 @@ int control_profiles_json(char *b, size_t bn, uint16_t *rev)
         // Vitesses sur la droite, tous les 10 bpm (20 si la plage est large) : 8 au plus.
         k += snprintf(b + k, bn - (size_t)k, "],\"e\":[");
         if (p->learn.n) {
-            int lo = p->learn.bpm[0] - HRL_REACH_BPM, hi = p->learn.bpm[p->learn.n - 1] + HRL_REACH_BPM;
+            int lo = p->learn.bpm[0] - HRL_REACH_BPM, hi = p->learn.bpm[p->learn.n - 1] + 30;
             int st = hi - lo >= 80 ? 20 : 10, cnt = 0;
             for (int x = (lo + st - 1) / st * st; x <= hi && x <= 225 && cnt < 8; x += st) {
                 uint16_t v = hrl_lookup(&p->learn, (uint8_t)x);

@@ -54,7 +54,7 @@ uint16_t safety_clamp_speed(const safety_t *s, uint16_t req)
     return r;
 }
 
-void safety_note_sent_speed(safety_t *s, uint16_t cs, uint32_t now)
+static void expect_speed(safety_t *s, uint16_t cs, uint32_t now, uint32_t window)
 {
     int slot = 0;
     for (int i = 0; i < 4; i++) {
@@ -62,8 +62,15 @@ void safety_note_sent_speed(safety_t *s, uint16_t cs, uint32_t now)
         if ((int32_t)(s->speed_echo[i].until - s->speed_echo[slot].until) < 0) slot = i;
     }
     s->speed_echo[slot].cs = cs;
-    s->speed_echo[slot].until = now + SAFETY_ECHO_MS;
+    s->speed_echo[slot].until = now + window;
     s->speed_echo[slot].used = true;
+}
+
+void safety_note_sent_speed(safety_t *s, uint16_t cs, uint32_t now) { expect_speed(s, cs, now, SAFETY_ECHO_MS); }
+
+void safety_note_restart(safety_t *s, uint16_t cs, uint32_t now)
+{
+    if (cs) expect_speed(s, cs, now, SAFETY_RESTART_MS);
 }
 
 void safety_note_sent_start(safety_t *s, uint32_t now)
@@ -149,6 +156,26 @@ const char *safety_reason_name(safety_reason_t r)
     case SUSP_CMD_NOT_APPLIED: return "consigne non appliquee";
     default: return "?";
     }
+}
+
+void bs_on_stop(beltstop_t *b, uint16_t reported_cs)
+{
+    b->stopped = true;
+    b->zero = reported_cs == 0;
+    b->stop_cs = b->run_cs;
+}
+
+bool bs_on_speed(beltstop_t *b, uint16_t reported_cs)
+{
+    if (reported_cs == 0) {
+        b->zero = true;
+        return false;
+    }
+    bool restarted = b->stopped && b->zero;
+    if (restarted) b->stopped = false;
+    b->zero = false;
+    b->run_cs = reported_cs;
+    return restarted;
 }
 
 void cc_on_sent_speed(cmdcheck_t *c, uint16_t cs, uint32_t now)

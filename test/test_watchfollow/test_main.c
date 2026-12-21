@@ -824,6 +824,28 @@ static void test_console_suspends_and_lost(void)
     TEST_ASSERT_TRUE(w.lost);
 }
 
+// Clé retirée 60 s, chrono de la montre en marche : le temps de l'étape continue, la reprise reste possible.
+static void test_key_then_console_start(void)
+{
+    setup(false);
+    start_running(800);
+    uint32_t el = w.step_elapsed_ms;
+    wf_on_console(&w, SEV_SAFETY_KEY, 800, t);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 0, WS_T_SPEED, 800, 800, 600);
+    for (int i = 0; i < 12; i++) {
+        if (i == 6) wf_on_console(&w, SEV_CONSOLE_STOP, 0, t);   // clé remise
+        wf_on_msg(&w, &m, 0, t, &o);
+        run(t + 5000, NULL, NULL);
+    }
+    TEST_ASSERT_EQUAL(WF_SUSPENDED, w.state);
+    TEST_ASSERT_UINT32_WITHIN(200, 60000, w.step_elapsed_ms - el);
+    wf_on_console(&w, SEV_CONSOLE_START, 0, t);
+    TEST_ASSERT_EQUAL(WF_RUNNING, w.state);
+    uint16_t sp = 0;
+    run(t + 5200, NULL, &sp);
+    TEST_ASSERT_EQUAL_UINT16(800, sp);
+}
+
 static void test_free_run(void)
 {
     setup(false);
@@ -1403,6 +1425,7 @@ int main(void)
     RUN_TEST(test_auto_rearm);
     RUN_TEST(test_step_changes_and_hr);
     RUN_TEST(test_console_suspends_and_lost);
+    RUN_TEST(test_key_then_console_start);
     RUN_TEST(test_free_run);
     RUN_TEST(test_learned_start_and_record);
     RUN_TEST(test_no_learn_keeps_current);

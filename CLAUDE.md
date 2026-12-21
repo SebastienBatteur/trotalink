@@ -409,7 +409,10 @@ Le temps s'arrête pendant une suspension ; « Reprendre » relance après 5 s d
 - Course libre (chrono sans entraînement) : départ à la vitesse « étape ouverte », puis la
   console règle tout ; le firmware ne gère plus que pause/arrêt.
 - Reprise après une suspension console : bouton Reprendre, pause puis marche sur la montre, ou
-  démarrage à la console.
+  démarrage à la console (Status 0x04, ou vitesse qui quitte 0 : `beltstop_t`). Le 2026-12-21, après pause puis
+  marche à la console, le tapis est revenu seul à 10,1 km/h et le suivi est resté suspendu : retour annoncé en
+  Status 0x05, pris pour un « + » (cause déduite des courbes). Ce retour à la vitesse d'avant l'arrêt est
+  attendu 10 s (`safety_note_restart`) ; le temps de l'étape compte pendant la suspension. **À vérifier sur le tapis.**
 
 ### Anticipation (`pacer`, séances web et montre)
 
@@ -481,7 +484,9 @@ d'avance au-dessus, et une baisse part de la vitesse réelle. Validé : Base 38:
   entre les deux dernières minutes (une mesure par palier, prise tout de suite : la dérive vient après).
   À plat = 1 % au plus. Nouvelle mesure : même FC à ±2 bpm → moyenne 3/4–1/4 ; voisines à moins de 15 bpm
   rapprochées du quart de l'écart (dégressif). Marche (< 7 km/h) et course : une droite chacune. Pas
-  d'estimation à plus de 15 bpm des FC mesurées. Nouvelle étape FC : vitesse de la droite au lieu de celle du
+  de limite de FC : au-delà de 15 bpm des mesures, la droite de course est prolongée (depuis le 2026-12-21,
+  avec au plus 10 cs/bpm vers le haut, rien sous 7 km/h) ; avant, un Seuil à 159 bpm restait à la vitesse du
+  moment avec des mesures jusqu'à 135. **À vérifier sur le tapis.** Nouvelle étape FC : vitesse de la droite au lieu de celle du
   moment, y compris au départ si l'entraînement commence par elle ; pas à la reprise. Hausse ≥ 0,5 km/h : alerte de 5 s (`pacer`). Seulement le
   suivi de la montre (pas les séances web) et avec un profil actif. Réglage du boîtier `learn` (NVS `tapis`,
   coché par défaut, dans la sauvegarde) : décoché, ni lecture ni enregistrement (`wf_settings_t.no_learn`).
