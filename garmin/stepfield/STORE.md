@@ -23,7 +23,7 @@ de l'app) :
 
 | App | Identifiant | Paquet |
 |---|---|---|
-| Publique ([fiche](https://apps.garmin.com/apps/2610639f-d0fd-41ba-b3f6-ad2a8a9464b9), version 0.3.1 déposée le 2026-12-21, relecture Garmin en attente) | `2aacf5f8…`, dans `manifest.xml` : **ne plus le changer** | `-Store` |
+| Publique ([fiche](https://apps.garmin.com/apps/2610639f-d0fd-41ba-b3f6-ad2a8a9464b9), version 0.3.1 déposée le 2026-12-21, approuvée le 2026-12-22) | `2aacf5f8…`, dans `manifest.xml` : **ne plus le changer** | `-Store` |
 | Bêta (déposée le 2026-12-17, version 0.3.1 ; visible du seul compte du développeur, reste « Pending ») | `4f1c2b8e…`, dans `champ_montres.ps1` | `-Store -Beta` |
 
 Les `.prg` des releases GitHub portent l'identifiant de l'app publique (celui de la bêta jusqu'à la v0.3.1).

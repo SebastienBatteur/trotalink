@@ -68,7 +68,7 @@
 "Montre (champ « Etape tapis »)": "Watch (“Etape tapis” field)",
 "Code montre (8 à 32 caractères, sans espace ni accent ; de préférence en minuscules et chiffres)": "Watch code (8 to 32 characters, no spaces or accents; preferably lower-case letters and digits)",
 "Supprimer": "Delete",
-"Champ installé depuis le Connect IQ Store : saisissez le même code dans l'app Garmin Connect : Appareil → Activités et applications → Etape tapis → Paramètres → Code montre. Sans code, toute montre à portée peut envoyer des étapes au tapis.": "Field installed from the Connect IQ Store: enter the same code in the Garmin Connect app: Device → Activities &amp; Apps → Etape tapis → Settings → Watch code. Without a code, any watch in range can send steps to the treadmill.",
+"Champ installé depuis le <a href=\"https://apps.garmin.com/apps/2610639f-d0fd-41ba-b3f6-ad2a8a9464b9\" target=\"_blank\" rel=\"noopener noreferrer\">Connect IQ Store</a> : saisissez le même code dans l'app Garmin Connect : Appareil → Activités et applications → Etape tapis → Paramètres → Code montre. Sans code, toute montre à portée peut envoyer des étapes au tapis.": "Field installed from the <a href=\"https://apps.garmin.com/apps/2610639f-d0fd-41ba-b3f6-ad2a8a9464b9\" target=\"_blank\" rel=\"noopener noreferrer\">Connect IQ Store</a>: enter the same code in the Garmin Connect app: Device → Activities &amp; Apps → Etape tapis → Settings → Watch code. Without a code, any watch in range can send steps to the treadmill.",
 "Langue (language)": "Language",
 "Langue de cette page": "Language of this page",
 "Sans choix, la page prend la langue du téléphone. Le journal reste en français.": "If you choose nothing, the page uses the phone's language. The log stays in French.",

@@ -851,7 +851,7 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
   (`.prg` dans `GARMIN\APPS`). Choix du 2026-12-17 : **publication sur le Connect IQ Store**
   (`garmin/stepfield/STORE.md`, paquet `.iq` par `tools\champ_montres.ps1 -Store`). App bêta déposée le
   2026-12-17 ; une bêta ne peut pas devenir publique : nouvel identifiant (`2aacf5f8…`) dans `manifest.xml` depuis le
-  2026-12-21, app publique déposée ce jour-là (relecture Garmin en attente) ; la bêta garde `4f1c2b8e…` (`champ_montres.ps1 -Beta`).
+  2026-12-21, app publique déposée ce jour-là, **approuvée le 2026-12-22** (fiche publique : https://apps.garmin.com/apps/2610639f-d0fd-41ba-b3f6-ad2a8a9464b9) ; la bêta garde `4f1c2b8e…` (`champ_montres.ps1 -Beta`).
 - Raison d'un refus d'image affichée par la page : **vérifiée le 2026-12-18** (paquet à signature
   abîmée refusé par la carte principale, motif affiché ; version plus ancienne refusée par la page avant
   l'envoi). Page sur iPhone : champs à 16 px (Safari zoomait en touchant un champ), plus de défilement
