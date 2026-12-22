@@ -427,7 +427,10 @@ Le temps s'arrête pendant une suspension ; « Reprendre » relance après 5 s d
 
 - Armement : bouton « Suivre la montre », ou automatiquement si « démarrage par la montre » est
   coché (réglage mémorisé ; réarmement après chaque course).
-- Chrono lancé : 5 s d'alerte puis départ de la bande.
+- Chrono lancé : 5 s d'alerte puis départ de la bande. Au passage armé → départ (`control_on_step`, à la réception
+  de l'étape) : nouvelle séance du journal et de l'historique, distance du footpod à 0, parcours recalé au « départ
+  au km » (`on_watch_start`). Avant le 2026-12-22, ce code était dans le tick, qui ne voit jamais ce passage : rien
+  n'était remis à zéro. **À vérifier sur la montre** : distance du footpod qui repart de 0 en début d'activité.
 - Cible vitesse : milieu de la plage. Cible FC : régulation sur le milieu de la plage, bornes
   « FC min / max » de la page. Sans cible : vitesse gardée (1re étape : vitesse « étape
   ouverte », 4 km/h par défaut).
