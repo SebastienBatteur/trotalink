@@ -15,7 +15,6 @@
 #include "esp_sntp.h"
 #include "journal.h"
 #include "nvs.h"
-#include "nvs_flash.h"
 #include "uartlink.h"
 
 static const char *TAG = "journal";
@@ -68,31 +67,34 @@ void jlog_start(void)
         return;
     }
     jr_flash_t f = {p_read, p_write, p_erase, NULL};
-    // Remise à zéro dont l'effacement du journal a échoué : on recommence avant tout ; tant qu'il échoue, le journal
-    // reste fermé (rien n'est lu ni servi).
+    // Le journal n'est relu que si la NVS dit qu'il appartient à ce boîtier (« jlog »/« clean », écrit après un
+    // effacement complet). Marque absente (remise à zéro : NVS effacée, même coupée en route ; 1er démarrage) ou
+    // illisible : tout est effacé d'abord, et si ça échoue le journal reste fermé.
     nvs_handle_t h;
-    uint8_t dirty = 0;
+    uint8_t clean = 0;
     if (nvs_open("jlog", NVS_READONLY, &h) == ESP_OK) {
-        nvs_get_u8(h, "dirty", &dirty);
+        if (nvs_get_u8(h, "clean", &clean) != ESP_OK) clean = 0;
         nvs_close(h);
     }
-    if (dirty) {
-        journal_t t = {.f = f, .nsec = JLOG_SIZE / JR_SECTOR};
-        if (!jr_erase_all(&t)) {
-            ESP_LOGE(TAG, "journal d'avant la remise a zero toujours pas efface");
-            app_event("Journal des seances d'avant la remise a zero PAS efface : effacez-le par USB "
-                      "(esptool erase-region 0x3E0000 0x20000 sur le relais)");
-            return;
-        }
-        if (nvs_open("jlog", NVS_READWRITE, &h) == ESP_OK) {
-            nvs_erase_key(h, "dirty");
-            nvs_commit(h);
+    app_lock();
+    s_on = jr_open(&s_j, &f, JLOG_SIZE / JR_SECTOR, clean == 1);
+    app_unlock();
+    if (clean != 1) {
+        bool marked = false;
+        if (s_on && nvs_open("jlog", NVS_READWRITE, &h) == ESP_OK) {
+            marked = nvs_set_u8(h, "clean", 1) == ESP_OK && nvs_commit(h) == ESP_OK;
             nvs_close(h);
         }
-        app_event("Journal des seances efface (remise a zero terminee)");
+        // Marque non écrite : journal vide, utilisable ; il sera simplement effacé de nouveau au prochain démarrage.
+        if (!s_on) {
+            ESP_LOGE(TAG, "journal ancien pas efface : ferme");
+            app_event("Journal des seances d'avant la remise a zero PAS efface : effacez-le par USB "
+                      "(esptool erase-region 0x3E0000 0x20000 sur le relais)");
+        } else if (!marked) {
+            ESP_LOGW(TAG, "journal efface, marque non ecrite");
+        }
     }
     app_lock();
-    s_on = jr_mount(&s_j, &f, JLOG_SIZE / JR_SECTOR);
     if (s_on) {
         char t[64];
         snprintf(t, sizeof t, "demarrage du relais %s", esp_app_get_description()->version);
@@ -125,15 +127,6 @@ void jlog_run_start(void)
     app_lock();
     if (s_on) jr_segment(&s_j, app_now_ms(), jlog_epoch(), app_now_ms() / 1000, "course", false);
     app_unlock();
-}
-
-void jlog_mark_dirty(void)
-{
-    nvs_handle_t h;
-    if (nvs_flash_init() != ESP_OK || nvs_open("jlog", NVS_READWRITE, &h) != ESP_OK) return;
-    nvs_set_u8(h, "dirty", 1);
-    nvs_commit(h);
-    nvs_close(h);
 }
 
 bool jlog_erase(void)

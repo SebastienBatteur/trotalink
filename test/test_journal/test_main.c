@@ -296,6 +296,39 @@ static void test_partial_validation_byte(void)
     TEST_ASSERT_EQUAL(2, s_n);
 }
 
+// Ouverture sans marque « journal de ce boîtier » : tout est effacé avant lecture. Effacement impossible : fermé,
+// et une remise à zéro suivante efface vraiment (état gardé), jamais un succès sans rien effacer.
+static void test_open_without_clean_mark(void)
+{
+    jr_segment(&j, 0, 0, 0, "ancien", true);
+    jr_event(&j, 100, "secret");
+    TEST_ASSERT_TRUE(jr_open(&j, &F, NSEC, true));   // marque présente : relu
+    read_all();
+    TEST_ASSERT_EQUAL(2, s_n);
+
+    s_no_erase = s_no_write = true;                   // ni effacement ni mise à zéro
+    TEST_ASSERT_FALSE(jr_open(&j, &F, NSEC, false));
+    TEST_ASSERT_FALSE(j.ok);
+    read_all();
+    TEST_ASSERT_EQUAL(0, s_n);                        // rien servi
+    jr_event(&j, 200, "rien");                        // rien écrit
+    s_no_erase = s_no_write = false;
+    int e = s_erases;
+    TEST_ASSERT_TRUE(jr_erase_all(&j));               // 2e remise à zéro : efface pour de bon
+    TEST_ASSERT_EQUAL(e + NSEC, s_erases);
+    TEST_ASSERT_TRUE(jr_mount(&j, &F, NSEC));
+    read_all();
+    TEST_ASSERT_EQUAL(0, s_n);
+
+    jr_segment(&j, 0, 0, 0, "nouveau", true);         // marque absente, effacement possible : vide puis utilisable
+    TEST_ASSERT_TRUE(jr_open(&j, &F, NSEC, false));
+    read_all();
+    TEST_ASSERT_EQUAL(0, s_n);
+    jr_segment(&j, 0, 0, 0, "apres", true);
+    read_all();
+    TEST_ASSERT_EQUAL(1, s_n);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -312,5 +345,6 @@ int main(void)
     RUN_TEST(test_read_error_not_empty);
     RUN_TEST(test_erase_failure);
     RUN_TEST(test_partial_validation_byte);
+    RUN_TEST(test_open_without_clean_mark);
     return UNITY_END();
 }

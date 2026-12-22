@@ -203,12 +203,11 @@ static void factory_task(void *arg)
 {
     vTaskDelay(pdMS_TO_TICKS(1500));   // laisse partir la réponse (page ou console)
     // Journal des séances aussi : rien ne reste avant de donner le boîtier. Un secteur qui ne s'efface pas est mis à
-    // zéro ; s'il reste lisible après 3 essais, la remise à zéro n'est pas finie : le journal reste fermé au
-    // redémarrage (marque en NVS), est effacé à nouveau, et la page le dit tant qu'il n'y arrive pas.
+    // zéro. S'il reste lisible : la NVS effacée n'a plus la marque « journal de ce boîtier », donc au démarrage le
+    // journal est effacé de nouveau avant toute lecture, et reste fermé tant que ça échoue (jlog_start).
     bool jok = false;
     for (int i = 0; i < 3 && !(jok = jlog_erase()); i++) vTaskDelay(pdMS_TO_TICKS(200));
     esp_err_t e = nvs_flash_erase();
-    if (!jok) jlog_mark_dirty();
     ESP_LOGW(TAG, "remise a zero : NVS effacee (%s), journal %s, redemarrage", esp_err_to_name(e),
              jok ? "efface" : "PAS efface");
     vTaskDelay(pdMS_TO_TICKS(100));

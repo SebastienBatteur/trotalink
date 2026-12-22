@@ -143,6 +143,20 @@ bool jr_mount(journal_t *j, const jr_flash_t *f, uint16_t nsec)
     return true;
 }
 
+bool jr_open(journal_t *j, const jr_flash_t *f, uint16_t nsec, bool clean)
+{
+    if (!clean) {
+        memset(j, 0, sizeof *j);
+        j->f = *f;
+        j->nsec = nsec;
+        if (!jr_erase_all(j)) {
+            j->ok = false;   // fermé ; f et nsec gardés pour un nouvel effacement (remise à zéro suivante)
+            return false;
+        }
+    }
+    return jr_mount(j, f, nsec);
+}
+
 static bool new_sector(journal_t *j)
 {
     uint16_t next = j->off ? (uint16_t)((j->head + 1u) % j->nsec) : j->head;

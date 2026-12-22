@@ -67,6 +67,10 @@ typedef struct {
 
 // Lit la flash et retrouve la fin du journal ; false si elle est illisible (le journal ne fait alors plus rien).
 bool jr_mount(journal_t *j, const jr_flash_t *f, uint16_t nsec);
+// Ouvre le journal. clean false (pas de marque « journal de ce boîtier » : remise à zéro, marque illisible) : tout est
+// effacé avant toute lecture ; si l'effacement échoue, rien n'est monté (false) et j reste prêt pour un nouvel essai
+// de jr_erase_all.
+bool jr_open(journal_t *j, const jr_flash_t *f, uint16_t nsec, bool clean);
 // Nouvelle séance : démarrage du relais, ou départ d'une course (si la séance en cours a déjà des points).
 void jr_segment(journal_t *j, uint32_t now_ms, uint32_t epoch, uint32_t uptime_s, const char *text, bool force);
 void jr_event(journal_t *j, uint32_t now_ms, const char *text);
