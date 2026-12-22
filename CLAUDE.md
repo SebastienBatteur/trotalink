@@ -394,7 +394,7 @@ existe. Les cartes d'avant la signature acceptent n'importe quelle image.
   d'alerte comme le reste.
 - Tapis non connecté (ou pas prêt) : aucun départ ni reprise par la montre, ni de compte à rebours, ni de bouton
   Reprendre ; journal « Depart refuse : tapis non connecte », `wf.notm` → bandeau rouge sur la page et message sur la
-  montre. Il faut ensuite voir le chrono arrêté (avant ou après le retour du tapis) puis relancé, tapis prêt (même règle que l'armement).
+  montre. Il faut ensuite voir le chrono arrêté (avant ou après le retour du tapis) puis relancé, tapis prêt (même règle que l'armement). Vérifié le 2026-12-22 (chrono lancé tapis éteint ; onglet Journal du relais vérifié le même jour).
 - Pas de démarrage de la bande sans action explicite : bouton de la page, ou chrono de la
   montre **lancé après l'armement** (un chrono qui tournait déjà ne lance rien, même si le 1er
   message de la montre arrive après l'armement : il faut le voir arrêté puis relancé), ou démarrage
@@ -435,7 +435,7 @@ Le temps s'arrête pendant une suspension ; « Reprendre » relance après 5 s d
   démarrage à la console (Status 0x04, ou vitesse qui quitte 0 : `beltstop_t`). Le 2026-12-21, après pause puis
   marche à la console, le tapis est revenu seul à 10,1 km/h et le suivi est resté suspendu : retour annoncé en
   Status 0x05, pris pour un « + » (cause déduite des courbes). Ce retour à la vitesse d'avant l'arrêt est
-  attendu 10 s (`safety_note_restart`) ; le temps de l'étape compte pendant la suspension. **À vérifier sur le tapis.**
+  attendu 10 s (`safety_note_restart`) ; le temps de l'étape compte pendant la suspension. **Vérifié sur le tapis le 2026-12-22** (relance à la console après un Stop, puis clé retirée et remise).
 
 ### Anticipation (`pacer`, séances web et montre)
 
