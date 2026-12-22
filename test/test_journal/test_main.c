@@ -450,6 +450,30 @@ static void test_factory_reset_power_cut(void)
         }
 }
 
+// Passage depuis la v0.3.1 : secteurs à l'ancien format « TLJ1 » (sans octet de validation). Ni relus ni pris pour un
+// journal abîmé, avec ou sans la marque : écriture normale ensuite, rien d'ancien à la lecture.
+static void test_old_format_ignored(void)
+{
+    for (int clean = 0; clean < 2; clean++) {
+        memset(s_flash, 0xFF, sizeof s_flash);
+        s_no_erase = s_no_write = false;
+        s_cut_erases = -1;
+        for (int sec = 0; sec < NSEC; sec++) {
+            uint8_t *b = s_flash + sec * JR_SECTOR;
+            memcpy(b, "TLJ1", 4);
+            b[4] = (uint8_t)(sec + 1);   // seq
+            memset(b + 16, 0x42, 200);   // anciens enregistrements
+        }
+        TEST_ASSERT_TRUE(jr_open(&j, &F, NSEC, clean));
+        read_all();
+        TEST_ASSERT_EQUAL(0, s_n);
+        jr_segment(&j, 0, 0, 0, "neuf", true);
+        jr_event(&j, 100, "apres mise a jour");
+        read_all();
+        TEST_ASSERT_EQUAL(2, s_n);
+    }
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -470,5 +494,6 @@ int main(void)
     RUN_TEST(test_open_without_clean_mark);
     RUN_TEST(test_factory_reset_order);
     RUN_TEST(test_factory_reset_power_cut);
+    RUN_TEST(test_old_format_ignored);
     return UNITY_END();
 }
