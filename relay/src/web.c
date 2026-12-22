@@ -19,6 +19,7 @@
 #include "net.h"
 #include "ghupdate.h"
 #include "bundle.h"
+#include "jlog.h"
 #include "mainlink.h"
 #include "captive.h"
 #include "provision.h"
@@ -337,6 +338,10 @@ static union {
 static esp_err_t h_state(httpd_req_t *r)
 {
     if (!guard(r, G_READ)) return ESP_OK;
+    // Heure du téléphone (?now=, s depuis 1970) : seulement pour dater le journal, si Internet ne l'a pas donnée.
+    char q[48], v[16];
+    if (httpd_req_get_url_query_str(r, q, sizeof q) == ESP_OK && httpd_query_key_value(q, "now", v, sizeof v) == ESP_OK)
+        jlog_page_time((uint32_t)strtoul(v, NULL, 10));
     char *const b = s_u.state;
     const size_t bn = sizeof s_u.state;
     size_t n = mainlink_state(b, bn - 1100, 3000);
@@ -383,6 +388,25 @@ static esp_err_t h_hist(httpd_req_t *r)
                       pts[i].belt_cs, pts[i].target_cs, pts[i].hr);
     snprintf(b + k, bn - (size_t)k, "]}");
     return send_json(r, b);
+}
+
+// Journal des séances : liste (sans paramètre) ou séances choisies (?seg=3,5). Données d'entraînement (FC) : code
+// d'accès comme pour une commande (G_AUTH), pas en lecture libre comme les 40 dernières lignes.
+static esp_err_t h_journal(httpd_req_t *r)
+{
+    if (!guard(r, G_AUTH)) return ESP_OK;
+    // Au plus 16 séances et 79 caractères par demande (la page découpe) : une demande plus longue est refusée, jamais
+    // prise pour une demande de liste.
+    char q[96], v[80];
+    esp_err_t e = httpd_req_get_url_query_str(r, q, sizeof q);
+    if (e == ESP_ERR_NOT_FOUND) return jlog_send_list(r);
+    if (e == ESP_OK) e = httpd_query_key_value(q, "seg", v, sizeof v);
+    if (e == ESP_ERR_NOT_FOUND) return jlog_send_list(r);
+    if (e != ESP_OK) {
+        httpd_resp_set_status(r, "400 Bad Request");
+        return httpd_resp_sendstr(r, "trop de seances demandees");
+    }
+    return jlog_send_segments(r, v);
 }
 
 static esp_err_t h_log(httpd_req_t *r)
@@ -873,7 +897,7 @@ void web_start(void)
     net_start();
     httpd_config_t c = HTTPD_DEFAULT_CONFIG();
     c.stack_size = 8192;
-    c.max_uri_handlers = 44;   // 40 utilisés
+    c.max_uri_handlers = 44;   // 41 utilisés
     c.max_open_sockets = 4;   // RAM : téléphone + tablette suffisent (LWIP_MAX_SOCKETS = 10, DNS compris)
     c.lru_purge_enable = true;
     c.recv_wait_timeout = 5;   // une seule tâche : une connexion muette ne doit pas retarder un STOP
@@ -884,6 +908,7 @@ void web_start(void)
         {.uri = "/api/state", .method = HTTP_GET, .handler = h_state},
         {.uri = "/api/hist", .method = HTTP_GET, .handler = h_hist},
         {.uri = "/api/log", .method = HTTP_GET, .handler = h_log},
+        {.uri = "/api/journal", .method = HTTP_GET, .handler = h_journal},
         {.uri = "/api/stop", .method = HTTP_POST, .handler = h_stop},
         {.uri = "/api/session", .method = HTTP_POST, .handler = h_session},
         {.uri = "/api/resume", .method = HTTP_POST, .handler = h_resume},

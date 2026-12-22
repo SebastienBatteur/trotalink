@@ -13,6 +13,8 @@ void mainlink_forget_ident(void);   // montre déconnectée
 bool mainlink_present(void);
 // Dernier état JSON de la carte principale s'il a moins de max_age_ms ; retourne sa longueur, 0 sinon.
 size_t mainlink_state(char *out, size_t n, uint32_t max_age_ms);
+// Drapeaux WS_ST_* pour le champ de la montre, d'après l'état de la carte principale (0 : état vieux de 3 s ou plus).
+uint8_t mainlink_watch_status(void);
 // Empreinte (8 octets) et version de l'image de la carte principale (PING). false si inconnues.
 bool mainlink_main_image(uint8_t sha8[8], char *ver, size_t vn);
 // Derniers résultats de l'essai du matériel (JSON de la carte principale) ; 0 s'il n'y en a pas.

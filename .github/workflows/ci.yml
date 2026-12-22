@@ -49,6 +49,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 tools/langues.py verifier
+      - run: python3 tools/test_jmask.py
 
   firmware:
     name: Firmware (carte principale + relais, non signé)

@@ -65,7 +65,7 @@ bool hrreg_hr_fresh(const hrreg_t *r, uint32_t now);
 #define HRL_N       6        // mesures retenues par profil
 #define HRL_MIN_MS  300000   // étape FC d'au moins 5 min (maintien compris)
 #define HRL_SAME_BPM 2       // même FC : moyenne glissante (3/4 ancienne, 1/4 nouvelle)
-#define HRL_REACH_BPM 15     // au-delà des FC mesurées, la droite ne sert plus
+#define HRL_REACH_BPM 15     // mesures voisines ; au-delà, la droite de course est prolongée (hrl_lookup)
 #define HRL_RUN_CS  700      // course à partir de 7 km/h : marche et course ont chacune leur droite
 #define HRL_SLOPE   10.0f    // pente courante : 0,10 km/h par bpm (10 bpm par km/h)
 #define HRL_SLOPE_MIN 5.0f
@@ -88,7 +88,7 @@ typedef struct {
 void hrl_clear(hrlearn_t *l);
 bool hrl_valid(const hrlearn_t *l);                     // relu de la flash : cohérent ?
 void hrl_record(hrlearn_t *l, uint8_t bpm, uint16_t cs);
-uint16_t hrl_lookup(const hrlearn_t *l, uint8_t bpm);   // vitesse sur la droite ; 0 : rien de mesuré près de cette FC
+uint16_t hrl_lookup(const hrlearn_t *l, uint8_t bpm);   // vitesse sur la droite ; 0 : aucune mesure utilisable
 // Restauration : table relue d'un texte « 125:800,135:980 » (bpm:centièmes de km/h). false si illisible
 // ou incohérent (la table est alors vide).
 bool hrl_parse(hrlearn_t *l, const char *s);

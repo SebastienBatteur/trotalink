@@ -18,5 +18,7 @@
         <string id="Profile">profiel</string>
         <string id="Challenge">uitdaging</string>
         <string id="WriteErr">schrijffout</string>
+        <string id="TmMissing">Loopband niet verbonden</string>
+        <string id="TmRestart">Herstart de timer</string>
     </strings>
 </resources>

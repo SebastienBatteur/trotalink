@@ -75,6 +75,17 @@ typedef struct {
 
 bool ws_ident_decode(const uint8_t *buf, size_t len, ws_ident_t *out);
 void ws_ident_encode(const ws_ident_t *m, uint8_t out[WS_LEN]);
+
+// État du boîtier lu par le champ (caractéristique 7a1b0005-…, lecture) : 'S', version 1, drapeaux, CRC-8 des
+// octets 0 à 2. Le champ affiche « Tapis non connecté » en rouge. Relais d'avant : caractéristique absente.
+#define WS_STATUS_UUID128  0x9d,0x8c,0x7b,0x6a,0x4f,0x5e,0x2b,0x9d,0x8a,0x4f,0x6e,0x3c,0x05,0x00,0x1b,0x7a
+#define WS_STATUS_LEN 4
+#define WS_STATUS_MAGIC 0x53
+#define WS_ST_VALID    0x01   // état de la carte principale reçu depuis moins de 3 s (sinon rien d'autre ne vaut)
+#define WS_ST_TM_READY 0x02   // tapis connecté et prêt
+#define WS_ST_NO_TM    0x04   // départ ou reprise refusé faute de tapis : chrono à arrêter puis relancer
+#define WS_ST_WATCH    0x08   // suivi de la montre (mode « montre »)
+void ws_status_encode(uint8_t flags, uint8_t out[WS_STATUS_LEN]);
 // Numéro de pièce complet (« 006-B4313-00 ») et firmware (« 19.15 ») ; chaînes vides si inconnus.
 void ws_ident_part(const ws_ident_t *m, char out[13]);
 void ws_ident_fw(const ws_ident_t *m, char out[8]);

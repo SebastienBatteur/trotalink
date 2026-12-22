@@ -4,24 +4,29 @@
 # et fait le zip de la release. Le manifeste du projet n'est pas modifié : la compilation se fait
 # dans une copie temporaire qui déclare tous les modèles.
 #
-#   powershell -File tools\champ_montres.ps1 -Version v0.1.1 [-Sortie dossier] [-Store]
+#   powershell -File tools\champ_montres.ps1 -Version v0.1.1 [-Sortie dossier] [-Store] [-Beta]
 #
 # Produit trotalink-champ-<version>-epix2pro47mm.prg (montre essayée) et
 # trotalink-champ-<version>-toutes-montres.zip (un .prg par modèle + LISEZMOI.txt).
 # -Store : produit aussi trotalink-champ-<version>.iq, le paquet à déposer sur le Connect IQ Store
 # (tous les modèles, sans informations de débogage ; voir garmin/stepfield/STORE.md).
+# -Beta : même chose avec l'identifiant de l'app bêta du Store (fichiers « -beta »), pour la mettre à jour.
 param(
   [Parameter(Mandatory = $true)][string]$Version,
   [string]$Sortie = "$PSScriptRoot\..\garmin\stepfield\bin\release",
   [string]$ApiMin = "5.2.0",
   [string]$Essayees = "epix2pro47mm",
-  [switch]$Store
+  [switch]$Store,
+  [switch]$Beta
 )
 $ErrorActionPreference = "Stop"
 $racine = (Resolve-Path "$PSScriptRoot\..").Path
 $sdk = (Get-ChildItem "$env:APPDATA\Garmin\ConnectIQ\Sdks" | Sort-Object Name | Select-Object -Last 1).FullName
 $cle = "$env:USERPROFILE\.garmin\developer_key.der"
 if (-not (Test-Path $cle)) { throw "clé de développeur absente : $cle" }
+# App bêta déposée le 2026-12-17 ; l'identifiant de l'app publique est dans manifest.xml.
+$idBeta = "4f1c2b8e9a7d4e6b8c3a5d2e1f0b9c7a"
+if ($Beta) { $Version = "$Version-beta" }
 
 # Modèles : API >= ApiMin, montres seulement.
 $ids = foreach ($d in Get-ChildItem "$env:APPDATA\Garmin\ConnectIQ\Devices" -Directory) {
@@ -42,6 +47,7 @@ $m = [IO.File]::ReadAllText("$tmp\manifest.xml")
 $prod = ($ids | ForEach-Object { "            <iq:product id=`"$_`"/>" }) -join "`n"
 $m = [regex]::Replace($m, '(?m)^[ \t]*<iq:product id="[^"]+"/>\r?\n?', '')
 $m = $m.Replace('<iq:products>', "<iq:products>`n$prod")
+if ($Beta) { $m = [regex]::Replace($m, '(<iq:application id=")[0-9a-f]{32}', "`${1}$idBeta") }
 [IO.File]::WriteAllText("$tmp\manifest.xml", $m, (New-Object Text.UTF8Encoding $false))
 
 $prg = "$tmp\prg"; New-Item -ItemType Directory -Force $prg | Out-Null

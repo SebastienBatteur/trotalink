@@ -32,6 +32,8 @@ class StepFieldView extends WatchUi.DataField {
     var _tSent;
     var _tHr;
     var _tState;
+    var _tTmMissing;
+    var _tTmRestart;
 
     function initialize(link) {
         DataField.initialize();
@@ -40,6 +42,8 @@ class StepFieldView extends WatchUi.DataField {
         _tNoWorkout = WatchUi.loadResource(Rez.Strings.NoWorkout);
         _tSent = WatchUi.loadResource(Rez.Strings.Sent);
         _tHr = WatchUi.loadResource(Rez.Strings.HR);
+        _tTmMissing = WatchUi.loadResource(Rez.Strings.TmMissing);
+        _tTmRestart = WatchUi.loadResource(Rez.Strings.TmRestart);
         // Début de l'état -> texte ; le plus long d'abord quand deux commencent pareil.
         _tState = [
             ["recherche", WatchUi.loadResource(Rez.Strings.Searching)],
@@ -264,6 +268,17 @@ class StepFieldView extends WatchUi.DataField {
         dc.drawText(w / 2, y, f, stateText(st), Graphics.TEXT_JUSTIFY_CENTER);
         dc.setColor(fg, Graphics.COLOR_TRANSPARENT);
         dc.drawText(w / 2, y + lh, f, _line2, Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(w / 2, y + 2 * lh, f, _tSent + " " + _link.sent, Graphics.TEXT_JUSTIFY_CENTER);
+        // 3e ligne : tapis non connecté (rouge : la bande ne partira pas), départ refusé alors que le tapis est
+        // revenu (bleu : relancer le chrono), sinon le compteur d'envois.
+        var tf = _link.tmFlags;
+        var line3 = _tSent + " " + _link.sent;
+        if (tf >= 0 && (tf & 1) != 0 && (tf & 2) == 0) {
+            dc.setColor(dark ? 0xF87171 : 0xDC2626, Graphics.COLOR_TRANSPARENT);
+            line3 = _tTmMissing;
+        } else if (tf >= 0 && (tf & 1) != 0 && (tf & 4) != 0) {
+            dc.setColor(dark ? 0x60A5FA : 0x2563EB, Graphics.COLOR_TRANSPARENT);
+            line3 = _tTmRestart;
+        }
+        dc.drawText(w / 2, y + 2 * lh, f, line3, Graphics.TEXT_JUSTIFY_CENTER);
     }
 }

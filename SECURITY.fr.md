@@ -96,7 +96,7 @@ Seule la dernière version publiée (page *Releases*) reçoit des corrections.
   Réglages → Entretien → Remise à zéro complète** (ou commande `usine` sur la console de la carte
   principale) : efface la NVS des deux cartes (codes, Wi-Fi, réglages, parcours, appairages) en
   gardant le firmware. Carte isolée ou injoignable : `esptool --chip esp32c3 -p COMx erase-region
-  0x9000 0x6000` efface la même zone. Ne réutilisez pas ailleurs le code d'accès ; si possible,
+  0x9000 0x6000` efface la même zone ; sur le relais, ajoutez `erase-region 0x3E0000 0x20000` (journal des séances). Ne réutilisez pas ailleurs le code d'accès ; si possible,
   mettez le boîtier sur un Wi-Fi invité.
 - **Fichier de sauvegarde** (Entretien → Sauvegarder / restaurer) : il contient les mots de passe du
   Wi-Fi et du point d'accès, le code montre et de quoi se connecter avec le code d'accès. Il est

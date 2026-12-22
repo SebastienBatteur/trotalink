@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "app.h"
+#include "jlog.h"
 #include "esp_event.h"
 #include "esp_log.h"
 #include "esp_netif.h"
@@ -107,11 +108,13 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
         s_sta_up = false;
         s_sta_change_ms = app_now_ms();
         s_ip[0] = 0;
+        jlog_sta_up(false);
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
         const ip_event_got_ip_t *e = data;
         snprintf(s_ip, sizeof s_ip, IPSTR, IP2STR(&e->ip_info.ip));
         s_sta_up = true;
         s_sta_change_ms = app_now_ms();
+        jlog_sta_up(true);
         app_event("Wi-Fi maison connecte : http://%s ou http://" HOSTNAME ".local", s_ip);
     }
 }

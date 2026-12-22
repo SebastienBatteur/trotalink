@@ -70,7 +70,9 @@ def main():
           "1 à 2 min) ; chaque carte n'est réinstallée que si sa version change. Ne pas couper l'alimentation.\n")
     # Le champ est compilé hors CI (SDK Connect IQ et clé de développeur sur le PC du mainteneur),
     # puis ajouté à la release : voir CLAUDE.md, « Champ de données dans les releases ».
-    print(f"Champ de données Connect IQ « Etape tapis » pour l'**Epix Pro (Gen 2) 47 mm** : "
+    print("Champ de données « Etape tapis » : le plus simple est de l'installer depuis le "
+          "[Connect IQ Store](https://apps.garmin.com/apps/2610639f-d0fd-41ba-b3f6-ad2a8a9464b9).\n")
+    print(f"Installation à la main, pour l'**Epix Pro (Gen 2) 47 mm** : "
           f"`trotalink-champ-{tag}-epix2pro47mm.prg`, à copier dans `GARMIN\\APPS` (ajouté à la release "
           f"après sa création ; autres montres récentes : un fichier par modèle dans `trotalink-champ-{tag}-toutes-montres.zip`). Détail : https://trotalink.com/telechargement.html")
 

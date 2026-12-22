@@ -86,7 +86,7 @@ Only the latest published version (*Releases* page) receives fixes.
   selling, returning or throwing away a box: Settings → Maintenance → Full reset** (or the `usine`
   command on the main board's console): erases the NVS of both boards (codes, Wi-Fi, settings, course,
   pairings) and keeps the firmware. Isolated or unreachable board: `esptool --chip esp32c3 -p COMx
-  erase-region 0x9000 0x6000` erases the same area. Do not reuse the access code elsewhere; if
+  erase-region 0x9000 0x6000` erases the same area; on the relay, add `erase-region 0x3E0000 0x20000` (session log). Do not reuse the access code elsewhere; if
   possible, put the box on a guest Wi-Fi.
 - **Backup file** (Maintenance → Back up / restore): it contains the Wi-Fi and access point passwords,
   the watch code and what is needed to log in with the access code. It is encrypted in the page with a

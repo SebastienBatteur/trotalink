@@ -89,6 +89,65 @@ static void test_key_and_control_lost(void)
     TEST_ASSERT_EQUAL(SEV_IGNORED, safety_on_status(&s, 0x06, true, 10, 0));
 }
 
+// Clé retirée, remise, Start : le T900D annonce sa vitesse d'avant l'arrêt en 0x05 ; ce n'est pas « + ».
+static void test_restart_speed(void)
+{
+    safety_t s;
+    safety_init(&s, 1600);
+    safety_resume(&s);
+    beltstop_t b = {0};
+    TEST_ASSERT_FALSE(bs_on_speed(&b, 1010));
+    TEST_ASSERT_EQUAL(SEV_SAFETY_KEY, safety_on_status(&s, 0x03, false, 0, 0));
+    bs_on_stop(&b, 1010);
+    TEST_ASSERT_FALSE(bs_on_speed(&b, 1010));     // dernière donnée d'avant l'arrêt : pas une relance
+    TEST_ASSERT_FALSE(bs_on_speed(&b, 0));
+    TEST_ASSERT_EQUAL(SEV_CONSOLE_STOP, safety_on_status(&s, 0x02, true, 1, 5000));   // clé remise
+    bs_on_stop(&b, 0);
+    TEST_ASSERT_EQUAL_UINT16(1010, b.stop_cs);
+    TEST_ASSERT_EQUAL(SEV_CONSOLE_START, safety_on_status(&s, 0x04, false, 0, 10000));
+    safety_resume(&s);
+    safety_note_restart(&s, b.stop_cs, 10000);
+    TEST_ASSERT_EQUAL(SEV_ECHO, safety_on_status(&s, 0x05, true, 1010, 14000));
+    TEST_ASSERT_FALSE(s.suspended);
+    TEST_ASSERT_EQUAL(SEV_CONSOLE_SPEED, safety_on_status(&s, 0x05, true, 1010, 14500));   // une fois
+    // autre valeur : geste à la console
+    safety_resume(&s);
+    safety_note_restart(&s, 1010, 20000);
+    TEST_ASSERT_EQUAL(SEV_CONSOLE_SPEED, safety_on_status(&s, 0x05, true, 1050, 21000));
+    TEST_ASSERT_TRUE(s.suspended);
+}
+
+static void test_restart_seen_by_speed(void)
+{
+    beltstop_t b = {0};
+    TEST_ASSERT_FALSE(bs_on_speed(&b, 0));
+    TEST_ASSERT_FALSE(bs_on_speed(&b, 800));      // départ sans arrêt console
+    bs_on_stop(&b, 800);
+    TEST_ASSERT_FALSE(bs_on_speed(&b, 0));
+    TEST_ASSERT_TRUE(bs_on_speed(&b, 100));
+    TEST_ASSERT_FALSE(bs_on_speed(&b, 800));      // une seule fois
+    bs_on_stop(&b, 800);
+    TEST_ASSERT_FALSE(bs_on_speed(&b, 0));
+    bs_clear(&b);                                 // STOP de la page ou notre départ
+    TEST_ASSERT_FALSE(bs_on_speed(&b, 100));
+}
+
+// Deux Status pendant le même arrêt (Stop puis clé) : la vitesse d'avant l'arrêt reste celle du premier.
+static void test_stop_speed_kept(void)
+{
+    beltstop_t b = {0};
+    TEST_ASSERT_FALSE(bs_on_speed(&b, 800));
+    bs_on_stop(&b, 800);
+    TEST_ASSERT_FALSE(bs_on_speed(&b, 400));      // décélération
+    TEST_ASSERT_FALSE(bs_on_speed(&b, 0));
+    bs_on_stop(&b, 0);                            // clé retirée bande arrêtée
+    TEST_ASSERT_EQUAL_UINT16(800, b.stop_cs);
+    TEST_ASSERT_TRUE(bs_on_speed(&b, 100));       // relance : arrêt terminé
+    TEST_ASSERT_FALSE(bs_on_speed(&b, 600));
+    bs_on_stop(&b, 600);                          // arrêt suivant : nouvelle vitesse
+    TEST_ASSERT_EQUAL_UINT16(600, b.stop_cs);
+}
+
 static void test_warning_rule(void)
 {
     TEST_ASSERT_FALSE(safety_requires_warning(400, 440));
@@ -191,6 +250,9 @@ int main(void)
     RUN_TEST(test_echo_expires);
     RUN_TEST(test_stop_start_echo);
     RUN_TEST(test_key_and_control_lost);
+    RUN_TEST(test_restart_speed);
+    RUN_TEST(test_restart_seen_by_speed);
+    RUN_TEST(test_stop_speed_kept);
     RUN_TEST(test_warning_rule);
     RUN_TEST(test_stopcheck);
     return UNITY_END();

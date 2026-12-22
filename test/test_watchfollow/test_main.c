@@ -242,6 +242,128 @@ static void test_pause_resume_end(void)
     TEST_ASSERT_EQUAL(WF_DONE, w.state);
 }
 
+// Chrono lancé sans tapis : ni décompte ni départ. Le tapis arrive : rien ne part tant que le chrono n'a pas été
+// arrêté puis relancé (2026-12-22 : décompte puis « départ annulé » à chaque appui sur Reprendre).
+static void test_no_tm_refuses_start(void)
+{
+    setup(false);
+    wf_set_tm(&w, false);
+    ws_msg_t m = msg(WS_TIMER_OFF, true, 0, WS_T_SPEED, 1000, 1091, 60);
+    wf_on_msg(&w, &m, 0, t, &o);
+    wf_arm(&w, t);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_EQUAL(WF_ARMED, w.state);
+    TEST_ASSERT_TRUE(w.no_tm);
+    bool started = false;
+    run(t + 3000, &started, NULL);
+    TEST_ASSERT_FALSE(o.warning);              // pas de décompte
+    wf_set_tm(&w, true);                       // le tapis se connecte, chrono toujours en marche
+    run(t + 10000, &started, NULL);
+    TEST_ASSERT_FALSE(started);
+    TEST_ASSERT_FALSE(o.warning);
+    TEST_ASSERT_TRUE(w.no_tm);                 // message : pause puis reprise
+    m.timer = WS_TIMER_STOPPED;
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_FALSE(w.no_tm);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_EQUAL(WF_STARTING, w.state);
+    run(t + 5200, &started, NULL);
+    TEST_ASSERT_TRUE(started);
+    TEST_ASSERT_FALSE(w.no_tm);
+}
+
+// Tapis perdu pendant le décompte de départ : rien ne part, de nouveau armé, chrono à relancer.
+static void test_no_tm_during_countdown(void)
+{
+    setup(false);
+    ws_msg_t m = msg(WS_TIMER_OFF, true, 0, WS_T_SPEED, 1000, 1091, 60);
+    wf_on_msg(&w, &m, 0, t, &o);
+    wf_arm(&w, t);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_EQUAL(WF_STARTING, w.state);
+    bool started = false;
+    run(t + 2000, &started, NULL);
+    wf_set_tm(&w, false);
+    run(t + 6000, &started, NULL);
+    TEST_ASSERT_FALSE(started);
+    TEST_ASSERT_FALSE(o.warning);
+    TEST_ASSERT_EQUAL(WF_ARMED, w.state);
+    TEST_ASSERT_TRUE(w.no_tm);
+    wf_set_tm(&w, true);
+    run(t + 6000, &started, NULL);
+    TEST_ASSERT_FALSE(started);
+}
+
+// Reprise : chrono relancé sans tapis (pause montre), puis bouton Reprendre refusé après une coupure.
+static void test_no_tm_resume(void)
+{
+    setup(false);
+    start_running(500);
+    ws_msg_t m = w.msg;
+    m.timer = WS_TIMER_STOPPED;
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_EQUAL(WF_PAUSED, w.state);
+    wf_set_tm(&w, false);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_EQUAL(WF_PAUSED, w.state);     // pas de décompte de reprise
+    TEST_ASSERT_TRUE(w.no_tm);
+    wf_set_tm(&w, true);
+    bool started = false;
+    run(t + 8000, &started, NULL);
+    TEST_ASSERT_FALSE(started);
+    m.timer = WS_TIMER_STOPPED;
+    wf_on_msg(&w, &m, 0, t, &o);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_EQUAL(WF_RESUMING, w.state);
+    run(t + 5200, &started, NULL);
+    TEST_ASSERT_TRUE(started);
+
+    // Liaison perdue en marche : suspendu ; Reprendre refusé tant que le tapis n'est pas prêt.
+    wf_on_link_lost(&w, t);
+    wf_set_tm(&w, false);
+    TEST_ASSERT_EQUAL(WF_SUSPENDED, w.state);
+    TEST_ASSERT_FALSE(wf_resume_user(&w, t));
+    TEST_ASSERT_EQUAL(WF_SUSPENDED, w.state);
+    TEST_ASSERT_TRUE(w.no_tm);
+    m = w.msg;                                 // pause puis reprise sur la montre, toujours sans tapis
+    m.timer = WS_TIMER_STOPPED;
+    wf_on_msg(&w, &m, 0, t, &o);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_EQUAL(WF_SUSPENDED, w.state);
+    TEST_ASSERT_TRUE(w.no_tm);
+    wf_set_tm(&w, true);
+    TEST_ASSERT_TRUE(wf_resume_user(&w, t));
+    TEST_ASSERT_EQUAL(WF_RESUMING, w.state);
+}
+
+// Refus « tapis non connecté » oublié quand le tapis revient et repart à la console, ou quand le suivi est coupé.
+static void test_no_tm_cleared(void)
+{
+    setup(false);
+    start_running(500);
+    wf_on_link_lost(&w, t);
+    wf_set_tm(&w, false);
+    TEST_ASSERT_FALSE(wf_resume_user(&w, t));
+    TEST_ASSERT_TRUE(w.no_tm);
+    wf_set_tm(&w, true);
+    wf_on_console(&w, SEV_CONSOLE_START, 500, t);
+    TEST_ASSERT_EQUAL(WF_RUNNING, w.state);
+    TEST_ASSERT_FALSE(w.no_tm);
+
+    wf_on_link_lost(&w, t);
+    wf_set_tm(&w, false);
+    TEST_ASSERT_FALSE(wf_resume_user(&w, t));
+    TEST_ASSERT_TRUE(w.no_tm);
+    wf_disarm(&w);
+    TEST_ASSERT_FALSE(w.no_tm);
+}
+
 static void test_auto_rearm(void)
 {
     setup(true);
@@ -824,6 +946,28 @@ static void test_console_suspends_and_lost(void)
     TEST_ASSERT_TRUE(w.lost);
 }
 
+// Clé retirée 60 s, chrono de la montre en marche : le temps de l'étape continue, la reprise reste possible.
+static void test_key_then_console_start(void)
+{
+    setup(false);
+    start_running(800);
+    uint32_t el = w.step_elapsed_ms;
+    wf_on_console(&w, SEV_SAFETY_KEY, 800, t);
+    ws_msg_t m = msg(WS_TIMER_ON, true, 0, WS_T_SPEED, 800, 800, 600);
+    for (int i = 0; i < 12; i++) {
+        if (i == 6) wf_on_console(&w, SEV_CONSOLE_STOP, 0, t);   // clé remise
+        wf_on_msg(&w, &m, 0, t, &o);
+        run(t + 5000, NULL, NULL);
+    }
+    TEST_ASSERT_EQUAL(WF_SUSPENDED, w.state);
+    TEST_ASSERT_UINT32_WITHIN(200, 60000, w.step_elapsed_ms - el);
+    wf_on_console(&w, SEV_CONSOLE_START, 0, t);
+    TEST_ASSERT_EQUAL(WF_RUNNING, w.state);
+    uint16_t sp = 0;
+    run(t + 5200, NULL, &sp);
+    TEST_ASSERT_EQUAL_UINT16(800, sp);
+}
+
 static void test_free_run(void)
 {
     setup(false);
@@ -1400,9 +1544,14 @@ int main(void)
     RUN_TEST(test_first_msg_timer_running_needs_restart);
     RUN_TEST(test_anticipation_counts_start_warning);
     RUN_TEST(test_pause_resume_end);
+    RUN_TEST(test_no_tm_refuses_start);
+    RUN_TEST(test_no_tm_during_countdown);
+    RUN_TEST(test_no_tm_resume);
+    RUN_TEST(test_no_tm_cleared);
     RUN_TEST(test_auto_rearm);
     RUN_TEST(test_step_changes_and_hr);
     RUN_TEST(test_console_suspends_and_lost);
+    RUN_TEST(test_key_then_console_start);
     RUN_TEST(test_free_run);
     RUN_TEST(test_learned_start_and_record);
     RUN_TEST(test_no_learn_keeps_current);

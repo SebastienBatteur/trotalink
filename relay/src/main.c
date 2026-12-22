@@ -18,6 +18,7 @@
 #include "auth.h"
 #include "bundle.h"
 #include "ghupdate.h"
+#include "jlog.h"
 #include "mainlink.h"
 #include "net.h"
 #include "provision.h"
@@ -200,6 +201,18 @@ static int ident_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctx
     return 0;
 }
 
+// État du boîtier pour le champ (tapis prêt, départ refusé) : lu toutes les quelques secondes, rien de secret.
+static const ble_uuid128_t STATUS_UUID = BLE_UUID128_INIT(WS_STATUS_UUID128);
+static uint16_t s_status_handle;
+
+static int status_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *ctxt, void *arg)
+{
+    if (ctxt->op != BLE_GATT_ACCESS_OP_READ_CHR) return 0;
+    uint8_t b[WS_STATUS_LEN];
+    ws_status_encode(mainlink_watch_status(), b);
+    return os_mbuf_append(ctxt->om, b, sizeof b) == 0 ? 0 : BLE_ATT_ERR_INSUFFICIENT_RES;
+}
+
 static const struct ble_gatt_svc_def s_svcs[] = {
     {
         .type = BLE_GATT_SVC_TYPE_PRIMARY,
@@ -211,6 +224,8 @@ static const struct ble_gatt_svc_def s_svcs[] = {
              .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE, .val_handle = &s_auth_handle},
             {.uuid = &IDENT_UUID.u, .access_cb = ident_access, .flags = BLE_GATT_CHR_F_WRITE,
              .val_handle = &s_ident_handle},
+            {.uuid = &STATUS_UUID.u, .access_cb = status_access, .flags = BLE_GATT_CHR_F_READ,
+             .val_handle = &s_status_handle},
             {0},
         },
     },
@@ -377,6 +392,7 @@ static void led_task(void *arg)
             }
             pressed_since = 0;
         }
+        if (n % 20 == 0) jlog_tick();   // 1 fois par seconde
         bool busy = uartlink_ota_sending() || uartlink_ota_receiving() || bundle_busy();
         bool on = now < confirm_until ? true : busy ? (n & 1) : g_provisioning ? ((n / 5) & 1) : (f && now - f < 150);
         gpio_set_level(LED_GPIO, on ? 0 : 1);
@@ -393,6 +409,7 @@ void app_main(void)
     }
     ESP_ERROR_CHECK(e);
     ESP_ERROR_CHECK(esp_event_loop_create_default());
+    jlog_start();
     app_event("Relais %u.%u demarre (%s)", RELAY_VERSION >> 8, RELAY_VERSION & 0xFF,
               esp_app_get_description()->version);
 

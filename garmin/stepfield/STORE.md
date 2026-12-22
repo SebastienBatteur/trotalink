@@ -18,21 +18,31 @@ les versions suivantes devront être signées par la même clé** : le Store ref
 par une autre. Garder une copie de cette clé hors du PC (gestionnaire de mots de passe, comme les clés
 de signature du firmware).
 
-L'identifiant de l'app (`manifest.xml`, `4f1c2b8e…`) est celui de l'**app bêta** déposée le 2026-12-17
-(version 0.1.9, visible du seul compte du développeur). Il ne doit pas changer tant qu'on met à jour
-cette bêta. **Une app bêta ne peut pas devenir publique** (indiqué par Garmin sur la page de l'app) :
-la version publique sera une nouvelle app, avec un autre identifiant dans `manifest.xml`.
+Deux apps, deux identifiants (**une app bêta ne peut pas devenir publique**, indiqué par Garmin sur la page
+de l'app) :
+
+| App | Identifiant | Paquet |
+|---|---|---|
+| Publique ([fiche](https://apps.garmin.com/apps/2610639f-d0fd-41ba-b3f6-ad2a8a9464b9), version 0.3.1 déposée le 2026-12-21, approuvée le 2026-12-22) | `2aacf5f8…`, dans `manifest.xml` : **ne plus le changer** | `-Store` |
+| Bêta (déposée le 2026-12-17, version 0.3.1 ; visible du seul compte du développeur, reste « Pending ») | `4f1c2b8e…`, dans `champ_montres.ps1` | `-Store -Beta` |
+
+Les `.prg` des releases GitHub portent l'identifiant de l'app publique (celui de la bêta jusqu'à la v0.3.1).
 
 ## 2. Déposer (compte développeur Garmin)
 
 1. Tableau de bord développeur Connect IQ (apps.garmin.com, rubrique développeur), avec le compte
    Garmin du projet.
-2. « Upload an app » : le fichier `.iq`, puis la fiche (textes ci-dessous), l'icône et les captures.
-3. Nouvelle version de la **bêta** : page de l'app, « Upload New Version », même identifiant. Version
-   publique : « Upload an app » avec un nouvel identifiant ; Garmin la relit (quelques jours).
-4. Sur la montre : **supprimer d'abord le champ installé à la main** (`GARMIN\APPS\StepField.prg`,
-   même identifiant), puis installer depuis l'app Connect IQ du téléphone et remettre le champ sur
-   l'écran de l'activité Tapis de course.
+2. App publique : « Upload an app », le fichier `.iq` (sans « -beta »), **ne pas cocher « Beta App »**,
+   puis la fiche (textes ci-dessous), l'icône et les captures. Garmin la relit (de quelques jours à plus
+   d'une semaine).
+3. Nouvelle version d'une app déjà déposée (publique ou bêta) : page de l'app, « Upload New Version »,
+   avec le paquet de même identifiant.
+4. Sur la montre, une fois l'app approuvée : **supprimer d'abord la bêta** (app Connect IQ) **et tout
+   champ installé à la main** (`GARMIN\APPS`), puis installer l'app publique depuis l'app Connect IQ du
+   téléphone, remettre le champ sur l'écran de l'activité Tapis de course et ressaisir le code montre.
+   Le boîtier verra sans doute une nouvelle montre (l'`uniqueIdentifier` dépend de l'app, **à vérifier**) :
+   nouveau profil, donc limite, bornes FC et vitesses apprises à refaire ; « Montre suivie » à remettre
+   sur la première connectée avant, sinon le nouveau champ est refusé.
 5. Paramètres : app Connect IQ (ou Garmin Connect) → Mes apps → Etape tapis → Paramètres → « Code
    montre » = le code choisi dans la page du boîtier (Réglages → Montre).
 
@@ -53,7 +63,7 @@ montre.
 Ajoutez « Etape tapis » à un écran de l'activité Tapis de course. Le champ lit l'étape en cours de
 l'entraînement (cible d'allure ou de fréquence cardiaque, durée) et l'envoie en Bluetooth au boîtier
 Trotalink, qui règle la vitesse du tapis (tapis Bluetooth FTMS ; essayé sur le Domyos T900D). Il affiche l'état de
-la liaison, la cible convertie et le nombre d'envois.
+la liaison, la cible convertie et le nombre d'envois. Textes en français, anglais, néerlandais ou allemand, selon la langue de la montre.
 
 Nécessite le boîtier Trotalink (logiciel libre, à monter soi-même, voir trotalink.com). Sans boîtier, le champ affiche
 seulement « recherche ».
@@ -75,12 +85,12 @@ Data field for the Trotalink box: your treadmill follows the workout started on 
 Add "Etape tapis" to a data screen of the Treadmill activity. The field reads the current workout
 step (pace or heart-rate target, duration) and sends it over Bluetooth to the Trotalink box, which
 sets the treadmill speed (Bluetooth FTMS treadmills; tested on the Domyos T900D). It shows the link state, the
-converted target and a send counter. The on-watch text is in French.
+converted target and a send counter. The on-watch text follows the watch language: English, French, Dutch or German.
 
 Requires the Trotalink box (open-source software, build it yourself, see trotalink.com). Without it, the field only shows
-"recherche" (searching).
+"searching".
 
-Optional "Code montre" (watch code) setting: the code chosen in the box's web page. With a code, the
+Optional "Watch code" setting ("Code montre" in French): the code chosen in the box's web page. With a code, the
 box only accepts steps from this watch.
 
 Safety: always keep the treadmill safety key clipped on. The box announces every speed increase of
@@ -90,6 +100,52 @@ Tested on Epix Pro (Gen 2) 47 mm; other models are built but not yet tested.
 
 Independent open-source project, not affiliated with Garmin, Decathlon or Domyos.
 
+### Beschrijving (Nederlands)
+
+Dataveld voor het Trotalink-kastje: je loopband volgt de training die je op je horloge start.
+
+Zet "Etape tapis" op een gegevensscherm van de activiteit Loopband. Het veld leest de huidige stap van de training
+(doel voor tempo of hartslag, duur) en stuurt die via Bluetooth naar het Trotalink-kastje, dat de snelheid van de
+loopband instelt (Bluetooth FTMS-loopbanden; getest op de Domyos T900D). Het toont de status van de verbinding, het
+omgerekende doel en een teller van verzonden berichten. De tekst op het horloge volgt de taal van het horloge: Engels,
+Frans, Nederlands of Duits.
+
+Vereist het Trotalink-kastje (opensourcesoftware, zelf te bouwen, zie trotalink.com). Zonder kastje toont het veld
+alleen "zoeken".
+
+Optionele instelling "Horlogecode": de code die je op de webpagina van het kastje kiest. Met een code aanvaardt het
+kastje alleen stappen van dit horloge.
+
+Veiligheid: houd de veiligheidssleutel van de loopband altijd vastgeklikt. Het kastje kondigt elke snelheidsverhoging
+van 0,5 km/u of meer 5 s vooraf aan, en stopt met het aansturen van de loopband zodra je de console aanraakt.
+
+Getest op Epix Pro (Gen 2) 47 mm; de andere modellen zijn gecompileerd, maar nog niet getest.
+
+Onafhankelijk opensourceproject, niet verbonden met Garmin, Decathlon of Domyos.
+
+### Beschreibung (Deutsch)
+
+Datenfeld für die Trotalink-Box: Ihr Laufband folgt dem Training, das Sie auf der Uhr starten.
+
+Fügen Sie "Etape tapis" einer Datenseite der Aktivität Laufband hinzu. Das Feld liest den aktuellen Trainingsschritt
+(Ziel für Pace oder Herzfrequenz, Dauer) und sendet ihn per Bluetooth an die Trotalink-Box, die die Geschwindigkeit
+des Laufbands einstellt (Bluetooth-FTMS-Laufbänder; getestet mit dem Domyos T900D). Es zeigt den Verbindungsstatus,
+das umgerechnete Ziel und einen Zähler der Sendungen. Der Text auf der Uhr folgt der Sprache der Uhr: Englisch,
+Französisch, Niederländisch oder Deutsch.
+
+Erfordert die Trotalink-Box (Open-Source-Software, zum Selbstbauen, siehe trotalink.com). Ohne Box zeigt das Feld nur
+"Suche".
+
+Optionale Einstellung "Uhrencode": der Code, den Sie auf der Webseite der Box wählen. Mit einem Code nimmt die Box nur
+Schritte von dieser Uhr an.
+
+Sicherheit: Befestigen Sie den Sicherheitsschlüssel des Laufbands immer an Ihrer Kleidung. Die Box kündigt jede Erhöhung der
+Geschwindigkeit um 0,5 km/h oder mehr 5 s im Voraus an und steuert das Laufband nicht mehr, sobald Sie die Konsole
+berühren.
+
+Getestet mit Epix Pro (Gen 2) 47 mm; die anderen Modelle sind kompiliert, aber noch nicht getestet.
+
+Unabhängiges Open-Source-Projekt, nicht mit Garmin, Decathlon oder Domyos verbunden.
 ### Autorisations demandées (à justifier si Garmin le demande)
 
 - **Bluetooth Low Energy** : liaison avec le boîtier Trotalink (service « étape »).
@@ -103,6 +159,8 @@ voir `WatchIdent.mc`) partent vers le boîtier, en Bluetooth, jamais vers Intern
 
 - Icône du Store : `relay/src/web/icon.svg` exportée en PNG carré (même dessin que
   `resources/launcher_icon.png`).
+- Image « hero » (1440 × 720, une par langue) : `pwsh -File tools\store_hero.ps1 [-Langues nl,de]`, d'après
+  `tools/store_hero.html`, dans `garmin\stepfield\bin\release\trotalink-store-hero-<langue>.png`.
 - Captures : le champ dans le simulateur (Epix Pro 47 mm) en état « connecte » avec une cible
   d'allure, et en « recherche ».
 

@@ -86,6 +86,8 @@ typedef struct {
     uint8_t lrn_bpm;          // étape FC en cours partie d'une vitesse apprise (page) : FC visée…
     uint16_t lrn_cs;          // …et vitesse de départ ; 0 sinon
     bool capped;              // vitesse voulue par la FC bloquée par la limite : rien n'est appris de cette étape
+    bool tm_missing;          // tapis pas connecté (ou pas prêt) : aucun départ ni reprise
+    bool no_tm;               // départ ou reprise refusé faute de tapis : chrono à arrêter puis relancer
 } watchfollow_t;
 
 void wf_init(watchfollow_t *w, const wf_settings_t *cfg);
@@ -109,11 +111,15 @@ uint16_t wf_check_hr(const watchfollow_t *w, uint16_t cs, uint32_t now);
 // vitesse jusqu'à la 1re étape de la nouvelle ; un chrono qui tourne déjà ne fait ni partir ni repartir la bande.
 void wf_change_watch(watchfollow_t *w);
 void wf_set_incline(watchfollow_t *w, int16_t incline_dp);
+// Tapis prêt ou non. Sans tapis, un chrono lancé (ou relancé) ne fait ni décompte ni départ : no_tm, et il faudra
+// voir le chrono arrêté (avant ou après le retour du tapis) puis relancé, tapis prêt. Un décompte en cours est annulé.
+void wf_set_tm(watchfollow_t *w, bool ready);
 void wf_arm(watchfollow_t *w, uint32_t now);
 void wf_disarm(watchfollow_t *w);
 void wf_on_msg(watchfollow_t *w, const ws_msg_t *m, float belt_dist_m, uint32_t now, wf_out_t *out);
 void wf_on_console(watchfollow_t *w, safety_event_t ev, uint16_t belt_reported_cs, uint32_t now);
-void wf_resume_user(watchfollow_t *w, uint32_t now);
+// Bouton Reprendre ; false : refusé, tapis pas prêt.
+bool wf_resume_user(watchfollow_t *w, uint32_t now);
 void wf_on_hr(watchfollow_t *w, uint8_t bpm, uint32_t now);
 void wf_tick(watchfollow_t *w, const safety_t *s, float belt_dist_m, uint16_t belt_speed_cs,
              uint32_t now, wf_out_t *out);

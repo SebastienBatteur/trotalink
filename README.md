@@ -81,8 +81,9 @@ Other FTMS treadmills or other watches might work but have not been tried: see t
    treadmill: the main board's blue light flashes once per second.
 4. On the watch: Settings → Sensors & Accessories → Add New → Foot Pod → “Trotalink”.
    In the Treadmill activity settings: Broadcast Heart Rate → On.
-5. Install the “Etape tapis” data field (its name is the same in every language): copy the `.prg`
-   file from the release into `GARMIN\APPS` on the watch (Epix Pro 47 mm; 62 models in the
+5. Install the “Etape tapis” data field (its name is the same in every language) from the
+   [Connect IQ Store](https://apps.garmin.com/apps/2610639f-d0fd-41ba-b3f6-ad2a8a9464b9), or copy the
+   `.prg` file from the release into `GARMIN\APPS` on the watch (Epix Pro 47 mm; 62 models in the
    “toutes-montres” zip), then add it to a screen of the treadmill activity.
 6. Join the “Trotalink” Wi-Fi with your phone (it appears after 3 min on the very first start;
    original password: `changez-moi`): the page opens (otherwise `http://192.168.4.1`). In Settings,

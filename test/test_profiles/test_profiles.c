@@ -140,8 +140,8 @@ static void test_learn_lookup(void)
     TEST_ASSERT_EQUAL(980, hrl_lookup(&l, 135));
     TEST_ASSERT_EQUAL(1070, hrl_lookup(&l, 144));   // une seule mesure : pente courante, 0,1 km/h par bpm
     TEST_ASSERT_EQUAL(830, hrl_lookup(&l, 120));
-    TEST_ASSERT_EQUAL(0, hrl_lookup(&l, 119));      // trop loin : rien
-    TEST_ASSERT_EQUAL(0, hrl_lookup(&l, 151));
+    TEST_ASSERT_EQUAL(1140, hrl_lookup(&l, 151));   // loin des mesures : droite prolongée
+    TEST_ASSERT_EQUAL(0, hrl_lookup(&l, 100));      // la course prolongée tomberait sous 7 km/h
     hrl_record(&l, 155, 1180);
     TEST_ASSERT_EQUAL(1080, hrl_lookup(&l, 145));   // entre les deux
     TEST_ASSERT_TRUE(hrl_valid(&l));
@@ -166,6 +166,18 @@ static void test_learn_slope(void)
     hrl_record(&l, 135, 1000);   // bruit : plus vite avec une FC plus basse
     hrl_record(&l, 139, 960);
     TEST_ASSERT_TRUE(hrl_lookup(&l, 150) > hrl_lookup(&l, 135));
+}
+
+// Séance du 2026-12-21 : mesures de 106 à 135 bpm, Seuil à 159 (tenu à la main entre 12,4 et 13,3 km/h).
+static void test_learn_far(void)
+{
+    hrlearn_t l;
+    TEST_ASSERT_TRUE(hrl_parse(&l, "106:800,110:812,117:823,125:947,135:1045"));
+    TEST_ASSERT_UINT16_WITHIN(30, 1250, hrl_lookup(&l, 159));
+    TEST_ASSERT_TRUE(hrl_parse(&l, "110:800,140:1400"));   // pente forte : 10 bpm par km/h au-delà de 155
+    TEST_ASSERT_UINT16_WITHIN(10, 100, hrl_lookup(&l, 165) - hrl_lookup(&l, 155));
+    TEST_ASSERT_TRUE(hrl_parse(&l, "100:550"));            // marche seulement : pas de vitesse de course
+    TEST_ASSERT_EQUAL(0, hrl_lookup(&l, 159));
 }
 
 // Forme qui change : mêmes FC, 1 km/h de plus ; la droite monte peu à peu, voisines comprises.
@@ -428,6 +440,7 @@ int main(void)
     RUN_TEST(test_remove);
     RUN_TEST(test_learn_lookup);
     RUN_TEST(test_learn_slope);
+    RUN_TEST(test_learn_far);
     RUN_TEST(test_learn_follows_form);
     RUN_TEST(test_learn_walk_apart);
     RUN_TEST(test_steady_measure);

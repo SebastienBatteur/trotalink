@@ -26,12 +26,14 @@ void wf_arm(watchfollow_t *w, uint32_t now)
     w->free_run = false;
     w->hold_cs = 0;
     w->current_cs = 0;
+    w->no_tm = false;
 }
 
 void wf_disarm(watchfollow_t *w)
 {
     hrreg_stop(&w->hr);
     w->state = WF_DISARMED;
+    w->no_tm = false;
 }
 
 void wf_set_learn(watchfollow_t *w, const hrlearn_t *l)
@@ -42,6 +44,16 @@ void wf_set_learn(watchfollow_t *w, const hrlearn_t *l)
 }
 
 void wf_set_incline(watchfollow_t *w, int16_t incline_dp) { w->incline_dp = incline_dp; }
+
+void wf_set_tm(watchfollow_t *w, bool ready) { w->tm_missing = !ready; }
+
+// Chrono lancé sans tapis : rien ne part. Il faudra le voir arrêté puis relancé (tapis prêt) : un départ plus tard,
+// seul, surprendrait l'utilisateur, peut-être loin de la bande.
+static void refuse_no_tm(watchfollow_t *w)
+{
+    w->no_tm = true;
+    w->need_timer_off = true;
+}
 
 static bool flat(const watchfollow_t *w) { return w->incline_dp >= -WF_FLAT_DP && w->incline_dp <= WF_FLAT_DP; }
 
@@ -248,7 +260,9 @@ void wf_on_msg(watchfollow_t *w, const ws_msg_t *m, float dist, uint32_t now, wf
     switch (w->state) {
     case WF_ARMED:
         if (w->need_timer_off) {
-            if (!on) w->need_timer_off = false;
+            if (!on) w->need_timer_off = w->no_tm = false;
+        } else if (on && w->tm_missing) {
+            refuse_no_tm(w);
         } else if (on) {
             w->free_run = !m->workout_active;
             w->state = WF_STARTING;
@@ -273,16 +287,25 @@ void wf_on_msg(watchfollow_t *w, const ws_msg_t *m, float dist, uint32_t now, wf
         break;
     case WF_PAUSED:
         if (off) finish(w, out, true, now);
-        else if (!on) w->need_timer_off = false;
-        else if (!w->need_timer_off) {   // vrai : autre montre, dont le chrono tournait déjà
+        else if (!on) w->need_timer_off = w->no_tm = false;
+        else if (w->need_timer_off) {
+            // vrai : autre montre, dont le chrono tournait déjà, ou reprise refusée faute de tapis
+        } else if (w->tm_missing) {
+            refuse_no_tm(w);
+        } else {
             w->state = WF_RESUMING;
             w->phase_start_ms = now;
         }
         break;
     case WF_SUSPENDED:
         if (off) finish(w, out, false, now);
-        else if (!on) w->paused_seen = true;
-        else if (w->paused_seen) {
+        else if (!on) {
+            w->paused_seen = true;
+            w->no_tm = false;
+        } else if (w->paused_seen && w->tm_missing) {
+            w->paused_seen = false;
+            w->no_tm = true;
+        } else if (w->paused_seen) {
             w->state = WF_RESUMING;
             w->phase_start_ms = now;
         }
@@ -321,6 +344,7 @@ void wf_on_console(watchfollow_t *w, safety_event_t ev, uint16_t belt_cs, uint32
             w->state = w->free_run ? WF_FREE : WF_RUNNING;
             pacer_reset(&w->pacer, belt_cs);
             w->current_cs = belt_cs;
+            w->no_tm = false;   // tapis là et bande relancée : le refus d'avant ne vaut plus
         }
         break;
     default:
@@ -328,9 +352,13 @@ void wf_on_console(watchfollow_t *w, safety_event_t ev, uint16_t belt_cs, uint32
     }
 }
 
-void wf_resume_user(watchfollow_t *w, uint32_t now)
+bool wf_resume_user(watchfollow_t *w, uint32_t now)
 {
-    if (w->state != WF_SUSPENDED) return;
+    if (w->state != WF_SUSPENDED) return true;
+    if (w->tm_missing) {
+        w->no_tm = true;
+        return false;
+    }
     w->need_timer_off = false;
     if (w->have_msg && ws_timer_running(w->msg.timer)) {
         w->state = WF_RESUMING;
@@ -338,6 +366,7 @@ void wf_resume_user(watchfollow_t *w, uint32_t now)
     } else {
         w->state = WF_PAUSED;   // reprendra quand le chrono repartira
     }
+    return true;
 }
 
 void wf_on_link_lost(watchfollow_t *w, uint32_t now)
@@ -441,6 +470,13 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
     switch (w->state) {
     case WF_STARTING:
     case WF_RESUMING: {
+        if (w->tm_missing) {
+            // Tapis perdu pendant le décompte : rien ne part. Départ : de nouveau armé ; reprise : en pause. Dans les
+            // deux cas, chrono à arrêter puis relancer.
+            w->state = w->state == WF_STARTING ? WF_ARMED : WF_PAUSED;
+            refuse_no_tm(w);
+            return;
+        }
         // Avant le départ : réglages, profil et mesures du moment (ils ont pu changer depuis la 1re étape reçue).
         if (w->state == WF_STARTING && w->hr_step) start_hr(w, now, 0, learned_start(w, &w->msg.cur));
         uint16_t target = w->free_run ? safety_clamp_speed(s, w->cfg.open_cs) : cur_desired(w, s, now);
@@ -463,6 +499,7 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
             if (w->hr_step && w->state == WF_STARTING) start_hr(w, now, target, w->lrn_cs);
             else if (w->hr_step) resume_hr(w, now, target);
             w->state = w->free_run ? WF_FREE : WF_RUNNING;
+            w->no_tm = false;
         } else {
             out->warning = true;
             out->warning_left_ms = SAFETY_WARN_MS - el;

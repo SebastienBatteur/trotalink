@@ -1,0 +1,38 @@
+name: Problème pendant une séance (journal Trotalink)
+description: Signaler un problème avec le journal des séances exporté par la page du boîtier.
+title: "Problème : "
+labels: ["probleme"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        La page du boîtier (Journal → Séances enregistrées → Préparer → Signaler sur GitHub) remplit ce formulaire.
+        Le nom du Wi-Fi, les adresses IP et les noms des appareils et des profils sont masqués. **Tout ce qui est ici
+        devient public** : relisez le journal, et ne mettez ni nom, ni adresse, ni mot de passe dans l'explication.
+  - type: textarea
+    id: explication
+    attributes:
+      label: Explication
+      description: Ce qui s'est passé, ce que vous attendiez, à quelle heure à peu près.
+    validations:
+      required: true
+  - type: textarea
+    id: journal
+    attributes:
+      label: Journal
+      description: Le texte préparé par la page (ou le contenu du fichier trotalink-journal-….txt), sans le modifier.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: materiel
+    attributes:
+      label: Tapis et montre
+      description: Facultatif, par exemple « Domyos T900D, Epix Pro 47 mm ».
+  - type: checkboxes
+    id: securite
+    attributes:
+      label: Sécurité
+      options:
+        - label: La clé de sécurité était accrochée.
+          required: true

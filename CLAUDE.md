@@ -161,6 +161,17 @@ Projet PlatformIO séparé, qui partage `components/`.
   rapporté à l'app ; résultat et motif Wi-Fi écrits au journal au démarrage suivant. Au 1er démarrage sans Wi-Fi maison (3 min, une fois),
   appui court sur BOOT du relais ou bouton de la page (5 min), refusé si la bande tourne.
 - `watchauth` : « code montre » facultatif (voir Messages).
+- `jlog` + composant `journal` : journal des séances (événements, points vitesse / consigne / FC toutes les 2 s en
+  course) dans les 128 Ko libres en fin de flash (0x3E0000, après `ota_1`, hors table des partitions :
+  `esp_partition_register_external`), secteurs de 4 Ko en anneau, ~16 h. Une séance par départ de course (HIST_RESET)
+  s'il y a eu des points, une au démarrage du relais. Secteur suivant effacé d'avance, bande arrêtée depuis 1 min
+  (un effacement bloque la puce ~50 ms). Effacé par la remise à zéro. `GET /api/journal` (liste, G_AUTH) et
+  `?seg=3,5` (texte). Heure : `?now=` de la page sur `/api/state` (prise à plus de 30 s d'écart), ou SNTP
+  (`pool.ntp.org`) sur le Wi-Fi maison, 1 min après la connexion et bande arrêtée, puis une fois par jour ; enregistrée
+  dans le journal. Page, onglet Journal → « Séances enregistrées » : choix des séances, explication, texte masqué
+  (réseau, IP sauf 192.168.4.1, appareils, profils ; FC toutes les 10 s, moins souvent au-delà de 60 000 caractères),
+  fichier, ou issue GitHub (`.github/ISSUE_TEMPLATE/probleme.yml`, champs `explication` et `journal` préremplis par
+  l'adresse jusqu'à 7 000 caractères, sinon journal copié pour être collé).
 ### Champ de données Connect IQ (`garmin/stepfield/`)
 
 Champ « Etape tapis » à ajouter sur un écran de l'activité Tapis de course. Lit l'étape en cours
@@ -174,7 +185,7 @@ donc à chaque entrée dans l'activité), connexion, changement d'étape, envoi 
 
 ### Composants purs (`components/`, testés sur PC, sans Bluetooth ni écran)
 
-`ftms`, `footpod`, `safety`, `pacer`, `hrreg`, `workout`, `watchstep`, `watchfollow`, `course`, `essai`, `link`, `sha256`, `pageauth`, `fwsign` (partie pure : blocs de signature, versions ; la
+`ftms`, `footpod`, `safety`, `pacer`, `hrreg`, `workout`, `watchstep`, `watchfollow`, `course`, `essai`, `link`, `sha256`, `pageauth`, `journal`, `fwsign` (partie pure : blocs de signature, versions ; la
 vérification RSA est sur la carte).
 Code ESP-IDF partagé par les deux cartes : `uartlink` (sources dans `src/`, hors tests PC).
 
@@ -286,6 +297,15 @@ Sans code, tout est accepté (comportement d'avant). Le message d'étape ne chan
 test commun : code « tapis42 », défi 01…08 → `015ea5953c39df1c` (test PC `test_sha256` et test
 Connect IQ `AuthTest.mc` dans le simulateur).
 
+### État du boîtier → champ de données (`ws_status_encode`, 4 octets, depuis le 2026-12-22)
+
+Caractéristique 7a1b0005-… du service « étape », lue par le champ toutes les 3 s quand il n'a rien à envoyer :
+`0x53` 'S', version 1, drapeaux (b0 état de la carte principale de moins de 3 s, b1 tapis prêt, b2 départ refusé
+faute de tapis : `wf.notm`, b3 suivi de la montre), CRC-8. Le relais les tire de l'état JSON (`mainlink_watch_status`).
+Le champ affiche « Tapis non connecté » en rouge (b0 et pas b1), puis « Relancez le chrono » (b2). Profil refusé à 4
+caractéristiques : le champ se réenregistre avec 3 (sans cet état). Vecteur commun : drapeaux 0x0B → `53010bbd`
+(`test_link` et `AuthTest.mc`).
+
 ### Identification montre → relais → carte principale (`ws_ident_*`, 20 octets)
 
 Caractéristique 7a1b0004-… du service « étape », écrite une fois par connexion après
@@ -372,6 +392,13 @@ existe. Les cartes d'avant la signature acceptent n'importe quelle image.
   limite du moment, et une hausse due à la FC (FC de plus de 5 s) ou à la montre précédente est remplacée par la
   vitesse d'avant. `vitesse` et `demarrer` à la console série : 5 s
   d'alerte comme le reste.
+- Tapis non connecté (ou pas prêt) : aucun départ ni reprise par la montre, ni de compte à rebours, ni de bouton
+  Reprendre ; journal « Depart refuse : tapis non connecte », `wf.notm` → bandeau rouge sur la page et message sur la
+  montre. Il faut ensuite voir le chrono arrêté (avant ou après le retour du tapis) puis relancé, tapis prêt (même règle que l'armement).
+  **Vérifié le 2026-12-22** (v0.3.1-2-gd2485b7, Epix Pro, deux fois) : chrono lancé tapis éteint → refus, bandeau rouge
+  sur la page et « Tapis non connecté » en rouge sur la montre ; tapis prêt → arrêt puis relance du chrono → 5 s
+  d'alerte, départ à 4 km/h ; pause au chrono → pause de la bande. Journal des séances lu par la page (heure par
+  Internet et par la page, masquage). Texte d'un événement : 87 caractères au plus (`applog`, `text[88]`).
 - Pas de démarrage de la bande sans action explicite : bouton de la page, ou chrono de la
   montre **lancé après l'armement** (un chrono qui tournait déjà ne lance rien, même si le 1er
   message de la montre arrive après l'armement : il faut le voir arrêté puis relancé), ou démarrage
@@ -400,7 +427,10 @@ Le temps s'arrête pendant une suspension ; « Reprendre » relance après 5 s d
 
 - Armement : bouton « Suivre la montre », ou automatiquement si « démarrage par la montre » est
   coché (réglage mémorisé ; réarmement après chaque course).
-- Chrono lancé : 5 s d'alerte puis départ de la bande.
+- Chrono lancé : 5 s d'alerte puis départ de la bande. Au passage armé → départ (`control_on_step`, à la réception
+  de l'étape) : nouvelle séance du journal et de l'historique, distance du footpod à 0, parcours recalé au « départ
+  au km » (`on_watch_start`). Avant le 2026-12-22, ce code était dans le tick, qui ne voit jamais ce passage : rien
+  n'était remis à zéro. **À vérifier sur la montre** : distance du footpod qui repart de 0 en début d'activité.
 - Cible vitesse : milieu de la plage. Cible FC : régulation sur le milieu de la plage, bornes
   « FC min / max » de la page. Sans cible : vitesse gardée (1re étape : vitesse « étape
   ouverte », 4 km/h par défaut).
@@ -409,7 +439,10 @@ Le temps s'arrête pendant une suspension ; « Reprendre » relance après 5 s d
 - Course libre (chrono sans entraînement) : départ à la vitesse « étape ouverte », puis la
   console règle tout ; le firmware ne gère plus que pause/arrêt.
 - Reprise après une suspension console : bouton Reprendre, pause puis marche sur la montre, ou
-  démarrage à la console.
+  démarrage à la console (Status 0x04, ou vitesse qui quitte 0 : `beltstop_t`). Le 2026-12-21, après pause puis
+  marche à la console, le tapis est revenu seul à 10,1 km/h et le suivi est resté suspendu : retour annoncé en
+  Status 0x05, pris pour un « + » (cause déduite des courbes). Ce retour à la vitesse d'avant l'arrêt est
+  attendu 10 s (`safety_note_restart`) ; le temps de l'étape compte pendant la suspension. **Vérifié sur le tapis le 2026-12-22** (relance à la console après un Stop, puis clé retirée et remise).
 
 ### Anticipation (`pacer`, séances web et montre)
 
@@ -481,7 +514,9 @@ d'avance au-dessus, et une baisse part de la vitesse réelle. Validé : Base 38:
   entre les deux dernières minutes (une mesure par palier, prise tout de suite : la dérive vient après).
   À plat = 1 % au plus. Nouvelle mesure : même FC à ±2 bpm → moyenne 3/4–1/4 ; voisines à moins de 15 bpm
   rapprochées du quart de l'écart (dégressif). Marche (< 7 km/h) et course : une droite chacune. Pas
-  d'estimation à plus de 15 bpm des FC mesurées. Nouvelle étape FC : vitesse de la droite au lieu de celle du
+  de limite de FC : au-delà de 15 bpm des mesures, la droite de course est prolongée (depuis le 2026-12-21,
+  avec au plus 10 cs/bpm vers le haut, rien sous 7 km/h) ; avant, un Seuil à 159 bpm restait à la vitesse du
+  moment avec des mesures jusqu'à 135. **À vérifier sur le tapis.** Nouvelle étape FC : vitesse de la droite au lieu de celle du
   moment, y compris au départ si l'entraînement commence par elle ; pas à la reprise. Hausse ≥ 0,5 km/h : alerte de 5 s (`pacer`). Seulement le
   suivi de la montre (pas les séances web) et avec un profil actif. Réglage du boîtier `learn` (NVS `tapis`,
   coché par défaut, dans la sauvegarde) : décoché, ni lecture ni enregistrement (`wf_settings_t.no_learn`).
@@ -644,7 +679,7 @@ orange en cas d'erreur.
   `/api/factory`) ou console `usine` de la carte principale. Efface toute la NVS des deux cartes
   (carte principale d'abord, refusée comme une mise à jour), puis redémarrage : codes, Wi-Fi,
   mot de passe du point d'accès, réglages, parcours, sel d'identification, appairage de la montre
-  (à refaire). Le firmware reste. Physique : `esptool erase-region 0x9000 0x6000`. La NVS n'est pas
+  (à refaire), journal des séances du relais (secteur rebelle mis à zéro ; le journal n'est relu que si la NVS porte `jlog`/`clean`, écrit après un effacement complet : sans elle, effacé au démarrage avant toute lecture, fermé tant que ça échoue ; ordre `jr_factory` : marque retirée (sinon NVS effacée d'abord, sinon arrêt sans rien effacer), journal, NVS ; NVS qui ne s'efface pas : pas de redémarrage, la page le dit). Le firmware reste. Physique : `esptool erase-region 0x9000 0x6000` sur les deux cartes, plus `esptool erase-region 0x3E0000 0x20000` sur le relais (journal des séances, hors partitions). La NVS n'est pas
   chiffrée (choix, voir `SECURITY.md`). Après une remise à zéro, le relais passe d'abord 3 min en
   configuration Bluetooth : ni page ni point d'accès pendant ce temps.
 - **Sauvegarde / restauration** (2026-12-16, Entretien) : fichier `trotalink-config-AAAA-MM-JJ.json`,
@@ -841,6 +876,8 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
    **Blocage non expliqué** (2026-12-20 vers 20 h, v0.3.0) : carte principale figée à ~75 % d'un transfert de l'image du relais par
    `flash_relais.py` (UART et USB muets, COM5 en erreur 31) jusqu'à une coupure d'alimentation ; bande arrêtée. Les 3 autres
    transferts du jour ont réussi ; pas reproduit, trace perdue.
+   v0.3.1 publiée le 2026-12-20 et **installée depuis GitHub** par la page (les deux cartes, validées, réglages et code gardés) ;
+   1re recherche automatique ensuite « a jour », mais 148 octets restants au plus bas : marge encore faible.
 14. Sauvegarde / restauration (2026-12-16) : faite (voir Réglages et accès).
 
 ## À faire
@@ -848,7 +885,8 @@ Fait le 2026-12-13 sur Super Mini : **1, 2 (sauf allure en marche), 3, 4, 5, 6**
 - Code montre : l'app Garmin Connect n'affiche pas les paramètres d'un champ installé à la main
   (`.prg` dans `GARMIN\APPS`). Choix du 2026-12-17 : **publication sur le Connect IQ Store**
   (`garmin/stepfield/STORE.md`, paquet `.iq` par `tools\champ_montres.ps1 -Store`). App bêta déposée le
-  2026-12-17 ; une bêta ne peut pas devenir publique : la version publique demandera un nouvel identifiant.
+  2026-12-17 ; une bêta ne peut pas devenir publique : nouvel identifiant (`2aacf5f8…`) dans `manifest.xml` depuis le
+  2026-12-21, app publique déposée ce jour-là, **approuvée le 2026-12-22** (fiche publique : https://apps.garmin.com/apps/2610639f-d0fd-41ba-b3f6-ad2a8a9464b9) ; la bêta garde `4f1c2b8e…` (`champ_montres.ps1 -Beta`).
 - Raison d'un refus d'image affichée par la page : **vérifiée le 2026-12-18** (paquet à signature
   abîmée refusé par la carte principale, motif affiché ; version plus ancienne refusée par la page avant
   l'envoi). Page sur iPhone : champs à 16 px (Safari zoomait en touchant un champ), plus de défilement

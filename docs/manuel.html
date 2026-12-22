@@ -173,7 +173,7 @@
 <p>Sans code montre, tout appareil Bluetooth à portée peut envoyer des étapes au relais (elles restent soumises à la vitesse maximale et à l'alerte de 5 s). Avec un code, le relais envoie un défi aléatoire à chaque connexion ; le champ « Etape tapis » répond avec un calcul HMAC-SHA-256 du code, sans jamais l'envoyer. Les étapes d'un champ non autorisé sont refusées et le journal l'indique.</p>
 <ul>
   <li>Page : <span class="ui">Réglages</span> → <span class="ui">Montre (champ « Etape tapis »)</span> → <span class="ui">Code montre</span> (8 à 32 caractères, sans espace ni accent) → <span class="ui">Enregistrer</span>. <span class="ui">Supprimer</span> rouvre la liaison.</li>
-  <li>Montre : le champ doit venir du <strong>Connect IQ Store</strong> (publication en préparation), car l'app Garmin Connect n'affiche pas les paramètres d'un champ copié à la main dans <code>GARMIN\APPS</code>. Ensuite : app Garmin Connect → <span class="ui">Appareil</span> → <span class="ui">Activités et applications</span> → <span class="ui">Etape tapis</span> → <span class="ui">Paramètres</span> → <span class="ui">Code montre</span> : le même code.</li>
+  <li>Montre : le champ doit venir du <strong><a href="https://apps.garmin.com/apps/2610639f-d0fd-41ba-b3f6-ad2a8a9464b9">Connect IQ Store</a></strong>, car l'app Garmin Connect n'affiche pas les paramètres d'un champ copié à la main dans <code>GARMIN\APPS</code>. Ensuite : app Garmin Connect → <span class="ui">Appareil</span> → <span class="ui">Activités et applications</span> → <span class="ui">Etape tapis</span> → <span class="ui">Paramètres</span> → <span class="ui">Code montre</span> : le même code.</li>
   <li>Le champ affiche « connecte (code) » quand c'est bon, « code montre faux » ou « code montre ? » sinon. La carte <span class="ui">Montre</span> de la page dit si le champ connecté est autorisé.</li>
 </ul>
 <h3 id="mot-de-passe-ap">Mot de passe du point d'accès</h3>
@@ -343,7 +343,7 @@
   <li>Tapis à plat (1 % au plus) : en côte, rien n'est retenu. Rien non plus quand la vitesse maximale ou une borne FC empêche la bande d'aller à la vitesse voulue.</li>
   <li>Avec une seule mesure, la pente courante sert : 10 bpm par km/h. Elle s'ajuste à la vôtre quand les mesures sont assez écartées.</li>
   <li>Chaque nouvelle mesure corrige la droite peu à peu, pour suivre votre forme. Six mesures par profil.</li>
-  <li>À plus de 15 bpm des FC mesurées, la droite ne sert pas : la bande part de la vitesse du moment.</li>
+  <li>Loin des FC mesurées (un premier Seuil après des séances de base, par exemple), la droite de course est prolongée pour estimer la vitesse de départ, si elle donne au moins 7 km/h. Sinon (ni mesure proche, ni estimation de course d'au moins 7 km/h), la bande part de la vitesse du moment.</li>
   <li><strong>Vérifiée à chaque fois</strong> : une étape FC d'environ 4 min ou plus, partie d'une vitesse apprise, donne une mesure à sa fin. Si le départ était trop rapide ou trop lent, la droite se corrige toute seule.</li>
   <li><strong>Pas de hausse trop tôt</strong> : la FC met plusieurs minutes à suivre la bande. Partie d'une vitesse apprise, la régulation attend 3 min avant d'augmenter la vitesse. Les baisses restent possibles dès 90 s.</li>
   <li><strong>Jamais sans FC</strong> : si aucune FC n'est arrivée depuis 5 s, la bande ne va pas vers la vitesse apprise. Elle garde sa vitesse (au départ : celle d'une étape sans cible), puis la hausse est annoncée quand la FC revient.</li>

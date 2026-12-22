@@ -18,5 +18,7 @@
         <string id="Profile">profil</string>
         <string id="Challenge">defi</string>
         <string id="WriteErr">ecriture</string>
+        <string id="TmMissing">Tapis non connecte</string>
+        <string id="TmRestart">Relancez le chrono</string>
     </strings>
 </resources>

@@ -18,5 +18,7 @@
         <string id="Profile">profile</string>
         <string id="Challenge">challenge</string>
         <string id="WriteErr">write error</string>
+        <string id="TmMissing">Treadmill not connected</string>
+        <string id="TmRestart">Restart the timer</string>
     </strings>
 </resources>
