@@ -89,8 +89,9 @@ void jlog_start(void)
         // Marque non écrite : journal vide, utilisable ; il sera simplement effacé de nouveau au prochain démarrage.
         if (!s_on) {
             ESP_LOGE(TAG, "journal ancien pas efface : ferme");
-            app_event("Journal des seances d'avant la remise a zero PAS efface : effacez-le par USB "
-                      "(esptool erase-region 0x3E0000 0x20000 sur le relais)");
+            // Événements de 87 caractères au plus (journal de la page) : commande complète sur sa propre ligne.
+            app_event("Journal d'avant la remise a zero PAS efface : effacez-le par USB");
+            app_event("Relais : esptool erase-region 0x3E0000 0x20000");
         } else if (!marked) {
             ESP_LOGW(TAG, "journal efface, marque non ecrite");
         }
@@ -170,9 +171,16 @@ static void set_time(uint32_t epoch)
     settimeofday(&tv, NULL);
 }
 
+static bool s_time_pending;   // repère d'heure à écrire après une mise à jour
+
 static void note_time(void)
 {
-    if (!s_on || updating()) return;   // l'heure du relais est réglée quand même ; seul le repère manque
+    if (!s_on) return;
+    if (updating()) {   // l'heure du relais est réglée ; le repère attend la fin de la mise à jour (jlog_tick)
+        s_time_pending = true;
+        return;
+    }
+    s_time_pending = false;
     app_lock();
     if (s_on) jr_time(&s_j, app_now_ms(), jlog_epoch());
     app_unlock();
@@ -216,6 +224,7 @@ void jlog_tick(void)
         sntp_set_sync_interval(24u * 3600u * 1000u);
         esp_sntp_init();
     }
+    if (s_time_pending && !updating()) note_time();   // mise à jour finie (ou abandonnée) : repère d'heure en retard
     if (s_sntp_synced && !updating()) {   // repère écrit après la mise à jour
         s_sntp_synced = false;
         bool first = !s_sntp_ok;

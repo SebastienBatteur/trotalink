@@ -33,14 +33,13 @@ def remplacements():
 
 
 def masque(t):
-    t = re.sub(r"(connexion a ).*", r"\1[réseau]", t, count=1)   # 1er remplacement, écrit à part (accent)
     for rx, n, r in remplacements():
         t = rx.sub(r, t, count=n)
     return t
 
 
 def main():
-    if len(list(remplacements())) < 4:
+    if len(list(remplacements())) < 5:   # Wi-Fi, appareil oublié, appareil autorisé, profil, guillemets
         sys.exit("jMask introuvable ou changé de forme dans la page")
     ko = 0
     for entree, attendu in CAS:
