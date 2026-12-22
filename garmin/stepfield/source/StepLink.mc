@@ -16,6 +16,7 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
     const CHAR = BluetoothLowEnergy.stringToUuid("7a1b0002-3c6e-4f8a-9d2b-5e4f6a7b8c9d");
     const AUTH = BluetoothLowEnergy.stringToUuid("7a1b0003-3c6e-4f8a-9d2b-5e4f6a7b8c9d");
     const IDENT = BluetoothLowEnergy.stringToUuid("7a1b0004-3c6e-4f8a-9d2b-5e4f6a7b8c9d");
+    const STATUS = BluetoothLowEnergy.stringToUuid("7a1b0005-3c6e-4f8a-9d2b-5e4f6a7b8c9d");
 
     var state = "recherche";
     var sent = 0;
@@ -24,6 +25,9 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
     var _auth = null;
     var _ident = null;       // caractéristique d'identification (relais d'avant l'essai : absente)
     var _identOk = false;    // message 'I' accepté sur cette connexion
+    var _status = null;      // état du boîtier (relais d'avant : absent)
+    var _statusAt = -100000; // dernière lecture (ms)
+    var tmFlags = -1;        // drapeaux lus (tapis prêt, départ refusé), -1 : inconnus
     var _identTries = 0;     // essais (5 au plus, espacés de 5 s) : un refus ne bloque pas les étapes
     var _identAt = -100000;  // dernier essai (ms)
     var _authed = false;
@@ -61,23 +65,37 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
         startAuth();
     }
 
-    function start() {
-        var profile = {
-            :uuid => SERVICE,
-            :characteristics => [
-                { :uuid => CHAR, :descriptors => [] },
-                { :uuid => AUTH, :descriptors => [] },
-                { :uuid => IDENT, :descriptors => [] }
-            ]
-        };
-        try {
-            BluetoothLowEnergy.registerProfile(profile);
-        } catch (e) {
-            state = "profil " + e.getErrorMessage();
-            logLine("registerProfile: " + e.getErrorMessage());
-            return;
+    var _withStatus = true;   // profil avec l'état du boîtier ; sans lui si la montre le refuse
+
+    // Profil du service « étape ». Le nombre de caractéristiques par profil n'est pas documenté par Garmin : si la
+    // montre refuse les 4, le champ repart avec les 3 d'avant (sans le message « Tapis non connecté »).
+    function register() as Boolean {
+        var chars = [
+            { :uuid => CHAR, :descriptors => [] },
+            { :uuid => AUTH, :descriptors => [] },
+            { :uuid => IDENT, :descriptors => [] }
+        ];
+        if (_withStatus) {
+            chars.add({ :uuid => STATUS, :descriptors => [] });
         }
-        BluetoothLowEnergy.setScanState(BluetoothLowEnergy.SCAN_STATE_SCANNING);
+        try {
+            BluetoothLowEnergy.registerProfile({ :uuid => SERVICE, :characteristics => chars });
+        } catch (e) {
+            logLine("registerProfile: " + e.getErrorMessage());
+            if (_withStatus) {
+                _withStatus = false;
+                return register();
+            }
+            state = "profil " + e.getErrorMessage();
+            return false;
+        }
+        return true;
+    }
+
+    function start() {
+        if (register()) {
+            BluetoothLowEnergy.setScanState(BluetoothLowEnergy.SCAN_STATE_SCANNING);
+        }
     }
 
     function stop() {
@@ -88,10 +106,15 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
     }
 
     function onProfileRegister(uuid, status) {
+        logLine("profil enregistre: " + status + (_withStatus ? "" : " (sans etat du boitier)"));
+        if (status != BluetoothLowEnergy.STATUS_SUCCESS && _withStatus) {
+            _withStatus = false;
+            register();
+            return;
+        }
         if (status != BluetoothLowEnergy.STATUS_SUCCESS) {
             state = "profil " + status;
         }
-        logLine("profil enregistre: " + status);
     }
 
     function onScanResults(scanResults) {
@@ -135,12 +158,15 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
         _identAt = -100000;
         _writeFails = 0;
         _rescanAt = -1;
+        tmFlags = -1;
+        _statusAt = -100000;
         if (cs == BluetoothLowEnergy.CONNECTION_STATE_CONNECTED) {
             _device = device;
             var svc = device.getService(SERVICE);
             _chr = (svc != null) ? svc.getCharacteristic(CHAR) : null;
             _auth = (svc != null) ? svc.getCharacteristic(AUTH) : null;
             _ident = (svc != null) ? svc.getCharacteristic(IDENT) : null;
+            _status = (svc != null) ? svc.getCharacteristic(STATUS) : null;
             state = (_chr != null) ? "connecte" : "service absent";
             _lastKey = "";
             startAuth();
@@ -149,6 +175,7 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
             _chr = null;
             _auth = null;
             _ident = null;
+            _status = null;
             state = "connexion";
         }
         logLine("ESP32 : " + state);
@@ -183,6 +210,15 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
 
     function onCharacteristicRead(characteristic, status, value) {
         _pending = false;
+        if (characteristic.getUuid().equals(STATUS)) {
+            var f = (status == BluetoothLowEnergy.STATUS_SUCCESS) ? statusFlags(value) : -1;
+            if ((f & 2) != (tmFlags & 2) || (f & 4) != (tmFlags & 4)) {
+                logLine("boitier: " + ((f < 0 || (f & 1) == 0) ? "etat inconnu" : ((f & 2) != 0 ? "tapis pret" : "tapis non connecte")
+                    + ((f & 4) != 0 ? ", depart refuse" : "")));
+            }
+            tmFlags = f;
+            return;
+        }
         if (!characteristic.getUuid().equals(AUTH)) {
             return;
         }
@@ -288,6 +324,17 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
             }
         }
         if (key.equals(_lastKey) && nowMs - _lastSend < 5000) {
+            // Rien à envoyer : état du boîtier lu toutes les 3 s (jamais à la place d'une étape qui change).
+            if (_status != null && nowMs - _statusAt >= 3000) {
+                _statusAt = nowMs;
+                try {
+                    _status.requestRead();
+                    _pending = true;
+                    _pendingSince = nowMs;
+                } catch (e) {
+                    tmFlags = -1;
+                }
+            }
             return;
         }
         try {
@@ -315,6 +362,15 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
 function logLine(s as String) as Void {
     var c = System.getClockTime();
     System.println(c.hour.format("%02d") + ":" + c.min.format("%02d") + ":" + c.sec.format("%02d") + " " + s);
+}
+
+// État du boîtier (4 octets : 'S', version 1, drapeaux, CRC-8) ; -1 s'il est illisible. Drapeaux : 1 état connu,
+// 2 tapis prêt, 4 départ refusé faute de tapis, 8 suivi de la montre (components/watchstep, WS_ST_*).
+function statusFlags(v) as Number {
+    if (v == null || v.size() != 4 || v[0] != 0x53 || v[1] != 1 || v[3] != identCrc8(v, 3)) {
+        return -1;
+    }
+    return v[2];
 }
 
 // Espaces au début et à la fin (clavier du téléphone) retirés.

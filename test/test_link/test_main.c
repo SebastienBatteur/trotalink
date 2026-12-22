@@ -96,6 +96,15 @@ static void test_watchstep_roundtrip(void)
     TEST_ASSERT_FALSE(ws_decode(b, WS_LEN - 1, &d));
 }
 
+// État du boîtier lu par le champ : vecteur commun avec le champ Connect IQ (StepLink.mc, statusOk).
+static void test_watch_status(void)
+{
+    uint8_t b[WS_STATUS_LEN];
+    ws_status_encode(WS_ST_VALID | WS_ST_TM_READY | WS_ST_WATCH, b);
+    const uint8_t want[WS_STATUS_LEN] = {0x53, 0x01, 0x0B, 0xBD};
+    TEST_ASSERT_EQUAL_HEX8_ARRAY(want, b, WS_STATUS_LEN);
+}
+
 // Découpe un message en morceaux comme le fait uartlink_send_msg.
 static int split(uint8_t kind, uint8_t id, const uint8_t *d, size_t n, uint8_t parts[][LINK_MAX_PAYLOAD], size_t *lens)
 {
@@ -163,6 +172,7 @@ static void test_zone_mid(void)
 int main(void)
 {
     UNITY_BEGIN();
+    RUN_TEST(test_watch_status);
     RUN_TEST(test_roundtrip_with_garbage);
     RUN_TEST(test_corrupted_byte_loses_one_frame);
     RUN_TEST(test_empty_payload);

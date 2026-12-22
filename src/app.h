@@ -93,6 +93,7 @@ typedef struct {
     uint32_t warning_left_ms;
     uint16_t warning_cs;
     uint16_t last_cmd_cs;          // dernière consigne envoyée par nous
+    beltstop_t beltstop;           // arrêt à la console ou clé retirée, puis relance
     cmdcheck_t cmdcheck;           // la dernière consigne a-t-elle été appliquée ?
     settings_t settings;
     bool ota_busy;

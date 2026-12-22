@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "app.h"
+#include "jlog.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -32,6 +33,7 @@ void app_event_text(const char *b)
     snprintf(s_log[s_seq % LOG_N].text, sizeof s_log[0].text, "%s", b);
     s_seq++;
     app_unlock();
+    jlog_event(b);
 }
 
 void app_event(const char *fmt, ...)

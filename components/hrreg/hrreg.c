@@ -138,8 +138,8 @@ bool hrl_valid(const hrlearn_t *l)
 static int dist_bpm(uint8_t a, uint8_t b) { return a > b ? a - b : b - a; }
 
 // Droite v = v0 + pente × (FC − x0) par les mesures de course (run) ou de marche. false : aucune mesure
-// à HRL_REACH_BPM au plus de cette FC.
-static bool line_at(const hrlearn_t *l, bool run, uint8_t bpm, float *v, float *slope)
+// à HRL_REACH_BPM au plus de cette FC. far : la droite est prolongée au-delà, avec au plus la pente courante.
+static bool line_at(const hrlearn_t *l, bool run, bool far, uint8_t bpm, float *v, float *slope)
 {
     float x0 = 0, v0 = 0, sxx = 0, sxy = 0;
     int n = 0, lo = 255, hi = 0;
@@ -151,7 +151,9 @@ static bool line_at(const hrlearn_t *l, bool run, uint8_t bpm, float *v, float *
         if (l->bpm[i] > hi) hi = l->bpm[i];
         n++;
     }
-    if (n == 0 || (int)bpm < lo - HRL_REACH_BPM || (int)bpm > hi + HRL_REACH_BPM) return false;
+    lo -= HRL_REACH_BPM;
+    hi += HRL_REACH_BPM;
+    if (n == 0 || (!far && ((int)bpm < lo || (int)bpm > hi))) return false;
     x0 /= (float)n;
     v0 /= (float)n;
     for (int i = 0; i < l->n; i++) {
@@ -166,6 +168,8 @@ static bool line_at(const hrlearn_t *l, bool run, uint8_t bpm, float *v, float *
     if (k > HRL_SLOPE_MAX) k = HRL_SLOPE_MAX;
     *slope = k;
     *v = v0 + k * ((float)bpm - x0);
+    // Loin au-dessus des mesures, une pente trop forte (peu de mesures) ferait partir trop vite.
+    if ((int)bpm > hi && k > HRL_SLOPE) *v -= (k - HRL_SLOPE) * (float)((int)bpm - hi);
     return true;
 }
 
@@ -180,7 +184,7 @@ void hrl_record(hrlearn_t *l, uint8_t bpm, uint16_t cs)
     if (!hrreg_valid_bpm(bpm) || cs < 100 || cs > 2500) return;
     bool run = cs >= HRL_RUN_CS;
     float v, k = HRL_SLOPE;
-    if (line_at(l, run, bpm, &v, &k)) {
+    if (line_at(l, run, false, bpm, &v, &k)) {
         // Les mesures voisines suivent la forme du moment : elles se rapprochent du quart de l'écart,
         // de moins en moins jusqu'à HRL_REACH_BPM.
         float e = (float)cs - v;
@@ -245,7 +249,10 @@ bool hrreg_settled(const hrreg_t *r, uint32_t now, uint16_t *cs)
 uint16_t hrl_lookup(const hrlearn_t *l, uint8_t bpm)
 {
     float v, k;
-    if (!line_at(l, true, bpm, &v, &k) && !line_at(l, false, bpm, &v, &k)) return 0;
+    if (!line_at(l, true, false, bpm, &v, &k) && !line_at(l, false, false, bpm, &v, &k)) {
+        // Loin des mesures : droite de course prolongée, tant qu'elle reste une vitesse de course.
+        if (!line_at(l, true, true, bpm, &v, &k) || v < HRL_RUN_CS) return 0;
+    }
     return v < 100 ? 0 : v > 2500 ? 2500 : round10((int)(v + 0.5f));
 }
 

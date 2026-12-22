@@ -344,7 +344,7 @@
   <li>Treadmill flat (1% at most): nothing is stored on an incline. Nothing either when the maximum speed or an HR bound prevents the belt from reaching the required speed.</li>
   <li>With a single measurement, the usual slope is used: 10 bpm per km/h. It adjusts to yours once the measurements are far enough apart.</li>
   <li>Each new measurement corrects the line little by little, to follow your fitness. Six measurements per profile.</li>
-  <li>More than 15 bpm away from the measured HRs, the line is not used: the belt starts from its current speed.</li>
+  <li>Far from the measured HRs (a first threshold session after base runs, for example), the line is extended to estimate the starting speed. Without any running measurement, the belt starts from its current speed.</li>
   <li><strong>Checked every time</strong>: an HR step of about 4 min or more that started at a learned speed gives a measurement when it ends. If the start was too fast or too slow, the line corrects itself.</li>
   <li><strong>No early increase</strong>: HR takes several minutes to catch up with the belt. When it starts from a learned speed, heart rate control waits 3 min before increasing the speed. Decreases remain possible from 90 s.</li>
   <li><strong>Never without HR</strong>: if no HR has arrived for 5 s, the belt does not go to the learned speed. It keeps its speed (at the start: that of a step without target), then the increase is announced when the HR comes back.</li>

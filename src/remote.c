@@ -62,7 +62,7 @@ static int state_json(char *b, size_t bn)
         "\"warn\":{\"on\":%d,\"left\":%lu,\"cs\":%u},"
         "\"run\":{\"state\":\"%s\",\"idx\":%u,\"n\":%u,\"el\":%lu,\"total\":%lu,\"left\":%lu,\"kind\":%d,\"hrt\":%u,\"hravg\":%u},"
         "\"wf\":{\"state\":\"%s\",\"lost\":%d,\"have\":%d,\"active\":%d,\"timer\":%u,\"idx\":%u,\"type\":%u,\"lo\":%u,"
-        "\"hi\":%u,\"dt\":%u,\"dur\":%u,\"nv\":%d,\"ntype\":%u,\"nlo\":%u,\"nhi\":%u,\"hrt\":%u},"
+        "\"hi\":%u,\"dt\":%u,\"dur\":%u,\"nv\":%d,\"ntype\":%u,\"nlo\":%u,\"nhi\":%u,\"hrt\":%u,\"notm\":%d},"
         "\"set\":{\"limit\":%u,\"wstart\":%d,\"open\":%u,\"hrmin\":%u,\"hrmax\":%u,\"learn\":%d},\"prof\":{\"rev\":%u,\"act\":%d,\"pn\":\"%s\",\"plim\":%u,\"fgn\":%d,\"lrn\":%u,\"lcs\":%u},\"ota\":%d,"
         "\"crs\":{\"ld\":%d,\"on\":%d,\"susp\":%d,\"done\":%d,\"n\":%u,\"step\":%u,\"pos\":%ld,\"tgt\":%d,"
         "\"sent\":%d,\"ok\":%d,\"rk\":%d,\"rmin\":%d,\"rmax\":%d,\"scale\":%u,\"max\":%d,\"start\":%lu},"
@@ -83,7 +83,7 @@ static int state_json(char *b, size_t bn)
         rn->hr.active ? rn->hr.p.target_bpm : 0, rn->hr.last_avg,
         wf_state_name(w->state), w->lost, w->have_msg, w->msg.workout_active, w->msg.timer, w->msg.index,
         w->msg.cur.type, w->msg.cur.lo, w->msg.cur.hi, w->msg.cur.dur_type, w->msg.cur.dur, w->msg.next_valid,
-        w->msg.next.type, w->msg.next.lo, w->msg.next.hi, w->hr.active ? w->hr.p.target_bpm : 0,
+        w->msg.next.type, w->msg.next.lo, w->msg.next.hi, w->hr.active ? w->hr.p.target_bpm : 0, w->no_tm,
         a->settings.user_limit_cs, a->settings.watch_start, a->settings.open_cs, a->settings.hr_min_cs,
         a->settings.hr_max_cs, a->settings.learn, a->prof_rev, a->prof_active, pact ? pact->name : "", pact ? pact->limit_cs : 0, a->w_foreign,
         a->mode == MODE_WATCH && a->wf.hr_step ? a->wf.lrn_bpm : 0, a->mode == MODE_WATCH && a->wf.hr_step ? a->wf.lrn_cs : 0, a->ota_busy,
@@ -240,8 +240,8 @@ static void call(uint8_t id, const char *path, const char *body)
         bool ok = control_start_workout(body, err, sizeof err);
         result(id, ok, ok ? "seance lancee" : err);
     } else if (!strcmp(path, "/api/resume")) {
-        control_resume();
-        result(id, true, "reprise");
+        bool ok = control_resume();
+        result(id, ok, ok ? "reprise" : "tapis non connecte");
     } else if (!strcmp(path, "/api/follow")) {
         bool on = body[0] != '0';
         bool ok = control_follow(on);
