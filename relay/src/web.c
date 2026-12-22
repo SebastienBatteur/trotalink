@@ -395,10 +395,18 @@ static esp_err_t h_hist(httpd_req_t *r)
 static esp_err_t h_journal(httpd_req_t *r)
 {
     if (!guard(r, G_AUTH)) return ESP_OK;
+    // Au plus 16 séances et 79 caractères par demande (la page découpe) : une demande plus longue est refusée, jamais
+    // prise pour une demande de liste.
     char q[96], v[80];
-    if (httpd_req_get_url_query_str(r, q, sizeof q) == ESP_OK && httpd_query_key_value(q, "seg", v, sizeof v) == ESP_OK)
-        return jlog_send_segments(r, v);
-    return jlog_send_list(r);
+    esp_err_t e = httpd_req_get_url_query_str(r, q, sizeof q);
+    if (e == ESP_ERR_NOT_FOUND) return jlog_send_list(r);
+    if (e == ESP_OK) e = httpd_query_key_value(q, "seg", v, sizeof v);
+    if (e == ESP_ERR_NOT_FOUND) return jlog_send_list(r);
+    if (e != ESP_OK) {
+        httpd_resp_set_status(r, "400 Bad Request");
+        return httpd_resp_sendstr(r, "trop de seances demandees");
+    }
+    return jlog_send_segments(r, v);
 }
 
 static esp_err_t h_log(httpd_req_t *r)

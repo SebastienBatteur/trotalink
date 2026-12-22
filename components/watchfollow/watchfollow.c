@@ -33,6 +33,7 @@ void wf_disarm(watchfollow_t *w)
 {
     hrreg_stop(&w->hr);
     w->state = WF_DISARMED;
+    w->no_tm = false;
 }
 
 void wf_set_learn(watchfollow_t *w, const hrlearn_t *l)
@@ -343,6 +344,7 @@ void wf_on_console(watchfollow_t *w, safety_event_t ev, uint16_t belt_cs, uint32
             w->state = w->free_run ? WF_FREE : WF_RUNNING;
             pacer_reset(&w->pacer, belt_cs);
             w->current_cs = belt_cs;
+            w->no_tm = false;   // tapis là et bande relancée : le refus d'avant ne vaut plus
         }
         break;
     default:

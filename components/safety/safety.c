@@ -160,9 +160,11 @@ const char *safety_reason_name(safety_reason_t r)
 
 void bs_on_stop(beltstop_t *b, uint16_t reported_cs)
 {
+    // Vitesse d'avant l'arrêt prise au premier arrêt seulement : un 2e Status pendant le même arrêt (clé remise,
+    // Stop rappuyé) arrive après la décélération et ne doit pas la remplacer.
+    if (!b->stopped) b->stop_cs = b->run_cs;
     b->stopped = true;
     b->zero = reported_cs == 0;
-    b->stop_cs = b->run_cs;
 }
 
 bool bs_on_speed(beltstop_t *b, uint16_t reported_cs)

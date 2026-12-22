@@ -342,6 +342,28 @@ static void test_no_tm_resume(void)
     TEST_ASSERT_EQUAL(WF_RESUMING, w.state);
 }
 
+// Refus « tapis non connecté » oublié quand le tapis revient et repart à la console, ou quand le suivi est coupé.
+static void test_no_tm_cleared(void)
+{
+    setup(false);
+    start_running(500);
+    wf_on_link_lost(&w, t);
+    wf_set_tm(&w, false);
+    TEST_ASSERT_FALSE(wf_resume_user(&w, t));
+    TEST_ASSERT_TRUE(w.no_tm);
+    wf_set_tm(&w, true);
+    wf_on_console(&w, SEV_CONSOLE_START, 500, t);
+    TEST_ASSERT_EQUAL(WF_RUNNING, w.state);
+    TEST_ASSERT_FALSE(w.no_tm);
+
+    wf_on_link_lost(&w, t);
+    wf_set_tm(&w, false);
+    TEST_ASSERT_FALSE(wf_resume_user(&w, t));
+    TEST_ASSERT_TRUE(w.no_tm);
+    wf_disarm(&w);
+    TEST_ASSERT_FALSE(w.no_tm);
+}
+
 static void test_auto_rearm(void)
 {
     setup(true);
@@ -1525,6 +1547,7 @@ int main(void)
     RUN_TEST(test_no_tm_refuses_start);
     RUN_TEST(test_no_tm_during_countdown);
     RUN_TEST(test_no_tm_resume);
+    RUN_TEST(test_no_tm_cleared);
     RUN_TEST(test_auto_rearm);
     RUN_TEST(test_step_changes_and_hr);
     RUN_TEST(test_console_suspends_and_lost);

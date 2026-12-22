@@ -394,7 +394,7 @@ existe. Les cartes d'avant la signature acceptent n'importe quelle image.
   d'alerte comme le reste.
 - Tapis non connecté (ou pas prêt) : aucun départ ni reprise par la montre, ni de compte à rebours, ni de bouton
   Reprendre ; journal « Depart refuse : tapis non connecte », `wf.notm` → bandeau rouge sur la page et message sur la
-  montre. Une fois le tapis prêt, il faut voir le chrono arrêté puis relancé (même règle que l'armement).
+  montre. Il faut ensuite voir le chrono arrêté (avant ou après le retour du tapis) puis relancé, tapis prêt (même règle que l'armement).
 - Pas de démarrage de la bande sans action explicite : bouton de la page, ou chrono de la
   montre **lancé après l'armement** (un chrono qui tournait déjà ne lance rien, même si le 1er
   message de la montre arrive après l'armement : il faut le voir arrêté puis relancé), ou démarrage
@@ -672,7 +672,7 @@ orange en cas d'erreur.
   `/api/factory`) ou console `usine` de la carte principale. Efface toute la NVS des deux cartes
   (carte principale d'abord, refusée comme une mise à jour), puis redémarrage : codes, Wi-Fi,
   mot de passe du point d'accès, réglages, parcours, sel d'identification, appairage de la montre
-  (à refaire), journal des séances du relais. Le firmware reste. Physique : `esptool erase-region 0x9000 0x6000`. La NVS n'est pas
+  (à refaire), journal des séances du relais. Le firmware reste. Physique : `esptool erase-region 0x9000 0x6000` sur les deux cartes, plus `esptool erase-region 0x3E0000 0x20000` sur le relais (journal des séances, hors partitions). La NVS n'est pas
   chiffrée (choix, voir `SECURITY.md`). Après une remise à zéro, le relais passe d'abord 3 min en
   configuration Bluetooth : ni page ni point d'accès pendant ce temps.
 - **Sauvegarde / restauration** (2026-12-16, Entretien) : fichier `trotalink-config-AAAA-MM-JJ.json`,

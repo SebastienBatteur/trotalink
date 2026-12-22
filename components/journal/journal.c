@@ -13,15 +13,20 @@ typedef struct {
     uint32_t seq, seg, seg_t;
 } hdr_t;
 
-static bool read_hdr(const journal_t *j, uint16_t s, hdr_t *h)
+// En-tête du secteur s : 1 valide, 0 absent (secteur vierge, autre contenu ou écriture coupée), -1 flash illisible.
+// Dernier octet encore à 0xFF : en-tête coupé pendant son écriture (le temps de séance n'atteint jamais 0xFF000000).
+static int hdr_at(const journal_t *j, uint16_t s, hdr_t *h)
 {
     uint8_t b[JR_HDR];
-    if (!j->f.read(j->f.ctx, (uint32_t)s * JR_SECTOR, b, JR_HDR) || rd32(b) != MAGIC) return false;
+    if (!j->f.read(j->f.ctx, (uint32_t)s * JR_SECTOR, b, JR_HDR)) return -1;
+    if (rd32(b) != MAGIC || b[JR_HDR - 1] == 0xFF) return 0;
     h->seq = rd32(b + 4);
     h->seg = rd32(b + 8);
     h->seg_t = rd32(b + 12);
     return h->seq != 0xFFFFFFFFu;
 }
+
+static bool read_hdr(const journal_t *j, uint16_t s, hdr_t *h) { return hdr_at(j, s, h) == 1; }
 
 // Lecteur d'un secteur par fenêtres de WIN octets.
 typedef struct {
@@ -63,7 +68,15 @@ static uint32_t next_rec(reader_t *r, uint32_t off, uint8_t *b)
     case JR_HR: n = 3; break;
     default: return 0;
     }
-    return get(r, off, b, n) ? n : 0;
+    // Dernier octet encore à 0xFF : écriture coupée (aucun enregistrement complet ne finit par 0xFF : FC ≤ 254,
+    // texte sans 0xFF, poids fort d'une heure, d'un écart ou d'un temps de marche jamais à 0xFF).
+    return get(r, off, b, n) && b[n - 1] != 0xFF ? n : 0;
+}
+
+// Texte copié sans octet 0xFF (marque d'une écriture coupée ; jamais en UTF-8).
+static void copy_text(uint8_t *d, const char *s, size_t n)
+{
+    for (size_t i = 0; i < n; i++) d[i] = (uint8_t)s[i] == 0xFF ? '?' : (uint8_t)s[i];
 }
 
 static bool sector_blank(const journal_t *j, uint16_t s)
@@ -94,7 +107,9 @@ bool jr_mount(journal_t *j, const jr_flash_t *f, uint16_t nsec)
     bool any = false;
     hdr_t h, best = {0};
     for (uint16_t s = 0; s < nsec; s++) {
-        if (read_hdr(j, s, &h) && (!any || h.seq > best.seq)) {
+        int k = hdr_at(j, s, &h);
+        if (k < 0) return false;   // illisible : surtout pas « vide », le 1er enregistrement effacerait l'historique
+        if (k && (!any || h.seq > best.seq)) {
             any = true;
             best = h;
             j->head = s;
@@ -113,7 +128,12 @@ bool jr_mount(journal_t *j, const jr_flash_t *f, uint16_t nsec)
         switch (b[0]) {
         case JR_SEG: j->seg++; j->seg_t = 0; j->seg_points = false; j->belt = j->cmd = 0xFFFF; break;
         case JR_EVT: j->seg_t += rd16(b + 1); break;
-        case JR_PT: j->seg_t += rd16(b + 1); j->belt = rd16(b + 3); j->cmd = rd16(b + 5); j->seg_points = true; break;
+        case JR_PT:
+            j->seg_t += rd16(b + 1);
+            j->belt = rd16(b + 3);
+            j->cmd = rd16(b + 5);
+            j->seg_points = j->sec_pt = true;
+            break;
         case JR_TIME: j->seg_t += rd16(b + 1); break;
         case JR_GAP: j->seg_t += rd32(b + 1); break;
         case JR_HR: j->seg_t += b[1]; j->seg_points = true; break;
@@ -140,6 +160,7 @@ static bool new_sector(journal_t *j)
     j->head = next;
     j->off = JR_HDR;
     j->seq++;
+    j->sec_pt = false;   // le lecteur repart de zéro à chaque secteur : il faudra un point complet
     return true;
 }
 
@@ -183,7 +204,7 @@ void jr_segment(journal_t *j, uint32_t now_ms, uint32_t epoch, uint32_t uptime_s
     b[1] = (uint8_t)(8 + n);
     wr32(b + 2, epoch);
     wr32(b + 6, uptime_s);
-    memcpy(b + 10, text, n);
+    copy_text(b + 10, text, n);
     put(j, b, 10 + n);   // l'en-tête d'un secteur neuf porte encore la séance d'avant : SEG la termine
     j->seg++;
     j->seg_t = 0;
@@ -202,7 +223,7 @@ void jr_event(journal_t *j, uint32_t now_ms, const char *text)
     b[0] = JR_EVT;
     wr16(b + 1, (uint16_t)dt);
     b[3] = (uint8_t)n;
-    memcpy(b + 4, text, n);
+    copy_text(b + 4, text, n);
     put(j, b, 4 + n);
     j->seg_t += dt;
 }
@@ -211,7 +232,11 @@ void jr_point(journal_t *j, uint32_t now_ms, uint16_t belt_cs, uint16_t cmd_cs, 
 {
     if (!j->ok) return;
     uint32_t dt = advance(j, now_ms);
-    if (j->seg_points && belt_cs == j->belt && cmd_cs == j->cmd && dt <= 0xFF) {
+    if (hr == 0xFF) hr = 0xFE;   // 0xFF : marque d'une écriture coupée
+    // Point court seulement dans un secteur qui a déjà un point complet et qu'il ne remplira pas : le lecteur repart
+    // de zéro à chaque secteur et ne saurait pas la vitesse.
+    bool opens = j->off == 0 || j->off + 3 > JR_SECTOR;
+    if (j->seg_points && j->sec_pt && !opens && belt_cs == j->belt && cmd_cs == j->cmd && dt <= 0xFF) {
         uint8_t b[3] = {JR_HR, (uint8_t)dt, hr};
         put(j, b, sizeof b);
     } else {
@@ -223,6 +248,7 @@ void jr_point(journal_t *j, uint32_t now_ms, uint16_t belt_cs, uint16_t cmd_cs, 
         put(j, b, sizeof b);
         j->belt = belt_cs;
         j->cmd = cmd_cs;
+        j->sec_pt = true;
     }
     j->seg_t += dt;
     j->seg_points = true;
@@ -246,17 +272,32 @@ void jr_prepare(journal_t *j)
     if (!make_blank(j, next)) j->ok = false;
 }
 
-void jr_erase_all(journal_t *j)
+// Secteur qu'on n'arrive pas à effacer : tout à zéro (l'écriture ne fait que passer des 1 à 0), plus d'en-tête lisible.
+static bool zero_fill(journal_t *j, uint16_t s)
 {
-    for (uint16_t s = 0; s < j->nsec; s++) j->f.erase(j->f.ctx, (uint32_t)s * JR_SECTOR);
+    static const uint8_t z[256];
+    for (uint32_t o = 0; o < JR_SECTOR; o += sizeof z)
+        if (!j->f.write(j->f.ctx, (uint32_t)s * JR_SECTOR + o, z, sizeof z)) return false;
+    return true;
+}
+
+bool jr_erase_all(journal_t *j)
+{
+    bool all = true, first = false;
+    for (uint16_t s = 0; s < j->nsec; s++) {
+        bool erased = j->f.erase(j->f.ctx, (uint32_t)s * JR_SECTOR);
+        if (s == 0) first = erased;
+        if (!erased && !zero_fill(j, s)) all = false;
+    }
     jr_flash_t f = j->f;
     uint16_t n = j->nsec;
     memset(j, 0, sizeof *j);
     j->f = f;
     j->nsec = n;
-    j->ok = true;
+    j->ok = all;   // un secteur encore lisible : plus rien n'est écrit (l'appelant le signale)
     j->belt = j->cmd = 0xFFFF;
-    j->ready = 1;   // secteur 0 vierge
+    j->ready = first ? 1 : 0;   // secteur 0 vierge seulement si son effacement a réussi
+    return all;
 }
 
 void jr_iter(const journal_t *j, bool (*cb)(const jr_rec_t *r, void *ctx), void *ctx)

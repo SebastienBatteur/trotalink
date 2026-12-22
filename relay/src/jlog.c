@@ -81,7 +81,7 @@ void jlog_event(const char *text)
 {
     if (!s_on || updating()) return;
     app_lock();
-    jr_event(&s_j, app_now_ms(), text);
+    if (s_on) jr_event(&s_j, app_now_ms(), text);   // revu sous verrou : remise à zéro pendant l'attente
     app_unlock();
 }
 
@@ -90,24 +90,29 @@ void jlog_point(uint16_t belt_cs, uint16_t cmd_cs, uint8_t hr)
     if (!s_on || updating()) return;
     app_lock();
     s_last_point_ms = app_now_ms();
-    jr_point(&s_j, s_last_point_ms, belt_cs, cmd_cs, hr);
+    if (s_on) jr_point(&s_j, s_last_point_ms, belt_cs, cmd_cs, hr);
     app_unlock();
 }
 
 void jlog_run_start(void)
 {
-    if (!s_on) return;
+    if (!s_on || updating()) return;
     app_lock();
-    jr_segment(&s_j, app_now_ms(), jlog_epoch(), app_now_ms() / 1000, "course", false);
+    if (s_on) jr_segment(&s_j, app_now_ms(), jlog_epoch(), app_now_ms() / 1000, "course", false);
     app_unlock();
 }
 
-void jlog_erase(void)
+bool jlog_erase(void)
 {
-    if (!s_on) return;
+    if (!s_part) return true;   // pas de zone du journal
     app_lock();
-    jr_erase_all(&s_j);
+    // Plus aucune écriture jusqu'au redémarrage (vu sous verrou par les appels qui attendaient) : rien d'avant la
+    // remise à zéro ne revient après l'effacement.
+    s_on = false;
+    bool ok = jr_erase_all(&s_j);
     app_unlock();
+    if (!ok) ESP_LOGE(TAG, "journal : un secteur n'a pu etre ni efface ni mis a zero");
+    return ok;
 }
 
 static void set_time(uint32_t epoch)
@@ -118,9 +123,9 @@ static void set_time(uint32_t epoch)
 
 static void note_time(void)
 {
-    if (!s_on) return;
+    if (!s_on || updating()) return;   // l'heure du relais est réglée quand même ; seul le repère manque
     app_lock();
-    jr_time(&s_j, app_now_ms(), jlog_epoch());
+    if (s_on) jr_time(&s_j, app_now_ms(), jlog_epoch());
     app_unlock();
 }
 
@@ -149,7 +154,7 @@ void jlog_tick(void)
     // Effacement du secteur suivant à l'avance (la puce est bloquée ~50 ms) : bande arrêtée seulement.
     if (s_on && calm) {
         app_lock();
-        jr_prepare(&s_j);
+        if (s_on) jr_prepare(&s_j);
         app_unlock();
     }
     // Heure par Internet : un seul petit paquet (UDP), une fois le Wi-Fi maison stable et la bande arrêtée ; puis
@@ -162,7 +167,7 @@ void jlog_tick(void)
         sntp_set_sync_interval(24u * 3600u * 1000u);
         esp_sntp_init();
     }
-    if (s_sntp_synced) {
+    if (s_sntp_synced && !updating()) {   // repère écrit après la mise à jour
         s_sntp_synced = false;
         bool first = !s_sntp_ok;
         s_sntp_ok = true;
@@ -298,10 +303,14 @@ esp_err_t jlog_send_segments(httpd_req_t *r, const char *ids)
 {
     memset(&o, 0, sizeof o);
     o.r = r;
-    for (const char *p = ids; *p && o.nids < 16;) {
+    for (const char *p = ids; *p;) {
         char *e;
         unsigned long v = strtoul(p, &e, 10);
         if (e == p) break;
+        if (o.nids == 16) {   // la page découpe par 16 : plus, ce serait un rapport incomplet sans le dire
+            httpd_resp_set_status(r, "400 Bad Request");
+            return httpd_resp_sendstr(r, "16 seances au plus par demande");
+        }
         o.ids[o.nids++] = (uint32_t)v;
         p = *e == ',' ? e + 1 : e;
     }

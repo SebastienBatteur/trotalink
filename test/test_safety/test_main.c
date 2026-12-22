@@ -132,6 +132,22 @@ static void test_restart_seen_by_speed(void)
     TEST_ASSERT_FALSE(bs_on_speed(&b, 100));
 }
 
+// Deux Status pendant le même arrêt (Stop puis clé) : la vitesse d'avant l'arrêt reste celle du premier.
+static void test_stop_speed_kept(void)
+{
+    beltstop_t b = {0};
+    TEST_ASSERT_FALSE(bs_on_speed(&b, 800));
+    bs_on_stop(&b, 800);
+    TEST_ASSERT_FALSE(bs_on_speed(&b, 400));      // décélération
+    TEST_ASSERT_FALSE(bs_on_speed(&b, 0));
+    bs_on_stop(&b, 0);                            // clé retirée bande arrêtée
+    TEST_ASSERT_EQUAL_UINT16(800, b.stop_cs);
+    TEST_ASSERT_TRUE(bs_on_speed(&b, 100));       // relance : arrêt terminé
+    TEST_ASSERT_FALSE(bs_on_speed(&b, 600));
+    bs_on_stop(&b, 600);                          // arrêt suivant : nouvelle vitesse
+    TEST_ASSERT_EQUAL_UINT16(600, b.stop_cs);
+}
+
 static void test_warning_rule(void)
 {
     TEST_ASSERT_FALSE(safety_requires_warning(400, 440));
@@ -236,6 +252,7 @@ int main(void)
     RUN_TEST(test_key_and_control_lost);
     RUN_TEST(test_restart_speed);
     RUN_TEST(test_restart_seen_by_speed);
+    RUN_TEST(test_stop_speed_kept);
     RUN_TEST(test_warning_rule);
     RUN_TEST(test_stopcheck);
     return UNITY_END();

@@ -755,9 +755,18 @@ $('es-gh').onclick=()=>{const R=esReport();if(!R||!S.gh||!S.gh.repo)return;const
 
 // ---------- séances enregistrées (journal du relais) ----------
 // Lecture protégée par le code d'accès (FC) : requête signée comme une commande, réponse en texte.
-async function authText(url){if(!DEV)return null;const c=nextCtr(),bh='-';
-  const r=await fetch(url,{cache:'no-store',headers:{'X-TL':'1','X-Dev':DEV.id,'X-Ctr':c,'X-Body':bh,'X-Mac':TLA.reqMac(DEV.k,'GET',url,c,bh)}});
-  const t=await r.text();return r.ok&&t[0]=='#'?t:null}
+// Sans clé d'appareil (pas de code, point d'accès) : requête simple, le relais décide comme pour la liste.
+async function authText(url){try{const h={'X-TL':'1'};
+  if(DEV){const c=nextCtr(),bh='-';Object.assign(h,{'X-Dev':DEV.id,'X-Ctr':c,'X-Body':bh,'X-Mac':TLA.reqMac(DEV.k,'GET',url,c,bh)})}
+  const r=await fetch(url,{cache:'no-store',headers:h});
+  const t=await r.text();return r.ok&&t[0]=='#'?t:null}catch(e){return null}}
+// Séances choisies, par demandes de 16 au plus et 79 caractères (limites du relais) ; null si l'une échoue.
+async function jFetch(ids){const parts=[];let cur=[];
+  for(const id of ids){if(cur.length&&(cur.length==16||(cur.concat(id).join(',')).length>79)){parts.push(cur);cur=[]}cur.push(id)}
+  if(cur.length)parts.push(cur);
+  let all='';for(const p of parts){const t=await authText('/api/journal?seg='+p.join(','));if(t==null)return null;
+    all+=all?t.slice(t.indexOf('\n')+1):t}
+  return all}
 const p2=n=>String(n).padStart(2,'0');
 const hms=s=>p2(Math.floor(s/3600))+':'+p2(Math.floor(s/60)%60)+':'+p2(Math.floor(s)%60);
 const jDate=e=>{const d=new Date(e*1000);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())};
@@ -773,7 +782,9 @@ $('jload').onclick=()=>busy('jload','Lecture…',async()=>{
   $('jform').hidden=!segs.length;$('jout').hidden=true});
 // Masque ce qui pourrait identifier quelqu'un : nom du Wi-Fi, adresses IP, appareils, profils.
 function jMask(t){return t.replace(/(connexion a ).*/,/*x*/'$1[réseau]').replace(/\b(\d{1,3}\.){3}\d{1,3}\b/g,a=>a=='192.168.4.1'?a:'[IP]')
-  .replace(/(Appareil ).*?( oublie)/,/*x*/'$1[appareil]$2').replace(/'[^']*'/g,/*x*/"'[profil]'")}
+  .replace(/(Appareil ).*?( oublie)/,/*x*/'$1[appareil]$2').replace(/(appareil autorise : ).*\)/,/*x*/'$1[appareil])')
+  // Nom de profil entier, apostrophes comprises : « profil 'Montre d'Alice' actif », « (profil 'X') », « 'X' oublie ».
+  .replace(/([Pp]rofil ')(.*?)('(?= oublie| actif| \(|\)|$))/g,/*x*/'$1[profil]$3').replace(/'[^']*'/g,/*x*/"'[profil]'")}
 // Texte lisible : événements, points où la vitesse ou la consigne change, FC toutes les `every` s.
 function jFormat(raw,every){const by={};
   for(const l of raw.split('\n')){const m=/^([SEPT]) (\d+) (\d+) ?(.*)$/.exec(l);if(!m)continue;(by[m[2]]=by[m[2]]||[]).push([m[1],+m[3],m[4]])}
@@ -794,7 +805,7 @@ let jUrl='',jName='';
 $('jprep').onclick=()=>busy('jprep','Préparation…',async()=>{
   const ids=[...document.querySelectorAll(/*x*/'#jlist input:checked')].map(e=>e.dataset.seg);
   if(!ids.length){alert('Choisissez au moins une séance.');return}
-  const raw=await authText('/api/journal?seg='+ids.join(','));if(raw==null){alert('Lecture impossible : code d\'accès demandé ou boîtier injoignable.');return}
+  const raw=await jFetch(ids);if(raw==null){alert('Lecture impossible : code d\'accès demandé ou boîtier injoignable.');return}
   const head=/*x*/'Trotalink : relais '+(S&&S.rfw||'?')+/*x*/', carte principale '+(S&&S.fw||'?')+/*x*/'\nv = vitesse de la bande, c = consigne (km/h), fc = FC (bpm) ; « * » début de séance\n';
   let every=10,txt;
   // Une issue GitHub fait 65 536 caractères au plus : FC moins souvent si besoin (dit dans le texte).

@@ -139,7 +139,7 @@ Erfordert die Trotalink-Box (Open-Source-Software, zum Selbstbauen, siehe trotal
 Optionale Einstellung "Uhrencode": der Code, den Sie auf der Webseite der Box wählen. Mit einem Code nimmt die Box nur
 Schritte von dieser Uhr an.
 
-Sicherheit: Lassen Sie den Sicherheitsschlüssel des Laufbands immer eingesteckt. Die Box kündigt jede Erhöhung der
+Sicherheit: Befestigen Sie den Sicherheitsschlüssel des Laufbands immer an Ihrer Kleidung. Die Box kündigt jede Erhöhung der
 Geschwindigkeit um 0,5 km/h oder mehr 5 s im Voraus an und steuert das Laufband nicht mehr, sobald Sie die Konsole
 berühren.
 

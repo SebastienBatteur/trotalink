@@ -11,7 +11,8 @@
 //   0x05 GAP   dt u32 (écart de plus de 6553,5 s)
 //   0x06 HR    dt u8, FC u8 (point dont vitesse et consigne n'ont pas changé)
 // dt : temps depuis l'enregistrement précédent de la séance, en 0,1 s. Une coupure de courant pendant une écriture ne
-// perd que l'enregistrement en cours (le suivant repart dans un secteur neuf).
+// perd que l'enregistrement en cours (le suivant repart dans un secteur neuf) : un enregistrement ou un en-tête dont le
+// dernier octet est encore à 0xFF est incomplet. Chaque secteur a un PT avant son premier HR.
 #pragma once
 #include <stdbool.h>
 #include <stddef.h>
@@ -47,6 +48,7 @@ typedef struct {
     bool seg_points;      // la séance en cours a des points
     uint16_t belt, cmd;   // dernier point écrit
     uint16_t ready;       // secteur suivant déjà effacé (n° + 1 ; 0 : aucun)
+    bool sec_pt;          // le secteur en cours a déjà un point complet (PT)
 } journal_t;
 
 // Enregistrement relu, avec sa séance et son temps depuis le début de la séance (0,1 s).
@@ -70,8 +72,8 @@ void jr_point(journal_t *j, uint32_t now_ms, uint16_t belt_cs, uint16_t cmd_cs, 
 void jr_time(journal_t *j, uint32_t now_ms, uint32_t epoch);
 // Efface à l'avance le secteur suivant (moment calme : l'effacement bloque la puce ~50 ms).
 void jr_prepare(journal_t *j);
-// Efface tout (remise à zéro complète).
-void jr_erase_all(journal_t *j);
+// Efface tout (remise à zéro complète). Un secteur qui ne s'efface pas est mis à zéro ; false s'il reste lisible.
+bool jr_erase_all(journal_t *j);
 // Parcourt les enregistrements du plus ancien au plus récent ; cb rend false pour arrêter.
 void jr_iter(const journal_t *j, bool (*cb)(const jr_rec_t *r, void *ctx), void *ctx);
 // Octets occupés.

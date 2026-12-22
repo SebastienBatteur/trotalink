@@ -34,6 +34,7 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
     var _code = "";
     var _pending = false;
     var _pendingSince = 0;
+    var _pendingStep = false;   // l'opération en attente est l'envoi d'une étape (sinon lecture d'état, code, identification)
     var _lastSend = -100000;
     var _lastKey = "";
     var _authRetryAt = -1;   // prochain essai d'authentification (ms), -1 : aucun
@@ -193,6 +194,7 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
         try {
             _auth.requestRead();
             _pending = true;
+            _pendingStep = false;
             _pendingSince = System.getTimer();
             state = "code...";
         } catch (e) {
@@ -231,6 +233,7 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
         try {
             _auth.requestWrite(tag, { :writeType => BluetoothLowEnergy.WRITE_TYPE_WITH_RESPONSE });
             _pending = true;
+            _pendingStep = false;
             _pendingSince = System.getTimer();
         } catch (e) {
             state = "code: " + e.getErrorMessage();
@@ -306,7 +309,9 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
                 startAuth();   // défi ou réponse perdus : on recommence
                 return;
             }
-            stepLost();
+            if (_pendingStep) {
+                stepLost();   // seulement une étape perdue (pas une lecture d'état ou l'identification)
+            }
         }
         if (_pending || !_authed) {
             return;
@@ -317,6 +322,7 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
             try {
                 _ident.requestWrite(watchIdent(), { :writeType => BluetoothLowEnergy.WRITE_TYPE_WITH_RESPONSE });
                 _pending = true;
+                _pendingStep = false;
                 _pendingSince = nowMs;
                 return;
             } catch (e) {
@@ -330,6 +336,7 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
                 try {
                     _status.requestRead();
                     _pending = true;
+                    _pendingStep = false;
                     _pendingSince = nowMs;
                 } catch (e) {
                     tmFlags = -1;
@@ -340,6 +347,7 @@ class StepLink extends BluetoothLowEnergy.BleDelegate {
         try {
             _chr.requestWrite(msg, { :writeType => BluetoothLowEnergy.WRITE_TYPE_WITH_RESPONSE });
             _pending = true;
+            _pendingStep = true;
             _pendingSince = nowMs;
             _lastSend = nowMs;
             if (!key.equals(_lastKey)) {

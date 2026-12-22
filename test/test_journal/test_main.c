@@ -8,24 +8,27 @@
 #define NSEC 4
 static uint8_t s_flash[NSEC * JR_SECTOR];
 static int s_erases;
+static int s_bad_read = -1;   // secteur illisible (-1 : aucun)
+static bool s_no_erase, s_no_write;
 
 static bool f_read(void *c, uint32_t off, void *b, uint32_t n)
 {
     (void)c;
-    if (off + n > sizeof s_flash) return false;
+    if (off + n > sizeof s_flash || (s_bad_read >= 0 && off / JR_SECTOR == (uint32_t)s_bad_read)) return false;
     memcpy(b, s_flash + off, n);
     return true;
 }
 static bool f_write(void *c, uint32_t off, const void *b, uint32_t n)
 {
     (void)c;
-    if (off + n > sizeof s_flash) return false;
+    if (off + n > sizeof s_flash || s_no_write) return false;
     for (uint32_t i = 0; i < n; i++) s_flash[off + i] &= ((const uint8_t *)b)[i];
     return true;
 }
 static bool f_erase(void *c, uint32_t off)
 {
     (void)c;
+    if (s_no_erase) return false;
     memset(s_flash + off, 0xFF, JR_SECTOR);
     s_erases++;
     return true;
@@ -37,6 +40,8 @@ void setUp(void)
 {
     memset(s_flash, 0xFF, sizeof s_flash);
     s_erases = 0;
+    s_bad_read = -1;
+    s_no_erase = s_no_write = false;
     TEST_ASSERT_TRUE(jr_mount(&j, &F, NSEC));
 }
 void tearDown(void) {}
@@ -193,6 +198,80 @@ static void test_long_text(void)
     TEST_ASSERT_EQUAL(JR_TEXT_MAX, (int)strlen(s_r[1].text));
 }
 
+// Vitesse inchangée sur plusieurs secteurs : chaque secteur commence par un point complet, la vitesse relue reste juste.
+static void test_sector_starts_with_full_point(void)
+{
+    jr_segment(&j, 0, 0, 0, "a", true);
+    for (int i = 0; i < 1800; i++) jr_point(&j, (uint32_t)(i + 1) * 1000u, 1000, 1000, 120);
+    read_all();
+    TEST_ASSERT_TRUE(s_n > 1000);
+    for (int i = 0; i < s_n; i++)
+        if (s_r[i].type == JR_PT) {
+            TEST_ASSERT_EQUAL_UINT16(1000, s_r[i].belt);
+            TEST_ASSERT_EQUAL_UINT16(1000, s_r[i].cmd);
+        }
+}
+
+// Point coupé après son 1er octet : pas de vitesse 655,35 km/h ni de FC 255 au redémarrage.
+static void test_torn_point(void)
+{
+    jr_segment(&j, 0, 0, 0, "a", true);
+    jr_point(&j, 1000, 800, 800, 120);
+    uint32_t end = j.off;
+    s_flash[j.head * JR_SECTOR + end] = JR_PT;
+    TEST_ASSERT_TRUE(jr_mount(&j, &F, NSEC));
+    jr_point(&j, 3000, 900, 900, 125);
+    read_all();
+    TEST_ASSERT_EQUAL(3, s_n);
+    for (int i = 0; i < s_n; i++) TEST_ASSERT_TRUE(s_r[i].belt <= 900 && s_r[i].hr != 255);
+    TEST_ASSERT_EQUAL_UINT16(900, s_r[2].belt);
+}
+
+// En-tête coupé (dernier octet jamais écrit) : secteur ignoré.
+static void test_torn_header(void)
+{
+    jr_segment(&j, 0, 0, 0, "a", true);
+    jr_event(&j, 100, "avant");
+    uint8_t *h = s_flash + 1 * JR_SECTOR;   // secteur suivant : début d'en-tête seulement
+    memcpy(h, s_flash, 12);
+    h[4] = 9;
+    TEST_ASSERT_TRUE(jr_mount(&j, &F, NSEC));
+    TEST_ASSERT_EQUAL_UINT16(0, j.head);
+    read_all();
+    TEST_ASSERT_EQUAL(2, s_n);
+}
+
+// Flash illisible au démarrage : pas monté (jamais pris pour un journal vide).
+static void test_read_error_not_empty(void)
+{
+    jr_segment(&j, 0, 0, 0, "a", true);
+    s_bad_read = 0;
+    TEST_ASSERT_FALSE(jr_mount(&j, &F, NSEC));
+    jr_event(&j, 100, "rien");
+    s_bad_read = -1;
+    TEST_ASSERT_TRUE(jr_mount(&j, &F, NSEC));
+    read_all();
+    TEST_ASSERT_EQUAL(1, s_n);
+    TEST_ASSERT_EQUAL_STRING("a", s_r[0].text);
+}
+
+// Effacement refusé : secteurs mis à zéro, rien ne revient ; ni effacement ni écriture : échec annoncé.
+static void test_erase_failure(void)
+{
+    jr_segment(&j, 0, 0, 0, "a", true);
+    jr_event(&j, 100, "secret");
+    s_no_erase = true;
+    TEST_ASSERT_TRUE(jr_erase_all(&j));
+    TEST_ASSERT_TRUE(jr_mount(&j, &F, NSEC));
+    read_all();
+    TEST_ASSERT_EQUAL(0, s_n);
+    s_no_erase = false;
+    jr_segment(&j, 0, 0, 0, "b", true);
+    s_no_erase = s_no_write = true;
+    TEST_ASSERT_FALSE(jr_erase_all(&j));
+    TEST_ASSERT_FALSE(j.ok);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -203,5 +282,10 @@ int main(void)
     RUN_TEST(test_torn_write);
     RUN_TEST(test_gap_and_prepare);
     RUN_TEST(test_long_text);
+    RUN_TEST(test_sector_starts_with_full_point);
+    RUN_TEST(test_torn_point);
+    RUN_TEST(test_torn_header);
+    RUN_TEST(test_read_error_not_empty);
+    RUN_TEST(test_erase_failure);
     return UNITY_END();
 }

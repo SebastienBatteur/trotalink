@@ -112,7 +112,7 @@ uint16_t wf_check_hr(const watchfollow_t *w, uint16_t cs, uint32_t now);
 void wf_change_watch(watchfollow_t *w);
 void wf_set_incline(watchfollow_t *w, int16_t incline_dp);
 // Tapis prêt ou non. Sans tapis, un chrono lancé (ou relancé) ne fait ni décompte ni départ : no_tm, et il faudra
-// arrêter puis relancer le chrono une fois le tapis prêt. Un décompte en cours est annulé de même.
+// voir le chrono arrêté (avant ou après le retour du tapis) puis relancé, tapis prêt. Un décompte en cours est annulé.
 void wf_set_tm(watchfollow_t *w, bool ready);
 void wf_arm(watchfollow_t *w, uint32_t now);
 void wf_disarm(watchfollow_t *w);

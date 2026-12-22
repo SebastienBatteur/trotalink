@@ -202,7 +202,9 @@ bool mainlink_call(const char *path, const char *body, char *out, size_t n, uint
 static void factory_task(void *arg)
 {
     vTaskDelay(pdMS_TO_TICKS(1500));   // laisse partir la réponse (page ou console)
-    jlog_erase();                      // journal des séances aussi : rien ne reste avant de donner le boîtier
+    // Journal des séances aussi : rien ne reste avant de donner le boîtier. Un secteur qui ne s'efface pas est mis à
+    // zéro ; s'il reste lisible, nouvel essai, puis la commande physique (CLAUDE.md, remise à zéro) le fera.
+    for (int i = 0; i < 3 && !jlog_erase(); i++) vTaskDelay(pdMS_TO_TICKS(200));
     esp_err_t e = nvs_flash_erase();
     ESP_LOGW(TAG, "remise a zero : NVS effacee (%s), redemarrage", esp_err_to_name(e));
     vTaskDelay(pdMS_TO_TICKS(100));
