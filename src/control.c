@@ -631,6 +631,9 @@ void control_on_step(const ws_msg_t *m)
             safety_suspend(&g_app.safety, SUSP_USER_STOP);
         }
         if (o.cmd_pause) s_pending.pause = true;
+        // Départ par le chrono (armé → départ, ici et non dans le tick) : nouvelle séance du journal et de
+        // l'historique, avant l'événement « Montre : depart » pour qu'il ouvre la séance.
+        if (before == WF_ARMED && g_app.wf.state == WF_STARTING) history_reset();
         if (before != g_app.wf.state) app_event("Montre : %s", wf_state_name(g_app.wf.state));
         if (!no_tm && g_app.wf.no_tm) app_event(NO_TM_EVENT);
     }

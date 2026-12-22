@@ -140,6 +140,8 @@ static bool new_sector(journal_t *j)
     j->head = next;
     j->off = JR_HDR;
     j->seq++;
+    // Chaque secteur se lit seul (les plus anciens sont effacés) : son 1er point est complet.
+    j->belt = j->cmd = 0xFFFF;
     return true;
 }
 
@@ -211,7 +213,9 @@ void jr_point(journal_t *j, uint32_t now_ms, uint16_t belt_cs, uint16_t cmd_cs, 
 {
     if (!j->ok) return;
     uint32_t dt = advance(j, now_ms);
-    if (j->seg_points && belt_cs == j->belt && cmd_cs == j->cmd && dt <= 0xFF) {
+    // Point de 3 octets seulement s'il tient dans le secteur en cours, après un point complet de ce secteur.
+    if (j->seg_points && belt_cs == j->belt && cmd_cs == j->cmd && dt <= 0xFF && j->off != 0 &&
+        j->off + 3u <= JR_SECTOR) {
         uint8_t b[3] = {JR_HR, (uint8_t)dt, hr};
         put(j, b, sizeof b);
     } else {

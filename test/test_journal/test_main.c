@@ -139,6 +139,28 @@ static void test_wrap(void)
     TEST_ASSERT_TRUE(jr_used(&j) <= NSEC * JR_SECTOR);
 }
 
+// Vitesse constante sur plusieurs secteurs : chaque point garde sa vitesse et sa consigne, même après effacement
+// des plus anciens secteurs ou un secteur ouvert par un événement.
+static void test_constant_speed_sectors(void)
+{
+    jr_segment(&j, 0, 0, 0, "longue", true);
+    uint32_t t = 0;
+    for (int i = 0; i < 6000; i++) {
+        t += 2000;
+        if (i % 700 == 0) jr_event(&j, t, "evenement assez long pour remplir le secteur un peu plus vite");
+        jr_point(&j, t, 1000, 1050, (uint8_t)(100 + i % 50));
+    }
+    read_all();
+    int pts = 0;
+    for (int i = 0; i < s_n; i++) {
+        if (s_r[i].type != JR_PT) continue;
+        pts++;
+        TEST_ASSERT_EQUAL_UINT16(1000, s_r[i].belt);
+        TEST_ASSERT_EQUAL_UINT16(1050, s_r[i].cmd);
+    }
+    TEST_ASSERT_TRUE(pts > 3000);
+}
+
 // Écriture coupée (octets à moitié écrits) : au redémarrage, on repart dans un secteur neuf.
 static void test_torn_write(void)
 {
@@ -200,6 +222,7 @@ int main(void)
     RUN_TEST(test_segment_merge);
     RUN_TEST(test_remount);
     RUN_TEST(test_wrap);
+    RUN_TEST(test_constant_speed_sectors);
     RUN_TEST(test_torn_write);
     RUN_TEST(test_gap_and_prepare);
     RUN_TEST(test_long_text);
