@@ -120,6 +120,14 @@ void ws_ident_encode(const ws_ident_t *m, uint8_t out[WS_LEN])
     out[WS_LEN - 1] = ws_crc8(out, WS_LEN - 1);
 }
 
+void ws_status_encode(uint8_t flags, uint8_t out[WS_STATUS_LEN])
+{
+    out[0] = WS_STATUS_MAGIC;
+    out[1] = 1;
+    out[2] = flags;
+    out[3] = ws_crc8(out, 3);
+}
+
 void ws_ident_part(const ws_ident_t *m, char out[13])
 {
     out[0] = 0;

@@ -93,6 +93,9 @@ body.susp{--resh:78px}body.susp #resume{display:block}
 @media (min-width:760px) and (orientation:landscape) and (min-height:601px){.m.main b{font-size:140px}}
 #warn{display:none;position:fixed;inset:0;background:rgba(234,88,12,.96);color:#fff;z-index:5;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding-right:var(--stopw)}
 #warn b{font-size:min(40vw,40vh);line-height:1}#warn p{font-size:28px;margin:8px}
+/* Tapis non connecté pendant le suivi de la montre : rien ne partira (rouge) ; tapis prêt, chrono à relancer (bleu). */
+#notm{display:none;position:fixed;inset:0;background:rgba(220,38,38,.96);color:#fff;z-index:5;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px calc(20px + var(--stopw)) calc(20px + var(--stoph)) 20px}
+#notm.rdy{background:rgba(37,99,235,.96)}#notm b{font-size:min(11vw,60px);line-height:1.1}#notm p{font-size:22px;margin:12px;max-width:560px}
 #dlg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:7;align-items:center;justify-content:center;padding:20px calc(20px + var(--stopw)) calc(20px + var(--stoph)) 20px}
 #dlg .card{max-width:360px;width:100%}
 </style>
@@ -250,7 +253,7 @@ body.susp{--resh:78px}body.susp #resume{display:block}
         <p class="mute">Le fichier contient les réglages, le parcours, les profils des montres, les mots de passe du Wi-Fi et du point d'accès, le code montre et le code d'accès. Il est chiffré par une phrase de passe (8 caractères au moins) : sans elle il est illisible, et elle ne peut pas être retrouvée. Sur un boîtier remis à zéro, la restauration se fait en deux fois : le mot de passe du point d'accès, puis, une fois reconnecté, tout le reste. L'appairage de la montre n'est pas sauvegardé.</p>
         </details>
         <details><summary class="mute">Remise à zéro complète</summary>
-        <div class="mute">Avant de donner, vendre ou jeter le boîtier : efface sur les deux cartes le code d'accès, le Wi-Fi de la maison, le mot de passe du point d'accès, le code montre, les réglages (limite de vitesse revenue à 6 km/h), les profils des montres, le parcours et l'appairage de la montre (à refaire). Le firmware reste.</div>
+        <div class="mute">Avant de donner, vendre ou jeter le boîtier : efface sur les deux cartes le code d'accès, le Wi-Fi de la maison, le mot de passe du point d'accès, le code montre, les réglages (limite de vitesse revenue à 6 km/h), les profils des montres, le parcours, les séances enregistrées et l'appairage de la montre (à refaire). Le firmware reste.</div>
         <div class="row"><button class="sec" id="factory">Tout effacer…</button></div>
         </details>
       </div>
@@ -259,6 +262,21 @@ body.susp{--resh:78px}body.susp #resume{display:block}
 </section>
 
 <section id="v-log">
+  <div class="card" id="jcard"><h2>Séances enregistrées</h2>
+    <div class="mute" id="jinfo">Le boîtier garde les dernières séances (vitesse, consigne, FC, événements), environ 16 h, les plus anciennes effacées d'abord. Pour analyser une séance ou signaler un problème.</div>
+    <div class="row"><button class="sec" id="jload">Afficher les séances</button></div>
+    <div id="jlist"></div>
+    <div id="jform" hidden>
+      <label>Explication : ce qui s'est passé, ce que vous attendiez <textarea id="jcom" rows="4" maxlength="3000" placeholder="Ce texte sera public sur GitHub : pas de nom, d'adresse, de mot de passe."></textarea></label>
+      <div class="row"><button id="jprep">Préparer</button></div>
+    </div>
+    <div id="jout" hidden>
+      <textarea id="jtxt" rows="8" readonly></textarea>
+      <p class="mute" id="jsz"></p>
+      <div class="row"><button class="sec" id="jsave">Enregistrer le fichier</button><button class="sec" id="jgh">Signaler sur GitHub</button></div>
+      <p class="mute">Relisez avant d'envoyer : le nom du Wi-Fi, les adresses IP, les noms des appareils et des profils sont masqués, mais le texte sera public. Signaler demande Internet et un compte GitHub.</p>
+    </div>
+  </div>
   <div class="card"><h2>Journal</h2><div id="log"></div></div>
 </section>
 
@@ -299,6 +317,7 @@ body.susp{--resh:78px}body.susp #resume{display:block}
 </main>
 
 <div id="warn"><p>Accélération dans</p><b id="wn">5</b><p id="wt"></p></div>
+<div id="notm"><b id="nmt">Tapis non connecté</b><p id="nmp"></p><button class="sec" id="nmx">Masquer</button></div>
 <div id="dlg"><div class="card"><h2>Code d'accès</h2>
   <p class="mute">Cette action demande le code. Il n'est demandé qu'une fois par appareil.</p>
   <input type="password" id="dcode" autocomplete="current-password">
@@ -421,7 +440,9 @@ function renderRelay(s){
 function render(s){
   S=s;
   renderRelay(s);
-  document.body.classList.toggle('susp',!!s.tm&&(s.run.state=='suspendue'||s.wf.state=='suspendu'||!!(s.crs&&s.crs.susp)));
+  // Reprendre : jamais sans tapis prêt (refusé de toute façon : la bande ne partirait pas).
+  document.body.classList.toggle('susp',!!s.tm&&!!s.tm.ready&&(s.run.state=='suspendue'||s.wf.state=='suspendu'||!!(s.crs&&s.crs.susp)));
+  notmRender(s);
   if(!s.tm){$('dots').innerHTML=dot('Carte principale injoignable','bad');$('warn').style.display='none';$('v').textContent='–';
     $('now').textContent='Carte principale injoignable';$('nowinfo').textContent='Vérifiez le fil entre les cartes et l\'alimentation. Pour arrêter la bande : Stop de la console ou clé.';return}
   $('dots').innerHTML=
@@ -459,6 +480,17 @@ function render(s){
   // Réglages en cours de modification : pas écrasés (Safari ne donne pas le focus à une case à cocher).
   if((!a||a.tagName!='INPUT')&&Date.now()-setEdit>60000){$('limit').value=kmh(s.set.limit);$('open').value=kmh(s.set.open);$('hrmin').value=kmh(s.set.hrmin);$('hrmax').value=kmh(s.set.hrmax);$('wstart').checked=!!s.set.wstart;$('learn').checked=s.set.learn!==0;
     if(!$('ssid').value&&n.home)$('ssid').value=n.home}
+}
+// Suivi de la montre sans tapis : bandeau rouge à la place du décompte ; tapis revenu, il faut relancer le chrono.
+let notmHide=0;
+function notmRender(s){
+  const on=!!s.tm&&s.mode==/*x*/'montre'&&[/*x*/'depart',/*x*/'suit la montre',/*x*/'pause montre',/*x*/'reprise',/*x*/'suspendu'].includes(s.wf.state);
+  const show=!!s.tm&&(!!s.wf.notm||on&&!s.tm.ready)&&Date.now()-notmHide>60000;
+  const d=$('notm');d.style.display=show?'flex':'none';if(!show)return;
+  const r=!!s.tm.ready;d.classList.toggle('rdy',r);
+  $('nmt').textContent=r?'Tapis prêt':'Tapis non connecté';
+  $('nmp').textContent=r?'Arrêtez puis relancez le chrono de la montre pour démarrer la bande (5 s d\'alerte avant).':
+    'La bande ne démarrera pas. Allumez le tapis et attendez qu\'il soit connecté, puis arrêtez et relancez le chrono de la montre.';
 }
 function tgt(t,lo,hi){if(t==1)return kmh(lo)+'–'+kmh(hi)+' km/h';if(t==2)return'FC '+lo+'–'+hi;return'sans cible'}
 function wfText(f){if(!f.have)return'aucun message de la montre';
@@ -551,7 +583,7 @@ $('cpos').onclick=async()=>{const v=prompt('Position actuelle sur le parcours (k
 const getting={};
 async function getj(url,headers){const k=url.split('?')[0];if(getting[k])return null;getting[k]=1;const ab=new AbortController(),to=setTimeout(()=>ab.abort(),8000);
   try{return await(await fetch(url,{headers:headers||{},signal:ab.signal})).json()}finally{clearTimeout(to);delete getting[k]}}
-async function poll(){try{const s=await getj('/api/state',DEV?{'X-Dev':DEV.id}:{});if(!s)return;render(s);if(S&&S.prof&&S.prof.rev!==prRev)pollProf()}catch(e){$('dots').innerHTML=dot('Carte injoignable','bad')}}
+async function poll(){try{const s=await getj('/api/state?now='+Math.floor(Date.now()/1000),DEV?{'X-Dev':DEV.id}:{});if(!s)return;render(s);if(S&&S.prof&&S.prof.rev!==prRev)pollProf()}catch(e){$('dots').innerHTML=dot('Carte injoignable','bad')}}
 async function pollHist(){try{const j=await getj('/api/hist?from='+next);if(!j)return;
   if(j.next<next||(j.p.length&&hist.length&&j.p[0][0]<hist[hist.length-1][0]))hist=[];
   hist=hist.concat(j.p);next=j.next;if(hist.length>2700)hist=hist.slice(-2700);charts()}catch(e){}}
@@ -585,6 +617,7 @@ $('gana').onclick=()=>gen('10:00',9.2,10,'0:45',16.5,'1:15',9.2,'10:00');
 const goRun=()=>document.querySelector('nav button[data-v=run]').click();
 $('go').onclick=async()=>{const j=await api('/api/session',$('txt').value);if(j.ok){hist=[];next=0;goRun()}else if(!j.auth)alert('Séance refusée : '+(srv(j.msg)||'pas de réponse'))};
 $('resume').onclick=()=>api('/api/resume');
+$('nmx').onclick=()=>{notmHide=Date.now();$('notm').style.display='none'};
 $('follow').onclick=async()=>{const j=await api('/api/follow?on=1');if(j.ok){hist=[];next=0;goRun()}};
 $('unfollow').onclick=()=>api('/api/follow?on=0');
 // STOP : jamais de code, jamais de confirmation.
@@ -719,6 +752,69 @@ $('es-dl').onclick=()=>{const R=esReport();if(!R){alert('Rapport impossible : id
 $('es-gh').onclick=()=>{const R=esReport();if(!R||!S.gh||!S.gh.repo)return;const [o,n]=S.gh.repo.split('/');
   // Le rapport part dans le fragment (#…) : jamais envoyé à un serveur, lu par la page du site.
   window.open('https://'+o.toLowerCase()+'.github.io/'+n+'/deposer.html#rapport='+encodeURIComponent(JSON.stringify(R)),'_blank','noopener')};
+
+// ---------- séances enregistrées (journal du relais) ----------
+// Lecture protégée par le code d'accès (FC) : requête signée comme une commande, réponse en texte.
+async function authText(url){if(!DEV)return null;const c=nextCtr(),bh='-';
+  const r=await fetch(url,{cache:'no-store',headers:{'X-TL':'1','X-Dev':DEV.id,'X-Ctr':c,'X-Body':bh,'X-Mac':TLA.reqMac(DEV.k,'GET',url,c,bh)}});
+  const t=await r.text();return r.ok&&t[0]=='#'?t:null}
+const p2=n=>String(n).padStart(2,'0');
+const hms=s=>p2(Math.floor(s/3600))+':'+p2(Math.floor(s/60)%60)+':'+p2(Math.floor(s)%60);
+const jDate=e=>{const d=new Date(e*1000);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())};
+let JL=null;
+$('jload').onclick=()=>busy('jload','Lecture…',async()=>{
+  const j=await api('/api/journal',undefined,'GET');if(!j||!Array.isArray(j.segs)){if(j&&j.on===0)$('jlist').textContent='Journal indisponible sur ce boîtier.';return}
+  JL=j;const segs=j.segs.slice().reverse();
+  $('jinfo').textContent=segs.length+' séance(s), '+Math.round(j.used/1024)+' Ko sur '+Math.round(j.size/1024)+' Ko.';
+  const first=(segs.find(s=>s[4])||[])[0];   // la dernière séance où la bande a tourné
+  $('jlist').innerHTML=segs.length?segs.map(s=>{const[id,t0,t1,ep,pts,ev,part]=s,d=Math.round((t1-t0)/600);
+    return '<label style="display:flex;gap:10px;align-items:center;text-align:left;margin:8px 0"><input type="checkbox" data-seg="'+id+'"'+(id===first?/*x*/' checked':'')+'><span>'+
+      (ep?jDate(ep+t0/10):'Séance '+id+' (heure inconnue)')+' · '+d+' min · '+(pts?pts+' points':'sans course')+(part?' · début effacé':'')+'</span></label>'}).join(''):'<p class="mute">Aucune séance.</p>';
+  $('jform').hidden=!segs.length;$('jout').hidden=true});
+// Masque ce qui pourrait identifier quelqu'un : nom du Wi-Fi, adresses IP, appareils, profils.
+function jMask(t){return t.replace(/(connexion a ).*/,/*x*/'$1[réseau]').replace(/\b(\d{1,3}\.){3}\d{1,3}\b/g,a=>a=='192.168.4.1'?a:'[IP]')
+  .replace(/(Appareil ).*?( oublie)/,/*x*/'$1[appareil]$2').replace(/'[^']*'/g,/*x*/"'[profil]'")}
+// Texte lisible : événements, points où la vitesse ou la consigne change, FC toutes les `every` s.
+function jFormat(raw,every){const by={};
+  for(const l of raw.split('\n')){const m=/^([SEPT]) (\d+) (\d+) ?(.*)$/.exec(l);if(!m)continue;(by[m[2]]=by[m[2]]||[]).push([m[1],+m[3],m[4]])}
+  const out=[];
+  for(const id of Object.keys(by).sort((a,b)=>a-b)){const L=by[id];let base=0;
+    for(const[k,t,r]of L){const e=k==/*x*/'S'?+r.split(' ')[0]:k==/*x*/'T'?+r:0;if(e>1735689600&&!base)base=e-t/10}
+    const t0=L[0][1],t1=L[L.length-1][1];
+    out.push(/*x*/'== Séance '+id+(base?' · '+jDate(base+t0/10):/*x*/' · heure inconnue')+' · '+Math.round((t1-t0)/600)+/*x*/' min'+(L[0][0]==/*x*/'S'?'':/*x*/' · début effacé')+' ==');
+    const ts=t=>{if(!base)return '+'+hms((t-t0)/10);const d=new Date((base+t/10)*1000);return p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
+    let lb=-1,lc=-1,lt=-1e9;
+    for(const[k,t,r]of L){
+      if(k==/*x*/'S'){out.push(ts(t)+' * '+jMask(r.split(' ').slice(2).join(' ')))}
+      else if(k==/*x*/'E')out.push(ts(t)+' '+jMask(r));
+      else if(k==/*x*/'P'){const[b,c,h]=r.split(' ').map(Number);
+        if(b!=lb||c!=lc||t-lt>=every*10){out.push(ts(t)+/*x*/' v '+(b/100).toFixed(2)+/*x*/' c '+(c/100).toFixed(2)+/*x*/' fc '+h);lb=b;lc=c;lt=t}}}}
+  return out.join('\n')}
+let jUrl='',jName='';
+$('jprep').onclick=()=>busy('jprep','Préparation…',async()=>{
+  const ids=[...document.querySelectorAll(/*x*/'#jlist input:checked')].map(e=>e.dataset.seg);
+  if(!ids.length){alert('Choisissez au moins une séance.');return}
+  const raw=await authText('/api/journal?seg='+ids.join(','));if(raw==null){alert('Lecture impossible : code d\'accès demandé ou boîtier injoignable.');return}
+  const head=/*x*/'Trotalink : relais '+(S&&S.rfw||'?')+/*x*/', carte principale '+(S&&S.fw||'?')+/*x*/'\nv = vitesse de la bande, c = consigne (km/h), fc = FC (bpm) ; « * » début de séance\n';
+  let every=10,txt;
+  // Une issue GitHub fait 65 536 caractères au plus : FC moins souvent si besoin (dit dans le texte).
+  for(;;){txt=head+(every>10?/*x*/'FC toutes les '+every+/*x*/' s seulement (texte trop long)\n':'')+jFormat(raw,every);if(txt.length<60000||every>=600)break;every*=2}
+  $('jtxt').value=txt;$('jsz').textContent=txt.split('\n').length+' lignes, '+txt.length+' caractères.';
+  if(jUrl)URL.revokeObjectURL(jUrl);jUrl=URL.createObjectURL(new Blob([head+jFormat(raw,1)+'\n'],{type:'text/plain'}));
+  jName=/*x*/'trotalink-journal-'+new Date().toISOString().slice(0,10)+'.txt';
+  $('jout').hidden=false;$('jsave').scrollIntoView({block:'center'})});
+$('jsave').onclick=()=>{const a=document.createElement('a');a.href=jUrl;a.download=jName;document.body.appendChild(a);a.click();a.remove()};
+// Copie sans navigator.clipboard (absent d'une page en http) : sélection d'un champ puis copie.
+function copyText(t){const e=document.createElement('textarea');e.value=t;e.style.position='fixed';e.style.opacity='0';document.body.appendChild(e);
+  e.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}e.remove();return ok}
+$('jgh').onclick=()=>{const repo=S&&S.gh&&S.gh.repo||/*x*/'SebastienBatteur/trotalink',com=$('jcom').value.trim(),txt=$('jtxt').value;
+  if(!com){alert('Écrivez d\'abord une explication : ce qui s\'est passé et ce que vous attendiez.');$('jcom').focus();return}
+  let u='https://github.com/'+repo+'/issues/new?template=probleme.yml&title='+encodeURIComponent(/*x*/'Problème : '+com.slice(0,60))+'&explication='+encodeURIComponent(com);
+  // Adresse trop longue pour GitHub : le journal passe par le presse-papiers, à coller dans le formulaire.
+  if((u+'&journal='+encodeURIComponent(txt)).length<=7000)u+='&journal='+encodeURIComponent(txt);
+  else if(copyText(txt))alert('Le journal est copié : collez-le dans le champ « Journal » du formulaire GitHub.');
+  else{alert('Copie impossible : enregistrez le fichier, puis collez son contenu dans le champ « Journal » du formulaire GitHub.');}
+  window.open(u,'_blank','noopener')};
 
 // Langue : le relais choisit la page d'après ce cookie, sinon d'après la langue du navigateur.
 $('lang').value=document.documentElement.lang;

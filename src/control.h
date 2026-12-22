@@ -33,7 +33,8 @@ void control_on_dis(int idx, const char *s);
 // Commandes utilisateur (page web, console série, bouton BOOT).
 void control_stop(const char *source);
 bool control_start_workout(const char *text, char *err, int err_len);
-void control_resume(void);
+// false : refusée (tapis pas prêt, suivi de la montre).
+bool control_resume(void);
 bool control_follow(bool on);   // false : refusé (essai du matériel en cours)
 // Assistant « Essai du matériel » (page : /api/essai) : start, answer, skip, resume, abort, ping.
 bool control_essai(const char *body, char *msg, int msg_len);

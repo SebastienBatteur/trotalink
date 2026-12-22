@@ -42,3 +42,10 @@ function identUnknownValues(logger as Test.Logger) as Boolean {
     logger.debug("inconnus " + ok);
     return ok;
 }
+
+// État du boîtier : même vecteur que test/test_link (test_watch_status).
+(:test)
+function statusFlagsMatchRelay(logger as Test.Logger) as Boolean {
+    return statusFlags([0x53, 0x01, 0x0B, 0xBD]b) == 0x0B && statusFlags([0x53, 0x01, 0x0B, 0xBC]b) == -1 &&
+           statusFlags([0x53, 0x01, 0x0B]b) == -1 && statusFlags(null) == -1;
+}

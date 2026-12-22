@@ -13,9 +13,11 @@
 #include "freertos/task.h"
 #include "nvs_flash.h"
 #include "freertos/semphr.h"
+#include "jlog.h"
 #include "link.h"
 #include "net.h"
 #include "uartlink.h"
+#include "watchstep.h"
 
 static const char *TAG = "principale";
 
@@ -118,6 +120,28 @@ size_t mainlink_state(char *out, size_t n, uint32_t max_age_ms)
     return k;
 }
 
+// 1 si `key` (ex. "\"ready\":") est suivi de 1 après `after` dans l'état ; 0 sinon.
+static bool state_flag(const char *after, const char *key)
+{
+    const char *p = after ? strstr(s_state, after) : s_state;
+    p = p ? strstr(p, key) : NULL;
+    return p && p[strlen(key)] == '1';
+}
+
+uint8_t mainlink_watch_status(void)
+{
+    uint8_t f = 0;
+    app_lock();
+    if (s_state_len && app_now_ms() - s_state_ms < 3000) {
+        f = WS_ST_VALID;
+        if (state_flag("\"tm\":{", "\"ready\":")) f |= WS_ST_TM_READY;
+        if (state_flag("\"wf\":{", "\"notm\":")) f |= WS_ST_NO_TM;
+        if (strstr(s_state, "\"mode\":\"montre\"")) f |= WS_ST_WATCH;
+    }
+    app_unlock();
+    return f;
+}
+
 size_t mainlink_profiles(char *out, size_t n)
 {
     size_t k = 0;
@@ -178,6 +202,7 @@ bool mainlink_call(const char *path, const char *body, char *out, size_t n, uint
 static void factory_task(void *arg)
 {
     vTaskDelay(pdMS_TO_TICKS(1500));   // laisse partir la réponse (page ou console)
+    jlog_erase();                      // journal des séances aussi : rien ne reste avant de donner le boîtier
     esp_err_t e = nvs_flash_erase();
     ESP_LOGW(TAG, "remise a zero : NVS effacee (%s), redemarrage", esp_err_to_name(e));
     vTaskDelay(pdMS_TO_TICKS(100));
@@ -260,12 +285,14 @@ static void on_msg(uint8_t kind, uint8_t id, const uint8_t *d, size_t n)
             app_lock();
             history_add(&p);
             app_unlock();
+            jlog_point(p.belt_cs, p.target_cs, p.hr);
         }
         break;
     case MSG_HIST_RESET:
         app_lock();
         history_reset();
         app_unlock();
+        jlog_run_start();
         break;
     case MSG_RESULT:
         if (s_call_out && id == s_call_id) {

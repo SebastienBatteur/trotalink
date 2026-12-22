@@ -161,6 +161,17 @@ Projet PlatformIO séparé, qui partage `components/`.
   rapporté à l'app ; résultat et motif Wi-Fi écrits au journal au démarrage suivant. Au 1er démarrage sans Wi-Fi maison (3 min, une fois),
   appui court sur BOOT du relais ou bouton de la page (5 min), refusé si la bande tourne.
 - `watchauth` : « code montre » facultatif (voir Messages).
+- `jlog` + composant `journal` : journal des séances (événements, points vitesse / consigne / FC toutes les 2 s en
+  course) dans les 128 Ko libres en fin de flash (0x3E0000, après `ota_1`, hors table des partitions :
+  `esp_partition_register_external`), secteurs de 4 Ko en anneau, ~16 h. Une séance par départ de course (HIST_RESET)
+  s'il y a eu des points, une au démarrage du relais. Secteur suivant effacé d'avance, bande arrêtée depuis 1 min
+  (un effacement bloque la puce ~50 ms). Effacé par la remise à zéro. `GET /api/journal` (liste, G_AUTH) et
+  `?seg=3,5` (texte). Heure : `?now=` de la page sur `/api/state` (prise à plus de 30 s d'écart), ou SNTP
+  (`pool.ntp.org`) sur le Wi-Fi maison, 1 min après la connexion et bande arrêtée, puis une fois par jour ; enregistrée
+  dans le journal. Page, onglet Journal → « Séances enregistrées » : choix des séances, explication, texte masqué
+  (réseau, IP sauf 192.168.4.1, appareils, profils ; FC toutes les 10 s, moins souvent au-delà de 60 000 caractères),
+  fichier, ou issue GitHub (`.github/ISSUE_TEMPLATE/probleme.yml`, champs `explication` et `journal` préremplis par
+  l'adresse jusqu'à 7 000 caractères, sinon journal copié pour être collé).
 ### Champ de données Connect IQ (`garmin/stepfield/`)
 
 Champ « Etape tapis » à ajouter sur un écran de l'activité Tapis de course. Lit l'étape en cours
@@ -174,7 +185,7 @@ donc à chaque entrée dans l'activité), connexion, changement d'étape, envoi 
 
 ### Composants purs (`components/`, testés sur PC, sans Bluetooth ni écran)
 
-`ftms`, `footpod`, `safety`, `pacer`, `hrreg`, `workout`, `watchstep`, `watchfollow`, `course`, `essai`, `link`, `sha256`, `pageauth`, `fwsign` (partie pure : blocs de signature, versions ; la
+`ftms`, `footpod`, `safety`, `pacer`, `hrreg`, `workout`, `watchstep`, `watchfollow`, `course`, `essai`, `link`, `sha256`, `pageauth`, `journal`, `fwsign` (partie pure : blocs de signature, versions ; la
 vérification RSA est sur la carte).
 Code ESP-IDF partagé par les deux cartes : `uartlink` (sources dans `src/`, hors tests PC).
 
@@ -286,6 +297,15 @@ Sans code, tout est accepté (comportement d'avant). Le message d'étape ne chan
 test commun : code « tapis42 », défi 01…08 → `015ea5953c39df1c` (test PC `test_sha256` et test
 Connect IQ `AuthTest.mc` dans le simulateur).
 
+### État du boîtier → champ de données (`ws_status_encode`, 4 octets, depuis le 2026-12-22)
+
+Caractéristique 7a1b0005-… du service « étape », lue par le champ toutes les 3 s quand il n'a rien à envoyer :
+`0x53` 'S', version 1, drapeaux (b0 état de la carte principale de moins de 3 s, b1 tapis prêt, b2 départ refusé
+faute de tapis : `wf.notm`, b3 suivi de la montre), CRC-8. Le relais les tire de l'état JSON (`mainlink_watch_status`).
+Le champ affiche « Tapis non connecté » en rouge (b0 et pas b1), puis « Relancez le chrono » (b2). Profil refusé à 4
+caractéristiques : le champ se réenregistre avec 3 (sans cet état). Vecteur commun : drapeaux 0x0B → `53010bbd`
+(`test_link` et `AuthTest.mc`).
+
 ### Identification montre → relais → carte principale (`ws_ident_*`, 20 octets)
 
 Caractéristique 7a1b0004-… du service « étape », écrite une fois par connexion après
@@ -372,6 +392,9 @@ existe. Les cartes d'avant la signature acceptent n'importe quelle image.
   limite du moment, et une hausse due à la FC (FC de plus de 5 s) ou à la montre précédente est remplacée par la
   vitesse d'avant. `vitesse` et `demarrer` à la console série : 5 s
   d'alerte comme le reste.
+- Tapis non connecté (ou pas prêt) : aucun départ ni reprise par la montre, ni de compte à rebours, ni de bouton
+  Reprendre ; journal « Depart refuse : tapis non connecte », `wf.notm` → bandeau rouge sur la page et message sur la
+  montre. Une fois le tapis prêt, il faut voir le chrono arrêté puis relancé (même règle que l'armement).
 - Pas de démarrage de la bande sans action explicite : bouton de la page, ou chrono de la
   montre **lancé après l'armement** (un chrono qui tournait déjà ne lance rien, même si le 1er
   message de la montre arrive après l'armement : il faut le voir arrêté puis relancé), ou démarrage
@@ -649,7 +672,7 @@ orange en cas d'erreur.
   `/api/factory`) ou console `usine` de la carte principale. Efface toute la NVS des deux cartes
   (carte principale d'abord, refusée comme une mise à jour), puis redémarrage : codes, Wi-Fi,
   mot de passe du point d'accès, réglages, parcours, sel d'identification, appairage de la montre
-  (à refaire). Le firmware reste. Physique : `esptool erase-region 0x9000 0x6000`. La NVS n'est pas
+  (à refaire), journal des séances du relais. Le firmware reste. Physique : `esptool erase-region 0x9000 0x6000`. La NVS n'est pas
   chiffrée (choix, voir `SECURITY.md`). Après une remise à zéro, le relais passe d'abord 3 min en
   configuration Bluetooth : ni page ni point d'accès pendant ce temps.
 - **Sauvegarde / restauration** (2026-12-16, Entretien) : fichier `trotalink-config-AAAA-MM-JJ.json`,

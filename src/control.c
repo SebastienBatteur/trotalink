@@ -218,6 +218,7 @@ void control_init(void)
     runner_init(&g_app.runner);
     wf_settings_t c = wf_cfg();
     wf_init(&g_app.wf, &c);
+    wf_set_tm(&g_app.wf, false);
     es_init(&g_app.essai);
     if (g_app.settings.watch_start) {
         g_app.mode = MODE_WATCH;
@@ -252,6 +253,9 @@ static void tm_make_id(void)
     memset(salt, 0, sizeof salt);
 }
 
+// Départ ou reprise refusé faute de tapis (watchfollow, no_tm).
+#define NO_TM_EVENT "Depart refuse : tapis non connecte (une fois le tapis pret : pause puis reprise du chrono)"
+
 // ---------- événements ----------
 
 void control_on_tm_link(bool up)
@@ -261,6 +265,7 @@ void control_on_tm_link(bool up)
     bool was_up = g_app.tm_connected;
     g_app.tm_connected = up;
     g_app.tm_ready = false;
+    wf_set_tm(&g_app.wf, false);
     if (!up && !was_up) {
         // Tentative de connexion échouée : rien n'était connecté, la raison reste la même.
         app_unlock();
@@ -293,6 +298,7 @@ void control_on_tm_ready(void)
 {
     app_lock();
     g_app.tm_ready = true;
+    wf_set_tm(&g_app.wf, true);
     app_unlock();
 }
 
@@ -610,6 +616,7 @@ void control_on_step(const ws_msg_t *m)
     s_noid_seq = 0;
     wf_out_t o;
     wf_state_t before = g_app.wf.state;
+    bool no_tm = g_app.wf.no_tm;
     bool step_change = !g_app.wf.have_msg || g_app.wf.msg.index != m->index ||
                        g_app.wf.msg.workout_active != m->workout_active || g_app.wf.msg.timer != m->timer;
     wf_on_msg(&g_app.wf, m, (float)fp_distance_dm(&g_app.fp) / 10.0f, now, &o);
@@ -624,6 +631,7 @@ void control_on_step(const ws_msg_t *m)
         }
         if (o.cmd_pause) s_pending.pause = true;
         if (before != g_app.wf.state) app_event("Montre : %s", wf_state_name(g_app.wf.state));
+        if (!no_tm && g_app.wf.no_tm) app_event(NO_TM_EVENT);
     }
     learned_t l = take_learned();
     app_unlock();
@@ -688,20 +696,25 @@ bool control_start_workout(const char *text, char *err, int err_len)
     return ok;
 }
 
-void control_resume(void)
+bool control_resume(void)
 {
     app_lock();
     uint32_t now = app_now_ms();   // sous verrou : jamais avant une heure déjà notée par une autre tâche
     if (g_app.mode == MODE_ESSAI) {   // l'essai a sa propre reprise (« Continuer »)
         app_unlock();
-        return;
+        return true;
+    }
+    if (g_app.mode == MODE_WATCH && !wf_resume_user(&g_app.wf, now)) {
+        app_unlock();
+        app_event("Reprise refusee : tapis non connecte");
+        return false;
     }
     if (g_app.mode == MODE_WORKOUT) runner_resume(&g_app.runner, now);
-    else if (g_app.mode == MODE_WATCH) wf_resume_user(&g_app.wf, now);
     crs_resume(&g_app.course);
     app_unlock();
     tm_cmd_request_control();
     app_event("Reprise demandee");
+    return true;
 }
 
 bool control_follow(bool on)
@@ -1085,7 +1098,9 @@ static void task(void *arg)
         } else if (g_app.mode == MODE_WATCH) {
             wf_out_t o;
             wf_state_t before = g_app.wf.state;
+            bool no_tm = g_app.wf.no_tm;
             wf_set_incline(&g_app.wf, g_app.tm_incline_dp);
+            wf_set_tm(&g_app.wf, g_app.tm_ready);
             wf_tick(&g_app.wf, &g_app.safety, (float)fp_distance_dm(&g_app.fp) / 10.0f, fp_speed_cs(&g_app.fp), now, &o);
             learned = take_learned();   // allure stable : sans attendre la prochaine étape reçue
             start = o.cmd_start;
@@ -1098,6 +1113,7 @@ static void task(void *arg)
             g_app.warning_cs = o.warning_cs;
             log_hrreg(&g_app.wf.hr);
             if (before != g_app.wf.state) app_event("Montre : %s", wf_state_name(g_app.wf.state));
+            if (!no_tm && g_app.wf.no_tm) app_event(NO_TM_EVENT);
             if (before == WF_ARMED && g_app.wf.state == WF_STARTING) {
                 history_reset();
                 fp_reset_distance(&g_app.fp);

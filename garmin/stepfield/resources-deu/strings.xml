@@ -18,5 +18,7 @@
         <string id="Profile">Profil</string>
         <string id="Challenge">Challenge</string>
         <string id="WriteErr">Schreibfehler</string>
+        <string id="TmMissing">Laufband nicht verbunden</string>
+        <string id="TmRestart">Timer neu starten</string>
     </strings>
 </resources>

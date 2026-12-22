@@ -1,0 +1,207 @@
+// Journal des séances (components/journal) sur une flash simulée : écrire ne fait que passer des bits à 0, seul
+// l'effacement d'un secteur les remet à 1 (comme la flash NOR du relais).
+#include <stdio.h>
+#include <string.h>
+#include <unity.h>
+#include "journal.h"
+
+#define NSEC 4
+static uint8_t s_flash[NSEC * JR_SECTOR];
+static int s_erases;
+
+static bool f_read(void *c, uint32_t off, void *b, uint32_t n)
+{
+    (void)c;
+    if (off + n > sizeof s_flash) return false;
+    memcpy(b, s_flash + off, n);
+    return true;
+}
+static bool f_write(void *c, uint32_t off, const void *b, uint32_t n)
+{
+    (void)c;
+    if (off + n > sizeof s_flash) return false;
+    for (uint32_t i = 0; i < n; i++) s_flash[off + i] &= ((const uint8_t *)b)[i];
+    return true;
+}
+static bool f_erase(void *c, uint32_t off)
+{
+    (void)c;
+    memset(s_flash + off, 0xFF, JR_SECTOR);
+    s_erases++;
+    return true;
+}
+static const jr_flash_t F = {f_read, f_write, f_erase, NULL};
+static journal_t j;
+
+void setUp(void)
+{
+    memset(s_flash, 0xFF, sizeof s_flash);
+    s_erases = 0;
+    TEST_ASSERT_TRUE(jr_mount(&j, &F, NSEC));
+}
+void tearDown(void) {}
+
+#define MAXR 8000
+static jr_rec_t s_r[MAXR];
+static int s_n;
+static bool collect(const jr_rec_t *r, void *c)
+{
+    (void)c;
+    if (s_n < MAXR) s_r[s_n++] = *r;
+    return true;
+}
+static void read_all(void)
+{
+    s_n = 0;
+    jr_iter(&j, collect, NULL);
+}
+
+static void test_basic(void)
+{
+    jr_segment(&j, 1000, 0, 1, "relais v1", true);
+    jr_event(&j, 1500, "Tapis connecte");
+    jr_point(&j, 3000, 400, 400, 80);
+    jr_point(&j, 5000, 400, 400, 82);     // vitesse et consigne inchangées : 3 octets
+    jr_point(&j, 7000, 450, 400, 85);
+    jr_time(&j, 7400, 1766390000u);
+    read_all();
+    TEST_ASSERT_EQUAL(6, s_n);
+    TEST_ASSERT_EQUAL(JR_SEG, s_r[0].type);
+    TEST_ASSERT_EQUAL_STRING("relais v1", s_r[0].text);
+    TEST_ASSERT_EQUAL_UINT32(1, s_r[0].seg);
+    TEST_ASSERT_EQUAL(JR_EVT, s_r[1].type);
+    TEST_ASSERT_EQUAL_UINT32(5, s_r[1].t);
+    TEST_ASSERT_EQUAL_STRING("Tapis connecte", s_r[1].text);
+    TEST_ASSERT_EQUAL(JR_PT, s_r[3].type);
+    TEST_ASSERT_EQUAL_UINT32(40, s_r[3].t);
+    TEST_ASSERT_EQUAL_UINT16(400, s_r[3].belt);
+    TEST_ASSERT_EQUAL_UINT8(82, s_r[3].hr);
+    TEST_ASSERT_EQUAL_UINT16(450, s_r[4].belt);
+    TEST_ASSERT_EQUAL(JR_TIME, s_r[5].type);
+    TEST_ASSERT_EQUAL_UINT32(64, s_r[5].t);
+    TEST_ASSERT_EQUAL_UINT32(1766390000u, s_r[5].epoch);
+    // En-tête 16 + SEG 2+8+9 + EVT 4+14 + PT 8 + HR 3 + PT 8 + TIME 7
+    TEST_ASSERT_EQUAL_UINT32(16 + 19 + 18 + 8 + 3 + 8 + 7, jr_used(&j));
+}
+
+// Départ d'une course : nouvelle séance seulement si l'actuelle a des points (armement puis départ = une séance).
+static void test_segment_merge(void)
+{
+    jr_segment(&j, 0, 0, 0, "demarrage", true);
+    jr_event(&j, 100, "Montre : arme");
+    jr_segment(&j, 200, 0, 0, "course", false);   // rien de couru : même séance
+    jr_point(&j, 2200, 1000, 1000, 120);
+    jr_segment(&j, 9000, 0, 0, "course", false);
+    jr_point(&j, 11000, 800, 800, 110);
+    read_all();
+    TEST_ASSERT_EQUAL(5, s_n);
+    TEST_ASSERT_EQUAL_UINT32(1, s_r[2].seg);
+    TEST_ASSERT_EQUAL(JR_SEG, s_r[3].type);
+    TEST_ASSERT_EQUAL_UINT32(2, s_r[4].seg);
+    TEST_ASSERT_EQUAL_UINT32(20, s_r[4].t);
+}
+
+// Redémarrage du relais : le journal reprend où il en était.
+static void test_remount(void)
+{
+    jr_segment(&j, 0, 0, 0, "a", true);
+    jr_point(&j, 2000, 1000, 1000, 120);
+    jr_point(&j, 4000, 1000, 1000, 121);
+    TEST_ASSERT_TRUE(jr_mount(&j, &F, NSEC));
+    TEST_ASSERT_EQUAL_UINT32(1, j.seg);
+    TEST_ASSERT_EQUAL_UINT32(40, j.seg_t);
+    TEST_ASSERT_TRUE(j.seg_points);
+    jr_segment(&j, 50, 0, 0, "b", true);
+    jr_event(&j, 250, "x");
+    read_all();
+    TEST_ASSERT_EQUAL(5, s_n);
+    TEST_ASSERT_EQUAL_UINT32(2, s_r[4].seg);
+    TEST_ASSERT_EQUAL_UINT32(2, s_r[4].t);
+    TEST_ASSERT_EQUAL_UINT8(121, s_r[2].hr);
+}
+
+// Plus de place : les plus anciens secteurs sont effacés ; la séance coupée garde son temps.
+static void test_wrap(void)
+{
+    jr_segment(&j, 0, 0, 0, "longue", true);
+    uint32_t t = 0;
+    for (int i = 0; i < 6000; i++) {   // ~ 6000 × 3 octets > 4 secteurs
+        t += 2000;
+        jr_point(&j, t, (uint16_t)(i % 500 == 0 ? 1000 + i / 500 : 1000 + (i - i % 500) / 500), 1000, (uint8_t)(100 + i % 50));
+    }
+    read_all();
+    TEST_ASSERT_TRUE(s_n > 3000);
+    TEST_ASSERT_EQUAL(JR_PT, s_r[0].type);   // début (SEG) effacé
+    TEST_ASSERT_EQUAL_UINT32(1, s_r[0].seg);
+    TEST_ASSERT_EQUAL_UINT32(t / 100, s_r[s_n - 1].t);
+    for (int i = 1; i < s_n; i++) TEST_ASSERT_EQUAL_UINT32(s_r[i - 1].t + 20, s_r[i].t);
+    TEST_ASSERT_EQUAL_UINT8(100 + 5999 % 50, s_r[s_n - 1].hr);
+    TEST_ASSERT_TRUE(jr_used(&j) <= NSEC * JR_SECTOR);
+}
+
+// Écriture coupée (octets à moitié écrits) : au redémarrage, on repart dans un secteur neuf.
+static void test_torn_write(void)
+{
+    jr_segment(&j, 0, 0, 0, "a", true);
+    jr_event(&j, 100, "avant");
+    uint32_t end = j.off;
+    s_flash[j.head * JR_SECTOR + end] = 0x02;   // début d'un EVT, longueur jamais écrite (0xFF)
+    s_flash[j.head * JR_SECTOR + end + 1] = 0x00;
+    TEST_ASSERT_TRUE(jr_mount(&j, &F, NSEC));
+    jr_event(&j, 200, "apres");
+    read_all();
+    TEST_ASSERT_EQUAL(3, s_n);
+    TEST_ASSERT_EQUAL_STRING("avant", s_r[1].text);
+    TEST_ASSERT_EQUAL_STRING("apres", s_r[2].text);
+    TEST_ASSERT_EQUAL_UINT16(1, j.head);
+}
+
+// Plus de 6553,5 s sans rien : un GAP garde le temps juste.
+static void test_gap_and_prepare(void)
+{
+    jr_segment(&j, 0, 0, 0, "a", true);
+    jr_event(&j, 3 * 3600 * 1000u, "3 h plus tard");
+    read_all();
+    TEST_ASSERT_EQUAL(2, s_n);
+    TEST_ASSERT_EQUAL_UINT32(3 * 36000u, s_r[1].t);
+    s_flash[1 * JR_SECTOR + 100] = 0;   // secteur suivant sali : effacé d'avance
+    int e = s_erases;
+    jr_prepare(&j);
+    TEST_ASSERT_EQUAL(e + 1, s_erases);
+    jr_prepare(&j);
+    TEST_ASSERT_EQUAL(e + 1, s_erases);   // déjà prêt
+    jr_erase_all(&j);
+    read_all();
+    TEST_ASSERT_EQUAL(0, s_n);
+    TEST_ASSERT_EQUAL_UINT32(0, jr_used(&j));
+    jr_segment(&j, 0, 0, 0, "neuf", true);
+    read_all();
+    TEST_ASSERT_EQUAL(1, s_n);
+}
+
+// Texte trop long : coupé à JR_TEXT_MAX.
+static void test_long_text(void)
+{
+    char t[300];
+    memset(t, 'a', sizeof t - 1);
+    t[sizeof t - 1] = 0;
+    jr_segment(&j, 0, 0, 0, t, true);
+    jr_event(&j, 100, t);
+    read_all();
+    TEST_ASSERT_EQUAL(2, s_n);
+    TEST_ASSERT_EQUAL(JR_TEXT_MAX, (int)strlen(s_r[0].text));
+    TEST_ASSERT_EQUAL(JR_TEXT_MAX, (int)strlen(s_r[1].text));
+}
+
+int main(void)
+{
+    UNITY_BEGIN();
+    RUN_TEST(test_basic);
+    RUN_TEST(test_segment_merge);
+    RUN_TEST(test_remount);
+    RUN_TEST(test_wrap);
+    RUN_TEST(test_torn_write);
+    RUN_TEST(test_gap_and_prepare);
+    RUN_TEST(test_long_text);
+    return UNITY_END();
+}
