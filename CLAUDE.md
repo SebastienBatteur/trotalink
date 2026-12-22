@@ -672,7 +672,7 @@ orange en cas d'erreur.
   `/api/factory`) ou console `usine` de la carte principale. Efface toute la NVS des deux cartes
   (carte principale d'abord, refusée comme une mise à jour), puis redémarrage : codes, Wi-Fi,
   mot de passe du point d'accès, réglages, parcours, sel d'identification, appairage de la montre
-  (à refaire), journal des séances du relais. Le firmware reste. Physique : `esptool erase-region 0x9000 0x6000` sur les deux cartes, plus `esptool erase-region 0x3E0000 0x20000` sur le relais (journal des séances, hors partitions). La NVS n'est pas
+  (à refaire), journal des séances du relais (secteur rebelle mis à zéro ; s'il reste lisible, marque NVS `jlog`/`dirty` : journal fermé et réeffacé au démarrage, la page le dit). Le firmware reste. Physique : `esptool erase-region 0x9000 0x6000` sur les deux cartes, plus `esptool erase-region 0x3E0000 0x20000` sur le relais (journal des séances, hors partitions). La NVS n'est pas
   chiffrée (choix, voir `SECURITY.md`). Après une remise à zéro, le relais passe d'abord 3 min en
   configuration Bluetooth : ni page ni point d'accès pendant ce temps.
 - **Sauvegarde / restauration** (2026-12-16, Entretien) : fichier `trotalink-config-AAAA-MM-JJ.json`,

@@ -1,7 +1,8 @@
 #include "journal.h"
 #include <string.h>
 
-#define MAGIC 0x314A4C54u   // "TLJ1"
+#define MAGIC 0x324A4C54u   // "TLJ2" (TLJ1 : sans octet de validation, secteurs ignorés puis effacés)
+#define OK 0xA5             // octet de validation, écrit à part après un en-tête ou un enregistrement complet
 #define WIN 256             // lecture par fenêtres (relais : pile de la tâche web)
 
 static void wr16(uint8_t *b, uint16_t v) { b[0] = (uint8_t)v; b[1] = (uint8_t)(v >> 8); }
@@ -14,12 +15,13 @@ typedef struct {
 } hdr_t;
 
 // En-tête du secteur s : 1 valide, 0 absent (secteur vierge, autre contenu ou écriture coupée), -1 flash illisible.
-// Dernier octet encore à 0xFF : en-tête coupé pendant son écriture (le temps de séance n'atteint jamais 0xFF000000).
+// L'octet de validation n'est écrit qu'une fois l'en-tête écrit : s'il n'a pas exactement sa valeur (coupure pendant
+// l'une ou l'autre écriture, octet à moitié programmé), l'en-tête ne compte pas.
 static int hdr_at(const journal_t *j, uint16_t s, hdr_t *h)
 {
     uint8_t b[JR_HDR];
     if (!j->f.read(j->f.ctx, (uint32_t)s * JR_SECTOR, b, JR_HDR)) return -1;
-    if (rd32(b) != MAGIC || b[JR_HDR - 1] == 0xFF) return 0;
+    if (rd32(b) != MAGIC || b[JR_HDR - 1] != OK) return 0;
     h->seq = rd32(b + 4);
     h->seg = rd32(b + 8);
     h->seg_t = rd32(b + 12);
@@ -48,7 +50,8 @@ static bool get(reader_t *r, uint32_t off, uint8_t *out, uint32_t n)
     return true;
 }
 
-// Taille de l'enregistrement qui commence à off (0 : fin ou octet invalide). b reçoit ses octets.
+// Taille de l'enregistrement qui commence à off, octet de validation compris (0 : fin, octet invalide ou
+// enregistrement inachevé). b reçoit ses octets.
 static uint32_t next_rec(reader_t *r, uint32_t off, uint8_t *b)
 {
     if (!get(r, off, b, 1)) return 0;
@@ -68,15 +71,9 @@ static uint32_t next_rec(reader_t *r, uint32_t off, uint8_t *b)
     case JR_HR: n = 3; break;
     default: return 0;
     }
-    // Dernier octet encore à 0xFF : écriture coupée (aucun enregistrement complet ne finit par 0xFF : FC ≤ 254,
-    // texte sans 0xFF, poids fort d'une heure, d'un écart ou d'un temps de marche jamais à 0xFF).
-    return get(r, off, b, n) && b[n - 1] != 0xFF ? n : 0;
-}
-
-// Texte copié sans octet 0xFF (marque d'une écriture coupée ; jamais en UTF-8).
-static void copy_text(uint8_t *d, const char *s, size_t n)
-{
-    for (size_t i = 0; i < n; i++) d[i] = (uint8_t)s[i] == 0xFF ? '?' : (uint8_t)s[i];
+    // Octet de validation exactement à OK : l'enregistrement a été écrit en entier avant lui (écritures successives).
+    uint8_t c;
+    return get(r, off, b, n) && get(r, off + n, &c, 1) && c == OK ? n + 1 : 0;
 }
 
 static bool sector_blank(const journal_t *j, uint16_t s)
@@ -155,7 +152,9 @@ static bool new_sector(journal_t *j)
     wr32(h + 4, j->seq + 1);
     wr32(h + 8, j->seg);
     wr32(h + 12, j->seg_t);
-    if (!j->f.write(j->f.ctx, (uint32_t)next * JR_SECTOR, h, JR_HDR)) return false;
+    h[JR_HDR - 1] = OK;
+    uint32_t a = (uint32_t)next * JR_SECTOR;
+    if (!j->f.write(j->f.ctx, a, h, JR_HDR - 1) || !j->f.write(j->f.ctx, a + JR_HDR - 1, h + JR_HDR - 1, 1)) return false;
     j->ready = 0;
     j->head = next;
     j->off = JR_HDR;
@@ -167,15 +166,19 @@ static bool new_sector(journal_t *j)
 static void put(journal_t *j, const uint8_t *b, uint32_t n)
 {
     if (!j->ok) return;
-    if ((j->off == 0 || j->off + n > JR_SECTOR) && !new_sector(j)) {
+    if ((j->off == 0 || j->off + n + 1 > JR_SECTOR) && !new_sector(j)) {
         j->ok = false;   // flash en défaut : plus rien (jamais de boucle d'erreurs)
         return;
     }
-    if (!j->f.write(j->f.ctx, (uint32_t)j->head * JR_SECTOR + j->off, b, n)) {
+    // Enregistrement, puis son octet de validation dans une 2e écriture : une coupure entre les deux, ou pendant l'une
+    // d'elles, laisse un enregistrement que la lecture refuse.
+    static const uint8_t ok = OK;
+    uint32_t a = (uint32_t)j->head * JR_SECTOR + j->off;
+    if (!j->f.write(j->f.ctx, a, b, n) || !j->f.write(j->f.ctx, a + n, &ok, 1)) {
         j->off = JR_SECTOR;   // octets peut-être à moitié écrits : secteur neuf au prochain
         return;
     }
-    j->off += n;
+    j->off += n + 1;
 }
 
 // Temps écoulé depuis le dernier enregistrement (0,1 s) ; un écart de plus de 6553,5 s passe par un GAP.
@@ -204,7 +207,7 @@ void jr_segment(journal_t *j, uint32_t now_ms, uint32_t epoch, uint32_t uptime_s
     b[1] = (uint8_t)(8 + n);
     wr32(b + 2, epoch);
     wr32(b + 6, uptime_s);
-    copy_text(b + 10, text, n);
+    memcpy(b + 10, text, n);
     put(j, b, 10 + n);   // l'en-tête d'un secteur neuf porte encore la séance d'avant : SEG la termine
     j->seg++;
     j->seg_t = 0;
@@ -223,7 +226,7 @@ void jr_event(journal_t *j, uint32_t now_ms, const char *text)
     b[0] = JR_EVT;
     wr16(b + 1, (uint16_t)dt);
     b[3] = (uint8_t)n;
-    copy_text(b + 4, text, n);
+    memcpy(b + 4, text, n);
     put(j, b, 4 + n);
     j->seg_t += dt;
 }
@@ -232,10 +235,9 @@ void jr_point(journal_t *j, uint32_t now_ms, uint16_t belt_cs, uint16_t cmd_cs, 
 {
     if (!j->ok) return;
     uint32_t dt = advance(j, now_ms);
-    if (hr == 0xFF) hr = 0xFE;   // 0xFF : marque d'une écriture coupée
     // Point court seulement dans un secteur qui a déjà un point complet et qu'il ne remplira pas : le lecteur repart
     // de zéro à chaque secteur et ne saurait pas la vitesse.
-    bool opens = j->off == 0 || j->off + 3 > JR_SECTOR;
+    bool opens = j->off == 0 || j->off + 3 + 1 > JR_SECTOR;
     if (j->seg_points && j->sec_pt && !opens && belt_cs == j->belt && cmd_cs == j->cmd && dt <= 0xFF) {
         uint8_t b[3] = {JR_HR, (uint8_t)dt, hr};
         put(j, b, sizeof b);

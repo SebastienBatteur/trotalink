@@ -2,8 +2,9 @@
 // secteurs de 4 Ko. Les plus anciens sont effacés quand la place manque (taille fixe, pas un nombre de séances).
 // Composant pur : la flash est donnée par trois fonctions (testé sur PC avec une flash en mémoire).
 //
-// Secteur : en-tête de 16 octets ("TLJ1", n° de secteur u32, n° de séance u32, temps de la séance au début du
-// secteur u32 en 0,1 s), puis des enregistrements jusqu'au premier octet 0xFF :
+// Secteur : en-tête de 17 octets ("TLJ2", n° de secteur u32, n° de séance u32, temps de la séance au début du
+// secteur u32 en 0,1 s, octet de validation 0xA5), puis des enregistrements jusqu'au premier octet 0xFF, chacun suivi
+// de son octet de validation 0xA5 :
 //   0x01 SEG   len u8, heure u32 (s depuis 1970, 0 : inconnue), temps de marche du relais u32 (s), texte (len - 8)
 //   0x02 EVT   dt u16, len u8, texte
 //   0x03 PT    dt u16, vitesse u16, consigne u16 (0,01 km/h), FC u8
@@ -11,8 +12,9 @@
 //   0x05 GAP   dt u32 (écart de plus de 6553,5 s)
 //   0x06 HR    dt u8, FC u8 (point dont vitesse et consigne n'ont pas changé)
 // dt : temps depuis l'enregistrement précédent de la séance, en 0,1 s. Une coupure de courant pendant une écriture ne
-// perd que l'enregistrement en cours (le suivant repart dans un secteur neuf) : un enregistrement ou un en-tête dont le
-// dernier octet est encore à 0xFF est incomplet. Chaque secteur a un PT avant son premier HR.
+// perd que l'enregistrement en cours (le suivant repart dans un secteur neuf) : l'octet de validation, écrit à part
+// après lui, doit valoir exactement 0xA5 (sinon écriture coupée ou octet à moitié programmé). Chaque secteur a un PT
+// avant son premier HR.
 #pragma once
 #include <stdbool.h>
 #include <stddef.h>
@@ -23,7 +25,7 @@ extern "C" {
 #endif
 
 #define JR_SECTOR 4096
-#define JR_HDR 16
+#define JR_HDR 17
 #define JR_TEXT_MAX 120
 
 typedef struct {

@@ -783,8 +783,9 @@ $('jload').onclick=()=>busy('jload','Lecture…',async()=>{
 // Masque ce qui pourrait identifier quelqu'un : nom du Wi-Fi, adresses IP, appareils, profils.
 function jMask(t){return t.replace(/(connexion a ).*/,/*x*/'$1[réseau]').replace(/\b(\d{1,3}\.){3}\d{1,3}\b/g,a=>a=='192.168.4.1'?a:'[IP]')
   .replace(/(Appareil ).*?( oublie)/,/*x*/'$1[appareil]$2').replace(/(appareil autorise : ).*\)/,/*x*/'$1[appareil])')
-  // Nom de profil entier, apostrophes comprises : « profil 'Montre d'Alice' actif », « (profil 'X') », « 'X' oublie ».
-  .replace(/([Pp]rofil ')(.*?)('(?= oublie| actif| \(|\)|$))/g,/*x*/'$1[profil]$3').replace(/'[^']*'/g,/*x*/"'[profil]'")}
+  // Nom de profil entier, apostrophes et mots comme « actif » compris : un seul nom par ligne, jusqu'à la dernière
+  // apostrophe suivie d'une fin connue (« Profil 'D' actif Alice' actif (limite …) »).
+  .replace(/([Pp]rofil ')(.*)('(?= oublie| actif| \(|\)|$))/,/*x*/'$1[profil]$3').replace(/'[^']*'/g,/*x*/"'[profil]'")}
 // Texte lisible : événements, points où la vitesse ou la consigne change, FC toutes les `every` s.
 function jFormat(raw,every){const by={};
   for(const l of raw.split('\n')){const m=/^([SEPT]) (\d+) (\d+) ?(.*)$/.exec(l);if(!m)continue;(by[m[2]]=by[m[2]]||[]).push([m[1],+m[3],m[4]])}

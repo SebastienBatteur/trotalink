@@ -85,8 +85,8 @@ static void test_basic(void)
     TEST_ASSERT_EQUAL(JR_TIME, s_r[5].type);
     TEST_ASSERT_EQUAL_UINT32(64, s_r[5].t);
     TEST_ASSERT_EQUAL_UINT32(1766390000u, s_r[5].epoch);
-    // En-tête 16 + SEG 2+8+9 + EVT 4+14 + PT 8 + HR 3 + PT 8 + TIME 7
-    TEST_ASSERT_EQUAL_UINT32(16 + 19 + 18 + 8 + 3 + 8 + 7, jr_used(&j));
+    // En-tête 17 + SEG 2+8+9 + EVT 4+14 + PT 8 + HR 3 + PT 8 + TIME 7, plus 1 octet de validation par enregistrement
+    TEST_ASSERT_EQUAL_UINT32(17 + 19 + 18 + 8 + 3 + 8 + 7 + 6, jr_used(&j));
 }
 
 // Départ d'une course : nouvelle séance seulement si l'actuelle a des points (armement puis départ = une séance).
@@ -272,6 +272,30 @@ static void test_erase_failure(void)
     TEST_ASSERT_FALSE(j.ok);
 }
 
+// Octet de validation à moitié programmé (0xA7 au lieu de 0xA5) après un enregistrement ou un en-tête complet : refusé.
+static void test_partial_validation_byte(void)
+{
+    jr_segment(&j, 0, 0, 0, "a", true);
+    jr_point(&j, 1000, 800, 800, 120);
+    uint8_t *p = s_flash + j.head * JR_SECTOR + j.off;
+    const uint8_t pt[8] = {JR_PT, 10, 0, 0x00, 0x00, 0x00, 0x00, 0};   // point complet à 0 km/h
+    memcpy(p, pt, sizeof pt);
+    p[8] = 0xA7;
+    TEST_ASSERT_TRUE(jr_mount(&j, &F, NSEC));
+    read_all();
+    TEST_ASSERT_EQUAL(2, s_n);
+    TEST_ASSERT_EQUAL_UINT16(800, s_r[1].belt);
+    // en-tête complet d'un secteur plus récent, validation à moitié programmée : secteur ignoré
+    uint8_t *h = s_flash + 2 * JR_SECTOR;
+    memcpy(h, s_flash + j.head * JR_SECTOR, JR_HDR);
+    h[4] = 50;
+    h[JR_HDR - 1] = 0xA7;
+    TEST_ASSERT_TRUE(jr_mount(&j, &F, NSEC));
+    TEST_ASSERT_TRUE(j.head != 2);
+    read_all();
+    TEST_ASSERT_EQUAL(2, s_n);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -287,5 +311,6 @@ int main(void)
     RUN_TEST(test_torn_header);
     RUN_TEST(test_read_error_not_empty);
     RUN_TEST(test_erase_failure);
+    RUN_TEST(test_partial_validation_byte);
     return UNITY_END();
 }

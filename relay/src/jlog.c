@@ -14,6 +14,8 @@
 #include "esp_partition.h"
 #include "esp_sntp.h"
 #include "journal.h"
+#include "nvs.h"
+#include "nvs_flash.h"
 #include "uartlink.h"
 
 static const char *TAG = "journal";
@@ -66,6 +68,29 @@ void jlog_start(void)
         return;
     }
     jr_flash_t f = {p_read, p_write, p_erase, NULL};
+    // Remise à zéro dont l'effacement du journal a échoué : on recommence avant tout ; tant qu'il échoue, le journal
+    // reste fermé (rien n'est lu ni servi).
+    nvs_handle_t h;
+    uint8_t dirty = 0;
+    if (nvs_open("jlog", NVS_READONLY, &h) == ESP_OK) {
+        nvs_get_u8(h, "dirty", &dirty);
+        nvs_close(h);
+    }
+    if (dirty) {
+        journal_t t = {.f = f, .nsec = JLOG_SIZE / JR_SECTOR};
+        if (!jr_erase_all(&t)) {
+            ESP_LOGE(TAG, "journal d'avant la remise a zero toujours pas efface");
+            app_event("Journal des seances d'avant la remise a zero PAS efface : effacez-le par USB "
+                      "(esptool erase-region 0x3E0000 0x20000 sur le relais)");
+            return;
+        }
+        if (nvs_open("jlog", NVS_READWRITE, &h) == ESP_OK) {
+            nvs_erase_key(h, "dirty");
+            nvs_commit(h);
+            nvs_close(h);
+        }
+        app_event("Journal des seances efface (remise a zero terminee)");
+    }
     app_lock();
     s_on = jr_mount(&s_j, &f, JLOG_SIZE / JR_SECTOR);
     if (s_on) {
@@ -100,6 +125,15 @@ void jlog_run_start(void)
     app_lock();
     if (s_on) jr_segment(&s_j, app_now_ms(), jlog_epoch(), app_now_ms() / 1000, "course", false);
     app_unlock();
+}
+
+void jlog_mark_dirty(void)
+{
+    nvs_handle_t h;
+    if (nvs_flash_init() != ESP_OK || nvs_open("jlog", NVS_READWRITE, &h) != ESP_OK) return;
+    nvs_set_u8(h, "dirty", 1);
+    nvs_commit(h);
+    nvs_close(h);
 }
 
 bool jlog_erase(void)
