@@ -254,7 +254,8 @@ static void tm_make_id(void)
 }
 
 // Départ ou reprise refusé faute de tapis (watchfollow, no_tm).
-#define NO_TM_EVENT "Depart refuse : tapis non connecte (une fois le tapis pret : pause puis reprise du chrono)"
+/* 87 caracteres au plus : tableau text[88] du journal de la page (relay/src/applog.c). */
+#define NO_TM_EVENT "Depart refuse : tapis non connecte (tapis pret : arreter puis relancer le chrono)"
 
 // ---------- événements ----------
 

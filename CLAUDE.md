@@ -395,6 +395,10 @@ existe. Les cartes d'avant la signature acceptent n'importe quelle image.
 - Tapis non connecté (ou pas prêt) : aucun départ ni reprise par la montre, ni de compte à rebours, ni de bouton
   Reprendre ; journal « Depart refuse : tapis non connecte », `wf.notm` → bandeau rouge sur la page et message sur la
   montre. Une fois le tapis prêt, il faut voir le chrono arrêté puis relancé (même règle que l'armement).
+  **Vérifié le 2026-12-22** (v0.3.1-2-gd2485b7, Epix Pro, deux fois) : chrono lancé tapis éteint → refus, bandeau rouge
+  sur la page et « Tapis non connecté » en rouge sur la montre ; tapis prêt → arrêt puis relance du chrono → 5 s
+  d'alerte, départ à 4 km/h ; pause au chrono → pause de la bande. Journal des séances lu par la page (heure par
+  Internet et par la page, masquage). Texte d'un événement : 87 caractères au plus (`applog`, `text[88]`).
 - Pas de démarrage de la bande sans action explicite : bouton de la page, ou chrono de la
   montre **lancé après l'armement** (un chrono qui tournait déjà ne lance rien, même si le 1er
   message de la montre arrive après l'armement : il faut le voir arrêté puis relancé), ou démarrage

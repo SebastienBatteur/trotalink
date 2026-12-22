@@ -196,6 +196,8 @@
 "Refuse : commande suspendue ({1})": "Abgelehnt: Steuerung ausgesetzt ({1})",
 "Refuse : essai du materiel en cours": "Abgelehnt: Hardwaretest läuft",
 "Refuse : tapis non connecte": "Abgelehnt: Laufband nicht verbunden",
+"Depart refuse : tapis non connecte (tapis pret : arreter puis relancer le chrono)": "Start abgelehnt: Laufband nicht verbunden (sobald bereit: Timer stoppen und neu starten)",
+"Reprise refusee : tapis non connecte": "Fortsetzen abgelehnt: Laufband nicht verbunden",
 "Consigne {1} toujours non appliquee : commande suspendue": "Sollwert {1} weiterhin nicht übernommen: Steuerung ausgesetzt",
 "Consigne ramenee a {1} km/h": "Sollwert auf {1} km/h gesenkt",
 "Reglages enregistres (limite {1} km/h)": "Einstellungen gespeichert (Limit {1} km/h)",
