@@ -80,6 +80,23 @@ void jr_time(journal_t *j, uint32_t now_ms, uint32_t epoch);
 void jr_prepare(journal_t *j);
 // Efface tout (remise à zéro complète). Un secteur qui ne s'efface pas est mis à zéro ; false s'il reste lisible.
 bool jr_erase_all(journal_t *j);
+// Remise à zéro complète, dans l'ordre qui ne laisse jamais relire l'ancien journal : 1) retirer la marque « journal
+// de ce boîtier » (jr_open), 2) effacer le journal, 3) effacer les réglages (ce qui retire aussi la marque). Chaque
+// étape est essayée 3 fois. Le journal reste lisible au redémarrage seulement si les trois échouent : JR_RESET_UNSAFE
+// (l'appelant ne redémarre pas et le dit).
+typedef enum {
+    JR_RESET_OK,            // tout effacé
+    JR_RESET_JOURNAL_KEPT,  // journal pas effacé, mais marque retirée : fermé et réeffacé au démarrage
+    JR_RESET_SETTINGS_KEPT, // journal effacé, réglages pas effacés : remise à zéro ratée, pas de redémarrage
+    JR_RESET_UNSAFE,        // journal pas effacé et marque restée : ne pas redémarrer
+} jr_reset_t;
+typedef struct {
+    bool (*unmark)(void *ctx);           // retire la marque (écrite et validée)
+    bool (*erase_journal)(void *ctx);    // jr_erase_all, sous le verrou de l'appelant
+    bool (*erase_settings)(void *ctx);   // efface toute la NVS
+    void *ctx;
+} jr_reset_ops_t;
+jr_reset_t jr_factory(const jr_reset_ops_t *ops);
 // Parcourt les enregistrements du plus ancien au plus récent ; cb rend false pour arrêter.
 void jr_iter(const journal_t *j, bool (*cb)(const jr_rec_t *r, void *ctx), void *ctx);
 // Octets occupés.

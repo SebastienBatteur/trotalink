@@ -157,6 +157,22 @@ bool jr_open(journal_t *j, const jr_flash_t *f, uint16_t nsec, bool clean)
     return jr_mount(j, f, nsec);
 }
 
+static bool try3(bool (*f)(void *), void *ctx)
+{
+    for (int i = 0; i < 3; i++)
+        if (f(ctx)) return true;
+    return false;
+}
+
+jr_reset_t jr_factory(const jr_reset_ops_t *ops)
+{
+    bool unmarked = try3(ops->unmark, ops->ctx);
+    bool erased = try3(ops->erase_journal, ops->ctx);
+    bool settings = try3(ops->erase_settings, ops->ctx);
+    if (erased) return settings ? JR_RESET_OK : JR_RESET_SETTINGS_KEPT;
+    return unmarked || settings ? JR_RESET_JOURNAL_KEPT : JR_RESET_UNSAFE;
+}
+
 static bool new_sector(journal_t *j)
 {
     uint16_t next = j->off ? (uint16_t)((j->head + 1u) % j->nsec) : j->head;

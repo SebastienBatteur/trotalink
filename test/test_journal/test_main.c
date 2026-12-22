@@ -329,6 +329,71 @@ static void test_open_without_clean_mark(void)
     TEST_ASSERT_EQUAL(1, s_n);
 }
 
+// Remise à zéro : ordre et pannes. La marque est retirée avant l'effacement ; le journal n'est relisible que si la
+// marque, le journal et les réglages ont tous résisté.
+typedef struct {
+    bool marked, unmark_ok, settings_ok;
+    int order[3], n;
+} fake_nvs_t;
+static void note(fake_nvs_t *v, int k)   // étapes dans l'ordre, essais répétés comptés une fois
+{
+    if (v->n < 3 && (v->n == 0 || v->order[v->n - 1] != k)) v->order[v->n++] = k;
+}
+static bool r_unmark(void *c)
+{
+    fake_nvs_t *v = c;
+    note(v, 1);
+    if (v->unmark_ok) v->marked = false;
+    return v->unmark_ok;
+}
+static bool r_erase(void *c)
+{
+    note(c, 2);
+    return jr_erase_all(&j);
+}
+static bool r_settings(void *c)
+{
+    fake_nvs_t *v = c;
+    note(v, 3);
+    if (v->settings_ok) v->marked = false;
+    return v->settings_ok;
+}
+// Après la remise à zéro : ce qu'un redémarrage relirait (jr_open avec la marque restée ou non).
+static int boot_records(const fake_nvs_t *v)
+{
+    bool ok = jr_open(&j, &F, NSEC, v->marked);
+    if (!ok) return 0;
+    read_all();
+    return s_n;
+}
+static void reset_case(bool unmark_ok, bool journal_ok, bool settings_ok, jr_reset_t want, int records_after)
+{
+    memset(s_flash, 0xFF, sizeof s_flash);
+    s_no_erase = s_no_write = false;
+    TEST_ASSERT_TRUE(jr_mount(&j, &F, NSEC));
+    jr_segment(&j, 0, 0, 0, "ancien", true);
+    jr_event(&j, 100, "secret");
+    fake_nvs_t v = {.marked = true, .unmark_ok = unmark_ok, .settings_ok = settings_ok};
+    s_no_erase = s_no_write = !journal_ok;
+    jr_reset_ops_t ops = {r_unmark, r_erase, r_settings, &v};
+    TEST_ASSERT_EQUAL(want, jr_factory(&ops));
+    TEST_ASSERT_EQUAL(1, v.order[0]);   // marque retirée d'abord
+    TEST_ASSERT_EQUAL(2, v.order[1]);
+    TEST_ASSERT_EQUAL(3, v.order[2]);
+    // redémarrage : effacement possible de nouveau ou non (panne durable)
+    TEST_ASSERT_EQUAL(records_after, boot_records(&v));
+    s_no_erase = s_no_write = false;
+}
+static void test_factory_reset_order(void)
+{
+    reset_case(true, true, true, JR_RESET_OK, 0);
+    reset_case(true, false, true, JR_RESET_JOURNAL_KEPT, 0);    // journal en panne : fermé, rien relu
+    reset_case(false, false, true, JR_RESET_JOURNAL_KEPT, 0);   // marque pas retirée, réglages effacés : idem
+    reset_case(true, false, false, JR_RESET_JOURNAL_KEPT, 0);   // NVS en panne mais marque retirée : idem
+    reset_case(false, true, false, JR_RESET_SETTINGS_KEPT, 0);  // journal effacé : rien à relire
+    reset_case(false, false, false, JR_RESET_UNSAFE, 2);        // tout en panne : annoncé, pas de redémarrage
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -346,5 +411,6 @@ int main(void)
     RUN_TEST(test_erase_failure);
     RUN_TEST(test_partial_validation_byte);
     RUN_TEST(test_open_without_clean_mark);
+    RUN_TEST(test_factory_reset_order);
     return UNITY_END();
 }

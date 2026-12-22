@@ -202,14 +202,19 @@ bool mainlink_call(const char *path, const char *body, char *out, size_t n, uint
 static void factory_task(void *arg)
 {
     vTaskDelay(pdMS_TO_TICKS(1500));   // laisse partir la réponse (page ou console)
-    // Journal des séances aussi : rien ne reste avant de donner le boîtier. Un secteur qui ne s'efface pas est mis à
-    // zéro. S'il reste lisible : la NVS effacée n'a plus la marque « journal de ce boîtier », donc au démarrage le
-    // journal est effacé de nouveau avant toute lecture, et reste fermé tant que ça échoue (jlog_start).
-    bool jok = false;
-    for (int i = 0; i < 3 && !(jok = jlog_erase()); i++) vTaskDelay(pdMS_TO_TICKS(200));
-    esp_err_t e = nvs_flash_erase();
-    ESP_LOGW(TAG, "remise a zero : NVS effacee (%s), journal %s, redemarrage", esp_err_to_name(e),
-             jok ? "efface" : "PAS efface");
+    // Journal des séances aussi : rien ne reste avant de donner le boîtier. Marque « journal de ce boîtier » retirée
+    // d'abord : un journal qui ne s'efface pas n'est plus jamais relu (effacé de nouveau au démarrage, fermé tant que
+    // ça échoue). Réglages (NVS) qui ne s'effacent pas : remise à zéro ratée, on ne redémarre pas et on le dit.
+    jr_reset_t r = jlog_factory_reset();
+    if (r == JR_RESET_UNSAFE || r == JR_RESET_SETTINGS_KEPT) {
+        ESP_LOGE(TAG, "remise a zero incomplete (%d) : flash en panne, pas de redemarrage", (int)r);
+        app_event("Remise a zero INCOMPLETE : les reglages%s ne s'effacent pas. Effacez le relais par USB "
+                  "(esptool erase-region 0x9000 0x6000 puis 0x3E0000 0x20000)",
+                  r == JR_RESET_UNSAFE ? " et le journal" : "");
+        vTaskDelete(NULL);
+    }
+    ESP_LOGW(TAG, "remise a zero : %s, redemarrage",
+             r == JR_RESET_OK ? "tout efface" : "journal ferme, reefface au demarrage");
     vTaskDelay(pdMS_TO_TICKS(100));
     esp_restart();
 }

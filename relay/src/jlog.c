@@ -15,6 +15,7 @@
 #include "esp_sntp.h"
 #include "journal.h"
 #include "nvs.h"
+#include "nvs_flash.h"
 #include "uartlink.h"
 
 static const char *TAG = "journal";
@@ -140,6 +141,27 @@ bool jlog_erase(void)
     app_unlock();
     if (!ok) ESP_LOGE(TAG, "journal : un secteur n'a pu etre ni efface ni mis a zero");
     return ok;
+}
+
+// Remise à zéro (jr_factory) : marque retirée d'abord, puis journal, puis toute la NVS.
+static bool r_unmark(void *c)
+{
+    nvs_handle_t h;
+    esp_err_t e = nvs_open("jlog", NVS_READWRITE, &h);
+    if (e == ESP_ERR_NVS_NOT_FOUND) return true;   // jamais marqué
+    if (e != ESP_OK) return false;
+    e = nvs_erase_key(h, "clean");
+    bool ok = (e == ESP_OK || e == ESP_ERR_NVS_NOT_FOUND) && nvs_commit(h) == ESP_OK;
+    nvs_close(h);
+    return ok;
+}
+static bool r_journal(void *c) { return jlog_erase(); }
+static bool r_settings(void *c) { return nvs_flash_erase() == ESP_OK; }
+
+jr_reset_t jlog_factory_reset(void)
+{
+    jr_reset_ops_t ops = {r_unmark, r_journal, r_settings, NULL};
+    return jr_factory(&ops);
 }
 
 static void set_time(uint32_t epoch)
