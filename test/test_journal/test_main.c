@@ -10,6 +10,7 @@ static uint8_t s_flash[NSEC * JR_SECTOR];
 static int s_erases;
 static int s_bad_read = -1;   // secteur illisible (-1 : aucun)
 static bool s_no_erase, s_no_write;
+static int s_cut_erases = -1;   // effacements avant une coupure de courant (-1 : jamais)
 
 static bool f_read(void *c, uint32_t off, void *b, uint32_t n)
 {
@@ -29,6 +30,11 @@ static bool f_erase(void *c, uint32_t off)
 {
     (void)c;
     if (s_no_erase) return false;
+    if (s_cut_erases == 0) {   // courant coupé : plus rien ne s'écrit ni ne s'efface
+        s_no_erase = s_no_write = true;
+        return false;
+    }
+    if (s_cut_erases > 0) s_cut_erases--;
     memset(s_flash + off, 0xFF, JR_SECTOR);
     s_erases++;
     return true;
@@ -42,6 +48,7 @@ void setUp(void)
     s_erases = 0;
     s_bad_read = -1;
     s_no_erase = s_no_write = false;
+    s_cut_erases = -1;
     TEST_ASSERT_TRUE(jr_mount(&j, &F, NSEC));
 }
 void tearDown(void) {}
@@ -355,6 +362,7 @@ static bool r_settings(void *c)
 {
     fake_nvs_t *v = c;
     note(v, 3);
+    if (s_cut_erases == 0 && s_no_write) return false;   // courant coupé
     if (v->settings_ok) v->marked = false;
     return v->settings_ok;
 }
@@ -366,10 +374,12 @@ static int boot_records(const fake_nvs_t *v)
     read_all();
     return s_n;
 }
-static void reset_case(bool unmark_ok, bool journal_ok, bool settings_ok, jr_reset_t want, int records_after)
+static void reset_case(bool unmark_ok, bool journal_ok, bool settings_ok, jr_reset_t want, const char *order,
+                       int records_after)
 {
     memset(s_flash, 0xFF, sizeof s_flash);
     s_no_erase = s_no_write = false;
+    s_cut_erases = -1;
     TEST_ASSERT_TRUE(jr_mount(&j, &F, NSEC));
     jr_segment(&j, 0, 0, 0, "ancien", true);
     jr_event(&j, 100, "secret");
@@ -377,21 +387,45 @@ static void reset_case(bool unmark_ok, bool journal_ok, bool settings_ok, jr_res
     s_no_erase = s_no_write = !journal_ok;
     jr_reset_ops_t ops = {r_unmark, r_erase, r_settings, &v};
     TEST_ASSERT_EQUAL(want, jr_factory(&ops));
-    TEST_ASSERT_EQUAL(1, v.order[0]);   // marque retirée d'abord
-    TEST_ASSERT_EQUAL(2, v.order[1]);
-    TEST_ASSERT_EQUAL(3, v.order[2]);
-    // redémarrage : effacement possible de nouveau ou non (panne durable)
-    TEST_ASSERT_EQUAL(records_after, boot_records(&v));
+    char got[4] = {0};
+    for (int i = 0; i < v.n; i++) got[i] = (char)('0' + v.order[i]);
+    TEST_ASSERT_EQUAL_STRING(order, got);   // 1 marque, 2 journal, 3 NVS
+    TEST_ASSERT_EQUAL(records_after, boot_records(&v));   // redémarrage, panne toujours là
     s_no_erase = s_no_write = false;
 }
 static void test_factory_reset_order(void)
 {
-    reset_case(true, true, true, JR_RESET_OK, 0);
-    reset_case(true, false, true, JR_RESET_JOURNAL_KEPT, 0);    // journal en panne : fermé, rien relu
-    reset_case(false, false, true, JR_RESET_JOURNAL_KEPT, 0);   // marque pas retirée, réglages effacés : idem
-    reset_case(true, false, false, JR_RESET_JOURNAL_KEPT, 0);   // NVS en panne mais marque retirée : idem
-    reset_case(false, true, false, JR_RESET_SETTINGS_KEPT, 0);  // journal effacé : rien à relire
-    reset_case(false, false, false, JR_RESET_UNSAFE, 2);        // tout en panne : annoncé, pas de redémarrage
+    reset_case(true, true, true, JR_RESET_OK, "123", 0);
+    reset_case(true, false, true, JR_RESET_JOURNAL_KEPT, "123", 0);    // journal en panne : plus marqué, rien relu
+    reset_case(false, true, true, JR_RESET_OK, "132", 0);              // marque bloquée : NVS d'abord
+    reset_case(false, false, true, JR_RESET_JOURNAL_KEPT, "132", 0);
+    reset_case(true, false, false, JR_RESET_SETTINGS_KEPT, "123", 0);  // NVS en panne : pas de redémarrage
+    reset_case(true, true, false, JR_RESET_SETTINGS_KEPT, "123", 0);
+    reset_case(false, true, false, JR_RESET_UNSAFE, "13", 2);          // ni marque ni NVS : journal pas touché
+    reset_case(false, false, false, JR_RESET_UNSAFE, "13", 2);
+}
+
+// Coupure de courant pendant l'effacement du journal (après 0 à NSEC secteurs), marque retirée ou NVS effacée
+// avant : au redémarrage (courant revenu), rien d'ancien n'est relu.
+static void test_factory_reset_power_cut(void)
+{
+    for (int unmark = 0; unmark < 2; unmark++)
+        for (int cut = 0; cut <= NSEC; cut++) {
+            memset(s_flash, 0xFF, sizeof s_flash);
+            s_no_erase = s_no_write = false;
+            s_cut_erases = -1;
+            TEST_ASSERT_TRUE(jr_mount(&j, &F, NSEC));
+            jr_segment(&j, 0, 0, 0, "ancien", true);
+            for (int i = 0; i < 400; i++) jr_event(&j, 100u * (uint32_t)i, "secret de la seance d'avant");
+            fake_nvs_t v = {.marked = true, .unmark_ok = unmark, .settings_ok = true};
+            s_cut_erases = cut;
+            jr_reset_ops_t ops = {r_unmark, r_erase, r_settings, &v};
+            jr_factory(&ops);
+            s_no_erase = s_no_write = false;   // courant revenu
+            s_cut_erases = -1;
+            if (cut < NSEC) TEST_ASSERT_FALSE(v.marked && unmark);   // coupé : la marque était déjà partie
+            TEST_ASSERT_EQUAL(0, boot_records(&v));
+        }
 }
 
 int main(void)
@@ -412,5 +446,6 @@ int main(void)
     RUN_TEST(test_partial_validation_byte);
     RUN_TEST(test_open_without_clean_mark);
     RUN_TEST(test_factory_reset_order);
+    RUN_TEST(test_factory_reset_power_cut);
     return UNITY_END();
 }

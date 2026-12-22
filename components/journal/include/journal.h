@@ -81,14 +81,15 @@ void jr_prepare(journal_t *j);
 // Efface tout (remise à zéro complète). Un secteur qui ne s'efface pas est mis à zéro ; false s'il reste lisible.
 bool jr_erase_all(journal_t *j);
 // Remise à zéro complète, dans l'ordre qui ne laisse jamais relire l'ancien journal : 1) retirer la marque « journal
-// de ce boîtier » (jr_open), 2) effacer le journal, 3) effacer les réglages (ce qui retire aussi la marque). Chaque
-// étape est essayée 3 fois. Le journal reste lisible au redémarrage seulement si les trois échouent : JR_RESET_UNSAFE
-// (l'appelant ne redémarre pas et le dit).
+// de ce boîtier » (jr_open) ; si c'est impossible, effacer d'abord toute la NVS (qui l'emporte) ; si ça l'est aussi,
+// arrêt sans rien effacer ; 2) effacer le journal ; 3) effacer la NVS (si pas déjà fait). Chaque étape est essayée
+// 3 fois. Une coupure à n'importe quel moment laisse soit la marque et tout le reste (rien effacé), soit plus de marque
+// (journal effacé au démarrage avant toute lecture).
 typedef enum {
-    JR_RESET_OK,            // tout effacé
-    JR_RESET_JOURNAL_KEPT,  // journal pas effacé, mais marque retirée : fermé et réeffacé au démarrage
-    JR_RESET_SETTINGS_KEPT, // journal effacé, réglages pas effacés : remise à zéro ratée, pas de redémarrage
-    JR_RESET_UNSAFE,        // journal pas effacé et marque restée : ne pas redémarrer
+    JR_RESET_OK,            // tout effacé : redémarrer
+    JR_RESET_JOURNAL_KEPT,  // NVS effacée, journal pas effacé mais plus marqué : redémarrer (réeffacé au démarrage)
+    JR_RESET_SETTINGS_KEPT, // NVS pas effacée : remise à zéro ratée, ne pas redémarrer, le dire
+    JR_RESET_UNSAFE,        // ni marque retirée ni NVS effacée : rien effacé, ne pas redémarrer, le dire
 } jr_reset_t;
 typedef struct {
     bool (*unmark)(void *ctx);           // retire la marque (écrite et validée)

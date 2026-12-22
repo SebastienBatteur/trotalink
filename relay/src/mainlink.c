@@ -208,9 +208,9 @@ static void factory_task(void *arg)
     jr_reset_t r = jlog_factory_reset();
     if (r == JR_RESET_UNSAFE || r == JR_RESET_SETTINGS_KEPT) {
         ESP_LOGE(TAG, "remise a zero incomplete (%d) : flash en panne, pas de redemarrage", (int)r);
-        app_event("Remise a zero INCOMPLETE : les reglages%s ne s'effacent pas. Effacez le relais par USB "
+        app_event("Remise a zero %s : les reglages ne s'effacent pas. Effacez le relais par USB "
                   "(esptool erase-region 0x9000 0x6000 puis 0x3E0000 0x20000)",
-                  r == JR_RESET_UNSAFE ? " et le journal" : "");
+                  r == JR_RESET_UNSAFE ? "IMPOSSIBLE (rien efface)" : "INCOMPLETE");
         vTaskDelete(NULL);
     }
     ESP_LOGW(TAG, "remise a zero : %s, redemarrage",

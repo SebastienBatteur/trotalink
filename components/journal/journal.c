@@ -166,11 +166,17 @@ static bool try3(bool (*f)(void *), void *ctx)
 
 jr_reset_t jr_factory(const jr_reset_ops_t *ops)
 {
-    bool unmarked = try3(ops->unmark, ops->ctx);
+    // Le journal n'est touché qu'une fois la marque partie (retirée, ou avec toute la NVS) : une coupure pendant son
+    // effacement ne peut plus laisser « marque + anciennes séances ».
+    bool settings = false;
+    if (!try3(ops->unmark, ops->ctx)) {
+        settings = try3(ops->erase_settings, ops->ctx);
+        if (!settings) return JR_RESET_UNSAFE;   // rien n'a été effacé
+    }
     bool erased = try3(ops->erase_journal, ops->ctx);
-    bool settings = try3(ops->erase_settings, ops->ctx);
-    if (erased) return settings ? JR_RESET_OK : JR_RESET_SETTINGS_KEPT;
-    return unmarked || settings ? JR_RESET_JOURNAL_KEPT : JR_RESET_UNSAFE;
+    if (!settings) settings = try3(ops->erase_settings, ops->ctx);
+    if (!settings) return JR_RESET_SETTINGS_KEPT;
+    return erased ? JR_RESET_OK : JR_RESET_JOURNAL_KEPT;
 }
 
 static bool new_sector(journal_t *j)
