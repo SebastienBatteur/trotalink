@@ -196,6 +196,8 @@
 "Refuse : commande suspendue ({1})": "Refused: control suspended ({1})",
 "Refuse : essai du materiel en cours": "Refused: hardware test in progress",
 "Refuse : tapis non connecte": "Refused: treadmill not connected",
+"Depart refuse : tapis non connecte (tapis pret : arreter puis relancer le chrono)": "Start refused: treadmill not connected (once it is ready: stop and restart the timer)",
+"Reprise refusee : tapis non connecte": "Resume refused: treadmill not connected",
 "Consigne {1} toujours non appliquee : commande suspendue": "Set speed {1} still not applied: control suspended",
 "Consigne ramenee a {1} km/h": "Set speed reduced to {1} km/h",
 "Reglages enregistres (limite {1} km/h)": "Settings saved (limit {1} km/h)",

@@ -254,7 +254,18 @@ static void tm_make_id(void)
 }
 
 // Départ ou reprise refusé faute de tapis (watchfollow, no_tm).
-#define NO_TM_EVENT "Depart refuse : tapis non connecte (une fois le tapis pret : pause puis reprise du chrono)"
+/* 87 caracteres au plus : tableau text[88] du journal de la page (relay/src/applog.c). */
+#define NO_TM_EVENT "Depart refuse : tapis non connecte (tapis pret : arreter puis relancer le chrono)"
+
+// Départ par le chrono de la montre (armé → départ) : nouvelle séance du journal et de l'historique, distance du
+// footpod à 0 et parcours recalé au « départ au km », comme une séance lancée par la page. Sous app_lock.
+static void on_watch_start(void)
+{
+    history_reset();
+    fp_reset_distance(&g_app.fp);
+    g_app.wf.step_dist_start_m = 0;   // étape à la distance : comptée depuis la même origine (bande arrêtée avant)
+    crs_on_distance_reset(&g_app.course);
+}
 
 // ---------- événements ----------
 
@@ -630,6 +641,9 @@ void control_on_step(const ws_msg_t *m)
             safety_suspend(&g_app.safety, SUSP_USER_STOP);
         }
         if (o.cmd_pause) s_pending.pause = true;
+        // Le passage armé → départ se fait ici, à la réception d'une étape. Avant l'événement « Montre : depart »,
+        // pour qu'il ouvre la nouvelle séance du journal.
+        if (before == WF_ARMED && g_app.wf.state == WF_STARTING) on_watch_start();
         if (before != g_app.wf.state) app_event("Montre : %s", wf_state_name(g_app.wf.state));
         if (!no_tm && g_app.wf.no_tm) app_event(NO_TM_EVENT);
     }
@@ -1114,11 +1128,7 @@ static void task(void *arg)
             log_hrreg(&g_app.wf.hr);
             if (before != g_app.wf.state) app_event("Montre : %s", wf_state_name(g_app.wf.state));
             if (!no_tm && g_app.wf.no_tm) app_event(NO_TM_EVENT);
-            if (before == WF_ARMED && g_app.wf.state == WF_STARTING) {
-                history_reset();
-                fp_reset_distance(&g_app.fp);
-        crs_on_distance_reset(&g_app.course);
-            }
+            if (before == WF_ARMED && g_app.wf.state == WF_STARTING) on_watch_start();   // au cas où
         } else if (g_app.mode == MODE_ESSAI) {
             essai_t *e = &g_app.essai;
             es_in_t in = essai_inputs(now);

@@ -196,6 +196,7 @@ static bool new_sector(journal_t *j)
     j->off = JR_HDR;
     j->seq++;
     j->sec_pt = false;   // le lecteur repart de zéro à chaque secteur : il faudra un point complet
+    j->belt = j->cmd = 0xFFFF;
     return true;
 }
 

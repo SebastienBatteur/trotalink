@@ -196,6 +196,8 @@
 "Refuse : commande suspendue ({1})": "Geweigerd: bediening onderbroken ({1})",
 "Refuse : essai du materiel en cours": "Geweigerd: hardwaretest bezig",
 "Refuse : tapis non connecte": "Geweigerd: loopband niet verbonden",
+"Depart refuse : tapis non connecte (tapis pret : arreter puis relancer le chrono)": "Start geweigerd: loopband niet verbonden (zodra hij klaar is: timer stoppen en opnieuw starten)",
+"Reprise refusee : tapis non connecte": "Hervatten geweigerd: loopband niet verbonden",
 "Consigne {1} toujours non appliquee : commande suspendue": "Ingestelde snelheid {1} nog steeds niet toegepast: bediening onderbroken",
 "Consigne ramenee a {1} km/h": "Ingestelde snelheid verlaagd naar {1} km/h",
 "Reglages enregistres (limite {1} km/h)": "Instellingen opgeslagen (limiet {1} km/h)",

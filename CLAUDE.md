@@ -394,7 +394,11 @@ existe. Les cartes d'avant la signature acceptent n'importe quelle image.
   d'alerte comme le reste.
 - Tapis non connecté (ou pas prêt) : aucun départ ni reprise par la montre, ni de compte à rebours, ni de bouton
   Reprendre ; journal « Depart refuse : tapis non connecte », `wf.notm` → bandeau rouge sur la page et message sur la
-  montre. Il faut ensuite voir le chrono arrêté (avant ou après le retour du tapis) puis relancé, tapis prêt (même règle que l'armement). Vérifié le 2026-12-22 (chrono lancé tapis éteint ; onglet Journal du relais vérifié le même jour).
+  montre. Il faut ensuite voir le chrono arrêté (avant ou après le retour du tapis) puis relancé, tapis prêt (même règle que l'armement).
+  **Vérifié le 2026-12-22** (v0.3.1-2-gd2485b7, Epix Pro, deux fois) : chrono lancé tapis éteint → refus, bandeau rouge
+  sur la page et « Tapis non connecté » en rouge sur la montre ; tapis prêt → arrêt puis relance du chrono → 5 s
+  d'alerte, départ à 4 km/h ; pause au chrono → pause de la bande. Journal des séances lu par la page (heure par
+  Internet et par la page, masquage). Texte d'un événement : 87 caractères au plus (`applog`, `text[88]`).
 - Pas de démarrage de la bande sans action explicite : bouton de la page, ou chrono de la
   montre **lancé après l'armement** (un chrono qui tournait déjà ne lance rien, même si le 1er
   message de la montre arrive après l'armement : il faut le voir arrêté puis relancé), ou démarrage
@@ -423,7 +427,10 @@ Le temps s'arrête pendant une suspension ; « Reprendre » relance après 5 s d
 
 - Armement : bouton « Suivre la montre », ou automatiquement si « démarrage par la montre » est
   coché (réglage mémorisé ; réarmement après chaque course).
-- Chrono lancé : 5 s d'alerte puis départ de la bande.
+- Chrono lancé : 5 s d'alerte puis départ de la bande. Au passage armé → départ (`control_on_step`, à la réception
+  de l'étape) : nouvelle séance du journal et de l'historique, distance du footpod à 0, parcours recalé au « départ
+  au km » (`on_watch_start`). Avant le 2026-12-22, ce code était dans le tick, qui ne voit jamais ce passage : rien
+  n'était remis à zéro. **À vérifier sur la montre** : distance du footpod qui repart de 0 en début d'activité.
 - Cible vitesse : milieu de la plage. Cible FC : régulation sur le milieu de la plage, bornes
   « FC min / max » de la page. Sans cible : vitesse gardée (1re étape : vitesse « étape
   ouverte », 4 km/h par défaut).
