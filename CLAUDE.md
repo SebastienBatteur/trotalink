@@ -149,7 +149,7 @@ Projet PlatformIO séparé, qui partage `components/`.
 - `bundle` : installe le paquet unique (relais puis carte principale par l'UART, chaque partie
   sautée si identique à ce qui tourne). `ghupdate` : vérification et installation depuis les
   releases GitHub (Wi-Fi maison).
-- `quiet` + composant pur `netfilter` (v0.3.3, 2026-12-25, **pas encore essayé sur le matériel**) : silence pendant
+- `quiet` + composant pur `netfilter` (v0.3.3 ; installé par USB le 2026-12-25, **envoi par la page à vérifier**) : silence pendant
   une mise à jour par la page ou GitHub. Cause : le relais devenait sourd, ses 8 tampons de réception Wi-Fi pris par les
   demandes en attente (mesuré le 2026-12-25 ; 4 envois sur 5 échoués, le 5e réussi page muette). `bundle_prepare` : accord
   de la carte principale (`/api/update_begin`), puis Bluetooth arrêté, paquets des autres appareils jetés à l'entrée de lwIP
