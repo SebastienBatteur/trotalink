@@ -29,6 +29,7 @@ static volatile bool s_ap_on;
 static volatile int s_last_reason;
 static char s_ip[16];
 static volatile bool s_scanning;
+static volatile bool s_quiet, s_quiet_home;   // mise à jour en cours, par le Wi-Fi maison
 
 static void load(void)
 {
@@ -126,6 +127,13 @@ static void task(void *arg)
         vTaskDelay(pdMS_TO_TICKS(1000));
         if (s_scanning) continue;
         uint32_t now = app_now_ms();
+        if (s_quiet) {   // seul changement permis : retrouver le réseau par lequel arrive la mise à jour
+            if (s_quiet_home && !s_sta_up && now - last_try > RETRY_MS) {
+                last_try = now;
+                esp_wifi_connect();
+            }
+            continue;
+        }
         bool home = s_ssid[0] != 0;
         if (!home) {
             set_mode(true, false);
@@ -145,6 +153,17 @@ static void task(void *arg)
                 esp_wifi_connect();
             }
         }
+    }
+}
+
+void net_quiet(bool via_ap, bool internet)
+{
+    s_quiet_home = !via_ap || internet;
+    s_quiet = true;
+    if (!via_ap) {
+        if (s_ap_on && s_sta_up) set_mode(false, true);   // passe par le Wi-Fi maison : point d'accès inutile
+    } else if (!internet && s_ssid[0]) {
+        esp_wifi_disconnect();   // passe par le point d'accès : Wi-Fi maison (ou ses essais) inutile
     }
 }
 

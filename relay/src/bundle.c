@@ -7,6 +7,7 @@
 #include "esp_ota_ops.h"
 #include "fwsign.h"
 #include "mainlink.h"
+#include "quiet.h"
 #include "uartlink.h"
 
 #define MAX_IMAGE 0x1E0000                 // taille d'une partition ota (partitions.csv)
@@ -42,6 +43,21 @@ const char *bundle_can_update(void)
     char r[160];
     if (!mainlink_call("/api/can_update", "", r, sizeof r, 3000)) return "carte principale injoignable";
     return strstr(r, "\"ok\":true") ? NULL : "refuse : la bande tourne ou une seance est en cours";
+}
+
+const char *bundle_prepare(void)
+{
+    if (quiet_on()) return NULL;
+    char r[160];
+    if (!mainlink_call("/api/update_begin", "", r, sizeof r, 5000)) return "carte principale injoignable";
+    if (!strstr(r, "\"ok\":true")) {
+        // Carte principale d'avant la v0.3.3 : elle ne sait pas se taire, seulement dire si c'est permis.
+        if (!strstr(r, "action inconnue")) return "refuse : la bande tourne ou une seance est en cours";
+        const char *no = bundle_can_update();
+        if (no) return no;
+    }
+    quiet_begin();
+    return NULL;
 }
 
 void bundle_status(char *out, size_t n)
@@ -165,7 +181,7 @@ const char *bundle_install(bundle_read_fn rd, void *ctx, bool *restart)
     if (!read_exact(rd, ctx, hdr, sizeof hdr) || memcmp(hdr, BUNDLE_MAGIC, 8)) {
         err = "ce fichier n'est pas un paquet Trotalink (trotalink-vX.Y.Z.bin)";
     } else {
-        err = bundle_can_update();
+        err = bundle_prepare();
     }
     if (!err) err = part(rd, ctx, DEST_RELAY, rd32(hdr + 8), &relay_new, &h, &ph);
     if (!err) err = part(rd, ctx, DEST_MAIN, rd32(hdr + 12), &main_new, &h, &ph);

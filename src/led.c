@@ -18,7 +18,7 @@ static void task(void *arg)
         app_lock();
         bool conn = g_app.tm_connected;
         bool driving = g_app.mode != MODE_IDLE && g_app.tm_speed_cs > 0;
-        bool fast = g_app.ota_busy || g_app.warning || uartlink_ota_sending() || uartlink_ota_receiving();
+        bool fast = g_app.ota_busy || g_app.upd || g_app.warning || uartlink_ota_sending() || uartlink_ota_receiving();
         app_unlock();
         bool on;
         if (fast) on = n & 1;

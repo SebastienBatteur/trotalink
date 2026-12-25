@@ -16,6 +16,7 @@
 #include "jlog.h"
 #include "link.h"
 #include "net.h"
+#include "quiet.h"
 #include "uartlink.h"
 #include "watchstep.h"
 
@@ -51,7 +52,8 @@ static uint8_t s_ident[20], s_ident_seq;   // s_ident_seq : n° de la connexion 
 static volatile bool s_ident_ok;
 
 // HELLO : version, état BLE, étapes reçues, empreinte (8 octets) de cette image, n° de la connexion du
-// champ (octet 13 ; une nouvelle connexion efface l'identification sur la carte principale).
+// champ (octet 13 ; une nouvelle connexion efface l'identification sur la carte principale), mise à jour en cours
+// (octet 14 : la carte principale garde son Bluetooth coupé tant qu'il vaut 1).
 // Préparé et envoyé sous verrou : un HELLO de la connexion d'avant ne peut pas partir après le nouveau.
 static SemaphoreHandle_t s_hello_lock;
 static uint8_t s_hello_seq;
@@ -62,10 +64,11 @@ static void send_hello(bool only_new)
     uint8_t seq = g_ble_conn_seq;
     if (!only_new || seq != s_hello_seq) {
         uint16_t rx = s_rx_count;
-        uint8_t h[14] = {RELAY_VERSION & 0xFF, RELAY_VERSION >> 8, g_ble_connected ? 1 : 0, (uint8_t)rx,
+        uint8_t h[15] = {RELAY_VERSION & 0xFF, RELAY_VERSION >> 8, g_ble_connected ? 1 : 0, (uint8_t)rx,
                          (uint8_t)(rx >> 8)};
         memcpy(h + 5, esp_app_get_description()->app_elf_sha256, 8);
         h[13] = seq;
+        h[14] = quiet_on();
         uartlink_send(LINK_HELLO, h, sizeof h);
         s_hello_seq = seq;
     }
@@ -236,7 +239,9 @@ const char *relay_factory_reset(void)
 static void relay_cmd(uint8_t id, const char *cmd)
 {
     char r[256];
-    if (!strcmp(cmd, "usine")) {
+    if (relay_updating() && strcmp(cmd, "wifi")) {
+        snprintf(r, sizeof r, "refuse : mise a jour en cours");
+    } else if (!strcmp(cmd, "usine")) {
         const char *why = relay_factory_reset();
         snprintf(r, sizeof r, "%s", why ? why : "relais remis a zero, redemarrage");
     } else if (!strcmp(cmd, "code_efface")) {

@@ -43,6 +43,13 @@ void control_manual_start(void);
 void control_manual_speed(uint16_t cs);
 void control_set_settings(const void *settings /* settings_t */);
 bool control_can_update(char *why, int why_len);
+// Début d'une mise à jour (l'une ou l'autre carte), refusé comme control_can_update : Bluetooth coupé (tapis et
+// montre), réglages, profils, séances et suivi refusés. Le relais l'entretient (HELLO, octet 14 : control_update_seen) ;
+// fini s'il annonce qu'il n'y en a plus, ou s'il se tait 15 s, sans transfert en cours (control_update_tick).
+bool control_update_begin(char *why, int why_len);
+void control_update_seen(bool updating);
+void control_update_tick(uint32_t now);
+bool control_updating(void);
 // Remise à zéro complète de cette carte : efface toute la NVS (réglages, limite de vitesse,
 // appairage de la montre, sel d'identification, parcours) puis redémarre ~1 s plus tard (le temps de
 // répondre). Refusée comme une mise à jour (bande en marche, séance, essai) ou pendant une mise à jour.

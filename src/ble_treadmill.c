@@ -691,7 +691,7 @@ static int scan_cb(struct ble_gap_event *ev, void *arg)
         bool ftms = false;
         for (int i = 0; i < f.num_uuids16; i++)
             if (ble_uuid_u16(&f.uuids16[i].u) == FTMS_UUID_SERVICE) ftms = true;
-        if (!ftms || T.connecting || T.connected) return 0;
+        if (!ftms || T.connecting || T.connected || ble_quiet()) return 0;
         ESP_LOGI(TAG, "tapis FTMS trouve (%02x:%02x:%02x:%02x:%02x:%02x, %d dBm), connexion", ev->disc.addr.val[5],
                  ev->disc.addr.val[4], ev->disc.addr.val[3], ev->disc.addr.val[2], ev->disc.addr.val[1],
                  ev->disc.addr.val[0], ev->disc.rssi);
@@ -728,8 +728,19 @@ static int scan_cb(struct ble_gap_event *ev, void *arg)
     }
 }
 
+void tm_quiet(void)
+{
+    if (T.scanning) {
+        ble_gap_disc_cancel();
+        T.scanning = false;
+    }
+    if (T.connecting) ble_gap_conn_cancel();
+    if (T.connected) ble_gap_terminate(T.conn, BLE_ERR_REM_USER_CONN_TERM);
+}
+
 void tm_scan_start(void)
 {
+    if (ble_quiet()) return;   // mise à jour en cours
     if (T.scanning || T.connecting || T.connected) return;
     // 30 % du temps : un scan continu empêche le Wi-Fi de finir ses connexions.
     struct ble_gap_disc_params p = {0};
@@ -758,6 +769,10 @@ static int gap_cb(struct ble_gap_event *ev, void *arg)
         }
         T.connected = true;
         T.conn = ev->connect.conn_handle;
+        if (ble_quiet()) {   // connexion finie pendant que la mise à jour commençait
+            ble_gap_terminate(T.conn, BLE_ERR_REM_USER_CONN_TERM);
+            return 0;
+        }
         T.have_control = false;
         s_rssi_due = true;   // première mesure au prochain passage de tm_pump
         app_event("Tapis connecte (signal %d dBm a la decouverte)", s_rssi_last);

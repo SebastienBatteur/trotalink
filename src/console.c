@@ -100,7 +100,7 @@ static void rota_cmd(char *line)
 {
     if (!strncmp(line, "rota_debut ", 11)) {
         char why[48];
-        if (!control_can_update(why, sizeof why)) {
+        if (!control_update_begin(why, sizeof why)) {
             printf("ROTA ERREUR %s\n", why);
             return;
         }
@@ -177,8 +177,15 @@ static void handle(char *line)
     char *nl = strpbrk(line, "\r\n");
     if (nl) *nl = 0;
     if (!*line) return;
-    if (!strncmp(line, "rota_", 5)) rota_cmd(line);
-    else if (!strcmp(line, "etat")) print_state();
+    if (!strncmp(line, "rota_", 5)) {
+        rota_cmd(line);
+        return;
+    }
+    if (control_updating() && strcmp(line, "etat") && strcmp(line, "stop") && strcmp(line, "journal")) {
+        printf("ERREUR mise a jour en cours\n");
+        return;
+    }
+    if (!strcmp(line, "etat")) print_state();
     else if (!strcmp(line, "code_efface") || !strcmp(line, "wifi_oublie") || !strcmp(line, "wifi")) {
         // Wi-Fi et code d'accès sont gérés par le relais.
         char r[256];

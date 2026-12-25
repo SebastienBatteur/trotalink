@@ -149,6 +149,15 @@ Projet PlatformIO séparé, qui partage `components/`.
 - `bundle` : installe le paquet unique (relais puis carte principale par l'UART, chaque partie
   sautée si identique à ce qui tourne). `ghupdate` : vérification et installation depuis les
   releases GitHub (Wi-Fi maison).
+- `quiet` + composant pur `netfilter` (v0.3.3, 2026-12-25, **pas encore essayé sur le matériel**) : silence pendant
+  une mise à jour par la page ou GitHub. Cause : le relais devenait sourd, ses 8 tampons de réception Wi-Fi pris par les
+  demandes en attente (mesuré le 2026-12-25 ; 4 envois sur 5 échoués, le 5e réussi page muette). `bundle_prepare` : accord
+  de la carte principale (`/api/update_begin`), puis Bluetooth arrêté, paquets des autres appareils jetés à l'entrée de lwIP
+  (`LWIP_HOOK_IP4_INPUT`, `quiet_hook.h` ; envoi : la seule connexion d'envoi ; GitHub : l'appareil qui l'a lancée, HTTPS et
+  DNS), point d'accès ou Wi-Fi maison inutile coupé, économie d'énergie Wi-Fi arrêtée. On n'en sort que par un redémarrage,
+  échec compris (cause gardée en NVS `maj`/`err`, redite au journal). Toute commande sauf `/api/stop` : 409 « mise a jour en
+  cours » ; bouton BOOT du relais sans effet. La page n'envoie aucune demande pendant l'envoi (`upLocal`, vérifié dans le
+  navigateur). Serveur web : 3 connexions en attente au lieu de 5.
 - `captive` : portail captif (DNS du point d'accès : tout nom → 192.168.4.1 ; `web` renvoie
   toute adresse étrangère ou chemin inconnu vers la page) : la page s'ouvre seule sur le téléphone.
 - `provision` : configuration du Wi-Fi maison par Bluetooth (composant
@@ -324,7 +333,7 @@ Un octet abîmé ne fait perdre qu'une trame.
 | Type | Sens | Contenu |
 |---|---|---|
 | 0x01 STEP | relais → principale | message d'étape (20 octets) |
-| 0x02 HELLO | relais → principale, 1/s et avant le 1er message d'une nouvelle connexion du champ | version u16, état BLE u8, messages reçus u16, empreinte 8 octets, n° de connexion du champ u8 (14 octets ; une nouvelle connexion efface l'identification de la montre) |
+| 0x02 HELLO | relais → principale, 1/s et avant le 1er message d'une nouvelle connexion du champ | version u16, état BLE u8, messages reçus u16, empreinte 8 octets, n° de connexion du champ u8, mise à jour en cours u8 (15 octets, 14 avant la v0.3.3 ; une nouvelle connexion efface l'identification de la montre) |
 | 0x03 IDENT | relais → principale, 1/10 s | message d'identification de la montre (20 octets), tant qu'elle est connectée |
 | 0x10 PING | principale → relais, 1/s | empreinte 8 octets + version texte (valide une nouvelle image du relais) |
 | 0x20 OTA_BEGIN | l'une → l'autre | taille u32 (le récepteur refuse si la bande tourne : statut 6) |
@@ -407,6 +416,10 @@ existe. Les cartes d'avant la signature acceptent n'importe quelle image.
   ancienne que la version en marche, si la bande
   tourne ou si une séance est en cours ; pendant la réception de
   sa nouvelle image, la carte principale refuse séance, reprise et suivi (le STOP reste accepté).
+  Depuis la v0.3.3, dès le début (`control_update_begin`) : ses liaisons avec le tapis et la montre sont coupées, étapes,
+  réglages, profils et commandes de console (sauf `etat`, `stop`, `journal`) refusés ; elles reviennent quand le relais
+  annonce la fin (HELLO, octet 14) ou après 15 s sans nouvelles. **Limite acceptée** : la bande n'est plus vue pendant ce
+  temps ; lancée à la console, elle n'arrête pas la mise à jour (console et clé restent les seuls arrêts).
 - Essai du matériel : liste de départ obligatoire (clé, bande vide, Stop à portée, applis
   fermées), vitesse d'essai ≤ 4 km/h (et ≤ limite effective), inclinaison ≤ 2 %, alerte de 5 s
   avant chaque départ ou hausse, STOP et BOOT toujours actifs. Geste à la console **non demandé**

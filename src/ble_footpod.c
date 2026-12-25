@@ -98,9 +98,15 @@ int fp_gatt_init(void)
 
 static int gap_cb(struct ble_gap_event *ev, void *arg);
 
+void fp_quiet(void)
+{
+    ble_gap_adv_stop();
+    fp_disconnect_watch();
+}
+
 void fp_adv_start(void)
 {
-    if (s_connected) return;
+    if (s_connected || ble_quiet()) return;
     struct ble_hs_adv_fields f;
     memset(&f, 0, sizeof f);
     f.flags = BLE_HS_ADV_F_DISC_GEN | BLE_HS_ADV_F_BREDR_UNSUP;
@@ -170,6 +176,10 @@ static int gap_cb(struct ble_gap_event *ev, void *arg)
         }
         s_conn = ev->connect.conn_handle;
         s_connected = true;
+        if (ble_quiet()) {   // mise à jour en cours
+            ble_gap_terminate(s_conn, BLE_ERR_REM_USER_CONN_TERM);
+            return 0;
+        }
         app_lock();
         g_app.watch_connected = true;
         g_app.watch_conn = s_conn;

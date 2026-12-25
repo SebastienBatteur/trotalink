@@ -226,6 +226,12 @@ static void result(uint8_t id, bool ok, const char *msg)
 
 static void call(uint8_t id, const char *path, const char *body)
 {
+    // Mise à jour en cours : seul le STOP agit encore.
+    if (control_updating() && strcmp(path, "/api/stop") && strcmp(path, "/api/can_update") &&
+        strcmp(path, "/api/update_begin")) {
+        result(id, false, "mise a jour en cours");
+        return;
+    }
     bool moves = !strcmp(path, "/api/session") || !strcmp(path, "/api/resume") || !strcmp(path, "/api/follow") ||
                  !strcmp(path, "/api/course") || !strcmp(path, "/api/course_set");
     if ((moves || (!strcmp(path, "/api/essai") && !strncmp(body, "start", 5))) && uartlink_ota_receiving()) {
@@ -296,6 +302,10 @@ static void call(uint8_t id, const char *path, const char *body)
     } else if (!strcmp(path, "/api/can_update")) {
         char why[48] = "";
         bool ok = control_can_update(why, sizeof why);
+        result(id, ok, ok ? "possible" : why);
+    } else if (!strcmp(path, "/api/update_begin")) {
+        char why[48] = "";
+        bool ok = control_update_begin(why, sizeof why);
         result(id, ok, ok ? "possible" : why);
     } else if (!strcmp(path, "/api/factory")) {
         // Remise à zéro complète demandée par la page : le relais s'efface après notre accord.

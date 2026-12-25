@@ -97,6 +97,8 @@ typedef struct {
     cmdcheck_t cmdcheck;           // la dernière consigne a-t-elle été appliquée ?
     settings_t settings;
     bool ota_busy;
+    bool upd;                      // mise à jour : Bluetooth coupé, aucun changement accepté (control_update_*)
+    uint32_t upd_t0, upd_seen_ms;
     char last_event[96];
     uint32_t event_seq;
 } app_t;

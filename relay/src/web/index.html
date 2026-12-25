@@ -244,6 +244,7 @@ body.susp{--resh:78px}body.susp #resume{display:block}
         <div id="upbox" style="display:none;margin:6px 0"><div class="mute" id="uptxt"></div>
           <div style="height:12px;border-radius:6px;background:#0003;overflow:hidden"><div id="upbar" style="height:100%;width:0;background:var(--acc);transition:width .3s"></div></div></div>
         <div class="mute">Un seul fichier pour les deux cartes : chacune n'est réinstallée que si sa version change. Refusé si la bande tourne ou si une séance est en cours (~2 min).</div>
+        <div class="mute">Pendant la mise à jour, le Bluetooth des deux cartes est coupé (tapis et montre), les autres appareils sont ignorés et rien ne peut être modifié. Tout revient seul après le redémarrage. Ne lancez pas la bande.</div>
         <details><summary class="mute">Sauvegarder / restaurer la configuration</summary>
         <div class="row"><button class="sec" id="bkexp">Sauvegarder dans un fichier…</button></div>
         <div id="bkout" hidden><button id="bksave" style="width:100%">Enregistrer le fichier</button>
@@ -347,7 +348,7 @@ const MSG=/*MSG*/{},MSGR=Object.keys(MSG).filter(k=>k.includes('{1}')).map(k=>[n
 function srv(m){m=String(m||'');if(Object.hasOwn(MSG,m))return MSG[m];
   for(const [r,k] of MSGR){const x=r.exec(m);if(x){const n=k.match(/\{\d\}/g);return MSG[k].replace(/\{\d\}/g,t=>srv(x[n.indexOf(t)+1]))}}return m}
 const DEC=document.documentElement.lang=='en'?'.':',';
-let setEdit=0,S=null,hist=[],next=0,actx=null,lastBeep=-1,view='run';
+let upLocal=false,setEdit=0,S=null,hist=[],next=0,actx=null,lastBeep=-1,view='run';
 // Appareil autorisé : identifiant, clé de session (jamais envoyée) et dernier compteur. Navigation
 // privée : localStorage peut être indisponible (le code sera redemandé).
 const store={get(){try{return JSON.parse(localStorage.getItem('tl_dev')||'null')}catch(e){return null}},
@@ -581,14 +582,19 @@ $('cpos').onclick=async()=>{const v=prompt('Position actuelle sur le parcours (k
 // Lectures périodiques : une seule à la fois de chaque sorte, 8 s au plus. Sinon elles s'accumulent quand le boîtier
 // est lent et occupent les connexions du navigateur, STOP compris.
 const getting={};
-async function getj(url,headers){const k=url.split('?')[0];if(getting[k])return null;getting[k]=1;const ab=new AbortController(),to=setTimeout(()=>ab.abort(),8000);
+// Pendant un envoi de mise à jour (upLocal), la page se tait : le relais ne lit que le fichier, chaque demande lui
+// prenait un tampon Wi-Fi jusqu'à ce qu'il n'entende plus rien.
+const quietPage=()=>{for(const k in getting)getting[k].abort()};
+async function getj(url,headers){const k=url.split('?')[0];if(upLocal||getting[k])return null;const ab=getting[k]=new AbortController(),to=setTimeout(()=>ab.abort(),8000);
   try{return await(await fetch(url,{headers:headers||{},signal:ab.signal})).json()}finally{clearTimeout(to);delete getting[k]}}
-async function poll(){try{const s=await getj('/api/state?now='+Math.floor(Date.now()/1000),DEV?{'X-Dev':DEV.id}:{});if(!s)return;render(s);if(S&&S.prof&&S.prof.rev!==prRev)pollProf()}catch(e){$('dots').innerHTML=dot('Carte injoignable','bad')}}
-async function pollHist(){try{const j=await getj('/api/hist?from='+next);if(!j)return;
+let pollN=0;
+async function poll(){if(S&&S.ubusy&&++pollN%3)return;   // installation GitHub : avancement toutes les 3 s
+  try{const s=await getj('/api/state?now='+Math.floor(Date.now()/1000),DEV?{'X-Dev':DEV.id}:{});if(!s)return;render(s);if(S&&S.prof&&S.prof.rev!==prRev)pollProf()}catch(e){if(!upLocal)$('dots').innerHTML=dot('Carte injoignable','bad')}}
+async function pollHist(){if(S&&S.ubusy)return;try{const j=await getj('/api/hist?from='+next);if(!j)return;
   if(j.next<next||(j.p.length&&hist.length&&j.p[0][0]<hist[hist.length-1][0]))hist=[];
   hist=hist.concat(j.p);next=j.next;if(hist.length>2700)hist=hist.slice(-2700);charts()}catch(e){}}
 let lastSeq=-1;
-async function pollLog(force){if(!S||(view!='log'&&!force)||S.evs===lastSeq)return;try{const seq=S.evs,j=await getj('/api/log');if(!j)return;lastSeq=seq;
+async function pollLog(force){if(!S||S.ubusy||(view!='log'&&!force)||S.evs===lastSeq)return;try{const seq=S.evs,j=await getj('/api/log');if(!j)return;lastSeq=seq;
   const box=$('log'),atEnd=box.scrollTop+box.clientHeight>=box.scrollHeight-4;
   box.textContent=j.map(e=>{const s=Math.floor(e[0]/1000);return(Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+'  '+e[1])}).join('\n');
   if(atEnd)box.scrollTop=box.scrollHeight}catch(e){}}
@@ -743,7 +749,7 @@ $('es-go').onclick=async()=>{const o={};document.querySelectorAll('.es-chk').for
 $('es-skip').onclick=()=>{if(confirm('Passer cette étape ? Ses résultats seront notés « à confirmer ».'))api('/api/essai','skip')};
 $('es-abort').onclick=()=>{if(confirm('Abandonner l\'essai ? La bande s\'arrête ; les résultats déjà obtenus sont gardés (rapport « interrompu »).'))api('/api/essai','abort')};
 // Signe de vie de la page pendant l'essai : sans lui pendant 15 s, la carte arrête la bande.
-setInterval(()=>{if(S&&S.essai&&(S.essai.st=='en cours'||S.essai.st=='pause'))raw('/api/essai','ping')},3000);
+setInterval(()=>{if(!upLocal&&S&&S.essai&&(S.essai.st=='en cours'||S.essai.st=='pause'))raw('/api/essai','ping')},3000);
 const esStore={get(){try{return localStorage.getItem('tl_essai_com')||''}catch(e){return''}},set(v){try{localStorage.setItem('tl_essai_com',v)}catch(e){}}};
 $('es-com').value=esStore.get();$('es-com').oninput=()=>{esStore.set($('es-com').value);$('es-cn').textContent='('+$('es-com').value.length+'/2000)'};
 $('es-dl').onclick=()=>{const R=esReport();if(!R){alert('Rapport impossible : identifiant du tapis inconnu, ou aucun résultat.');return}
@@ -1002,7 +1008,7 @@ $('ghinst').onclick=async()=>{if(S&&S.tm&&S.tm.belt>0){alert('Mise à jour impos
   if(S&&S.run&&S.run.state!='aucune'&&S.run.state!='terminee'){alert('Mise à jour impossible : une séance est en cours.');return}
   if(confirm('Installer '+S.gh.latest+' sur les deux cartes ? Elles redémarreront.'))await api('/api/gh/install')};
 // Barre de progression des mises à jour : fraction 0..1, ou -1 = animation sans pourcentage ; texte vide = cachée.
-let upLocal=false;function upShow(txt,fr){$('upbox').style.display=txt?'block':'none';if(!txt)return;$('uptxt').textContent=txt;
+function upShow(txt,fr){$('upbox').style.display=txt?'block':'none';if(!txt)return;$('uptxt').textContent=txt;
   const b=$('upbar');b.classList.toggle('upbusy',fr<0);b.style.width=fr<0?'':Math.round(fr*100)+'%'}
 // Lecture du paquet avant l'envoi : en-tête « TLBUNDL1 », taille du relais, taille de la carte principale,
 // puis les deux images (version : octets 48 à 79 de chaque image, nom de projet : 80 à 111).
@@ -1023,7 +1029,7 @@ $('umain').onclick=async()=>{const f=$('fmain').files[0];if(!f){toast('Choisisse
   if(older(bi.relay.ver,S&&S.rfw)||older(bi.main.ver,S&&S.fw)){alert('Version plus ancienne que celle installée : refusée (relais '+bi.relay.ver+', carte principale '+bi.main.ver+'). Retour en arrière : par USB.');return}
   if(!confirm('Installer ce paquet ?\nRelais : '+((S&&S.rfw)||'version inconnue')+' → '+bi.relay.ver+'\nCarte principale : '+((S&&S.fw)||'version inconnue (carte muette)')+' → '+bi.main.ver+'\n(une image identique à celle en marche est sautée)'))return;
   upLocal=true;$('umain').disabled=true;$('ghinst').disabled=true;const t0=Date.now();
-  upShow('Envoi et installation… ne fermez pas la page',0);
+  quietPage();upShow('Envoi et installation… ne fermez pas la page',0);
   const j=await api('/api/ota',f,'POST',p=>upShow(p<1?'Envoi et installation : '+Math.round(p*100)+' % ('+Math.round((Date.now()-t0)/1000)+' s)':'Vérification de la signature et redémarrage…',p<1?p:-1));
   upLocal=false;$('umain').disabled=false;$('ghinst').disabled=false;upShow('',0);
   if(j.ok){toast(srv(j.msg)||'Mise à jour installée',true);reloadAfterUpdate()}else if(!j.auth)alert('Mise à jour refusée : '+(srv(j.msg)||'pas de réponse'))};
