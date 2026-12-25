@@ -10,6 +10,7 @@
 #include "driver/usb_serial_jtag.h"
 #include "driver/usb_serial_jtag_vfs.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "esp_app_desc.h"
 #include "esp_image_format.h"
@@ -68,7 +69,9 @@ static bool image_is(const uint8_t *buf, int len, const char *project)
 }
 
 static bool s_rota;
-static uint32_t s_rota_size, s_rota_done;
+static uint32_t s_rota_size, s_rota_done, s_rota_last_ms;
+static SemaphoreHandle_t s_rota_lock;   // tenu pendant toute une commande rota_
+#define ROTA_SILENT_MS 15000           // comme l'abandon côté relais (uartlink)
 
 static void rota_fail(const char *why)
 {
@@ -99,16 +102,17 @@ static int hexval(char c)
 static void rota_cmd(char *line)
 {
     if (!strncmp(line, "rota_debut ", 11)) {
+        uint32_t size = (uint32_t)strtoul(line + 11, NULL, 10);
+        if (size < 1024 || size > 0x1E0000) {   // avant de couper quoi que ce soit
+            printf("ROTA ERREUR taille invalide\n");
+            return;
+        }
         char why[48];
         if (!control_update_begin(why, sizeof why)) {
             printf("ROTA ERREUR %s\n", why);
             return;
         }
-        s_rota_size = (uint32_t)strtoul(line + 11, NULL, 10);
-        if (s_rota_size < 1024 || s_rota_size > 0x1E0000) {
-            printf("ROTA ERREUR taille invalide\n");
-            return;
-        }
+        s_rota_size = size;
         app_lock();
         g_app.ota_busy = true;
         app_unlock();
@@ -172,13 +176,24 @@ static void rota_cmd(char *line)
     }
 }
 
+// Appelé par la tâche de l'UART, qui reçoit aussi les accusés attendus par rota_cmd : ne jamais l'y faire attendre.
+void console_tick(uint32_t now)
+{
+    if (!s_rota_lock || xSemaphoreTake(s_rota_lock, 0) != pdTRUE) return;
+    if (s_rota && (int32_t)(now - s_rota_last_ms) > ROTA_SILENT_MS) rota_fail("le PC n'envoie plus rien");
+    xSemaphoreGive(s_rota_lock);
+}
+
 static void handle(char *line)
 {
     char *nl = strpbrk(line, "\r\n");
     if (nl) *nl = 0;
     if (!*line) return;
     if (!strncmp(line, "rota_", 5)) {
+        xSemaphoreTake(s_rota_lock, portMAX_DELAY);
         rota_cmd(line);
+        s_rota_last_ms = app_now_ms();
+        xSemaphoreGive(s_rota_lock);
         return;
     }
     if (control_updating() && strcmp(line, "etat") && strcmp(line, "stop") && strcmp(line, "journal")) {
@@ -244,6 +259,7 @@ static void task(void *arg)
 
 void console_start(void)
 {
+    s_rota_lock = xSemaphoreCreateMutex();
     usb_serial_jtag_driver_config_t c = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
     c.rx_buffer_size = 1024;
     if (usb_serial_jtag_driver_install(&c) == ESP_OK) usb_serial_jtag_vfs_use_driver();

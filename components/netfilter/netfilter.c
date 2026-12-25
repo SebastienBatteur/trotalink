@@ -10,6 +10,8 @@ bool nf_keep(const nf_rule_t *r, const uint8_t *ip, size_t n)
     if (n < 20 || (ip[0] >> 4) != 4) return true;
     size_t h = (size_t)(ip[0] & 0x0F) * 4;
     if (h < 20) return true;
+    // Messages du serveur web à lui-même (httpd_queue_work passe par 127.0.0.1).
+    if (ip[12] == 127 && ip[16] == 127) return true;
     bool peer = !memcmp(ip + 12, r->peer, 4);
     if (((ip[6] & 0x1F) << 8 | ip[7]) != 0) return peer || r->internet;   // suite d'un paquet coupé : pas de ports
     if (ip[9] == PROTO_ICMP) return peer;

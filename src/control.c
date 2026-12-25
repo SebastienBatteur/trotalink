@@ -46,6 +46,11 @@ static struct {
     char text[88];
 } s_log[LOG_N];
 
+// Début et fin d'une mise à jour : l'état (g_app.upd) et la coupure du Bluetooth changent ensemble.
+// Toujours pris avant app_lock, jamais l'inverse.
+static SemaphoreHandle_t s_upd_lock;
+static bool s_upd_lost;   // fin déclarée faute de nouvelles du relais : à reprendre s'il annonce que ça continue
+
 void app_lock(void) { xSemaphoreTakeRecursive(s_lock, portMAX_DELAY); }
 void app_unlock(void) { xSemaphoreGiveRecursive(s_lock); }
 uint32_t app_now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
@@ -207,6 +212,7 @@ void control_init(void)
 {
     s_lock = xSemaphoreCreateRecursiveMutex();
     s_save_lock = xSemaphoreCreateMutex();
+    s_upd_lock = xSemaphoreCreateRecursiveMutex();
     memset(&g_app, 0, sizeof g_app);
     settings_load(&g_app.settings);
     profiles_load(&g_app.profiles, g_app.prof_lock);
@@ -1009,20 +1015,28 @@ bool control_updating(void)
 
 bool control_update_begin(char *why, int len)
 {
-    if (!control_can_update(why, len)) return false;
+    xSemaphoreTakeRecursive(s_upd_lock, portMAX_DELAY);
     app_lock();
+    if (!control_can_update(why, len)) {
+        app_unlock();
+        xSemaphoreGiveRecursive(s_upd_lock);
+        return false;
+    }
     bool was = g_app.upd;
     g_app.upd = true;
+    s_upd_lost = false;
     g_app.upd_seen_ms = app_now_ms();
     if (!was) g_app.upd_t0 = g_app.upd_seen_ms;
     app_unlock();
     if (!was) app_event("Mise a jour : liaisons avec le tapis et la montre coupees");
     ble_set_quiet(true);
+    xSemaphoreGiveRecursive(s_upd_lock);
     return true;
 }
 
 static bool update_transfer(void) { return uartlink_ota_receiving() || uartlink_ota_sending(); }
 
+// Sous s_upd_lock.
 static void update_end(const char *why)
 {
     app_lock();
@@ -1036,22 +1050,33 @@ static void update_end(const char *why)
 
 void control_update_seen(bool updating)
 {
+    xSemaphoreTakeRecursive(s_upd_lock, portMAX_DELAY);
+    if (!updating) s_upd_lost = false;
+    // Fil rebranché avant la fin : mêmes contrôles qu'au début, refusé si la bande est repartie entre-temps.
+    char why[48];
+    if (updating && s_upd_lost) control_update_begin(why, sizeof why);
     app_lock();
     uint32_t now = app_now_ms();
     if (updating) g_app.upd_seen_ms = now;
     bool end = g_app.upd && !updating && !g_app.ota_busy && now - g_app.upd_t0 > UPD_GRACE_MS;
     app_unlock();
     if (end && !update_transfer()) update_end("relais");
+    xSemaphoreGiveRecursive(s_upd_lock);
 }
 
 void control_update_tick(uint32_t now)
 {
+    xSemaphoreTakeRecursive(s_upd_lock, portMAX_DELAY);
     bool transfer = update_transfer();
     app_lock();
     if (transfer || g_app.ota_busy) g_app.upd_seen_ms = now;
     bool end = g_app.upd && (int32_t)(now - g_app.upd_seen_ms) > UPD_SILENT_MS;
     app_unlock();
-    if (end) update_end("relais muet");
+    if (end) {
+        update_end("relais muet");
+        s_upd_lost = true;
+    }
+    xSemaphoreGiveRecursive(s_upd_lock);
 }
 
 bool control_factory_reset(const char *source, char *why, int len)

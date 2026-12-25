@@ -48,6 +48,16 @@ static void test_github(void)
     TEST_ASSERT_FALSE(nf_keep(&r, pkt(OTHER, 17, 5353, 5353), 40));
 }
 
+static void test_loopback(void)
+{
+    static const uint8_t LOOP[4] = {127, 0, 0, 1};
+    nf_rule_t r = {{10, 0, 0, 5}, 0, true};
+    uint8_t *p = (uint8_t *)pkt(LOOP, 17, 40000, 32768);
+    TEST_ASSERT_FALSE(nf_keep(&r, p, 40));   // 127.0.0.1 en source seulement : paquet venu d'ailleurs
+    memcpy(p + 16, LOOP, 4);
+    TEST_ASSERT_TRUE(nf_keep(&r, p, 40));    // serveur web à lui-même
+}
+
 static void test_limits(void)
 {
     nf_rule_t r = {{10, 0, 0, 5}, 50000, false};
@@ -72,6 +82,7 @@ int main(void)
     UNITY_BEGIN();
     RUN_TEST(test_upload);
     RUN_TEST(test_github);
+    RUN_TEST(test_loopback);
     RUN_TEST(test_limits);
     return UNITY_END();
 }

@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "app.h"
+#include "console.h"
 #include "control.h"
 #include "esp_app_desc.h"
 #include "esp_log.h"
@@ -82,6 +83,7 @@ static void tick(uint32_t now)
     if (lost) g_app.relay_present = false;
     app_unlock();
     if (lost) app_event("Relais absent (fil debranche ?)");
+    console_tick(now);
     control_update_tick(now);
     remote_tick(now);
 }

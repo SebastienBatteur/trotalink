@@ -336,8 +336,9 @@ size_t net_scan_json(char *out, size_t n)
         if (!recs) {
             num = 0;
             esp_wifi_clear_ap_list();   // sinon la liste reste en mémoire dans le pilote
-        } else {
-            esp_wifi_scan_get_ap_records(&num, recs);
+        } else if (esp_wifi_scan_get_ap_records(&num, recs) != ESP_OK) {
+            num = 0;   // recs pas rempli
+            esp_wifi_clear_ap_list();
         }
         for (int i = 0; i < num && k + 100 < n; i++) {
             char e[80];

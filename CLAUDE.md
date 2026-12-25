@@ -397,7 +397,7 @@ existe. Les cartes d'avant la signature acceptent n'importe quelle image.
   reprise automatique quand les étapes reviennent.
 - Geste à la console (vitesse, stop, clé) : la commande est **suspendue**, le firmware ne se
   bat jamais avec l'utilisateur.
-- STOP : gros bouton de la page, bouton BOOT de la carte, commande `stop`, console et clé. Un arrêt ou une pause
+- STOP : gros bouton de la page, bouton BOOT de la carte, commande `stop`, console et clé (pendant une mise à jour : console et clé seulement, le tapis est déconnecté). Un arrêt ou une pause
   sans réponse du tapis est renvoyé toutes les 3,5 s (3 fois, 20 s au plus ; `stopcheck_t`), sauf si un départ est
   demandé (boîtier ou console) ; puis le journal dit d'utiliser la console. La page répète aussi son STOP (3 × 3,5 s).
 - Départ impossible au moment de l'envoi (tapis pas prêt, mise à jour en cours) : séance ou suivi remis en
@@ -423,7 +423,8 @@ existe. Les cartes d'avant la signature acceptent n'importe quelle image.
   sa nouvelle image, la carte principale refuse séance, reprise et suivi (le STOP reste accepté).
   Depuis la v0.3.3, dès le début (`control_update_begin`) : ses liaisons avec le tapis et la montre sont coupées, étapes,
   réglages, profils et commandes de console (sauf `etat`, `stop`, `journal`) refusés ; elles reviennent quand le relais
-  annonce la fin (HELLO, octet 14) ou après 15 s sans nouvelles. **Limite acceptée** : la bande n'est plus vue pendant ce
+  annonce la fin (HELLO, octet 14) ou après 15 s sans nouvelles (reprises s'il annonce ensuite que ça continue ; PC muet
+  15 s pendant `flash_relais.py` : transfert abandonné). **Limite acceptée** : la bande n'est plus vue pendant ce
   temps ; lancée à la console, elle n'arrête pas la mise à jour (console et clé restent les seuls arrêts).
 - Essai du matériel : liste de départ obligatoire (clé, bande vide, Stop à portée, applis
   fermées), vitesse d'essai ≤ 4 km/h (et ≤ limite effective), inclinaison ≤ 2 %, alerte de 5 s

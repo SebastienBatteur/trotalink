@@ -224,7 +224,12 @@ static bool sock_peer(int fd, uint8_t ip[4], uint16_t *port)
 #define MAX_CLIENTS 4
 static httpd_handle_t s_srv;
 
-void web_drop_others(const uint8_t ip[4], uint16_t port)
+static uint8_t s_keep_ip[4];
+static uint16_t s_keep_port;
+
+// Dans la tâche du serveur : elle seule ferme et accepte les connexions, un descripteur ne change donc pas de main
+// entre la vérification et la coupure.
+static void drop_others(void *arg)
 {
     int fds[MAX_CLIENTS];
     size_t n = MAX_CLIENTS;
@@ -232,18 +237,22 @@ void web_drop_others(const uint8_t ip[4], uint16_t port)
     for (size_t i = 0; i < n; i++) {
         uint8_t pi[4];
         uint16_t pp;
-        if (sock_peer(fds[i], pi, &pp) && !memcmp(pi, ip, 4) && (!port || pp == port)) continue;
-        if (port) {
-            // Envoi par la page : on est dans la tâche du serveur, occupée jusqu'à la fin. Demandes déjà reçues
-            // lues et jetées ici (elles gardaient des tampons Wi-Fi), puis connexion coupée.
-            char tmp[128];
-            while (recv(fds[i], tmp, sizeof tmp, MSG_DONTWAIT) > 0) {
-            }
-            shutdown(fds[i], SHUT_RDWR);
-        } else {
-            httpd_sess_trigger_close(s_srv, fds[i]);
+        if (sock_peer(fds[i], pi, &pp) && !memcmp(pi, s_keep_ip, 4) && (!s_keep_port || pp == s_keep_port)) continue;
+        // Demandes déjà reçues lues et jetées (elles gardaient des tampons Wi-Fi), puis connexion coupée.
+        char tmp[128];
+        while (recv(fds[i], tmp, sizeof tmp, MSG_DONTWAIT) > 0) {
         }
+        shutdown(fds[i], SHUT_RDWR);
     }
+}
+
+void web_drop_others(const uint8_t ip[4], uint16_t port)
+{
+    if (!s_srv) return;
+    memcpy(s_keep_ip, ip, 4);
+    s_keep_port = port;
+    if (port) drop_others(NULL);   // envoi par la page : on est déjà dans la tâche du serveur
+    else if (httpd_queue_work(s_srv, drop_others, NULL) != ESP_OK) app_event("Connexions des autres appareils gardees");
 }
 
 // Retient l'appareil qui lance une mise à jour, le seul écouté ensuite (quiet.h).
