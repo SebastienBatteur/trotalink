@@ -29,7 +29,8 @@
 
 static const char *TAG = "github";
 #define CHECK_EVERY_MS (12u * 3600u * 1000u)
-#define CHECK_MIN_HEAP 34000u
+// Le TLS prend ~34 Ko au plus fort : il restait 344 octets en partant de 34 Ko (2026-12-25).
+#define CHECK_MIN_HEAP 42000u
 #define RETRY_MS (10u * 60u * 1000u)   // après un échec : souvent un manque de mémoire passager
 
 static volatile bool s_check_req, s_install_req;

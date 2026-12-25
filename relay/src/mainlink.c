@@ -29,7 +29,8 @@ static char s_state[2048];
 static size_t s_state_len;
 static char s_prof[1400];   // profils par montre (JSON de la carte principale)
 static size_t s_prof_len;
-static char s_essai[3000];   // derniers résultats de l'essai du matériel (gardés jusqu'au prochain essai)
+#define ESSAI_MAX 3000
+static char *s_essai;   // derniers résultats de l'essai du matériel ; tampon pris au 1er essai, rarement fait
 static size_t s_essai_len;
 static uint32_t s_state_ms;
 static uint32_t s_ping_ms;
@@ -287,7 +288,8 @@ static void on_msg(uint8_t kind, uint8_t id, const uint8_t *d, size_t n)
         }
         break;
     case MSG_ESSAI:
-        if (n < sizeof s_essai) {
+        if (!s_essai) s_essai = malloc(ESSAI_MAX);
+        if (s_essai && n < ESSAI_MAX) {
             app_lock();
             memcpy(s_essai, d, n);
             s_essai[n] = 0;
@@ -381,5 +383,5 @@ void mainlink_start(void)
     s_hello_lock = xSemaphoreCreateMutex();
     s_call_done = xSemaphoreCreateBinary();
     static const uartlink_cb_t cb = {on_frame, on_msg, ota_allow, tick};
-    uartlink_start(&cb, sizeof s_essai);   // le plus long des messages reçus (résultats d'essai)
+    uartlink_start(&cb, ESSAI_MAX);   // le plus long des messages reçus (résultats d'essai)
 }

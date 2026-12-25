@@ -1,6 +1,7 @@
 #include "net.h"
 #include "auth.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "app.h"
 #include "jlog.h"
@@ -331,8 +332,13 @@ size_t net_scan_json(char *out, size_t n)
     size_t k = (size_t)snprintf(out, n, "[");
     if (esp_wifi_scan_start(&sc, true) == ESP_OK) {
         uint16_t num = 20;
-        static wifi_ap_record_t recs[20];
-        esp_wifi_scan_get_ap_records(&num, recs);
+        wifi_ap_record_t *recs = malloc(num * sizeof *recs);
+        if (!recs) {
+            num = 0;
+            esp_wifi_clear_ap_list();   // sinon la liste reste en mémoire dans le pilote
+        } else {
+            esp_wifi_scan_get_ap_records(&num, recs);
+        }
         for (int i = 0; i < num && k + 100 < n; i++) {
             char e[80];
             if (!recs[i].ssid[0]) continue;
@@ -340,6 +346,7 @@ size_t net_scan_json(char *out, size_t n)
             k += (size_t)snprintf(out + k, n - k, "%s[\"%s\",%d,%d]", k > 1 ? "," : "", e, recs[i].rssi,
                                   recs[i].authmode != WIFI_AUTH_OPEN);
         }
+        free(recs);
     }
     if (m == WIFI_MODE_AP) esp_wifi_set_mode(WIFI_MODE_AP);
     s_scanning = false;

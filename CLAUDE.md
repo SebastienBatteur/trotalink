@@ -149,7 +149,7 @@ Projet PlatformIO séparé, qui partage `components/`.
 - `bundle` : installe le paquet unique (relais puis carte principale par l'UART, chaque partie
   sautée si identique à ce qui tourne). `ghupdate` : vérification et installation depuis les
   releases GitHub (Wi-Fi maison).
-- `quiet` + composant pur `netfilter` (v0.3.3 ; installé par USB le 2026-12-25, **envoi par la page à vérifier**) : silence pendant
+- `quiet` + composant pur `netfilter` (v0.3.3 ; **vérifié le 2026-12-25** : 3 envois par la page réussis sur 3, dont un montre connectée et page ouverte sur le téléphone ; page quittée en plein envoi : redémarrage, ancienne version gardée, liaisons revenues seules ; installation GitHub dans ce mode pas encore essayée) : silence pendant
   une mise à jour par la page ou GitHub. Cause : le relais devenait sourd, ses 8 tampons de réception Wi-Fi pris par les
   demandes en attente (mesuré le 2026-12-25 ; 4 envois sur 5 échoués, le 5e réussi page muette). `bundle_prepare` : accord
   de la carte principale (`/api/update_begin`), puis Bluetooth arrêté, paquets des autres appareils jetés à l'entrée de lwIP
@@ -158,6 +158,9 @@ Projet PlatformIO séparé, qui partage `components/`.
   échec compris (cause gardée en NVS `maj`/`err`, redite au journal). Toute commande sauf `/api/stop` : 409 « mise a jour en
   cours » ; bouton BOOT du relais sans effet. La page n'envoie aucune demande pendant l'envoi (`upLocal`, vérifié dans le
   navigateur). Serveur web : 3 connexions en attente au lieu de 5.
+- RAM du relais (2026-12-25) : recherche GitHub descendue à 344 octets libres. Tampons rares pris à l'usage (copie d'une
+  mise à jour 4 Ko, calcul de l'empreinte, résultats d'essai 3 Ko, liste des réseaux 1,8 Ko : ~13 Ko rendus), recherche
+  automatique seulement au-dessus de 42 Ko libres (10 min au plus). **Gain à mesurer sur le boîtier.**
 - `captive` : portail captif (DNS du point d'accès : tout nom → 192.168.4.1 ; `web` renvoie
   toute adresse étrangère ou chemin inconnu vers la page) : la page s'ouvre seule sur le téléphone.
 - `provision` : configuration du Wi-Fi maison par Bluetooth (composant
