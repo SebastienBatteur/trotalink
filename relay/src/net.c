@@ -1,6 +1,7 @@
 #include "net.h"
 #include "auth.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "app.h"
 #include "jlog.h"
@@ -29,6 +30,7 @@ static volatile bool s_ap_on;
 static volatile int s_last_reason;
 static char s_ip[16];
 static volatile bool s_scanning;
+static volatile bool s_quiet, s_quiet_home;   // mise à jour en cours, par le Wi-Fi maison
 
 static void load(void)
 {
@@ -126,6 +128,13 @@ static void task(void *arg)
         vTaskDelay(pdMS_TO_TICKS(1000));
         if (s_scanning) continue;
         uint32_t now = app_now_ms();
+        if (s_quiet) {   // seul changement permis : retrouver le réseau par lequel arrive la mise à jour
+            if (s_quiet_home && !s_sta_up && now - last_try > RETRY_MS) {
+                last_try = now;
+                esp_wifi_connect();
+            }
+            continue;
+        }
         bool home = s_ssid[0] != 0;
         if (!home) {
             set_mode(true, false);
@@ -145,6 +154,17 @@ static void task(void *arg)
                 esp_wifi_connect();
             }
         }
+    }
+}
+
+void net_quiet(bool via_ap, bool internet)
+{
+    s_quiet_home = !via_ap || internet;
+    s_quiet = true;
+    if (!via_ap) {
+        if (s_ap_on && s_sta_up) set_mode(false, true);   // passe par le Wi-Fi maison : point d'accès inutile
+    } else if (!internet && s_ssid[0]) {
+        esp_wifi_disconnect();   // passe par le point d'accès : Wi-Fi maison (ou ses essais) inutile
     }
 }
 
@@ -312,8 +332,14 @@ size_t net_scan_json(char *out, size_t n)
     size_t k = (size_t)snprintf(out, n, "[");
     if (esp_wifi_scan_start(&sc, true) == ESP_OK) {
         uint16_t num = 20;
-        static wifi_ap_record_t recs[20];
-        esp_wifi_scan_get_ap_records(&num, recs);
+        wifi_ap_record_t *recs = malloc(num * sizeof *recs);
+        if (!recs) {
+            num = 0;
+            esp_wifi_clear_ap_list();   // sinon la liste reste en mémoire dans le pilote
+        } else if (esp_wifi_scan_get_ap_records(&num, recs) != ESP_OK) {
+            num = 0;   // recs pas rempli
+            esp_wifi_clear_ap_list();
+        }
         for (int i = 0; i < num && k + 100 < n; i++) {
             char e[80];
             if (!recs[i].ssid[0]) continue;
@@ -321,6 +347,7 @@ size_t net_scan_json(char *out, size_t n)
             k += (size_t)snprintf(out + k, n - k, "%s[\"%s\",%d,%d]", k > 1 ? "," : "", e, recs[i].rssi,
                                   recs[i].authmode != WIFI_AUTH_OPEN);
         }
+        free(recs);
     }
     if (m == WIFI_MODE_AP) esp_wifi_set_mode(WIFI_MODE_AP);
     s_scanning = false;

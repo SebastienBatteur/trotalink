@@ -1,5 +1,6 @@
 #include "bundle.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "app.h"
 #include "esp_app_desc.h"
@@ -7,6 +8,7 @@
 #include "esp_ota_ops.h"
 #include "fwsign.h"
 #include "mainlink.h"
+#include "quiet.h"
 #include "uartlink.h"
 
 #define MAX_IMAGE 0x1E0000                 // taille d'une partition ota (partitions.csv)
@@ -44,6 +46,21 @@ const char *bundle_can_update(void)
     return strstr(r, "\"ok\":true") ? NULL : "refuse : la bande tourne ou une seance est en cours";
 }
 
+const char *bundle_prepare(void)
+{
+    if (quiet_on()) return NULL;
+    char r[160];
+    if (!mainlink_call("/api/update_begin", "", r, sizeof r, 5000)) return "carte principale injoignable";
+    if (!strstr(r, "\"ok\":true")) {
+        // Carte principale d'avant la v0.3.3 : elle ne sait pas se taire, seulement dire si c'est permis.
+        if (!strstr(r, "action inconnue")) return "refuse : la bande tourne ou une seance est en cours";
+        const char *no = bundle_can_update();
+        if (no) return no;
+    }
+    quiet_begin();
+    return NULL;
+}
+
 void bundle_status(char *out, size_t n)
 {
     app_lock();
@@ -76,6 +93,10 @@ static bool read_exact(bundle_read_fn rd, void *ctx, uint8_t *b, size_t n)
 
 typedef enum { DEST_RELAY, DEST_MAIN } dest_t;
 
+// Tampon de copie, pris seulement pendant l'installation (4 Ko utiles à la recherche GitHub le reste du temps).
+#define PART_BUF 4096
+static uint8_t *s_part_buf;
+
 // Échec vers la carte principale : la raison qu'elle a donnée (signature, version, bande en marche…).
 static const char *main_err(const char *what)
 {
@@ -89,7 +110,7 @@ static const char *main_err(const char *what)
 static const char *part(bundle_read_fn rd, void *ctx, dest_t dest, uint32_t size, bool *written,
                         esp_ota_handle_t *h, const esp_partition_t **ph)
 {
-    static uint8_t buf[4096];
+    uint8_t *const buf = s_part_buf;
     const char *what = dest == DEST_RELAY ? "relais" : "carte principale";
     *written = false;
     if (size < HEAD || size > MAX_IMAGE) return "paquet invalide (taille d'image)";
@@ -121,7 +142,7 @@ static const char *part(bundle_read_fn rd, void *ctx, dest_t dest, uint32_t size
     uint32_t done = HEAD;
     unsigned last = 101;
     while (done < size) {
-        size_t n = size - done < sizeof buf ? size - done : sizeof buf;
+        size_t n = size - done < PART_BUF ? size - done : PART_BUF;
         if (!read_exact(rd, ctx, buf, n)) return "reception interrompue";
         if (!same) {
             if (dest == DEST_RELAY ? esp_ota_write(*h, buf, n) != ESP_OK : !uartlink_ota_write(buf, n))
@@ -165,10 +186,13 @@ const char *bundle_install(bundle_read_fn rd, void *ctx, bool *restart)
     if (!read_exact(rd, ctx, hdr, sizeof hdr) || memcmp(hdr, BUNDLE_MAGIC, 8)) {
         err = "ce fichier n'est pas un paquet Trotalink (trotalink-vX.Y.Z.bin)";
     } else {
-        err = bundle_can_update();
+        err = bundle_prepare();
     }
+    if (!err && !(s_part_buf = malloc(PART_BUF))) err = "memoire insuffisante";
     if (!err) err = part(rd, ctx, DEST_RELAY, rd32(hdr + 8), &relay_new, &h, &ph);
     if (!err) err = part(rd, ctx, DEST_MAIN, rd32(hdr + 12), &main_new, &h, &ph);
+    free(s_part_buf);
+    s_part_buf = NULL;
     if (err) {
         if (h && !relay_new) esp_ota_abort(h);
         if (uartlink_ota_sending()) uartlink_ota_abort();

@@ -19,6 +19,8 @@ size_t net_status_json(char *out, size_t n);
 // Liste des réseaux visibles en JSON (bloquant ~3 s).
 size_t net_scan_json(char *out, size_t n);
 bool net_home_connected(void);
+// Mise à jour : ne garde que le réseau utile, plus aucune reconnexion ni changement (jusqu'au redémarrage).
+void net_quiet(bool via_ap, bool internet);
 // Mot de passe du point d'accès encore celui d'origine (public pour les versions publiées) :
 // la page refuse alors les commandes, sauf STOP et le changement de ce mot de passe.
 bool net_ap_default(void);

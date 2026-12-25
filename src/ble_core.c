@@ -39,6 +39,23 @@ static void host_task(void *param)
     nimble_port_freertos_deinit();
 }
 
+static volatile bool s_quiet;
+bool ble_quiet(void) { return s_quiet; }
+
+// La pile Bluetooth reste en place (cette carte a de la mémoire) : rien à redémarrer si la mise à jour échoue.
+void ble_set_quiet(bool on)
+{
+    if (s_quiet == on) return;
+    s_quiet = on;
+    if (on) {
+        fp_quiet();
+        tm_quiet();
+    } else {
+        fp_adv_start();
+        tm_scan_start();
+    }
+}
+
 void ble_start(void)
 {
     ESP_ERROR_CHECK(nimble_port_init());

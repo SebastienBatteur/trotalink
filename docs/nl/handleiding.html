@@ -99,7 +99,7 @@
   <li><strong>Twijfelachtige hartslag</strong> (ontbreekt, staat op 0, is onlogisch of ouder dan 5 s): de snelheid verandert niet meer.</li>
   <li><strong>Verbinding met de loopband verbroken</strong>: de sessie wordt onderbroken en bij het opnieuw verbinden wordt geen enkele opdracht opnieuw verzonden.</li>
   <li><strong>Opdracht niet uitgevoerd</strong> door de loopband: ze wordt twee keer opnieuw verzonden, daarna wordt de bediening onderbroken (en dat komt in het logboek).</li>
-  <li><strong>STOP</strong> altijd beschikbaar: grote knop op de pagina (nooit een code of bevestiging), BOOT-knop van de hoofdkaart, commando <code>stop</code>, console en sleutel. Een stop die de loopband niet bevestigt, wordt opnieuw verzonden; als niets helpt, zegt het logboek dat je de console moet gebruiken.</li>
+  <li><strong>STOP</strong> altijd beschikbaar, behalve tijdens een update (alleen console en sleutel): grote knop op de pagina (nooit een code of bevestiging), BOOT-knop van de hoofdkaart, commando <code>stop</code>, console en sleutel. Een stop die de loopband niet bevestigt, wordt opnieuw verzonden; als niets helpt, zegt het logboek dat je de console moet gebruiken.</li>
   <li><strong>Updates geweigerd</strong> als de band draait, als er een sessie bezig is, als het bestand niet door het project is ondertekend, of als het ouder is dan de geïnstalleerde versie.</li>
 </ul>
 
@@ -415,6 +415,7 @@
   <li><strong>Vanaf GitHub</strong> (wifi thuis nodig): <span class="ui">Instellingen</span> → <span class="ui">Onderhoud</span> → <span class="ui">Op GitHub controleren</span>, daarna <span class="ui">Installeren</span> als er een nieuwe versie wordt aangeboden.</li>
   <li><strong>Vanuit een bestand</strong> (werkt ook op het toegangspunt): download <code>trotalink-…bin</code> van de pagina <a href="download.html">Downloaden</a>, daarna <span class="ui">Instellingen</span> → <span class="ui">Onderhoud</span> → <span class="ui">Een gedownload bestand installeren</span> → kies het bestand → <span class="ui">Bijwerken</span>. Sluit de pagina niet tijdens het verzenden.</li>
 </ul>
+<p>Tijdens de update schakelen beide kaarten hun Bluetooth uit (loopband en horloge), worden andere telefoons en computers genegeerd en kan geen enkele instelling worden gewijzigd. Daarna start het relais opnieuw op, of de update nu lukt of niet, en komen de verbindingen vanzelf terug. Start de band in die tijd niet: het kastje ziet hem niet meer en kan hem niet stoppen, niet met STOP op de pagina en niet met de BOOT-knop. Alleen de console en de veiligheidssleutel stoppen hem.</p>
 <p>Bij een weigering geeft de pagina de precieze reden, ook die van de hoofdkaart (handtekening, oudere versie, band die draait…).</p>
 <p>Het relais installeert zijn deel en stuurt dan het deel van de hoofdkaart door via de draad (blauwe lampjes knipperen snel, ongeveer 2 min). <strong>Onderbreek de voeding niet.</strong> Elke kaart controleert de handtekening van zijn image en weigert een oudere versie; wil je bewust terug naar een oudere versie, programmeer de kaarten dan opnieuw via USB. Een nieuwe versie wordt pas behouden als ze 30 s goed heeft gewerkt; anders keert de kaart vanzelf terug naar de vorige versie.</p>
 <p>De <a href="download.html#premiere-installation">eerste installatie</a> gebeurt via USB.</p>

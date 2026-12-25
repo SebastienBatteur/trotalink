@@ -46,6 +46,11 @@ static struct {
     char text[88];
 } s_log[LOG_N];
 
+// Début et fin d'une mise à jour : l'état (g_app.upd) et la coupure du Bluetooth changent ensemble.
+// Toujours pris avant app_lock, jamais l'inverse.
+static SemaphoreHandle_t s_upd_lock;
+static bool s_upd_lost;   // fin déclarée faute de nouvelles du relais : à reprendre s'il annonce que ça continue
+
 void app_lock(void) { xSemaphoreTakeRecursive(s_lock, portMAX_DELAY); }
 void app_unlock(void) { xSemaphoreGiveRecursive(s_lock); }
 uint32_t app_now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
@@ -207,6 +212,7 @@ void control_init(void)
 {
     s_lock = xSemaphoreCreateRecursiveMutex();
     s_save_lock = xSemaphoreCreateMutex();
+    s_upd_lock = xSemaphoreCreateRecursiveMutex();
     memset(&g_app, 0, sizeof g_app);
     settings_load(&g_app.settings);
     profiles_load(&g_app.profiles, g_app.prof_lock);
@@ -367,6 +373,7 @@ static void refuse_field(void)
 
 void control_on_watch_ident(const ws_ident_t *m)
 {
+    if (control_updating()) return;   // pas de profil créé ni changé ; renvoyé toutes les 10 s
     char part[13], fw[8];
     ws_ident_part(m, part);
     ws_ident_fw(m, fw);
@@ -595,6 +602,7 @@ static uint32_t s_noid_ms;
 
 void control_on_step(const ws_msg_t *m)
 {
+    if (control_updating()) return;   // mise à jour : ni départ, ni suivi
     app_lock();
     uint32_t now = app_now_ms();   // sous verrou : jamais avant une heure déjà notée par une autre tâche
     g_app.step_msgs++;
@@ -688,7 +696,7 @@ bool control_start_workout(const char *text, char *err, int err_len)
     app_lock();
     // Une séance suspendue ne commande plus la bande : une nouvelle séance la remplace.
     bool essai = es_active(&g_app.essai);
-    bool ota = g_app.ota_busy || uartlink_ota_receiving();
+    bool ota = g_app.ota_busy || g_app.upd || uartlink_ota_receiving();
     bool ok = g_app.tm_ready && !ota && !essai && !wf_controls_belt(&g_app.wf) &&
               (!runner_active(&g_app.runner) || g_app.runner.state == RS_SUSPENDED);
     if (!ok) {
@@ -994,6 +1002,83 @@ static void factory_task(void *arg)
     esp_restart();
 }
 
+#define UPD_SILENT_MS 15000   // plus de nouvelles du relais
+#define UPD_GRACE_MS 2000     // un HELLO parti juste avant le début ne l'annule pas
+
+bool control_updating(void)
+{
+    app_lock();
+    bool u = g_app.upd;
+    app_unlock();
+    return u;
+}
+
+bool control_update_begin(char *why, int len)
+{
+    xSemaphoreTakeRecursive(s_upd_lock, portMAX_DELAY);
+    app_lock();
+    if (!control_can_update(why, len)) {
+        app_unlock();
+        xSemaphoreGiveRecursive(s_upd_lock);
+        return false;
+    }
+    bool was = g_app.upd;
+    g_app.upd = true;
+    s_upd_lost = false;
+    g_app.upd_seen_ms = app_now_ms();
+    if (!was) g_app.upd_t0 = g_app.upd_seen_ms;
+    app_unlock();
+    if (!was) app_event("Mise a jour : liaisons avec le tapis et la montre coupees");
+    ble_set_quiet(true);
+    xSemaphoreGiveRecursive(s_upd_lock);
+    return true;
+}
+
+static bool update_transfer(void) { return uartlink_ota_receiving() || uartlink_ota_sending(); }
+
+// Sous s_upd_lock.
+static void update_end(const char *why)
+{
+    app_lock();
+    bool was = g_app.upd;
+    g_app.upd = false;
+    app_unlock();
+    if (!was) return;
+    app_event("Fin de la mise a jour (%s) : Bluetooth remis en marche", why);
+    ble_set_quiet(false);
+}
+
+void control_update_seen(bool updating)
+{
+    xSemaphoreTakeRecursive(s_upd_lock, portMAX_DELAY);
+    if (!updating) s_upd_lost = false;
+    // Fil rebranché avant la fin : mêmes contrôles qu'au début, refusé si la bande est repartie entre-temps.
+    char why[48];
+    if (updating && s_upd_lost) control_update_begin(why, sizeof why);
+    app_lock();
+    uint32_t now = app_now_ms();
+    if (updating) g_app.upd_seen_ms = now;
+    bool end = g_app.upd && !updating && !g_app.ota_busy && now - g_app.upd_t0 > UPD_GRACE_MS;
+    app_unlock();
+    if (end && !update_transfer()) update_end("relais");
+    xSemaphoreGiveRecursive(s_upd_lock);
+}
+
+void control_update_tick(uint32_t now)
+{
+    xSemaphoreTakeRecursive(s_upd_lock, portMAX_DELAY);
+    bool transfer = update_transfer();
+    app_lock();
+    if (transfer || g_app.ota_busy) g_app.upd_seen_ms = now;
+    bool end = g_app.upd && (int32_t)(now - g_app.upd_seen_ms) > UPD_SILENT_MS;
+    app_unlock();
+    if (end) {
+        update_end("relais muet");
+        s_upd_lost = true;
+    }
+    xSemaphoreGiveRecursive(s_upd_lock);
+}
+
 bool control_factory_reset(const char *source, char *why, int len)
 {
     static bool started;
@@ -1002,7 +1087,7 @@ bool control_factory_reset(const char *source, char *why, int len)
         return true;
     }
     app_lock();
-    bool ota = g_app.ota_busy;
+    bool ota = g_app.ota_busy || g_app.upd;
     app_unlock();
     if (ota || uartlink_ota_receiving() || uartlink_ota_sending()) {
         snprintf(why, (size_t)len, "mise a jour en cours");

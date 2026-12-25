@@ -22,6 +22,7 @@
 #include "mainlink.h"
 #include "net.h"
 #include "provision.h"
+#include "quiet.h"
 #include "watchauth.h"
 #include "esp_random.h"
 #include "uartlink.h"
@@ -79,9 +80,11 @@ enum { HEARD_NONE, HEARD_TRIED, HEARD_OK };
 static volatile uint8_t s_heard;
 static volatile uint32_t s_conn_ms;   // connexion, ou dernier échange valide (HEARD_OK)
 static volatile uint8_t s_drop_logged;
+static volatile bool s_ble_stopped;   // mise à jour : plus aucun appel au Bluetooth
 
 static void drop_silent(uint32_t now)
 {
+    if (s_ble_stopped) return;
     uint16_t conn = s_conn;
     uint8_t h = s_heard;
     uint32_t t = s_conn_ms;
@@ -236,7 +239,7 @@ static int gap_cb(struct ble_gap_event *ev, void *arg);
 
 static void adv_start(void)
 {
-    if (s_connected) return;
+    if (s_connected || s_ble_stopped) return;
     struct ble_hs_adv_fields f;
     memset(&f, 0, sizeof f);
     f.flags = BLE_HS_ADV_F_DISC_GEN | BLE_HS_ADV_F_BREDR_UNSUP;
@@ -306,6 +309,7 @@ static int gap_cb(struct ble_gap_event *ev, void *arg)
 
 void relay_field_refuse(uint8_t seq)
 {
+    if (s_ble_stopped) return;
     uint16_t conn = s_conn;   // avant le n° : une connexion arrivée ensuite ne peut pas être prise pour celle-ci
     if (!s_connected || conn == 0xFFFF) return;
     if (seq && seq != g_ble_conn_seq) return;   // la montre visée est déjà partie
@@ -345,16 +349,22 @@ static void ble_start(void)
     nimble_port_freertos_init(host_task);
 }
 
-// Mise à jour depuis GitHub : le TLS reçoit des blocs de 16 Ko, à allouer d'un seul tenant à chaque
-// bloc ; avec le Bluetooth en marche il ne restait que ~30 Ko libres et seul le 1er bloc de chaque
+// Mise à jour (page ou GitHub), appelé par quiet_begin : radio et mémoire libérées.
+// Pour GitHub, le TLS reçoit des blocs de 16 Ko, à allouer d'un seul tenant à chaque bloc ; avec le Bluetooth en marche il ne restait que ~30 Ko libres et seul le 1er bloc de chaque
 // connexion passait (v0.1.6 → v0.1.7). Le Bluetooth (service « étape ») est arrêté pour libérer sa
 // mémoire ; le relais redémarre ensuite dans tous les cas.
-static volatile bool s_ble_stopped;
 void relay_ble_stop(void)
 {
     if (s_ble_stopped) return;
     s_ble_stopped = true;
+    uint16_t conn = s_conn;
+    if (s_connected && conn != 0xFFFF) ble_gap_terminate(conn, BLE_ERR_REM_USER_CONN_TERM);   // la montre le sait tout de suite
+    vTaskDelay(pdMS_TO_TICKS(200));   // et led_task a fini un éventuel drop_silent
     if (nimble_port_stop() == 0) nimble_port_deinit();
+    s_connected = false;
+    s_authed = false;
+    s_conn = 0xFFFF;
+    mainlink_forget_ident();
 }
 // ---------- voyant et bouton ----------
 // Voyant bleu (GPIO8, allumé à l'état bas) : éclat de 150 ms à chaque étape reçue de la montre,
@@ -372,7 +382,9 @@ static void led_task(void *arg)
     for (uint32_t n = 0;; n++) {
         uint32_t now = now_ms(), f = s_led_flash_ms;
         drop_silent(now);
-        if (gpio_get_level(BOOT_GPIO) == 0) {
+        if (relay_updating()) {
+            pressed_since = 0;   // rien ne change pendant une mise à jour
+        } else if (gpio_get_level(BOOT_GPIO) == 0) {
             if (!pressed_since) pressed_since = now;
             else if (pressed_since != 1 && now - pressed_since > RESET_HOLD_MS) {
                 pressed_since = 1;   // une seule fois par appui
@@ -393,7 +405,7 @@ static void led_task(void *arg)
             pressed_since = 0;
         }
         if (n % 20 == 0) jlog_tick();   // 1 fois par seconde
-        bool busy = uartlink_ota_sending() || uartlink_ota_receiving() || bundle_busy();
+        bool busy = relay_updating();
         bool on = now < confirm_until ? true : busy ? (n & 1) : g_provisioning ? ((n / 5) & 1) : (f && now - f < 150);
         gpio_set_level(LED_GPIO, on ? 0 : 1);
         vTaskDelay(pdMS_TO_TICKS(50));
@@ -422,6 +434,7 @@ void app_main(void)
 
     mainlink_start();   // même en configuration : valide une nouvelle image au 1er PING
     if (provision_pending()) provision_run();   // ne revient pas
+    quiet_start_report();
     web_start();
     ble_start();
     ghu_start();

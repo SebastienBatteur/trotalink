@@ -7,9 +7,13 @@
 // ble_core.c
 void ble_start(void);
 extern uint8_t g_own_addr_type;
+// Mise à jour : coupe toutes les liaisons, l'annonce et la recherche ; false : tout reprend.
+void ble_set_quiet(bool on);
+bool ble_quiet(void);
 
 // ble_treadmill.c
 void tm_scan_start(void);
+void tm_quiet(void);
 void tm_cmd_start(void);
 void tm_cmd_pause(void);
 void tm_cmd_speed(uint16_t cs);
@@ -25,6 +29,7 @@ bool tm_busy(void);
 // ble_footpod.c
 int fp_gatt_init(void);
 void fp_adv_start(void);
+void fp_quiet(void);
 void fp_notify(uint16_t speed_cs, uint8_t cadence_spm, uint32_t distance_dm);
 void fp_disconnect_watch(void);
 

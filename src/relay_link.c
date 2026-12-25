@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "app.h"
+#include "console.h"
 #include "control.h"
 #include "esp_app_desc.h"
 #include "esp_log.h"
@@ -49,6 +50,7 @@ static void on_frame(const link_parser_t *p)
             // Octet 13 (relais du 2026-12-17) : n° de la connexion du champ, pour oublier
             // l'identification d'une montre partie même si une autre arrive entre deux HELLO.
             control_on_relay_field(p->buf[2] != 0, p->len >= 14 ? p->buf[13] : 0);
+            control_update_seen(p->len >= 15 && p->buf[14]);   // octet 14 : mise à jour en cours (v0.3.3)
         }
         break;
     default:
@@ -81,13 +83,16 @@ static void tick(uint32_t now)
     if (lost) g_app.relay_present = false;
     app_unlock();
     if (lost) app_event("Relais absent (fil debranche ?)");
+    console_tick(now);
+    control_update_tick(now);
     remote_tick(now);
 }
 
 static const char *ota_allow(void)
 {
     static char why[48];
-    bool ok = control_can_update(why, sizeof why);
+    // Demandé aussi à la fin du transfert ; un relais d'avant la v0.3.3 n'annonce rien : le silence commence ici.
+    bool ok = control_update_begin(why, sizeof why);
     if (!ok) app_event_long("Mise a jour refusee :", why);
     else if (!uartlink_ota_receiving()) app_event("Mise a jour de la carte principale par le relais");   // demandé aussi à la fin
     return ok ? NULL : why;

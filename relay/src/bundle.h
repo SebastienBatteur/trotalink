@@ -23,5 +23,8 @@ bool bundle_reserve(void);   // false : une mise à jour est déjà en cours (pa
 void bundle_release(void);
 // La carte principale accepte-t-elle une mise à jour maintenant ? NULL si oui, sinon le motif.
 const char *bundle_can_update(void);
+// Début réel : accord de la carte principale (qui coupe son Bluetooth et refuse tout changement), puis silence du
+// relais (quiet.h). Après un succès, seul un redémarrage en sort (quiet_restart). NULL si oui, sinon le motif.
+const char *bundle_prepare(void);
 bool bundle_busy(void);
 void bundle_status(char *out, size_t n);

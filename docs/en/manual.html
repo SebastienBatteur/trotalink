@@ -99,7 +99,7 @@
   <li><strong>Doubtful heart rate</strong> (missing, at 0, inconsistent or more than 5 s old): the speed no longer changes.</li>
   <li><strong>Connection to the treadmill lost</strong>: the session is suspended and no command is sent again on reconnection.</li>
   <li><strong>Command not applied</strong> by the treadmill: it is sent again twice, then control is suspended (and noted in the log).</li>
-  <li><strong>STOP</strong> always available: big button on the page (never a code or a confirmation), BOOT button on the main board, <code>stop</code> command, console and safety key. A stop that the treadmill does not confirm is sent again; if nothing works, the log tells you to use the console.</li>
+  <li><strong>STOP</strong> always available, except during an update (console and safety key only): big button on the page (never a code or a confirmation), BOOT button on the main board, <code>stop</code> command, console and safety key. A stop that the treadmill does not confirm is sent again; if nothing works, the log tells you to use the console.</li>
   <li><strong>Updates refused</strong> if the belt is moving, if a session is in progress, if the file is not signed by the project, or if it is older than the installed version.</li>
 </ul>
 
@@ -415,6 +415,7 @@
   <li><strong>From GitHub</strong> (home Wi-Fi required): <span class="ui">Settings</span> → <span class="ui">Maintenance</span> → <span class="ui">Check on GitHub</span>, then <span class="ui">Install</span> if a new version is offered.</li>
   <li><strong>From a file</strong> (also works on the access point): download <code>trotalink-…bin</code> from the <a href="download.html">Download</a> page, then <span class="ui">Settings</span> → <span class="ui">Maintenance</span> → <span class="ui">Install a downloaded file</span> → choose the file → <span class="ui">Update</span>. Do not close the page while it is being sent.</li>
 </ul>
+<p>During the update, both boards turn off their Bluetooth (treadmill and watch), other phones and computers are ignored and no setting can be changed. The relay then restarts, whether the update succeeds or not, and the connections come back by themselves. Do not start the belt during this time: the box can no longer see it and cannot stop it, neither with STOP on the page nor with the BOOT button. Only the console and the safety key stop it.</p>
 <p>If the update is refused, the page gives the exact reason, including the one from the main board (signature, older version, belt moving…).</p>
 <p>The relay installs its part, then passes the main board's part on over the wire (fast blue lights, about 2 min). <strong>Do not cut the power.</strong> Each board checks the signature of its image and refuses an older version; to go back to an older version on purpose, reprogram over USB. A new version is only kept after 30 s of correct operation; otherwise the board goes back to the previous version by itself.</p>
 <p>The <a href="download.html#premiere-installation">first installation</a> is done over USB.</p>

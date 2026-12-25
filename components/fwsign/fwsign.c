@@ -157,17 +157,25 @@ const char *fws_check_partition(const esp_partition_t *part, uint32_t received)
     // dans la partition (bloc d'une image précédente).
     if (!sig_sector(part, sector, &len) || len + FWS_SECTOR > received) goto out;
     // Empreinte de l'image (jusqu'au secteur de signature).
-    static uint8_t buf[4096];
+    // Tampon pris le temps du calcul : il ne sert qu'aux mises à jour, la RAM manque le reste du temps (relais).
+    enum { RD = 2048 };
+    uint8_t *buf = malloc(RD);
+    if (!buf) {
+        why = "memoire insuffisante";
+        goto out;
+    }
     tl_sha256_t c;
     tl_sha256_init(&c);
-    for (uint32_t off = 0; off < len; off += sizeof buf) {
-        uint32_t n = len - off < sizeof buf ? len - off : sizeof buf;
+    for (uint32_t off = 0; off < len; off += RD) {
+        uint32_t n = len - off < RD ? len - off : RD;
         if (esp_partition_read(part, off, buf, n) != ESP_OK) {
+            free(buf);
             why = "lecture de la flash";
             goto out;
         }
         tl_sha256_update(&c, buf, n);
     }
+    free(buf);
     uint8_t digest[32];
     tl_sha256_final(&c, digest);
     why = "image signee par une cle inconnue";

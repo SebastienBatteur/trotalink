@@ -23,6 +23,7 @@
 #include "mainlink.h"
 #include "captive.h"
 #include "provision.h"
+#include "quiet.h"
 #include "watchauth.h"
 #include "lwip/sockets.h"
 #include "nvs.h"
@@ -202,6 +203,68 @@ static void sec_headers(httpd_req_t *r)
     httpd_resp_set_hdr(r, "Referrer-Policy", "no-referrer");
 }
 
+// Appareil au bout de la connexion : adresse IPv4 et port.
+static bool sock_peer(int fd, uint8_t ip[4], uint16_t *port)
+{
+    struct sockaddr_storage a;
+    socklen_t l = sizeof a;
+    if (getpeername(fd, (struct sockaddr *)&a, &l) != 0) return false;
+    if (a.ss_family == AF_INET) {
+        const struct sockaddr_in *s = (const struct sockaddr_in *)&a;
+        memcpy(ip, &s->sin_addr.s_addr, 4);
+        *port = ntohs(s->sin_port);
+    } else {
+        const struct sockaddr_in6 *s = (const struct sockaddr_in6 *)&a;
+        memcpy(ip, s->sin6_addr.s6_addr + 12, 4);   // IPv4 dans IPv6
+        *port = ntohs(s->sin6_port);
+    }
+    return true;
+}
+
+#define MAX_CLIENTS 4
+static httpd_handle_t s_srv;
+
+static uint8_t s_keep_ip[4];
+static uint16_t s_keep_port;
+
+// Dans la tâche du serveur : elle seule ferme et accepte les connexions, un descripteur ne change donc pas de main
+// entre la vérification et la coupure.
+static void drop_others(void *arg)
+{
+    int fds[MAX_CLIENTS];
+    size_t n = MAX_CLIENTS;
+    if (!s_srv || httpd_get_client_list(s_srv, &n, fds) != ESP_OK) return;
+    for (size_t i = 0; i < n; i++) {
+        uint8_t pi[4];
+        uint16_t pp;
+        if (sock_peer(fds[i], pi, &pp) && !memcmp(pi, s_keep_ip, 4) && (!s_keep_port || pp == s_keep_port)) continue;
+        // Demandes déjà reçues lues et jetées (elles gardaient des tampons Wi-Fi), puis connexion coupée.
+        char tmp[128];
+        while (recv(fds[i], tmp, sizeof tmp, MSG_DONTWAIT) > 0) {
+        }
+        shutdown(fds[i], SHUT_RDWR);
+    }
+}
+
+void web_drop_others(const uint8_t ip[4], uint16_t port)
+{
+    if (!s_srv) return;
+    memcpy(s_keep_ip, ip, 4);
+    s_keep_port = port;
+    if (port) drop_others(NULL);   // envoi par la page : on est déjà dans la tâche du serveur
+    else if (httpd_queue_work(s_srv, drop_others, NULL) != ESP_OK) app_event("Connexions des autres appareils gardees");
+}
+
+// Retient l'appareil qui lance une mise à jour, le seul écouté ensuite (quiet.h).
+static bool set_update_peer(httpd_req_t *r, bool upload)
+{
+    uint8_t ip[4];
+    uint16_t port;
+    if (!sock_peer(httpd_req_to_sockfd(r), ip, &port)) return false;
+    quiet_set_peer(ip, upload ? port : 0, via_ap(r));
+    return true;
+}
+
 static bool guard(httpd_req_t *r, guard_t g)
 {
     s_body_want[0] = 0;
@@ -217,6 +280,9 @@ static bool guard(httpd_req_t *r, guard_t g)
     if (g == G_READ) return true;
     if (r->method == HTTP_POST && httpd_req_get_hdr_value_len(r, "X-TL") == 0)
         return deny(r, "403 Forbidden", "{\"ok\":false,\"msg\":\"requete refusee\"}");
+    // Mise à jour en cours : rien ne change (réglages, codes, séances, Wi-Fi…). STOP reste libre.
+    if (relay_updating() && strcmp(r->uri, "/api/stop"))
+        return deny(r, "409 Conflict", "{\"ok\":false,\"msg\":\"mise a jour en cours\"}");
     if (g == G_POST) return true;
     bool has = auth_has_code();
     // Sans code, les commandes ne sont libres que sur le point d'accès (protégé par son mot de
@@ -576,21 +642,23 @@ static esp_err_t h_ota(httpd_req_t *r)
     if (!guard(r, G_AUTH)) return ESP_OK;
     upload_t u = {r, r->content_len, app_now_ms()};
     bool restart = false;
+    if (!set_update_peer(r, true)) return send_result(r, false, "requete invalide");
     bool mine = bundle_reserve();
     const char *err = mine ? bundle_install(upload_read, &u, &restart) : "une mise a jour est deja en cours";
-    if (mine && !restart) bundle_release();   // sinon gardée jusqu'au redémarrage
+    // Dès que le silence a commencé (Bluetooth arrêté), on redémarre toujours : réussite, échec, ou déjà à jour.
+    bool reboot = mine && quiet_on();
+    if (mine && !reboot) bundle_release();   // sinon gardée jusqu'au redémarrage
     if (err) {
         // Vider le reste de l'envoi pour que le navigateur reçoive la réponse.
         char tmp[256];
         while (u.left > 0 && upload_read(&u, (uint8_t *)tmp, sizeof tmp) > 0) {
         }
-        return send_result(r, false, err);
+        send_result(r, false, err);
+        if (reboot) quiet_restart(err, 1500);
+        return ESP_OK;
     }
-    send_result(r, true, restart ? "installe : le relais redemarre" : "installe");
-    if (restart) {
-        vTaskDelay(pdMS_TO_TICKS(1000));
-        esp_restart();
-    }
+    send_result(r, true, "installe : le relais redemarre");
+    quiet_restart(NULL, 1000);
     return ESP_OK;
 }
 // ---------- code d'accès et Wi-Fi ----------
@@ -831,6 +899,7 @@ static esp_err_t h_gh_check(httpd_req_t *r)
 static esp_err_t h_gh_install(httpd_req_t *r)
 {
     if (!guard(r, G_AUTH)) return ESP_OK;
+    if (!set_update_peer(r, false)) return send_result(r, false, "requete invalide");
     const char *err = ghu_request_install();
     return send_result(r, !err, err ? err : "installation lancee : la carte redemarrera");
 }
@@ -898,11 +967,14 @@ void web_start(void)
     httpd_config_t c = HTTPD_DEFAULT_CONFIG();
     c.stack_size = 8192;
     c.max_uri_handlers = 44;   // 41 utilisés
-    c.max_open_sockets = 4;   // RAM : téléphone + tablette suffisent (LWIP_MAX_SOCKETS = 10, DNS compris)
+    c.max_open_sockets = MAX_CLIENTS;   // RAM : téléphone + tablette suffisent (LWIP_MAX_SOCKETS = 10, DNS compris)
     c.lru_purge_enable = true;
     c.recv_wait_timeout = 5;   // une seule tâche : une connexion muette ne doit pas retarder un STOP
+    // 4 connexions + 3 en attente : une demande en suspens chacune laisse encore un tampon Wi-Fi libre sur 8.
+    c.backlog_conn = 3;
     httpd_handle_t s = NULL;
     ESP_ERROR_CHECK(httpd_start(&s, &c));
+    s_srv = s;
     const httpd_uri_t uris[] = {
         {.uri = "/", .method = HTTP_GET, .handler = h_index},
         {.uri = "/api/state", .method = HTTP_GET, .handler = h_state},

@@ -14,6 +14,7 @@
 #include "freertos/task.h"
 #include "freertos/timers.h"
 #include "net.h"
+#include "quiet.h"
 #include "nvs.h"
 #include "esp_heap_caps.h"
 
@@ -28,7 +29,8 @@
 
 static const char *TAG = "github";
 #define CHECK_EVERY_MS (12u * 3600u * 1000u)
-#define CHECK_MIN_HEAP 34000u
+// Le TLS prend ~34 Ko au plus fort : il restait 344 octets en partant de 34 Ko (2026-12-25).
+#define CHECK_MIN_HEAP 42000u
 #define RETRY_MS (10u * 60u * 1000u)   // après un échec : souvent un manque de mémoire passager
 
 static volatile bool s_check_req, s_install_req;
@@ -231,8 +233,9 @@ static void install(void)
     snprintf(tag, sizeof tag, "%s", s_latest);
     bool avail = s_avail;
     app_unlock();
-    // Avant d'arrêter le Bluetooth : pas pendant une course (le suivi de la montre serait coupé).
-    const char *no = avail ? bundle_can_update() : "pas de nouvelle version connue";
+    // Pas pendant une course. Accepté : Bluetooth arrêté (mémoire pour le TLS) et autres appareils ignorés ;
+    // redémarrage dans tous les cas.
+    const char *no = avail ? bundle_prepare() : "pas de nouvelle version connue";
     if (no) {
         set_state(no);
         app_event("Installation depuis GitHub refusee : %s", no);
@@ -243,12 +246,7 @@ static void install(void)
     snprintf(url, sizeof url, "https://github.com/" TL_GITHUB_REPO "/releases/download/%s/trotalink-%s.bin", tag, tag);
     app_event("Installation de %s depuis GitHub", tag);
     set_state("telechargement...");
-    // Mémoire pour le TLS : arrêt du Bluetooth (voir relay_ble_stop) ; redémarrage dans tous les cas.
-    unsigned free0 = (unsigned)esp_get_free_heap_size();
-    relay_ble_stop();
-    vTaskDelay(pdMS_TO_TICKS(500));
-    app_event("Bluetooth arrete pour la mise a jour : %u -> %u octets libres (plus grand bloc %u)", free0,
-              (unsigned)esp_get_free_heap_size(), (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));    dl_t d = {0};
+    dl_t d = {0};
     const char *err = NULL;
     bool restart = false;
     // Suit les redirections (github.com -> release-assets.githubusercontent.com) à la main : chaque
@@ -379,7 +377,7 @@ static bool kick(void)
 // Toutes les 10 s : première vérification dès que le Wi-Fi de la maison est là, puis toutes les 12 h.
 static void timer_cb(TimerHandle_t t)
 {
-    if (!net_home_connected() || s_running) return;
+    if (!net_home_connected() || s_running || relay_updating()) return;
     const uint32_t now = app_now_ms();
     if (now < 60000 || (s_checked_once && now - s_last_check_ms <= s_wait_ms)) return;
     // Pas pendant que la montre est là : le TLS prend presque toute la mémoire.
