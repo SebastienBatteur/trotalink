@@ -160,7 +160,9 @@ Projet PlatformIO séparé, qui partage `components/`.
   navigateur). Serveur web : 3 connexions en attente au lieu de 5.
 - RAM du relais (2026-12-25) : recherche GitHub descendue à 344 octets libres. Tampons rares pris à l'usage (copie d'une
   mise à jour 4 Ko, calcul de l'empreinte, résultats d'essai 3 Ko, liste des réseaux 1,8 Ko : ~13 Ko rendus), recherche
-  automatique seulement au-dessus de 42 Ko libres (10 min au plus). **Gain à mesurer sur le boîtier.**
+  automatique seulement au-dessus de 42 Ko libres (10 min au plus). **Mesuré le 2026-12-25**
+  (v0.3.2-3-g466ab23) : 11 428 octets au plus bas, 7 recherches réussies sur 7, dont 6 montre et champ connectés et page
+  ouverte (téléphone et PC).
 - `captive` : portail captif (DNS du point d'accès : tout nom → 192.168.4.1 ; `web` renvoie
   toute adresse étrangère ou chemin inconnu vers la page) : la page s'ouvre seule sur le téléphone.
 - `provision` : configuration du Wi-Fi maison par Bluetooth (composant
