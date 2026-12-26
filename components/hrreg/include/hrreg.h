@@ -22,6 +22,7 @@ typedef struct {
     uint8_t target_bpm;
     uint16_t start_cs, min_cs, max_cs;
     uint32_t rise_hold_ms;    // pas de hausse avant ce délai (0 : aucun) ; les baisses, elles, partent
+    uint32_t gentle_ms;       // hausses douces jusqu'à ce délai (0 : non) : 0,1 km/h au plus, aucune si la FC monte encore
 } hrreg_params_t;
 
 typedef struct {
@@ -84,6 +85,16 @@ typedef struct {
 // La FC met plusieurs minutes à suivre la bande : partie d'une vitesse apprise, pas de hausse trop tôt
 // (vu le 2026-12-18 : +0,3 km/h à 90 s, FC encore en montée, 133 bpm pour une cible de 125).
 #define HRL_RISE_MS     180000
+// Puis hausses douces jusqu'à 10 min (vu le 2026-12-26 : +1 km/h entre 3 et 5 min, FC encore en montée, 146 bpm à
+// la 9e minute pour une cible de 135).
+#define HRL_GENTLE_MS   600000
+#define HR_RISING_BPM   2       // FC qui monte encore : au moins 2 bpm de plus que la période d'avant
+// Étape FC de plus de 20 min : mesure = moyennes entre la 10e et la 20e minute. À la fin, la fatigue a fait baisser la
+// vitesse (2026-12-26 : 9,8 km/h vers 15 min, 8,6 après 70 min, même FC).
+#define HRL_LONG_FROM_MS 600000
+#define HRL_LONG_TO_MS  1200000
+#define HRL_LONG_MIN_N  10      // périodes de 30 s utilisables au moins (sur 20)
+#define HRL_LONG_ERR_BPM 6      // FC moyenne à 6 bpm au plus de la cible
 
 void hrl_clear(hrlearn_t *l);
 bool hrl_valid(const hrlearn_t *l);                     // relu de la flash : cohérent ?
@@ -94,6 +105,8 @@ uint16_t hrl_lookup(const hrlearn_t *l, uint8_t bpm);   // vitesse sur la droite
 bool hrl_parse(hrlearn_t *l, const char *s);
 // Vitesse qui tiendrait la cible, d'après la dernière minute. false : étape trop courte ou FC absente.
 bool hrreg_settled(const hrreg_t *r, uint32_t now, uint16_t *cs);
+// Une période vient de finir à cet instant, avec une FC valable : *bpm et *cs = ses moyennes.
+bool hrreg_period(const hrreg_t *r, uint32_t now, uint8_t *bpm, uint16_t *cs);
 // Régulation en cours apprenable maintenant ? (durée, dernière moyenne dans la zone morte)
 // *bpm : FC moyenne de la dernière période (pas la cible).
 bool hrreg_learnable(const hrreg_t *r, uint32_t now, uint8_t *bpm, uint16_t *cs);

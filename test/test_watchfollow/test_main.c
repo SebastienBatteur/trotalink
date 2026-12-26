@@ -655,6 +655,7 @@ static void test_resume_keeps_rise_hold(void)
     run(t + 5200, NULL, NULL);
     TEST_ASSERT_EQUAL(WF_RUNNING, w.state);
     TEST_ASSERT_UINT32_WITHIN(500, 150000, w.hr.p.rise_hold_ms);
+    TEST_ASSERT_UINT32_WITHIN(500, 570000, w.hr.p.gentle_ms);
     uint32_t t0 = t;
     for (; t < t0 + 200000; t += 100) {
         if (t % 1000 == 0) wf_on_hr(&w, 115, t);
@@ -857,6 +858,118 @@ static void test_learned_first_step_keeps_hold(void)
     m = msg(WS_TIMER_ON, true, 1, WS_T_SPEED, 600, 600, 60);
     wf_on_msg(&w, &m, 0, t, &o);
     TEST_ASSERT_TRUE(w.learn_dirty);                    // droite corrigée à la fin de l'étape
+}
+
+// Continue l'étape FC de hr_run pendant ms, FC bpm.
+static void hr_more(uint8_t bpm, uint32_t ms)
+{
+    ws_msg_t m = w.msg;
+    for (uint32_t e = t + ms; t < e; t += 100) {
+        if (t % 1000 == 0) wf_on_hr(&w, bpm, t);
+        if (t % 5000 == 0) wf_on_msg(&w, &m, 0, t, &o);
+        wf_tick(&w, &s, 0, w.current_cs, t, &o);
+    }
+}
+
+static void end_hr_step(void)
+{
+    w.learn_dirty = false;
+    ws_msg_t m = msg(WS_TIMER_ON, true, 2, WS_T_SPEED, 600, 600, 60);
+    wf_on_msg(&w, &m, 0, t, &o);
+}
+
+// Étape de plus de 20 min : mesure entre la 10e et la 20e minute, la fatigue de la fin ne compte pas.
+static void test_long_step_measured_early(void)
+{
+    hr_run(125, 1210000);                               // 9,0 km/h tenus 20 min
+    hr_more(130, 600000);                               // puis la dérive : la bande ralentit
+    hr_more(125, 300000);
+    TEST_ASSERT_TRUE(w.current_cs < 800);
+    end_hr_step();
+    TEST_ASSERT_TRUE(w.learn_dirty);
+    TEST_ASSERT_EQUAL_UINT8(125, w.learned_bpm);
+    TEST_ASSERT_EQUAL_UINT16(900, w.learned_cs);
+    // La fin en côte n'y change rien : la mesure date d'avant.
+    hr_run(125, 1210000);
+    wf_set_incline(&w, 40);
+    hr_more(130, 300000);
+    end_hr_step();
+    TEST_ASSERT_TRUE(w.learn_dirty);
+    TEST_ASSERT_EQUAL_UINT16(900, w.learned_cs);
+}
+
+// Moins de 20 min : la fin de l'étape, comme avant.
+static void test_shorter_step_measured_at_end(void)
+{
+    hr_run(125, 660000);
+    hr_more(130, 240000);
+    hr_more(125, 240000);
+    uint16_t v = w.current_cs;
+    TEST_ASSERT_TRUE(v < 900);
+    end_hr_step();
+    TEST_ASSERT_TRUE(w.learn_dirty);
+    TEST_ASSERT_EQUAL_UINT16(v, w.learned_cs);
+}
+
+// Étape longue sans mesure valable au milieu (en côte) : la fin de l'étape, comme avant.
+static void test_long_step_without_middle(void)
+{
+    hr_run(125, 300000);
+    wf_set_incline(&w, 40);
+    hr_more(125, 960000);
+    wf_set_incline(&w, 0);
+    hr_more(130, 240000);
+    hr_more(125, 240000);
+    uint16_t v = w.current_cs;
+    end_hr_step();
+    TEST_ASSERT_TRUE(w.learn_dirty);
+    TEST_ASSERT_EQUAL_UINT16(v, w.learned_cs);
+}
+
+// Pause tard dans l'étape : la mesure du milieu reste, et la fin de l'entraînement ne l'enregistre qu'une fois.
+static void test_long_step_keeps_middle_after_pause(void)
+{
+    hr_run(125, 1210000);
+    ws_msg_t m = w.msg;
+    m.timer = WS_TIMER_STOPPED;
+    wf_on_msg(&w, &m, 0, t, &o);
+    run(t + 60000, NULL, NULL);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    run(t + 5200, NULL, NULL);
+    TEST_ASSERT_EQUAL(WF_RUNNING, w.state);
+    hr_more(130, 300000);
+    w.learn_dirty = false;
+    m.timer = WS_TIMER_OFF;
+    wf_on_msg(&w, &m, 0, t, &o);
+    TEST_ASSERT_TRUE(w.learn_dirty);
+    TEST_ASSERT_EQUAL_UINT16(900, w.learned_cs);
+    end_hr_step();
+    TEST_ASSERT_FALSE(w.learn_dirty);
+}
+
+// Autre montre ou nouvelle activité : la mesure du milieu de la précédente est oubliée.
+static void test_long_step_middle_forgotten(void)
+{
+    hr_run(125, 1210000);
+    wf_forget_measures(&w, t);
+    TEST_ASSERT_EQUAL_UINT8(0, w.mid_n);
+    end_hr_step();
+    TEST_ASSERT_FALSE(w.learn_dirty);
+    hr_run(125, 1210000);
+    TEST_ASSERT_TRUE(w.mid_n >= HRL_LONG_MIN_N);
+    wf_change_watch(&w);
+    TEST_ASSERT_EQUAL_UINT8(0, w.mid_n);
+    hr_run(125, 1210000);
+    ws_msg_t m = w.msg;
+    m.timer = WS_TIMER_OFF;
+    wf_on_msg(&w, &m, 0, t, &o);
+    wf_arm(&w, t);
+    m.timer = WS_TIMER_ON;
+    wf_on_msg(&w, &m, 0, t, &o);
+    run(t + 200, NULL, NULL);
+    TEST_ASSERT_EQUAL_UINT8(0, w.mid_n);
+    TEST_ASSERT_EQUAL_UINT32(0, w.hr_run_ms);
 }
 
 // Limite plus basse que la vitesse voulue par la FC : rien n'est appris.
@@ -1560,6 +1673,11 @@ int main(void)
     RUN_TEST(test_speed_step_measured);
     RUN_TEST(test_learned_start_corrected);
     RUN_TEST(test_learned_first_step_keeps_hold);
+    RUN_TEST(test_long_step_measured_early);
+    RUN_TEST(test_shorter_step_measured_at_end);
+    RUN_TEST(test_long_step_without_middle);
+    RUN_TEST(test_long_step_keeps_middle_after_pause);
+    RUN_TEST(test_long_step_middle_forgotten);
     RUN_TEST(test_capped_not_learned);
     RUN_TEST(test_hr_max_not_learned);
     RUN_TEST(test_learned_rise_needs_hr);
