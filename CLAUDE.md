@@ -149,7 +149,7 @@ Projet PlatformIO séparé, qui partage `components/`.
 - `bundle` : installe le paquet unique (relais puis carte principale par l'UART, chaque partie
   sautée si identique à ce qui tourne). `ghupdate` : vérification et installation depuis les
   releases GitHub (Wi-Fi maison).
-- « Garder l'écran allumé » (page, onglet Course, 2026-12-26 ; vérifié dans Chromium, **à vérifier sur iPhone**) : `navigator.wakeLock`
+- « Garder l'écran allumé » (page, onglet Course, **vérifié sur iPhone le 2026-12-26**, écran resté allumé et musique non coupée) : `navigator.wakeLock`
   n'existe qu'en https, donc lecture d'une vidéo (`wakeSync`). Chromium : flux d'un canvas, sans son. Safari : vidéo de 20 s avec son
   silencieux non coupé et sans `loop` (règles lues dans WebKit, `shouldDisableSleep`), fabriquée par `tools/veille_video.py` (constante
   `VEILLE`), `audioSession` « ambient » pour ne pas couper la musique ; un toucher de l'écran est nécessaire après chaque ouverture.
