@@ -124,6 +124,8 @@ body.susp{--resh:78px}body.susp #resume{display:block}
       <div class="now" id="now">Aucune séance</div>
       <div class="mute" id="nowinfo"></div>
       <div class="bar"><i id="prog"></i></div>
+      <label class="chk" style="margin-top:12px"><input type="checkbox" id="wake"> Garder l'écran allumé pendant la course</label>
+      <div class="mute" id="wakeinfo"></div>
     </div>
     <div class="charts">
       <div class="card"><h2>Vitesse</h2><canvas id="cv"></canvas></div>
@@ -439,7 +441,7 @@ function renderRelay(s){
   if(s.evt)$('msg').textContent=srv(s.evt);
 }
 function render(s){
-  S=s;
+  S=s;lastOk=Date.now();
   renderRelay(s);
   // Reprendre : jamais sans tapis prêt (refusé de toute façon : la bande ne partirait pas).
   document.body.classList.toggle('susp',!!s.tm&&!!s.tm.ready&&(s.run.state=='suspendue'||s.wf.state=='suspendu'||!!(s.crs&&s.crs.susp)));
@@ -599,6 +601,45 @@ async function pollLog(force){if(!S||S.ubusy||(view!='log'&&!force)||S.evs===las
   box.textContent=j.map(e=>{const s=Math.floor(e[0]/1000);return(Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+'  '+e[1])}).join('\n');
   if(atEnd)box.scrollTop=box.scrollHeight}catch(e){}}
 setInterval(poll,1000);setInterval(pollHist,4000);setInterval(pollLog,2000);poll();pollHist();addEventListener('resize',charts);
+
+// ---------- écran gardé allumé pendant la course ----------
+// En http, les navigateurs refusent l'API Wake Lock (réservée au https). Ils gardent l'écran allumé pendant la lecture
+// d'une vidéo. Chromium : un flux sans son suffit (la musique du téléphone n'est pas touchée). Safari : il faut une piste
+// son non coupée et pas d'attribut « loop » ; vidéo grise et silencieuse de tools/veille_video.py, son « ambient » pour
+// se mélanger à la musique. Safari exige un toucher de l'écran avant la première lecture.
+const VEILLE=/*x*/'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAASobW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAATiAAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAot0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAATiAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAKAAAABgAAAAAAInbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAD6AAATiBVxAAAAAAAImhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAAB2AAAAAd1taW5mAAAAFHZtaGQAAAABAAAAAAAAAAAAAAAkZGluZgAAABxkcmVmAAAAAAAAAAEAAAAMdXJsIAAAAAEAAAGdc3RibAAAAIVzdHNkAAAAAAAAAAEAAAB1YXZjMQAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAACgAGAASAAAAEgAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABj//wAAAB9hdmNDAULACv/hAAhnQsAK2go2QAEABGjOPIAAAAAYc3R0cwAAAAAAAAABAAAAKAAAAfQAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAAKAAAAAEAAAC0c3RzegAAAAAAAAAAAAAAKAAAAEQAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAUc3RjbwAAAAAAAAABAAAE2AAAAal0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAACAAAAAAAAThgAAAAAAAAAAAAAAAABAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAFFbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAACsRAANdABVxAAAAAAAImhkbHIAAAAAAAAAAHNvdW4AAAAAAAAAAAAAAABhAAAAAPttaW5mAAAAEHNtaGQAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAL9zdGJsAAAAW3N0c2QAAAAAAAAAAQAAAEttcDRhAAAAAAAAAAEAAAAAAAAAAAABABAAAAAArEQAAAAAACdlc2RzAAAAAAMZAAEABBFAFQAAAAAAB9AAAAfQBQISCAYBAgAAABhzdHRzAAAAAAAAAAEAAANdAAAEAAAAABxzdHNjAAAAAAAAAAEAAAABAAADXQAAAAEAAAAUc3RzegAAAAAAAAAEAAADXQAAABRzdGNvAAAAAAAAAAEAAAZ7AAAACGZyZWUAAA8fbWRhdAAAAEBliISicnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJ4AAAABUGaIoHsAAAABUGaQoHsAAAABUGaYoHsAAAABUGagoHsAAAABUGaooHsAAAABUGawoHsAAAABUGa4oHsAAAABUGbAoHsAAAABUGbIoHsAAAABUGbQoHsAAAABUGbYoHsAAAABUGbgoHsAAAABUGbooHsAAAABUGbwoHsAAAABUGb4oHsAAAABUGaAoHsAAAABUGaIoHsAAAABUGaQoHsAAAABUGaYoHsAAAABUGagoHsAAAABUGaooHsAAAABUGawoHsAAAABUGa4oHsAAAABUGbAoHsAAAABUGbIoHsAAAABUGbQoHsAAAABUGbYoHsAAAABUGbgoHsAAAABUGbooHsAAAABUGbwoHsAAAABUGb4oHsAAAABUGaAoHsAAAABUGaIoHsAAAABUGaQoHsAAAABUGaYoHsAAAABUGagoHsAAAABUGaooHsAAAABUGawoHsAAAABUGa4oHs'+/*x*/'AAAABwAAAAcAAAAH'.repeat(287);
+let wakeOn=false,wakeV=null,wakeL=null,wakeBusy=false,wakeTap=false,wakeKo=false,wakeC=0,lastOk=0;
+try{wakeOn=localStorage.getItem('tl_veille')==='1'}catch(e){}
+const chromium=/Chrome\//.test(navigator.userAgent);
+// Bande en marche, ou séance / suivi de la montre en cours (montre connectée) ; plus rien après 2 min sans nouvelles.
+function wakeWant(){if(!wakeOn||document.hidden||!S||Date.now()-lastOk>120000)return false;
+  if(!S.tm)return wakeRunning();
+  return S.tm.belt>0||S.mode==/*x*/'seance'||S.mode==/*x*/'montre'&&!!S.watch.conn&&S.wf.state!=/*x*/'desarme'}
+const wakeRunning=()=>!!(wakeL||wakeV&&!wakeV.paused);
+function wakeMake(){const v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.tabIndex=-1;v.disableRemotePlayback=true;
+  v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
+  if(chromium&&HTMLCanvasElement.prototype.captureStream){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');
+    x.fillRect(0,0,16,16);v.muted=true;v.srcObject=c.captureStream(2);
+    setInterval(()=>{if(!v.paused){x.fillStyle=++wakeC%2?'#000':'#111';x.fillRect(0,0,16,16)}},500)}
+  else{try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+    v.src=VEILLE;v.addEventListener('timeupdate',()=>{if(v.currentTime>17)v.currentTime=.1})}
+  document.body.append(v);return v}
+// tap : appelé par un toucher (seul moment où Safari accepte une première lecture).
+async function wakeSync(tap){const want=wakeWant();
+  if(!wakeBusy&&(want?!wakeRunning()&&(tap||!wakeTap):wakeRunning()||tap&&wakeOn&&!wakeV)){wakeBusy=true;
+    try{
+      if(navigator.wakeLock){if(want){wakeL=await navigator.wakeLock.request('screen');wakeL.addEventListener('release',()=>wakeL=null)}else if(wakeL){const l=wakeL;wakeL=null;await l.release()}}
+      else if(want||tap){wakeV=wakeV||wakeMake();await Promise.race([wakeV.play(),new Promise((r,ko)=>setTimeout(ko,5000))]);if(!wakeWant())wakeV.pause()}
+      else wakeV.pause();
+      wakeTap=wakeKo=false}
+    catch(e){wakeTap=true;wakeKo=!!tap}
+    wakeBusy=false}
+  $('wakeinfo').textContent=!wakeOn?'':wakeWant()?wakeRunning()?'Écran gardé allumé.':wakeKo?'Ce navigateur refuse : allongez le délai de mise en veille dans les réglages du téléphone.':wakeTap?'Touchez l\'écran une fois pour l\'activer.':'':'L\'écran restera allumé dès que la montre sera connectée ou la bande en marche.'}
+$('wake').checked=wakeOn;
+$('wake').onchange=()=>{wakeOn=$('wake').checked;try{localStorage.setItem('tl_veille',wakeOn?'1':'0')}catch(e){}wakeSync(true)};
+document.addEventListener('click',()=>{if(wakeOn)wakeSync(true)});
+document.addEventListener('visibilitychange',()=>{wakeTap=false;wakeSync()});
+setInterval(wakeSync,2000);
 
 // Aperçu : vitesse de chaque palier telle que la carte principale la lira (« 6 » = 6 km/h,
 // « 6:00 » = allure 6:00 /km = 10 km/h), et plafond de la vitesse maximale.
