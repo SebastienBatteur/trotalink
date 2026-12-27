@@ -134,6 +134,7 @@ typedef struct {
     uint32_t t_s;
     uint16_t belt_cs, target_cs;
     uint8_t hr;
+    uint8_t hr_lo, hr_hi;   // fourchette de FC de l'étape (0 : pas de cible FC ; égales : cible seule)
 } hist_point_t;
 void history_reset(void);
 void history_add(const hist_point_t *p);

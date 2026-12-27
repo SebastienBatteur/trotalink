@@ -129,7 +129,7 @@ body.susp{--resh:78px}body.susp #resume{display:block}
     </div>
     <div class="charts">
       <div class="card"><h2>Vitesse</h2><canvas id="cv"></canvas></div>
-      <div class="card"><h2>Fréquence cardiaque</h2><canvas id="ch"></canvas></div>
+      <div class="card"><h2>Fréquence cardiaque</h2><canvas id="ch"></canvas><div class="mute" id="hrgoal"></div></div>
       <div class="card" id="crun" style="display:none"><h2>Parcours</h2><canvas id="cp"></canvas><div class="mute" id="crinfo"></div></div>
     </div>
   </div>
@@ -350,7 +350,7 @@ const MSG=/*MSG*/{},MSGR=Object.keys(MSG).filter(k=>k.includes('{1}')).map(k=>[n
 function srv(m){m=String(m||'');if(Object.hasOwn(MSG,m))return MSG[m];
   for(const [r,k] of MSGR){const x=r.exec(m);if(x){const n=k.match(/\{\d\}/g);return MSG[k].replace(/\{\d\}/g,t=>srv(x[n.indexOf(t)+1]))}}return m}
 const DEC=document.documentElement.lang=='en'?'.':',';
-let upLocal=false,setEdit=0,S=null,hist=[],next=0,actx=null,lastBeep=-1,view='run';
+let upLocal=false,setEdit=0,S=null,hist=[],goals=[],next=0,actx=null,lastBeep=-1,view='run';
 // Appareil autorisé : identifiant, clé de session (jamais envoyée) et dernier compteur. Navigation
 // privée : localStorage peut être indisponible (le code sera redemandé).
 const store={get(){try{return JSON.parse(localStorage.getItem('tl_dev')||'null')}catch(e){return null}},
@@ -508,16 +508,25 @@ function draw(id,series,colors,lo,hi){
   if(!hist.length){x.fillStyle=mute;x.font='13px system-ui';x.fillText('pas encore de données',8,20);return}
   const t0=hist[0][0],t1=Math.max(hist[hist.length-1][0],t0+60);
   let mn=lo,mx=hi;series.forEach(i=>hist.forEach(p=>{if(p[i]>0){mn=Math.min(mn,p[i]);mx=Math.max(mx,p[i])}}));
+  // Objectif de FC : [début, fin, bas, haut] de chaque étape visible (bas = haut : cible seule).
+  const G=id!='ch'?[]:goals.map((g,i)=>[Math.max(g[0],t0),Math.min(i+1<goals.length?goals[i+1][0]:t1,hist[hist.length-1][0]),g[1],g[2]]).filter(g=>g[2]&&g[1]>g[0]);
+  G.forEach(g=>{mn=Math.min(mn,g[2]);mx=Math.max(mx,g[3])});
   const pad=(mx-mn)*.1||1;mn-=pad;mx+=pad;if(id=='cv')mn=0;   // vitesse : échelle à partir de 0
   const X=t=>34+(W-40)*(t-t0)/(t1-t0),Y=v=>H-16-(H-24)*(v-mn)/(mx-mn);
   x.strokeStyle=line;x.fillStyle=mute;x.font='11px system-ui';x.lineWidth=1;
   for(let k=0;k<=3;k++){const v=mn+(mx-mn)*k/3,y=Y(v);x.beginPath();x.moveTo(34,y);x.lineTo(W,y);x.stroke();x.fillText(id=='cv'?(v/100).toFixed(1):Math.round(v),2,y+4)}
   x.fillText(mmss(0),34,H-2);x.fillText(mmss(t1-t0),W-34,H-2);
+  G.forEach(g=>{const a=X(g[0]),b=X(g[1]),m=Y(Math.round((g[2]+g[3])/2));
+    x.fillStyle='rgba(22,163,74,.16)';x.fillRect(a,Y(g[3]),b-a,Y(g[2])-Y(g[3]));
+    x.strokeStyle='#16a34a';x.lineWidth=1.5;x.setLineDash([6,4]);x.beginPath();x.moveTo(a,m);x.lineTo(b,m);x.stroke();x.setLineDash([])});
   series.forEach((i,k)=>{x.strokeStyle=colors[k];x.lineWidth=k?1.5:2.5;x.setLineDash(k&&id=='cv'?[5,4]:[]);x.beginPath();let on=false;
     hist.forEach(p=>{if(p[i]>0){on?x.lineTo(X(p[0]),Y(p[i])):x.moveTo(X(p[0]),Y(p[i]));on=true}else on=false});x.stroke()});
   x.setLineDash([]);
 }
-function charts(){if(view!='run')return;draw('cv',[1,2],['#2563eb','#94a3b8'],300,1000);draw('ch',[3],['#e11d48'],90,150);if(CRS)drawProf('cp',CRS,S&&S.crs?S.crs.pos:-1)}
+function charts(){if(view!='run')return;
+  const g=hist.length&&goals.length?goals[goals.length-1]:[0,0,0];
+  $('hrgoal').textContent=g[1]?'Pointillés verts : cible '+Math.round((g[1]+g[2])/2)+' bpm'+(g[2]>g[1]?' · zone verte : '+g[1]+'–'+g[2]+' bpm':''):'';
+  draw('cv',[1,2],['#2563eb','#94a3b8'],300,1000);draw('ch',[3],['#e11d48'],90,150);if(CRS)drawProf('cp',CRS,S&&S.crs?S.crs.pos:-1)}
 
 // ---------- parcours : GPX / TCX → pentes lissées (un tronçon tous les « step » m) ----------
 let CRS=null,CNEW=null,crsKey='';   // CRS : profil du boîtier ; CNEW : fichier choisi, pas encore envoyé
@@ -594,7 +603,7 @@ async function poll(){if(S&&S.ubusy&&++pollN%3)return;   // installation GitHub 
   try{const s=await getj('/api/state?now='+Math.floor(Date.now()/1000),DEV?{'X-Dev':DEV.id}:{});if(!s)return;render(s);if(S&&S.prof&&S.prof.rev!==prRev)pollProf()}catch(e){if(!upLocal)$('dots').innerHTML=dot('Carte injoignable','bad')}}
 async function pollHist(){if(S&&S.ubusy)return;try{const j=await getj('/api/hist?from='+next);if(!j)return;
   if(j.next<next||(j.p.length&&hist.length&&j.p[0][0]<hist[hist.length-1][0]))hist=[];
-  hist=hist.concat(j.p);next=j.next;if(hist.length>2700)hist=hist.slice(-2700);charts()}catch(e){}}
+  hist=hist.concat(j.p);next=j.next;goals=j.c||[];if(hist.length>2700)hist=hist.slice(-2700);charts()}catch(e){}}
 let lastSeq=-1;
 async function pollLog(force){if(!S||S.ubusy||(view!='log'&&!force)||S.evs===lastSeq)return;try{const seq=S.evs,j=await getj('/api/log');if(!j)return;lastSeq=seq;
   const box=$('log'),atEnd=box.scrollTop+box.clientHeight>=box.scrollHeight-4;

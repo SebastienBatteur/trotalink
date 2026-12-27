@@ -196,9 +196,9 @@ void history_reset(void) { uartlink_send_msg(MSG_HIST_RESET, 0, NULL, 0); }
 
 void history_add(const hist_point_t *p)
 {
-    uint8_t b[9] = {(uint8_t)p->t_s, (uint8_t)(p->t_s >> 8), (uint8_t)(p->t_s >> 16), (uint8_t)(p->t_s >> 24),
+    uint8_t b[11] = {(uint8_t)p->t_s, (uint8_t)(p->t_s >> 8), (uint8_t)(p->t_s >> 16), (uint8_t)(p->t_s >> 24),
                     (uint8_t)p->belt_cs, (uint8_t)(p->belt_cs >> 8), (uint8_t)p->target_cs,
-                    (uint8_t)(p->target_cs >> 8), p->hr};
+                    (uint8_t)(p->target_cs >> 8), p->hr, p->hr_lo, p->hr_hi};
     uartlink_send_msg(MSG_HIST, 0, b, sizeof b);
 }
 

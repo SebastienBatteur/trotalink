@@ -12,16 +12,29 @@ typedef struct __attribute__((packed)) {
 } hist_rec_t;
 static hist_rec_t s_buf[HIST_N];
 static uint32_t s_count;   // nombre total de points ajoutés depuis le reset
+static hist_goal_t s_goal[HIST_GOALS];
+static int s_goals;
 
 void history_reset(void)
 {
     s_count = 0;
+    s_goals = 0;
 }
 
 void history_add(const hist_point_t *p)
 {
     s_buf[s_count % HIST_N] = (hist_rec_t){p->t_s, p->belt_cs, p->target_cs, p->hr};
     s_count++;
+    const hist_goal_t *last = s_goals ? &s_goal[s_goals - 1] : NULL;
+    if (last ? last->lo == p->hr_lo && last->hi == p->hr_hi : !p->hr_lo) return;
+    if (s_goals == HIST_GOALS) memmove(s_goal, s_goal + 1, sizeof s_goal[0] * (size_t)--s_goals);
+    s_goal[s_goals++] = (hist_goal_t){p->t_s, p->hr_lo, p->hr_hi};
+}
+
+int history_goals(hist_goal_t *out)
+{
+    memcpy(out, s_goal, sizeof s_goal[0] * (size_t)s_goals);
+    return s_goals;
 }
 
 int history_get(uint32_t from, hist_point_t *out, int max, uint32_t *next)
@@ -31,7 +44,7 @@ int history_get(uint32_t from, hist_point_t *out, int max, uint32_t *next)
     int n = 0;
     while (from < s_count && n < max) {
         const hist_rec_t *s = &s_buf[from % HIST_N];
-        out[n++] = (hist_point_t){s->t_s, s->belt_cs, s->target_cs, s->hr};
+        out[n++] = (hist_point_t){.t_s = s->t_s, .belt_cs = s->belt_cs, .target_cs = s->target_cs, .hr = s->hr};
         from++;
     }
     *next = from;

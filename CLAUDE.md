@@ -154,6 +154,10 @@ Projet PlatformIO séparé, qui partage `components/`.
   silencieux non coupé et sans `loop` (règles lues dans WebKit, `shouldDisableSleep`), fabriquée par `tools/veille_video.py` (constante
   `VEILLE`), `audioSession` « ambient » pour ne pas couper la musique ; un toucher de l'écran est nécessaire après chaque ouverture.
   Choix par appareil (`tl_veille`, décoché d'origine). Actif bande en marche, en séance, ou suivi avec la montre connectée.
+- Objectif de FC sur le graphique (2026-12-27, demandé par l'utilisateur ; vérifié sur PC avec une vraie course, **à vérifier en
+  course**) : `hist_goal` (carte principale) joint la fourchette de l'étape à chaque point (montre : bas et haut ; séance web : cible
+  seule, bas = haut ; 0 : pas de cible FC). Le relais ne garde que les changements (`history_goals`, 40 au plus, 240 octets),
+  servis par `/api/hist` (`c` : [début, bas, haut]). Page : zone verte et cible en pointillés, étape par étape.
 - `quiet` + composant pur `netfilter` (v0.3.3 ; **vérifié le 2026-12-25** : 3 envois par la page réussis sur 3, dont un montre connectée et page ouverte sur le téléphone ; page quittée en plein envoi : redémarrage, ancienne version gardée, liaisons revenues seules ; v0.3.3 publiée et **installée depuis GitHub** dans ce mode le même jour, les deux cartes validées ; transfert de `flash_relais.py` abandonné par le PC : Bluetooth revenu seul après 16 s, tapis prêt 4 s plus tard) : silence pendant
   une mise à jour par la page ou GitHub. Cause : le relais devenait sourd, ses 8 tampons de réception Wi-Fi pris par les
   demandes en attente (mesuré le 2026-12-25 ; 4 envois sur 5 échoués, le 5e réussi page muette). `bundle_prepare` : accord
@@ -353,7 +357,7 @@ Un octet abîmé ne fait perdre qu'une trame.
 | 0x30 MSG | les deux | message long découpé : genre, id, n° de part, b0 dernière part, puis ≤ 246 octets |
 
 Messages longs (`link_msg_*`) : 1 STATE (JSON de l'état, principale → relais, 2/s), 2 EVENT (ligne
-du journal), 3 HIST (point d'historique, 9 octets), 4 HIST_RESET, 5 CALL (action de la page :
+du journal), 3 HIST (point d'historique, 11 octets : temps, bande, consigne, FC, fourchette de FC ; 9 avant la v0.3.4), 4 HIST_RESET, 5 CALL (action de la page :
 chemin\0corps, relais → principale), 6 RESULT (`{"ok":..,"msg":..}`), 7 CMD / 8 CMD_RESULT
 (commandes de console de la carte principale exécutées par le relais : `code_efface`, `wifi`…),
 9 ESSAI (résultats de l'essai du matériel, principale → relais, à chaque changement et toutes les 10 s),

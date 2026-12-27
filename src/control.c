@@ -1123,6 +1123,21 @@ static void log_hrreg(const hrreg_t *h)
     }
 }
 
+// Objectif de FC du moment, pour le graphique de la page : fourchette de l'étape de la montre, ou cible seule d'une
+// séance web (ses bornes min / max sont des vitesses).
+static void hist_goal(hist_point_t *p)
+{
+    const watchfollow_t *w = &g_app.wf;
+    const runner_t *r = &g_app.runner;
+    if (g_app.mode == MODE_WATCH && w->hr_step && w->state != WF_DISARMED && w->state != WF_ARMED && w->state != WF_DONE) {
+        p->hr_lo = (uint8_t)(w->msg.cur.lo > 255 ? 255 : w->msg.cur.lo);
+        p->hr_hi = (uint8_t)(w->msg.cur.hi > 255 ? 255 : w->msg.cur.hi);
+        if (p->hr_hi < p->hr_lo) p->hr_hi = p->hr_lo;
+    } else if (g_app.mode == MODE_WORKOUT && runner_active(r) && r->w.steps[r->idx].kind == WK_HR) {
+        p->hr_lo = p->hr_hi = r->w.steps[r->idx].hr_bpm;
+    }
+}
+
 static void task(void *arg)
 {
     gpio_config_t io = {.pin_bit_mask = 1ULL << BOOT_GPIO, .mode = GPIO_MODE_INPUT, .pull_up_en = 1};
@@ -1320,7 +1335,8 @@ static void task(void *arg)
         if (active && now - last_hist >= 2000) {
             last_hist = now;
             hist_point_t p = {now / 1000, fp_speed_cs(&g_app.fp), g_app.last_cmd_cs,
-                              (now - g_app.hr_last_ms) < 5000 ? g_app.hr_bpm : 0};
+                              (now - g_app.hr_last_ms) < 5000 ? g_app.hr_bpm : 0, 0, 0};
+            hist_goal(&p);
             history_add(&p);
         }
         app_unlock();
