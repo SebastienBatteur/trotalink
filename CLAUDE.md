@@ -573,7 +573,9 @@ d'avance au-dessus, et une baisse part de la vitesse réelle. Validé : Base 38:
   Un compteur de confirmations (« 1 sur 3 », attente de 5 min une fois confirmée) a été essayé en v0.1.9-35 puis
   retiré le même jour : il ne changeait pas la vitesse et 5 min n'apportaient rien (simulation). Reste de lui :
   lecture de sa table NVS (format 2, `prof_from_v2`, réécrite en format 1) et de sa sauvegarde (`bpm:cs:n`).
-- Hausses douces et mesure avant la fatigue (2026-12-26, tests PC et simulation ; **à vérifier sur le tapis**). Constat,
+- Hausses douces et mesure avant la fatigue (2026-12-26 ; **vérifié sur le tapis le 2026-12-27**, v0.3.3-3-ga7b1bf2, Base 30 min à
+  135 bpm : départ 9,9 km/h, 10,5 au plus, FC max 141, 8 s au-dessus de 140 bpm contre 160 s la veille sur les 30 premières
+  minutes, 132 bpm atteints en 6 min 11 au lieu de 4 min 32, mesure 10–20 min retenue : 137 bpm à 10,4 km/h). Constat,
   course de 70 min à 135 bpm en v0.3.3 (FC moyenne 134, max 146, 98 % du temps dans 122–147, 10,93 km) : après l'attente de
   3 min, hausse de 10,2 à 11,2 km/h en 2 min, FC encore en montée, d'où 146 bpm à la 9e minute ; vitesse retenue à la fin
   8,9 km/h, contre 9,8 vers 15 min à la même FC. Étape partie d'une vitesse apprise : de 3 à 10 min (`HRL_GENTLE_MS`), 0,1 km/h
