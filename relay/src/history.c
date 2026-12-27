@@ -27,13 +27,20 @@ void history_add(const hist_point_t *p)
     s_count++;
     const hist_goal_t *last = s_goals ? &s_goal[s_goals - 1] : NULL;
     if (last ? last->lo == p->hr_lo && last->hi == p->hr_hi : !p->hr_lo) return;
-    if (s_goals == HIST_GOALS) memmove(s_goal, s_goal + 1, sizeof s_goal[0] * (size_t)--s_goals);
+    // Fourchettes finies avant le plus ancien point gardé : oubliées. Tableau plein (étapes de moins d'une minute) :
+    // la plus ancienne laisse sa place.
+    uint32_t oldest = s_buf[s_count > HIST_N ? s_count % HIST_N : 0].t_s;
+    int drop = 0;
+    while (drop + 1 < s_goals && s_goal[drop + 1].t_s <= oldest) drop++;
+    if (!drop && s_goals == HIST_GOALS) drop = 1;
+    s_goals -= drop;
+    memmove(s_goal, s_goal + drop, sizeof s_goal[0] * (size_t)s_goals);
     s_goal[s_goals++] = (hist_goal_t){p->t_s, p->hr_lo, p->hr_hi};
 }
 
-int history_goals(hist_goal_t *out)
+int history_goals(const hist_goal_t **out)
 {
-    memcpy(out, s_goal, sizeof s_goal[0] * (size_t)s_goals);
+    *out = s_goal;
     return s_goals;
 }
 

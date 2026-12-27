@@ -33,8 +33,8 @@ typedef struct __attribute__((packed)) {
     uint32_t t_s;
     uint8_t lo, hi;
 } hist_goal_t;
-#define HIST_GOALS 40
-int history_goals(hist_goal_t *out);   // HIST_GOALS entrées au plus, de la plus ancienne à la plus récente
+#define HIST_GOALS 92   // 90 min de points, une étape par minute : 91 au plus, la première déjà entamée
+int history_goals(const hist_goal_t **out);   // de la plus ancienne à la plus récente, à lire sous app_lock
 
 // Champ de données connecté et authentifié par le code montre (main.c).
 bool relay_watch_authed(void);

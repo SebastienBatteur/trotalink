@@ -191,7 +191,8 @@ static void note_mid(watchfollow_t *w, uint32_t now)
 {
     uint8_t bpm;
     uint16_t cs;
-    if (w->hr_run_ms < HRL_LONG_FROM_MS || w->hr_run_ms > HRL_LONG_TO_MS || w->capped || w->flat_ms < WF_FLAT_MS) return;
+    // La période qui vient de finir doit avoir commencé après la 10e minute.
+    if (w->hr_run_ms < HRL_LONG_FROM_MS + HR_PERIOD_MS || w->hr_run_ms > HRL_LONG_TO_MS || w->capped || w->flat_ms < WF_FLAT_MS) return;
     if ((int32_t)(now - w->hr.start_ms) < HRL_RISE_MS || !hrreg_period(&w->hr, now, &bpm, &cs)) return;
     w->mid_bpm += bpm;
     w->mid_cs += cs;

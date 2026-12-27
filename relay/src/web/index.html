@@ -441,7 +441,7 @@ function renderRelay(s){
   if(s.evt)$('msg').textContent=srv(s.evt);
 }
 function render(s){
-  S=s;lastOk=Date.now();
+  S=s;if(s.tm)lastOk=Date.now();   // sans la carte principale, l'écran allumé expire après 2 min
   renderRelay(s);
   // Reprendre : jamais sans tapis prêt (refusé de toute façon : la bande ne partirait pas).
   document.body.classList.toggle('susp',!!s.tm&&!!s.tm.ready&&(s.run.state=='suspendue'||s.wf.state=='suspendu'||!!(s.crs&&s.crs.susp)));
@@ -603,7 +603,7 @@ async function poll(){if(S&&S.ubusy&&++pollN%3)return;   // installation GitHub 
   try{const s=await getj('/api/state?now='+Math.floor(Date.now()/1000),DEV?{'X-Dev':DEV.id}:{});if(!s)return;render(s);if(S&&S.prof&&S.prof.rev!==prRev)pollProf()}catch(e){if(!upLocal)$('dots').innerHTML=dot('Carte injoignable','bad')}}
 async function pollHist(){if(S&&S.ubusy)return;try{const j=await getj('/api/hist?from='+next);if(!j)return;
   if(j.next<next||(j.p.length&&hist.length&&j.p[0][0]<hist[hist.length-1][0]))hist=[];
-  hist=hist.concat(j.p);next=j.next;goals=j.c||[];if(hist.length>2700)hist=hist.slice(-2700);charts()}catch(e){}}
+  hist=hist.concat(j.p);next=j.next;if(j.c)goals=j.c;if(hist.length>2700)hist=hist.slice(-2700);charts()}catch(e){}}
 let lastSeq=-1;
 async function pollLog(force){if(!S||S.ubusy||(view!='log'&&!force)||S.evs===lastSeq)return;try{const seq=S.evs,j=await getj('/api/log');if(!j)return;lastSeq=seq;
   const box=$('log'),atEnd=box.scrollTop+box.clientHeight>=box.scrollHeight-4;

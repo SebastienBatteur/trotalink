@@ -445,20 +445,27 @@ static esp_err_t h_hist(httpd_req_t *r)
     if (httpd_req_get_url_query_str(r, q, sizeof q) == ESP_OK && httpd_query_key_value(q, "from", v, sizeof v) == ESP_OK)
         from = (uint32_t)strtoul(v, NULL, 10);
     uint32_t next;
-    hist_goal_t goal[HIST_GOALS];
     app_lock();
     int n = history_get(from, pts, 200, &next);
-    int ng = history_goals(goal);
     app_unlock();
     int k = snprintf(b, bn, "{\"next\":%lu,\"p\":[", (unsigned long)next);
     for (int i = 0; i < n; i++)
         k += snprintf(b + k, bn - (size_t)k, "%s[%lu,%u,%u,%u]", i ? "," : "", (unsigned long)pts[i].t_s,
                       pts[i].belt_cs, pts[i].target_cs, pts[i].hr);
-    // Un point prend 24 caractères au plus, une fourchette 18 : tout tient dans 200 × 28 + 64 (vérifié quand même).
-    k += snprintf(b + k, bn - (size_t)k, "],\"c\":[");
-    for (int i = 0; i < ng && (size_t)k + 32 < bn; i++)
-        k += snprintf(b + k, bn - (size_t)k, "%s[%lu,%u,%u]", i ? "," : "", (unsigned long)goal[i].t_s, goal[i].lo, goal[i].hi);
-    snprintf(b + k, bn - (size_t)k, "]}");
+    // Fourchettes de FC : seulement s'il y a la place pour toutes (22 caractères au plus chacune). Une réponse pleine de
+    // points (page qui charge l'historique) n'en a pas : la page les reçoit avec les derniers points.
+    k += snprintf(b + k, bn - (size_t)k, "]");
+    app_lock();
+    const hist_goal_t *goal;
+    int ng = history_goals(&goal);
+    if ((size_t)k + (size_t)ng * 22 + 16 < bn) {
+        k += snprintf(b + k, bn - (size_t)k, ",\"c\":[");
+        for (int i = 0; i < ng; i++)
+            k += snprintf(b + k, bn - (size_t)k, "%s[%lu,%u,%u]", i ? "," : "", (unsigned long)goal[i].t_s, goal[i].lo, goal[i].hi);
+        k += snprintf(b + k, bn - (size_t)k, "]");
+    }
+    app_unlock();
+    snprintf(b + k, bn - (size_t)k, "}");
     return send_json(r, b);
 }
 

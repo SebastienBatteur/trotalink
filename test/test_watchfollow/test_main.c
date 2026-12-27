@@ -926,6 +926,31 @@ static void test_long_step_without_middle(void)
     TEST_ASSERT_EQUAL_UINT16(v, w.learned_cs);
 }
 
+// Seules les périodes commencées après la 10e minute comptent : 9 ne suffisent pas, 10 suffisent.
+static void test_long_step_window_edge(void)
+{
+    hr_run(125, 875000);
+    TEST_ASSERT_EQUAL(9, w.mid_n);
+    wf_set_incline(&w, 40);
+    hr_more(125, 340000);
+    wf_set_incline(&w, 0);
+    hr_more(130, 240000);
+    hr_more(125, 240000);
+    uint16_t v = w.current_cs;
+    TEST_ASSERT_TRUE(v < 900);
+    end_hr_step();
+    TEST_ASSERT_EQUAL_UINT16(v, w.learned_cs);          // fin de l'étape
+    hr_run(125, 905000);
+    TEST_ASSERT_EQUAL(10, w.mid_n);
+    wf_set_incline(&w, 40);
+    hr_more(125, 310000);
+    wf_set_incline(&w, 0);
+    hr_more(130, 240000);
+    hr_more(125, 240000);
+    end_hr_step();
+    TEST_ASSERT_EQUAL_UINT16(900, w.learned_cs);        // mesure du milieu
+}
+
 // Pause tard dans l'étape : la mesure du milieu reste, et la fin de l'entraînement ne l'enregistre qu'une fois.
 static void test_long_step_keeps_middle_after_pause(void)
 {
@@ -1676,6 +1701,7 @@ int main(void)
     RUN_TEST(test_long_step_measured_early);
     RUN_TEST(test_shorter_step_measured_at_end);
     RUN_TEST(test_long_step_without_middle);
+    RUN_TEST(test_long_step_window_edge);
     RUN_TEST(test_long_step_keeps_middle_after_pause);
     RUN_TEST(test_long_step_middle_forgotten);
     RUN_TEST(test_capped_not_learned);
