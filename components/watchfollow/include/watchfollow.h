@@ -86,6 +86,9 @@ typedef struct {
     uint8_t lrn_bpm;          // étape FC en cours partie d'une vitesse apprise (page) : FC visée…
     uint16_t lrn_cs;          // …et vitesse de départ ; 0 sinon
     bool capped;              // vitesse voulue par la FC bloquée par la limite : rien n'est appris de cette étape
+    uint32_t hr_run_ms;       // étape FC en cours : temps de marche suivie (reprises comprises)
+    uint32_t mid_bpm, mid_cs; // sommes des périodes entre la 10e et la 20e minute (étape longue)…
+    uint8_t mid_n;            // …et leur nombre
     bool tm_missing;          // tapis pas connecté (ou pas prêt) : aucun départ ni reprise
     bool no_tm;               // départ ou reprise refusé faute de tapis : chrono à arrêter puis relancer
 } watchfollow_t;

@@ -517,5 +517,13 @@
 "Écrivez d'abord une explication : ce qui s'est passé et ce que vous attendiez.": "Schreiben Sie zuerst eine Erklärung: was passiert ist und was Sie erwartet haben.",
 "Le journal est copié : collez-le dans le champ « Journal » du formulaire GitHub.": "Das Protokoll ist kopiert: fügen Sie es in das Feld « Journal » des GitHub-Formulars ein.",
 "Copie impossible : enregistrez le fichier, puis collez son contenu dans le champ « Journal » du formulaire GitHub.": "Kopieren nicht möglich: Datei speichern und ihren Inhalt in das Feld « Journal » des GitHub-Formulars einfügen.",
-"Avant de donner, vendre ou jeter le boîtier : efface sur les deux cartes le code d'accès, le Wi-Fi de la maison, le mot de passe du point d'accès, le code montre, les réglages (limite de vitesse revenue à 6 km/h), les profils des montres, le parcours, les séances enregistrées et l'appairage de la montre (à refaire). Le firmware reste.": "Bevor Sie die Box verschenken, verkaufen oder entsorgen: löscht auf beiden Platinen den Zugangscode, das Heim-WLAN, das Passwort des Zugangspunkts, den Uhrencode, die Einstellungen (Geschwindigkeitslimit wieder 6 km/h), die Uhrenprofile, die Strecke, die gespeicherten Einheiten und die Kopplung der Uhr (muss neu erfolgen). Die Firmware bleibt."
+"Avant de donner, vendre ou jeter le boîtier : efface sur les deux cartes le code d'accès, le Wi-Fi de la maison, le mot de passe du point d'accès, le code montre, les réglages (limite de vitesse revenue à 6 km/h), les profils des montres, le parcours, les séances enregistrées et l'appairage de la montre (à refaire). Le firmware reste.": "Bevor Sie die Box verschenken, verkaufen oder entsorgen: löscht auf beiden Platinen den Zugangscode, das Heim-WLAN, das Passwort des Zugangspunkts, den Uhrencode, die Einstellungen (Geschwindigkeitslimit wieder 6 km/h), die Uhrenprofile, die Strecke, die gespeicherten Einheiten und die Kopplung der Uhr (muss neu erfolgen). Die Firmware bleibt.",
+"Garder l'écran allumé pendant la course": "Bildschirm beim Laufen eingeschaltet lassen",
+"Écran gardé allumé.": "Bildschirm bleibt an.",
+"Ce navigateur refuse : allongez le délai de mise en veille dans les réglages du téléphone.": "Dieser Browser verweigert es: Stellen Sie in den Telefoneinstellungen eine längere Zeit bis zur Sperre ein.",
+"Touchez l'écran une fois pour l'activer.": "Tippen Sie einmal auf den Bildschirm, um es zu aktivieren.",
+"L'écran restera allumé dès que la montre sera connectée ou la bande en marche.": "Der Bildschirm bleibt an, sobald die Uhr verbunden ist oder das Band läuft.",
+"Pointillés verts : cible ": "Grün gestrichelt: Ziel ",
+" bpm": " bpm",
+" · zone verte : ": " · grüne Zone: "
 }

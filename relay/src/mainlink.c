@@ -300,7 +300,8 @@ static void on_msg(uint8_t kind, uint8_t id, const uint8_t *d, size_t n)
     case MSG_HIST:
         if (n >= 9) {
             hist_point_t p = {(uint32_t)d[0] | ((uint32_t)d[1] << 8) | ((uint32_t)d[2] << 16) | ((uint32_t)d[3] << 24),
-                              (uint16_t)(d[4] | (d[5] << 8)), (uint16_t)(d[6] | (d[7] << 8)), d[8]};
+                              (uint16_t)(d[4] | (d[5] << 8)), (uint16_t)(d[6] | (d[7] << 8)), d[8],
+                              n >= 11 ? d[9] : 0, n >= 11 ? d[10] : 0};   // 9 octets avant la v0.3.4
             app_lock();
             history_add(&p);
             app_unlock();

@@ -98,6 +98,10 @@ uint16_t hrreg_tick(hrreg_t *r, uint32_t now)
         if (steps * HR_STEP_CS > HR_MAX_STEP_CS) steps = HR_MAX_STEP_CS / HR_STEP_CS;
     }
     if (err < 0 && now - r->start_ms < r->p.rise_hold_ms) steps = 0;   // la FC monte encore
+    if (err < 0 && steps > 0 && now - r->start_ms < r->p.gentle_ms) {
+        // Période d'avant inconnue (prev_avg à 0) : on attend de pouvoir comparer.
+        steps = r->prev_avg == 0 || avg - (int)r->prev_avg >= HR_RISING_BPM ? 0 : 1;
+    }
     int delta = (err > 0 ? -steps : steps) * HR_STEP_CS;
     // Une baisse part de la vitesse réelle : sinon la bande ne ralentirait qu'après avoir « rendu » tout ce
     // que la limite a retenu (8 min constatées en simulation, FC trop haute).
@@ -288,6 +292,14 @@ bool hrs_tick(hrsteady_t *h, uint16_t cs, uint32_t now, uint8_t *bpm)
     if (d < -2 * HRS_DRIFT_BPM || d > 2 * HRS_DRIFT_BPM) return false;   // encore en train de bouger
     *bpm = (uint8_t)((last + 1) / 2);
     h->done = true;
+    return true;
+}
+
+bool hrreg_period(const hrreg_t *r, uint32_t now, uint8_t *bpm, uint16_t *cs)
+{
+    if (!r->active || r->last_corr_ms != now || r->last_avg == 0) return false;
+    *bpm = r->last_avg;
+    *cs = r->avg_cs;
     return true;
 }
 

@@ -78,6 +78,59 @@ static void test_stale_hr(void)
     TEST_ASSERT_EQUAL_UINT16(950, hrreg_tick(&r, t));
 }
 
+static hrreg_t start_learned(uint32_t t)
+{
+    hrreg_t r;
+    hrreg_params_t p = {135, 1020, 400, 1800, HRL_RISE_MS, HRL_GENTLE_MS};
+    hrreg_start(&r, &p, t);
+    return r;
+}
+
+// Vitesse apprise, FC trop basse mais stable : 0,1 km/h au plus par période jusqu'à 10 min, puis comme avant.
+static void test_gentle_rise(void)
+{
+    uint32_t t = 0;
+    hrreg_t r = start_learned(t);
+    TEST_ASSERT_EQUAL_UINT16(1020, feed(&r, &t, 179000, 120));
+    TEST_ASSERT_EQUAL_UINT16(1030, feed(&r, &t, 180000, 120));   // -15 bpm : +0,4 sans la douceur
+    TEST_ASSERT_EQUAL_UINT16(1040, feed(&r, &t, 210000, 120));
+    TEST_ASSERT_EQUAL_UINT16(1160, feed(&r, &t, 570000, 120));
+    TEST_ASSERT_EQUAL_UINT16(1200, feed(&r, &t, 600000, 120));   // 10 min : pas normal
+}
+
+// FC qui monte encore (2 bpm ou plus par période) : aucune hausse ; dès qu'elle ne monte plus, elle repart.
+static void test_no_rise_while_climbing(void)
+{
+    uint32_t t = 0;
+    hrreg_t r = start_learned(t);
+    feed(&r, &t, 150000, 118);
+    TEST_ASSERT_EQUAL_UINT16(1020, feed(&r, &t, 180000, 122));
+    TEST_ASSERT_EQUAL_UINT16(1020, feed(&r, &t, 210000, 124));
+    TEST_ASSERT_EQUAL_UINT16(1030, feed(&r, &t, 240000, 125));   // +1 bpm : ne monte plus vraiment
+}
+
+// Les baisses ne changent pas : dès 90 s, et au même pas.
+static void test_gentle_keeps_falls(void)
+{
+    uint32_t t = 0;
+    hrreg_t r = start_learned(t);
+    TEST_ASSERT_EQUAL_UINT16(1020, feed(&r, &t, 89000, 147));
+    TEST_ASSERT_EQUAL_UINT16(980, feed(&r, &t, 90000, 147));
+    TEST_ASSERT_EQUAL_UINT16(940, feed(&r, &t, 120000, 147));
+}
+
+// FC coupée puis revenue pendant ces 10 min : une période de plus pour pouvoir comparer.
+static void test_gentle_after_hr_gap(void)
+{
+    uint32_t t = 0;
+    hrreg_t r = start_learned(t);
+    feed(&r, &t, 180000, 120);
+    feed(&r, &t, 210000, 0);
+    TEST_ASSERT_EQUAL_UINT16(1030, r.speed_cs);
+    TEST_ASSERT_EQUAL_UINT16(1030, feed(&r, &t, 240000, 120));
+    TEST_ASSERT_EQUAL_UINT16(1040, feed(&r, &t, 270000, 120));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -86,5 +139,9 @@ int main(void)
     RUN_TEST(test_bounds);
     RUN_TEST(test_no_hr_holds_speed);
     RUN_TEST(test_stale_hr);
+    RUN_TEST(test_gentle_rise);
+    RUN_TEST(test_no_rise_while_climbing);
+    RUN_TEST(test_gentle_keeps_falls);
+    RUN_TEST(test_gentle_after_hr_gap);
     return UNITY_END();
 }

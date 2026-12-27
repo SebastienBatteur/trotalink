@@ -199,6 +199,8 @@
 
 <h3>Run tab</h3>
 <p>The dashboard: <span class="ui">Belt speed</span> in large figures (with the pace, the set speed and the cadence), <span class="ui">Heart rate</span> (and the target), <span class="ui">Distance</span>, the <span class="ui">In progress</span> card (session or watch step, time left, progress bar, reason for a suspension) and the <span class="ui">Resume</span> button when control is suspended. Two charts track the speed (belt, and set speed as a dotted line) and the heart rate.</p>
+<p>During a heart rate step, the <span class="ui">Heart rate</span> chart shows the goal: the target as green dashes and the workout's range as a green zone. A session from the page only has a target, without a zone.</p>
+<p><strong>Phone screen</strong>: tick <span class="ui">Keep the screen on during the run</span> in the <span class="ui">In progress</span> card. The choice is kept on this phone. Leave the page on display; if it asks, tap the screen once. The screen uses battery power: plug the phone in for a long run.</p>
 <p>Before every increase of 0.5 km/h or more, and before every start, the page turns <strong>orange</strong> with a countdown “Speeding up in 5”, the target speed, beeps and a vibration. Touch the page once after opening it to allow the beeps.</p>
 
 <h3>Sessions tab</h3>
@@ -346,7 +348,8 @@
   <li>Each new measurement corrects the line little by little, to follow your fitness. Six measurements per profile.</li>
   <li>Far from the measured HRs (a first threshold session after base runs, for example), the running line is extended to estimate the starting speed, if it gives at least 7 km/h. Otherwise (no nearby measurement and no running estimate of at least 7 km/h), the belt starts from its current speed.</li>
   <li><strong>Checked every time</strong>: an HR step of about 4 min or more that started at a learned speed gives a measurement when it ends. If the start was too fast or too slow, the line corrects itself.</li>
-  <li><strong>No early increase</strong>: HR takes several minutes to catch up with the belt. When it starts from a learned speed, heart rate control waits 3 min before increasing the speed. Decreases remain possible from 90 s.</li>
+  <li><strong>Step longer than 20 min</strong>: the measurement is taken between the 10th and the 20th minute, before fatigue brings the speed down. If there are not enough valid measurements at that point, the end of the step counts, as for the other steps.</li>
+  <li><strong>No early increase</strong>: HR takes several minutes to catch up with the belt. When it starts from a learned speed, heart rate control waits 3 min before increasing the speed. Decreases remain possible from 90 s. Until the 10th minute, it then goes up by 0.1 km/h at most every 30 s, and not at all if the average HR has gone up by 2 bpm or more since the previous 30 s.</li>
   <li><strong>Never without HR</strong>: if no HR has arrived for 5 s, the belt does not go to the learned speed. It keeps its speed (at the start: that of a step without target), then the increase is announced when the HR comes back.</li>
 </ul>
 <p>This is only a starting speed: heart rate control then corrects it. An increase is <a href="#anticipation">anticipated</a> before the end of the previous step; if it is 0.5 km/h or more, it keeps its 5 s warning, and the bounds and the limit always apply. During such a step, the <span class="ui">In progress</span> card shows “Learned start for 135 bpm: 9.8 km/h”. The profile shows the estimated speeds and the measurements; <span class="ui">Forget the learned speeds</span> erases them. If you do not want to use it: untick <span class="ui">Learned starting speed</span> (<span class="ui">Settings</span> → <span class="ui">Speed and heart rate</span>).</p>

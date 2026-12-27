@@ -22,11 +22,19 @@ typedef struct {
     uint32_t t_s;
     uint16_t belt_cs, target_cs;
     uint8_t hr;
+    uint8_t hr_lo, hr_hi;   // fourchette de FC de l'étape (0 : pas de cible FC ; égales : cible seule)
 } hist_point_t;
 void history_reset(void);
 void history_add(const hist_point_t *p);
 // Copie les points d'indice >= from ; retourne le nombre copié, *next = indice suivant.
 int history_get(uint32_t from, hist_point_t *out, int max, uint32_t *next);
+// Fourchettes de FC successives : une entrée à chaque changement (0-0 : plus de cible FC).
+typedef struct __attribute__((packed)) {
+    uint32_t t_s;
+    uint8_t lo, hi;
+} hist_goal_t;
+#define HIST_GOALS 92   // 90 min de points, une étape par minute : 91 au plus, la première déjà entamée
+int history_goals(const hist_goal_t **out);   // de la plus ancienne à la plus récente, à lire sous app_lock
 
 // Champ de données connecté et authentifié par le code montre (main.c).
 bool relay_watch_authed(void);

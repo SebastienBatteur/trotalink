@@ -83,6 +83,14 @@ static uint16_t learned_start(const watchfollow_t *w, const ws_step_t *st)
     return v;
 }
 
+// Étape FC qui commence vraiment (pas une reprise) : durée et mesure du milieu à zéro.
+static void clear_mid(watchfollow_t *w)
+{
+    w->hr_run_ms = 0;
+    w->mid_bpm = w->mid_cs = 0;
+    w->mid_n = 0;
+}
+
 // l : vitesse apprise pour cette FC (profil de la montre), qui remplace la vitesse du moment ; 0 : aucune,
 // ou reprise (vitesse du moment).
 static void start_hr(watchfollow_t *w, uint32_t now, uint16_t start_cs, uint16_t l)
@@ -95,6 +103,7 @@ static void start_hr(watchfollow_t *w, uint32_t now, uint16_t start_cs, uint16_t
     w->lrn_bpm = l ? p.target_bpm : 0;
     w->lrn_cs = l;
     p.rise_hold_ms = l ? HRL_RISE_MS : 0;
+    p.gentle_ms = l ? HRL_GENTLE_MS : 0;
     w->capped = false;
     w->lrn_wait = l != 0;
     hrreg_start(&w->hr, &p, now);
@@ -104,15 +113,17 @@ static void start_hr(watchfollow_t *w, uint32_t now, uint16_t start_cs, uint16_t
 // vitesse apprise pas encore atteinte reste à atteindre ; sinon l'attente avant une hausse garde ce qui en restait.
 static void resume_hr(watchfollow_t *w, uint32_t now, uint16_t cs)
 {
-    uint32_t held = w->run_end_ms - w->hr.start_ms, hold = w->hr.p.rise_hold_ms;
+    uint32_t held = w->run_end_ms - w->hr.start_ms, hold = w->hr.p.rise_hold_ms, gentle = w->hr.p.gentle_ms;
     bool wait = w->lrn_wait;
     start_hr(w, now, cs, wait ? w->lrn_cs : 0);
     if (!wait && hold > held) w->hr.p.rise_hold_ms = hold - held;
+    if (!wait && gentle > held) w->hr.p.gentle_ms = gentle - held;
 }
 
 void wf_forget_measures(watchfollow_t *w, uint32_t now)
 {
     memset(&w->steady, 0, sizeof w->steady);
+    clear_mid(w);
     if (!w->hr_step) return;
     if (w->lrn_wait) start_hr(w, now, w->current_cs, learned_start(w, &w->msg.cur));
     else start_hr(w, now, w->hr.speed_cs, 0);
@@ -161,6 +172,7 @@ void wf_change_watch(watchfollow_t *w)
     w->hr_seen = false;
     w->hr_sent_cs = 0;
     hrreg_stop(&w->hr);
+    clear_mid(w);
     w->hr_step = false;
     w->lrn_bpm = 0;
     w->lrn_cs = 0;
@@ -173,13 +185,43 @@ void wf_change_watch(watchfollow_t *w)
     if (w->state == WF_ARMED || w->state == WF_PAUSED) w->need_timer_off = true;
 }
 
+// Étape longue : une période de plus entre la 10e et la 20e minute de marche. Pas dans les 3 min qui suivent une
+// reprise (la FC remonte), ni en côte, ni si la limite bloque la vitesse voulue.
+static void note_mid(watchfollow_t *w, uint32_t now)
+{
+    uint8_t bpm;
+    uint16_t cs;
+    // La période qui vient de finir doit avoir commencé après la 10e minute.
+    if (w->hr_run_ms < HRL_LONG_FROM_MS + HR_PERIOD_MS || w->hr_run_ms > HRL_LONG_TO_MS || w->capped || w->flat_ms < WF_FLAT_MS) return;
+    if ((int32_t)(now - w->hr.start_ms) < HRL_RISE_MS || !hrreg_period(&w->hr, now, &bpm, &cs)) return;
+    w->mid_bpm += bpm;
+    w->mid_cs += cs;
+    w->mid_n++;
+}
+
+// Étape de plus de 20 min : moyennes du milieu, si la FC y était proche de la cible.
+static bool long_measure(const watchfollow_t *w, uint8_t *bpm, uint16_t *cs)
+{
+    if (!w->hr.active || w->hr_run_ms <= HRL_LONG_TO_MS || w->mid_n < HRL_LONG_MIN_N) return false;
+    int avg = (int)((w->mid_bpm + w->mid_n / 2) / w->mid_n), err = avg - (int)w->hr.p.target_bpm;
+    if (err < -HRL_LONG_ERR_BPM || err > HRL_LONG_ERR_BPM) return false;
+    *bpm = (uint8_t)avg;
+    *cs = (uint16_t)((w->mid_cs + w->mid_n / 2) / w->mid_n);
+    return true;
+}
+
 // Fin d'une étape FC (ou de l'entraînement) : vitesse retenue si la FC était tenue (hrreg_learnable).
 static void learn_end(watchfollow_t *w, uint32_t now)
 {
     uint8_t bpm;
     uint16_t cs;
     if (w->state != WF_RUNNING) now = w->run_end_ms;   // pause, suspension : ce temps ne compte pas
-    if (!w->hr_step || w->cfg.no_learn || w->flat_ms < WF_FLAT_MS || w->capped) return;
+    if (!w->hr_step || w->cfg.no_learn) return;
+    if (long_measure(w, &bpm, &cs)) {   // mesurée avant la fatigue : la fin de l'étape ne compte pas
+        record(w, bpm, cs);
+        return;
+    }
+    if (w->flat_ms < WF_FLAT_MS || w->capped) return;
     if (hrreg_learnable(&w->hr, now, &bpm, &cs)) {
         record(w, bpm, cs);
     } else if (w->lrn_cs && hrreg_settled(&w->hr, now, &cs)) {
@@ -199,6 +241,7 @@ static void new_step(watchfollow_t *w, float dist, uint32_t now)
     if (l == 0) l = learned_start(w, &w->msg.cur);
     w->step_id++;
     w->step_elapsed_ms = 0;
+    clear_mid(w);
     w->step_dist_start_m = dist;
     w->hr_step = w->msg.workout_active && w->msg.cur.type == WS_T_HR && w->msg.cur.lo > 0;
     if (w->hr_step) {
@@ -401,6 +444,7 @@ static uint16_t cur_desired(watchfollow_t *w, const safety_t *s, uint32_t now)
             uint16_t want = hrreg_tick(&w->hr, now);
             v = safety_clamp_speed(s, want);
             if (want > safety_effective_max(s) || w->hr.limited) w->capped = true;
+            if (w->state == WF_RUNNING) note_mid(w, now);
             if (w->lrn_wait && v == w->current_cs) {
                 w->lrn_wait = false;
             } else if (w->lrn_wait && !hr_fresh(w, now)) {
@@ -463,6 +507,7 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
     // Pareil bande arrêtée à la console ou par STOP : l'étape avance sur la montre tant que son chrono tourne.
     if (w->have_msg && ws_timer_running(w->msg.timer) && !w->lost) w->step_elapsed_ms += dt;
     if (w->state == WF_RUNNING) w->run_end_ms = now;
+    if (w->state == WF_RUNNING && w->hr_step) w->hr_run_ms += dt;
     if (w->state == WF_RUNNING) w->flat_ms = !flat(w) ? 0 : w->flat_ms < WF_FLAT_MS ? w->flat_ms + dt : w->flat_ms;
     if (w->state != WF_STARTING && w->state != WF_RESUMING) w->start_warn_cs = 0;
     if (w->state != WF_RUNNING) hrs_tick(&w->steady, 0, now, NULL);   // le palier ne compte plus
@@ -478,6 +523,7 @@ void wf_tick(watchfollow_t *w, const safety_t *s, float dist, uint16_t belt_cs, 
             return;
         }
         // Avant le départ : réglages, profil et mesures du moment (ils ont pu changer depuis la 1re étape reçue).
+        if (w->state == WF_STARTING) clear_mid(w);
         if (w->state == WF_STARTING && w->hr_step) start_hr(w, now, 0, learned_start(w, &w->msg.cur));
         uint16_t target = w->free_run ? safety_clamp_speed(s, w->cfg.open_cs) : cur_desired(w, s, now);
         // Vitesse annoncée relevée pendant l'alerte (FC arrivée, étape changée) : 5 s complètes à nouveau.

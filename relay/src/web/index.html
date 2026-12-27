@@ -124,10 +124,12 @@ body.susp{--resh:78px}body.susp #resume{display:block}
       <div class="now" id="now">Aucune séance</div>
       <div class="mute" id="nowinfo"></div>
       <div class="bar"><i id="prog"></i></div>
+      <label class="chk" style="margin-top:12px"><input type="checkbox" id="wake"> Garder l'écran allumé pendant la course</label>
+      <div class="mute" id="wakeinfo"></div>
     </div>
     <div class="charts">
       <div class="card"><h2>Vitesse</h2><canvas id="cv"></canvas></div>
-      <div class="card"><h2>Fréquence cardiaque</h2><canvas id="ch"></canvas></div>
+      <div class="card"><h2>Fréquence cardiaque</h2><canvas id="ch"></canvas><div class="mute" id="hrgoal"></div></div>
       <div class="card" id="crun" style="display:none"><h2>Parcours</h2><canvas id="cp"></canvas><div class="mute" id="crinfo"></div></div>
     </div>
   </div>
@@ -348,7 +350,7 @@ const MSG=/*MSG*/{},MSGR=Object.keys(MSG).filter(k=>k.includes('{1}')).map(k=>[n
 function srv(m){m=String(m||'');if(Object.hasOwn(MSG,m))return MSG[m];
   for(const [r,k] of MSGR){const x=r.exec(m);if(x){const n=k.match(/\{\d\}/g);return MSG[k].replace(/\{\d\}/g,t=>srv(x[n.indexOf(t)+1]))}}return m}
 const DEC=document.documentElement.lang=='en'?'.':',';
-let upLocal=false,setEdit=0,S=null,hist=[],next=0,actx=null,lastBeep=-1,view='run';
+let upLocal=false,setEdit=0,S=null,hist=[],goals=[],next=0,actx=null,lastBeep=-1,view='run';
 // Appareil autorisé : identifiant, clé de session (jamais envoyée) et dernier compteur. Navigation
 // privée : localStorage peut être indisponible (le code sera redemandé).
 const store={get(){try{return JSON.parse(localStorage.getItem('tl_dev')||'null')}catch(e){return null}},
@@ -439,7 +441,7 @@ function renderRelay(s){
   if(s.evt)$('msg').textContent=srv(s.evt);
 }
 function render(s){
-  S=s;
+  S=s;if(s.tm)lastOk=Date.now();   // sans la carte principale, l'écran allumé expire après 2 min
   renderRelay(s);
   // Reprendre : jamais sans tapis prêt (refusé de toute façon : la bande ne partirait pas).
   document.body.classList.toggle('susp',!!s.tm&&!!s.tm.ready&&(s.run.state=='suspendue'||s.wf.state=='suspendu'||!!(s.crs&&s.crs.susp)));
@@ -506,16 +508,25 @@ function draw(id,series,colors,lo,hi){
   if(!hist.length){x.fillStyle=mute;x.font='13px system-ui';x.fillText('pas encore de données',8,20);return}
   const t0=hist[0][0],t1=Math.max(hist[hist.length-1][0],t0+60);
   let mn=lo,mx=hi;series.forEach(i=>hist.forEach(p=>{if(p[i]>0){mn=Math.min(mn,p[i]);mx=Math.max(mx,p[i])}}));
+  // Objectif de FC : [début, fin, bas, haut] de chaque étape visible (bas = haut : cible seule).
+  const G=id!='ch'?[]:goals.map((g,i)=>[Math.max(g[0],t0),Math.min(i+1<goals.length?goals[i+1][0]:t1,hist[hist.length-1][0]),g[1],g[2]]).filter(g=>g[2]&&g[1]>g[0]);
+  G.forEach(g=>{mn=Math.min(mn,g[2]);mx=Math.max(mx,g[3])});
   const pad=(mx-mn)*.1||1;mn-=pad;mx+=pad;if(id=='cv')mn=0;   // vitesse : échelle à partir de 0
   const X=t=>34+(W-40)*(t-t0)/(t1-t0),Y=v=>H-16-(H-24)*(v-mn)/(mx-mn);
   x.strokeStyle=line;x.fillStyle=mute;x.font='11px system-ui';x.lineWidth=1;
   for(let k=0;k<=3;k++){const v=mn+(mx-mn)*k/3,y=Y(v);x.beginPath();x.moveTo(34,y);x.lineTo(W,y);x.stroke();x.fillText(id=='cv'?(v/100).toFixed(1):Math.round(v),2,y+4)}
   x.fillText(mmss(0),34,H-2);x.fillText(mmss(t1-t0),W-34,H-2);
+  G.forEach(g=>{const a=X(g[0]),b=X(g[1]),m=Y(Math.round((g[2]+g[3])/2));
+    x.fillStyle='rgba(22,163,74,.16)';x.fillRect(a,Y(g[3]),b-a,Y(g[2])-Y(g[3]));
+    x.strokeStyle='#16a34a';x.lineWidth=1.5;x.setLineDash([6,4]);x.beginPath();x.moveTo(a,m);x.lineTo(b,m);x.stroke();x.setLineDash([])});
   series.forEach((i,k)=>{x.strokeStyle=colors[k];x.lineWidth=k?1.5:2.5;x.setLineDash(k&&id=='cv'?[5,4]:[]);x.beginPath();let on=false;
     hist.forEach(p=>{if(p[i]>0){on?x.lineTo(X(p[0]),Y(p[i])):x.moveTo(X(p[0]),Y(p[i]));on=true}else on=false});x.stroke()});
   x.setLineDash([]);
 }
-function charts(){if(view!='run')return;draw('cv',[1,2],['#2563eb','#94a3b8'],300,1000);draw('ch',[3],['#e11d48'],90,150);if(CRS)drawProf('cp',CRS,S&&S.crs?S.crs.pos:-1)}
+function charts(){if(view!='run')return;
+  const g=hist.length&&goals.length?goals[goals.length-1]:[0,0,0];
+  $('hrgoal').textContent=g[1]?'Pointillés verts : cible '+Math.round((g[1]+g[2])/2)+' bpm'+(g[2]>g[1]?' · zone verte : '+g[1]+'–'+g[2]+' bpm':''):'';
+  draw('cv',[1,2],['#2563eb','#94a3b8'],300,1000);draw('ch',[3],['#e11d48'],90,150);if(CRS)drawProf('cp',CRS,S&&S.crs?S.crs.pos:-1)}
 
 // ---------- parcours : GPX / TCX → pentes lissées (un tronçon tous les « step » m) ----------
 let CRS=null,CNEW=null,crsKey='';   // CRS : profil du boîtier ; CNEW : fichier choisi, pas encore envoyé
@@ -592,13 +603,52 @@ async function poll(){if(S&&S.ubusy&&++pollN%3)return;   // installation GitHub 
   try{const s=await getj('/api/state?now='+Math.floor(Date.now()/1000),DEV?{'X-Dev':DEV.id}:{});if(!s)return;render(s);if(S&&S.prof&&S.prof.rev!==prRev)pollProf()}catch(e){if(!upLocal)$('dots').innerHTML=dot('Carte injoignable','bad')}}
 async function pollHist(){if(S&&S.ubusy)return;try{const j=await getj('/api/hist?from='+next);if(!j)return;
   if(j.next<next||(j.p.length&&hist.length&&j.p[0][0]<hist[hist.length-1][0]))hist=[];
-  hist=hist.concat(j.p);next=j.next;if(hist.length>2700)hist=hist.slice(-2700);charts()}catch(e){}}
+  hist=hist.concat(j.p);next=j.next;if(j.c)goals=j.c;if(hist.length>2700)hist=hist.slice(-2700);charts()}catch(e){}}
 let lastSeq=-1;
 async function pollLog(force){if(!S||S.ubusy||(view!='log'&&!force)||S.evs===lastSeq)return;try{const seq=S.evs,j=await getj('/api/log');if(!j)return;lastSeq=seq;
   const box=$('log'),atEnd=box.scrollTop+box.clientHeight>=box.scrollHeight-4;
   box.textContent=j.map(e=>{const s=Math.floor(e[0]/1000);return(Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+'  '+e[1])}).join('\n');
   if(atEnd)box.scrollTop=box.scrollHeight}catch(e){}}
 setInterval(poll,1000);setInterval(pollHist,4000);setInterval(pollLog,2000);poll();pollHist();addEventListener('resize',charts);
+
+// ---------- écran gardé allumé pendant la course ----------
+// En http, les navigateurs refusent l'API Wake Lock (réservée au https). Ils gardent l'écran allumé pendant la lecture
+// d'une vidéo. Chromium : un flux sans son suffit (la musique du téléphone n'est pas touchée). Safari : il faut une piste
+// son non coupée et pas d'attribut « loop » ; vidéo grise et silencieuse de tools/veille_video.py, son « ambient » pour
+// se mélanger à la musique. Safari exige un toucher de l'écran avant la première lecture.
+const VEILLE=/*x*/'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAASobW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAATiAAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAot0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAATiAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAKAAAABgAAAAAAInbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAD6AAATiBVxAAAAAAAImhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAAB2AAAAAd1taW5mAAAAFHZtaGQAAAABAAAAAAAAAAAAAAAkZGluZgAAABxkcmVmAAAAAAAAAAEAAAAMdXJsIAAAAAEAAAGdc3RibAAAAIVzdHNkAAAAAAAAAAEAAAB1YXZjMQAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAACgAGAASAAAAEgAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABj//wAAAB9hdmNDAULACv/hAAhnQsAK2go2QAEABGjOPIAAAAAYc3R0cwAAAAAAAAABAAAAKAAAAfQAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAAKAAAAAEAAAC0c3RzegAAAAAAAAAAAAAAKAAAAEQAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAUc3RjbwAAAAAAAAABAAAE2AAAAal0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAACAAAAAAAAThgAAAAAAAAAAAAAAAABAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAFFbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAACsRAANdABVxAAAAAAAImhkbHIAAAAAAAAAAHNvdW4AAAAAAAAAAAAAAABhAAAAAPttaW5mAAAAEHNtaGQAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAL9zdGJsAAAAW3N0c2QAAAAAAAAAAQAAAEttcDRhAAAAAAAAAAEAAAAAAAAAAAABABAAAAAArEQAAAAAACdlc2RzAAAAAAMZAAEABBFAFQAAAAAAB9AAAAfQBQISCAYBAgAAABhzdHRzAAAAAAAAAAEAAANdAAAEAAAAABxzdHNjAAAAAAAAAAEAAAABAAADXQAAAAEAAAAUc3RzegAAAAAAAAAEAAADXQAAABRzdGNvAAAAAAAAAAEAAAZ7AAAACGZyZWUAAA8fbWRhdAAAAEBliISicnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJ4AAAABUGaIoHsAAAABUGaQoHsAAAABUGaYoHsAAAABUGagoHsAAAABUGaooHsAAAABUGawoHsAAAABUGa4oHsAAAABUGbAoHsAAAABUGbIoHsAAAABUGbQoHsAAAABUGbYoHsAAAABUGbgoHsAAAABUGbooHsAAAABUGbwoHsAAAABUGb4oHsAAAABUGaAoHsAAAABUGaIoHsAAAABUGaQoHsAAAABUGaYoHsAAAABUGagoHsAAAABUGaooHsAAAABUGawoHsAAAABUGa4oHsAAAABUGbAoHsAAAABUGbIoHsAAAABUGbQoHsAAAABUGbYoHsAAAABUGbgoHsAAAABUGbooHsAAAABUGbwoHsAAAABUGb4oHsAAAABUGaAoHsAAAABUGaIoHsAAAABUGaQoHsAAAABUGaYoHsAAAABUGagoHsAAAABUGaooHsAAAABUGawoHsAAAABUGa4oHs'+/*x*/'AAAABwAAAAcAAAAH'.repeat(287);
+let wakeOn=false,wakeV=null,wakeL=null,wakeBusy=false,wakeTap=false,wakeKo=false,wakeC=0,lastOk=0;
+try{wakeOn=localStorage.getItem('tl_veille')==='1'}catch(e){}
+const chromium=/Chrome\//.test(navigator.userAgent);
+// Bande en marche, ou séance / suivi de la montre en cours (montre connectée) ; plus rien après 2 min sans nouvelles.
+function wakeWant(){if(!wakeOn||document.hidden||!S||Date.now()-lastOk>120000)return false;
+  if(!S.tm)return wakeRunning();
+  return S.tm.belt>0||S.mode==/*x*/'seance'||S.mode==/*x*/'montre'&&!!S.watch.conn&&S.wf.state!=/*x*/'desarme'}
+const wakeRunning=()=>!!(wakeL||wakeV&&!wakeV.paused);
+function wakeMake(){const v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.tabIndex=-1;v.disableRemotePlayback=true;
+  v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
+  if(chromium&&HTMLCanvasElement.prototype.captureStream){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');
+    x.fillRect(0,0,16,16);v.muted=true;v.srcObject=c.captureStream(2);
+    setInterval(()=>{if(!v.paused){x.fillStyle=++wakeC%2?'#000':'#111';x.fillRect(0,0,16,16)}},500)}
+  else{try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+    v.src=VEILLE;v.addEventListener('timeupdate',()=>{if(v.currentTime>17)v.currentTime=.1})}
+  document.body.append(v);return v}
+// tap : appelé par un toucher (seul moment où Safari accepte une première lecture).
+async function wakeSync(tap){const want=wakeWant();
+  if(!wakeBusy&&(want?!wakeRunning()&&(tap||!wakeTap):wakeRunning()||tap&&wakeOn&&!wakeV)){wakeBusy=true;
+    try{
+      if(navigator.wakeLock){if(want){wakeL=await navigator.wakeLock.request('screen');wakeL.addEventListener('release',()=>wakeL=null)}else if(wakeL){const l=wakeL;wakeL=null;await l.release()}}
+      else if(want||tap){wakeV=wakeV||wakeMake();await Promise.race([wakeV.play(),new Promise((r,ko)=>setTimeout(ko,5000))]);if(!wakeWant())wakeV.pause()}
+      else wakeV.pause();
+      wakeTap=wakeKo=false}
+    catch(e){wakeTap=true;wakeKo=!!tap}
+    wakeBusy=false}
+  $('wakeinfo').textContent=!wakeOn?'':wakeWant()?wakeRunning()?'Écran gardé allumé.':wakeKo?'Ce navigateur refuse : allongez le délai de mise en veille dans les réglages du téléphone.':wakeTap?'Touchez l\'écran une fois pour l\'activer.':'':'L\'écran restera allumé dès que la montre sera connectée ou la bande en marche.'}
+$('wake').checked=wakeOn;
+$('wake').onchange=()=>{wakeOn=$('wake').checked;try{localStorage.setItem('tl_veille',wakeOn?'1':'0')}catch(e){}wakeSync(true)};
+document.addEventListener('click',()=>{if(wakeOn)wakeSync(true)});
+document.addEventListener('visibilitychange',()=>{wakeTap=false;wakeSync()});
+setInterval(wakeSync,2000);
 
 // Aperçu : vitesse de chaque palier telle que la carte principale la lira (« 6 » = 6 km/h,
 // « 6:00 » = allure 6:00 /km = 10 km/h), et plafond de la vitesse maximale.

@@ -378,7 +378,7 @@ static esp_err_t h_index(httpd_req_t *r)
     // d'accès et les clés de session restent dans la page). Scripts et styles de la page en ligne.
     httpd_resp_set_hdr(r, "Content-Security-Policy",
                        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-                       "img-src 'self' data: blob: http://trotalink.local; connect-src 'self'; object-src 'none'; base-uri 'none'; "
+                       "img-src 'self' data: blob: http://trotalink.local; connect-src 'self'; media-src data:; object-src 'none'; base-uri 'none'; "
                        "form-action 'self'; frame-ancestors 'none'");
     httpd_resp_set_hdr(r, "Cache-Control", "no-cache");
     httpd_resp_set_type(r, "text/html; charset=utf-8");
@@ -452,7 +452,20 @@ static esp_err_t h_hist(httpd_req_t *r)
     for (int i = 0; i < n; i++)
         k += snprintf(b + k, bn - (size_t)k, "%s[%lu,%u,%u,%u]", i ? "," : "", (unsigned long)pts[i].t_s,
                       pts[i].belt_cs, pts[i].target_cs, pts[i].hr);
-    snprintf(b + k, bn - (size_t)k, "]}");
+    // Fourchettes de FC : seulement s'il y a la place pour toutes (22 caractères au plus chacune). Une réponse pleine de
+    // points (page qui charge l'historique) n'en a pas : la page les reçoit avec les derniers points.
+    k += snprintf(b + k, bn - (size_t)k, "]");
+    app_lock();
+    const hist_goal_t *goal;
+    int ng = history_goals(&goal);
+    if ((size_t)k + (size_t)ng * 22 + 16 < bn) {
+        k += snprintf(b + k, bn - (size_t)k, ",\"c\":[");
+        for (int i = 0; i < ng; i++)
+            k += snprintf(b + k, bn - (size_t)k, "%s[%lu,%u,%u]", i ? "," : "", (unsigned long)goal[i].t_s, goal[i].lo, goal[i].hi);
+        k += snprintf(b + k, bn - (size_t)k, "]");
+    }
+    app_unlock();
+    snprintf(b + k, bn - (size_t)k, "}");
     return send_json(r, b);
 }
 

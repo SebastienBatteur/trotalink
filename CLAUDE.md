@@ -149,6 +149,15 @@ Projet PlatformIO séparé, qui partage `components/`.
 - `bundle` : installe le paquet unique (relais puis carte principale par l'UART, chaque partie
   sautée si identique à ce qui tourne). `ghupdate` : vérification et installation depuis les
   releases GitHub (Wi-Fi maison).
+- « Garder l'écran allumé » (page, onglet Course, **vérifié sur iPhone le 2026-12-26**, écran resté allumé et musique non coupée) : `navigator.wakeLock`
+  n'existe qu'en https, donc lecture d'une vidéo (`wakeSync`). Chromium : flux d'un canvas, sans son. Safari : vidéo de 20 s avec son
+  silencieux non coupé et sans `loop` (règles lues dans WebKit, `shouldDisableSleep`), fabriquée par `tools/veille_video.py` (constante
+  `VEILLE`), `audioSession` « ambient » pour ne pas couper la musique ; un toucher de l'écran est nécessaire après chaque ouverture.
+  Choix par appareil (`tl_veille`, décoché d'origine). Actif bande en marche, en séance, ou suivi avec la montre connectée.
+- Objectif de FC sur le graphique (2026-12-27, demandé par l'utilisateur ; vérifié sur PC avec une vraie course, **à vérifier en
+  course**) : `hist_goal` (carte principale) joint la fourchette de l'étape à chaque point (montre : bas et haut ; séance web : cible
+  seule, bas = haut ; 0 : pas de cible FC). Le relais ne garde que les changements (`history_goals`, 92 au plus, 552 octets),
+  servis par `/api/hist` (`c` : [début, bas, haut], absent d'une réponse pleine de points). Page : zone verte et cible en pointillés, étape par étape.
 - `quiet` + composant pur `netfilter` (v0.3.3 ; **vérifié le 2026-12-25** : 3 envois par la page réussis sur 3, dont un montre connectée et page ouverte sur le téléphone ; page quittée en plein envoi : redémarrage, ancienne version gardée, liaisons revenues seules ; v0.3.3 publiée et **installée depuis GitHub** dans ce mode le même jour, les deux cartes validées ; transfert de `flash_relais.py` abandonné par le PC : Bluetooth revenu seul après 16 s, tapis prêt 4 s plus tard) : silence pendant
   une mise à jour par la page ou GitHub. Cause : le relais devenait sourd, ses 8 tampons de réception Wi-Fi pris par les
   demandes en attente (mesuré le 2026-12-25 ; 4 envois sur 5 échoués, le 5e réussi page muette). `bundle_prepare` : accord
@@ -348,7 +357,7 @@ Un octet abîmé ne fait perdre qu'une trame.
 | 0x30 MSG | les deux | message long découpé : genre, id, n° de part, b0 dernière part, puis ≤ 246 octets |
 
 Messages longs (`link_msg_*`) : 1 STATE (JSON de l'état, principale → relais, 2/s), 2 EVENT (ligne
-du journal), 3 HIST (point d'historique, 9 octets), 4 HIST_RESET, 5 CALL (action de la page :
+du journal), 3 HIST (point d'historique, 11 octets : temps, bande, consigne, FC, fourchette de FC ; 9 avant la v0.3.4), 4 HIST_RESET, 5 CALL (action de la page :
 chemin\0corps, relais → principale), 6 RESULT (`{"ok":..,"msg":..}`), 7 CMD / 8 CMD_RESULT
 (commandes de console de la carte principale exécutées par le relais : `code_efface`, `wifi`…),
 9 ESSAI (résultats de l'essai du matériel, principale → relais, à chaque changement et toutes les 10 s),
@@ -568,6 +577,18 @@ d'avance au-dessus, et une baisse part de la vitesse réelle. Validé : Base 38:
   Un compteur de confirmations (« 1 sur 3 », attente de 5 min une fois confirmée) a été essayé en v0.1.9-35 puis
   retiré le même jour : il ne changeait pas la vitesse et 5 min n'apportaient rien (simulation). Reste de lui :
   lecture de sa table NVS (format 2, `prof_from_v2`, réécrite en format 1) et de sa sauvegarde (`bpm:cs:n`).
+- Hausses douces et mesure avant la fatigue (2026-12-26 ; **vérifié sur le tapis le 2026-12-27**, v0.3.3-3-ga7b1bf2, Base 30 min à
+  135 bpm : départ 9,9 km/h, 10,5 au plus, FC max 141, 8 s au-dessus de 140 bpm contre 160 s la veille sur les 30 premières
+  minutes, 132 bpm atteints en 6 min 11 au lieu de 4 min 32, mesure 10–20 min retenue : 137 bpm à 10,4 km/h). Constat,
+  course de 70 min à 135 bpm en v0.3.3 (FC moyenne 134, max 146, 98 % du temps dans 122–147, 10,93 km) : après l'attente de
+  3 min, hausse de 10,2 à 11,2 km/h en 2 min, FC encore en montée, d'où 146 bpm à la 9e minute ; vitesse retenue à la fin
+  8,9 km/h, contre 9,8 vers 15 min à la même FC. Étape partie d'une vitesse apprise : de 3 à 10 min (`HRL_GENTLE_MS`), 0,1 km/h
+  au plus par période, rien si la FC a pris 2 bpm ou plus depuis la période d'avant. Baisses inchangées. Étape FC de plus de
+  20 min de marche : mesure = moyennes entre la 10e et la 20e minute (`note_mid`, `long_measure` ; au moins 10 périodes,
+  FC moyenne à 6 bpm au plus de la cible, pas dans les 3 min d'une reprise), sinon la fin de l'étape comme avant.
+  Simulation (vrai code, FC ajustée sur cette course) : vitesse max 10,5 au lieu de 11,2, temps au-dessus de 140 bpm
+  79 s au lieu de 139 ; après cinq courses semblables, départ à 9,8 au lieu de 9,4. Coût : vitesse apprise bien trop basse
+  (12 bpm sous la prévision) → cible atteinte en ~11 min au lieu de ~6 min 30.
 - Page : `GET /api/profiles`, `POST /api/profile` (`op=edit|unlearn|del|lock`, code d'accès), carte
   « Montres et profils » : une ligne et « Modifier » tant qu'il n'y a qu'un profil ; « Montre suivie »
   visible dès 2 profils ou une montre choisie.
