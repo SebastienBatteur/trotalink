@@ -6,6 +6,7 @@ titre_seo: Andere afstand op horloge en loopband: hoe komt dat?
 desc: Het horloge schat de afstand op basis van je armen, de loopband telt de omwentelingen van de band. Hoe je weet welke klopt en hoe je ze gelijk krijgt.
 clair: Op een loopband kan gps de afstand niet meten, want je blijft op dezelfde plaats: het horloge **schat** de afstand op basis van je armbewegingen. De loopband berekent de afstand met de snelheid van zijn band. Een goed onderhouden loopband zit vaak dichter bij de werkelijkheid, maar hij kan er ook enkele procenten naast zitten. Wil je dat ze overeenkomen, kalibreer dan het horloge of geef het de snelheid van de loopband door met een [voetsensor](art:footpod).
 publie: 2026-12-20
+maj: 2026-12-29
 voir: etalonner footpod allure
 ---
 ## Twee apparaten, twee methodes
@@ -44,13 +45,15 @@ Een apparaat dat de loopband via bluetooth uitleest, krijgt de **gemelde** snelh
 
 ## De werkelijke snelheid van de band meten
 
-1. Meet de totale lengte van de band met de loopband **uit en de stekker uitgetrokken**: zet een streepje, schuif de band met de hand door en verplaats de meter telkens, tot het streepje terugkomt.
-2. Kleef een klein gekleurd merkteken op de rand van de band.
+1. Meet de totale lengte van de band met de loopband **uit en de stekker uitgetrokken**: zet een streepje, schuif de band met de hand door en verplaats de meter telkens, tot het streepje terugkomt. Die lengte staat soms ook op de productpagina van de vervangband.
+2. Kleef een klein gekleurd merkteken op de rand van de band. Een streep of een naad die al goed zichtbaar is, kan volstaan.
 3. Zet de loopband weer aan op een stabiele snelheid. Iemand filmt het merkteken, zonder dicht bij de band te komen.
 4. Tel op de video 30 omwentelingen en noteer de duur.
 5. Bereken: snelheid (km/h) = lengte (m) × omwentelingen ÷ duur (s) × 3,6.
 
 Voorbeeld: een band van 3 m maakt 30 omwentelingen in 32,4 s. Hij heeft 90 m afgelegd, dus 2,78 m/s, ofwel **10 km/h**. Toont de console 10,2 km/h, dan meldt ze 2 % te veel.
+
+Echt voorbeeld: op onze Domyos T900D, ingesteld op 10 km/h en zonder loper, toont een video 56 omwentelingen in 60,72 s. De vervangband is volgens de productpagina 2,95 m lang: dat geeft ongeveer **9,8 km/h**, dus 2 % minder dan de console. Dit resultaat geldt voor deze loopband en deze snelheid: die van jou kan anders zijn. Een gespannen band is iets langer dan op de productpagina, en 1 cm meer voegt ongeveer 0,03 km/h toe.
 
 Meet eerst zonder loper en daarna, als het kan, met een loper: het gewicht en het neerkomen van de voeten vertragen de band een beetje.
 
@@ -62,7 +65,7 @@ Meet eerst zonder loper en daarna, als het kan, met een loper: het gewicht en he
 - **Met een voetsensor:** die meet je voet in plaats van je arm. Het verschil wordt kleiner, vooral bij een gelijkmatig tempo.
 - **Met de snelheid van de loopband:** sommige loopbanden sturen die naar het horloge, en daar dient ook een kastje zoals Trotalink voor. Het horloge en de loopband gebruiken dan dezelfde bron.
 
-In onze tests gaf een sessie met Trotalink 3.100 m op het horloge, met gemiddeld 0,02 km/h verschil tussen de snelheid die het horloge registreerde en die het kastje berekende. Dat bewijst dat de snelheid goed wordt doorgegeven, niet dat de loopband juist is: we hebben de band zelf niet gemeten.
+In onze tests gaf een sessie met Trotalink 3.100 m op het horloge, met gemiddeld 0,02 km/h verschil tussen de snelheid die het horloge registreerde en die het kastje berekende. Dat bewijst dat de snelheid goed wordt doorgegeven, niet dat de loopband juist is: die van ons draait bij 10 km/h ongeveer 2 % trager dan aangegeven, [gemeten zonder loper](art:distance#mesurer-la-vraie-vitesse-de-la-bande). Het horloge neemt dat verschil dan over.
 
 ## Veelgestelde vragen
 
@@ -83,4 +86,5 @@ Nee. Kies de activiteit ‘Loopband’: die schakelt gps uit, want dat zou binne
 - [Willwacher et al., 2021, Scientific Reports (in het Engels): snelheidsvariaties van de band op vier loopbanden](https://pubmed.ncbi.nlm.nih.gov/33500528/)
 - [Garmin (in het Engels): de loopbandafstand kalibreren](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/EN-US/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
 - [Decathlon (in het Frans): ondersteuning voor de T900D-loopband (slappe band, snelheid die daalt)](https://support.decathlon.fr/t900d)
+- [Decathlon (in het Frans): vervangband voor de T900-loopbanden, 2.950 × 510 mm](https://www.decathlon.be/fr/p/bande-de-course/302572/m8505702)
 - Metingen van Trotalink op een Domyos T900D en een Garmin Epix Pro, december 2026
