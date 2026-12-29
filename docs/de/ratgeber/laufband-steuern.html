@@ -73,7 +73,7 @@
 <p>Mit einer kostenlosen Diagnose-App wie <strong>nRF Connect</strong>:</p>
 <ol>
 <li>Schließen Sie alle Apps, die mit dem Laufband verbunden sind.</li>
-<li>Schalten Sie das Laufband ein, das Band steht, niemand ist darauf.</li>
+<li>Schalten Sie das Laufband ein. Lassen Sie das Band stillstehen und achten Sie darauf, dass niemand darauf steht.</li>
 <li>Suchen Sie das Gerät und verbinden Sie sich.</li>
 <li>Suchen Sie den Dienst <strong>Fitness Machine</strong> (<code>0x1826</code>).</li>
 <li>Sehen Sie nach, ob er <strong>Fitness Machine Control Point</strong> (<code>0x2AD9</code>) enthält.</li>
@@ -88,7 +88,7 @@
 <tr><td>Supported Speed Range</td><td><code>0x2AD4</code></td><td>Geschwindigkeitsbereich unbekannt</td></tr>
 <tr><td>Supported Inclination Range</td><td><code>0x2AD5</code></td><td>Steigung vermutlich nicht steuerbar</td></tr>
 </tbody></table></div>
-<div class="callout warn"><p>Sehen Sie nur nach. Schreiben Sie mit einer Diagnose-App nichts in diese Elemente: Ein Befehl könnte das Band in Gang setzen.</p></div>
+<div class="callout warn"><p>Lesen Sie die Werte in der Diagnose-App nur aus. Ändern Sie keine Werte: Ein Befehl könnte das Band in Gang setzen.</p></div>
 <h2 id="warum-ein-test-trotzdem-notig-ist">Warum ein Test trotzdem nötig ist</h2>
 <p>Der Steuerpunkt garantiert nicht, dass sich Geschwindigkeit <strong>und</strong> Steigung einstellen lassen: Ein Laufband nimmt vielleicht nur eines davon an oder lehnt Befehle ab. Was es meldet, ist nicht immer das, was es tut. Und jedes Laufband hat seine Eigenheiten. Das haben wir am <strong>Domyos T900D</strong> gemessen:</p>
 <ul>

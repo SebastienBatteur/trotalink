@@ -1,6 +1,6 @@
 # Your treadmill trips the power: what to do
 
-**In short.** First look at **what has tripped**. If it is the **circuit breaker**, there is too much current: overloaded circuit, jammed motor or short circuit. If it is the **residual current device (RCD)**, current is escaping to earth, in the treadmill or elsewhere. **Do not try anything else** if there is a burning smell, heat, a damaged cable, damp or a tingle: cut the power at the panel and have it checked. Otherwise, try the treadmill alone on a wall socket, **once only**. If the protection trips again, unplug it and contact customer service. **Never remove the RCD.**
+**In short.** First look at **what has tripped**. If it is the **circuit breaker**, there is too much current: overloaded circuit, jammed motor or short circuit. If it is the **residual current device (RCD)**, current is escaping to earth, in the treadmill or elsewhere. **Do not try anything else** if there is a burning smell, heat, a damaged cable, damp or a tingle: cut the power at the panel and have it checked. Otherwise, unplug the treadmill and reset the protection. If it trips again, stop testing and call an electrician. If it holds, try the treadmill alone on a wall socket, **once only**. If the protection trips again, unplug it and contact customer service. **Never remove the RCD.**
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-20 · https://trotalink.com/en/learn/treadmill-trips-breaker.html
 
@@ -46,7 +46,7 @@ On the T900D, code **E5** on the console means exactly that: too much current in
 
 A treadmill contains an electronic motor drive and a filter. This filter lets a very small current through to earth, even without a fault. It adds to that of the other appliances protected by the same RCD: computer, washing machine, lighting.
 
-1. Unplug the treadmill and reset the RCD. If it trips again, the problem is elsewhere.
+1. Unplug the treadmill and reset the RCD. If it trips again with the treadmill unplugged, **stop testing** and have an electrician check the installation.
 2. Unplug the other appliances in the same area, then try the treadmill alone.
 3. If the RCD still trips with the treadmill alone, **the treadmill is suspect**: stop there and call customer service.
 4. If it only trips when everything is plugged in, ask an electrician to spread out the circuits.

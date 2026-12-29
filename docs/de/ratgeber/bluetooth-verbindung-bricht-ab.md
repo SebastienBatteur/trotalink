@@ -68,7 +68,7 @@ Ohne Verbindung kommt kein neuer Befehl an. Eine bereits angeforderte Erhöhung 
 
 ### Geht meine Aktivität verloren?
 
-Nein, die Aktivität wird in der Uhr aufgezeichnet. Ein Teil der Pace oder der Distanz kann fehlen.
+Nein, die Aktivität wird in der Uhr aufgezeichnet. Bei den Tempo- oder Distanzdaten kann es Lücken geben.
 
 ### Kann WLAN die Bluetooth-Verbindung unterbrechen?
 

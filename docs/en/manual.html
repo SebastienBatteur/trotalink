@@ -82,12 +82,12 @@
   <li>the <strong>relay</strong> receives the workout steps sent by the watch's “Etape tapis” data field, serves the web page (Wi-Fi), holds the access code, the log and the history, and installs updates.</li>
 </ul>
 <p>Two boards are needed: the watch accepts only one Bluetooth connection with any given chip. The foot pod takes up the main board's, so the data field has to talk to another chip.</p>
-<p>Without the relay, the page stops responding, but the console, the safety key and the main board's BOOT button always stop the belt.</p>
+<p>Without the relay, the page stops responding. Use the Stop button on the console or the safety key to stop the belt. The main board's BOOT button only works if that board is operational.</p>
 
 <!-- ============================================================ -->
 <h2 id="securite">2. Safety rules</h2>
 <div class="callout danger">
-  <p><strong>Always keep the safety key attached.</strong> If the box switches off or restarts, the belt <strong>keeps running at its last speed</strong>: only the console and the safety key can then stop it. Stay within reach of the Stop button on the console. Do not use the box with children or animals near the treadmill.</p>
+  <p><strong>Always clip the safety key to your clothing.</strong> If the box switches off or restarts, the belt <strong>keeps running at its last speed</strong>: only the console and the safety key can then stop it. Stay within reach of the Stop button on the console. Do not use the box with children or animals near the treadmill.</p>
   <p>Trotalink is not a medical device: heart rate is used to adjust the pace, not to monitor your health. Software supplied without any warranty, use at your own risk.</p>
 </div>
 <p>The firmware applies these rules at all times, whatever the source of the command (page, watch, serial console):</p>
@@ -99,7 +99,7 @@
   <li><strong>Doubtful heart rate</strong> (missing, at 0, inconsistent or more than 5 s old): the speed no longer changes.</li>
   <li><strong>Connection to the treadmill lost</strong>: the session is suspended and no command is sent again on reconnection.</li>
   <li><strong>Command not applied</strong> by the treadmill: it is sent again twice, then control is suspended (and noted in the log).</li>
-  <li><strong>STOP</strong> always available, except during an update (console and safety key only): big button on the page (never a code or a confirmation), BOOT button on the main board, <code>stop</code> command, console and safety key. A stop that the treadmill does not confirm is sent again; if nothing works, the log tells you to use the console.</li>
+  <li><strong>STOP</strong> always available, except during an update (console and safety key only): big button on the page (never a code or a confirmation), BOOT button on the main board (if it is working), <code>stop</code> command, console and safety key. A stop that the treadmill does not confirm is sent again; if nothing works, the log tells you to use the console.</li>
   <li><strong>Updates refused</strong> if the belt is moving, if a session is in progress, if the file is not signed by the project, or if it is older than the installed version.</li>
 </ul>
 
@@ -404,12 +404,12 @@
 <div class="table-wrap"><table>
   <thead><tr><th>Button</th><th>Action</th></tr></thead>
   <tbody>
-    <tr><td>BOOT on the main board</td><td><strong>STOP</strong>: stops the belt.</td></tr>
+    <tr><td>BOOT on the main board</td><td><strong>STOP</strong>: stops the belt, if this board is working and connected to the treadmill. Otherwise, use the console or the safety key.</td></tr>
     <tr><td>BOOT on the relay, short press (less than 2 s)</td><td>Home Wi-Fi setup over Bluetooth (5 min).</td></tr>
     <tr><td>BOOT on the relay, held for 10 s</td><td>Erases the access code and restores the original access point password.</td></tr>
   </tbody>
 </table></div>
-<p class="mute small">The RST button on a board restarts it: the belt then keeps its speed. To stop, use BOOT on the main board, the console or the safety key.</p>
+<p class="mute small">The RST button on a board restarts it: the belt then keeps its speed. To stop, use the console or the safety key.</p>
 
 <!-- ============================================================ -->
 <h2 id="mises-a-jour">14. Updates</h2>

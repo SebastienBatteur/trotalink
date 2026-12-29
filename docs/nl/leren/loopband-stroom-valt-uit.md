@@ -1,6 +1,6 @@
 # De loopband doet de stroom uitvallen: wat nu?
 
-**Kort gezegd.** Kijk eerst **wat er is uitgevallen**. Is het de **automaat** (automatische zekering), dan loopt er te veel stroom: een overbelaste stroomkring, een geblokkeerde motor of kortsluiting. Is het de **verliesstroomschakelaar** (ook differentieel, of aardlekschakelaar in Nederland), dan lekt er stroom weg naar de aarde, in de loopband of ergens anders. **Probeer niets meer** bij een brandgeur, ongewone warmte, een beschadigde kabel, vocht of tintelingen: schakel de stroom uit in de verdeelkast en laat alles nakijken. Merk je niets van dat alles, probeer dan **één enkele keer** de loopband alleen op een stopcontact in de muur. Valt de beveiliging weer uit, trek dan de stekker uit en neem contact op met de klantendienst. **Verwijder nooit de verliesstroomschakelaar.**
+**Kort gezegd.** Kijk eerst **wat er is uitgevallen**. Is het de **automaat** (automatische zekering), dan loopt er te veel stroom: een overbelaste stroomkring, een geblokkeerde motor of kortsluiting. Is het de **verliesstroomschakelaar** (ook differentieel, of aardlekschakelaar in Nederland), dan lekt er stroom weg naar de aarde, in de loopband of ergens anders. **Probeer niets meer** bij een brandgeur, ongewone warmte, een beschadigde kabel, vocht of tintelingen: schakel de stroom uit in de verdeelkast en laat alles nakijken. Merk je niets van dat alles, trek dan de stekker van de loopband uit en schakel de beveiliging weer in. Valt ze opnieuw uit, stop dan met testen en bel een elektricien. Blijft ze ingeschakeld, probeer dan **één enkele keer** de loopband alleen op een stopcontact in de muur. Valt de beveiliging weer uit, trek dan de stekker uit en neem contact op met de klantendienst. **Verwijder nooit de verliesstroomschakelaar.**
 
 Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/loopband-stroom-valt-uit.html
 
@@ -46,7 +46,7 @@ Op de T900D wijst code **E5** op de console precies op te veel stroom in de moto
 
 In een loopband zitten een elektronische snelheidsregelaar en een filter. Dat filter laat een heel kleine stroom naar de aarde door, ook zonder defect. Die komt bij de stroom van de andere toestellen achter dezelfde verliesstroomschakelaar: computer, wasmachine, verlichting.
 
-1. Trek de stekker van de loopband uit en schakel de verliesstroomschakelaar weer in. Valt hij weer uit, dan zit het probleem ergens anders.
+1. Trek de stekker van de loopband uit het stopcontact en schakel de verliesstroomschakelaar weer in. Valt hij opnieuw uit terwijl de loopband niet aangesloten is? **Stop dan met testen** en laat een elektricien de installatie nakijken.
 2. Trek de stekker uit van de andere toestellen in dezelfde zone en probeer dan de loopband alleen.
 3. Als de verliesstroomschakelaar met alleen de loopband nog altijd uitvalt, **is de loopband verdacht**: stop daar en bel de klantendienst.
 4. Valt hij alleen uit als alles is aangesloten, vraag dan een elektricien om de stroomkringen te verdelen.

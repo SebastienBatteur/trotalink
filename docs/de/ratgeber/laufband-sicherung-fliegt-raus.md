@@ -1,6 +1,6 @@
 # Beim Laufband fliegt die Sicherung heraus: Was tun?
 
-**Kurz gesagt.** Sehen Sie zuerst nach, **was ausgelöst hat**. Ist es der **Leitungsschutzschalter (Sicherungsautomat)**, fließt zu viel Strom: überlasteter Stromkreis, blockierter Motor oder Kurzschluss. Ist es der **FI-Schutzschalter (FI)**, fließt Strom zur Erde ab, im Laufband oder anderswo. **Probieren Sie nichts mehr**, wenn es verbrannt riecht, etwas ungewöhnlich warm oder feucht ist, ein Kabel beschädigt ist oder Sie ein Kribbeln spüren: Schalten Sie den Strom am Sicherungskasten ab und lassen Sie alles prüfen. Andernfalls versuchen Sie es **ein einziges Mal** mit dem Laufband allein an einer Wandsteckdose. Löst der Schutz wieder aus, ziehen Sie den Netzstecker und wenden Sie sich an den Kundendienst. **Entfernen Sie niemals den FI-Schutzschalter.**
+**Kurz gesagt.** Sehen Sie zuerst nach, **was ausgelöst hat**. Ist es der **Leitungsschutzschalter (Sicherungsautomat)**, fließt zu viel Strom: überlasteter Stromkreis, blockierter Motor oder Kurzschluss. Ist es der **FI-Schutzschalter (FI)**, fließt Strom zur Erde ab, im Laufband oder anderswo. **Probieren Sie nichts mehr**, wenn es verbrannt riecht, etwas ungewöhnlich warm oder feucht ist, ein Kabel beschädigt ist oder Sie ein Kribbeln spüren: Schalten Sie den Strom am Sicherungskasten ab und lassen Sie alles prüfen. Andernfalls ziehen Sie den Netzstecker des Laufbands und schalten den Schutz wieder ein. Löst er erneut aus, brechen Sie den Test ab und rufen Sie eine Elektrofachkraft. Bleibt er eingeschaltet, versuchen Sie es **ein einziges Mal** mit dem Laufband allein an einer Wandsteckdose. Löst der Schutz wieder aus, ziehen Sie den Netzstecker und wenden Sie sich an den Kundendienst. **Entfernen Sie niemals den FI-Schutzschalter.**
 
 Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/laufband-sicherung-fliegt-raus.html
 
@@ -46,7 +46,7 @@ Am T900D meldet der Code **E5** der Konsole genau das: zu viel Strom im Motor. D
 
 Ein Laufband enthält eine elektronische Motorsteuerung und einen Filter. Dieser Filter lässt auch ohne Defekt einen sehr kleinen Strom zur Erde ab. Er kommt zu dem der anderen Geräte hinzu, die am selben FI hängen: Computer, Waschmaschine, Beleuchtung.
 
-1. Ziehen Sie den Netzstecker des Laufbands und schalten Sie den FI wieder ein. Löst er wieder aus, liegt das Problem anderswo.
+1. Ziehen Sie den Netzstecker des Laufbands und schalten Sie den FI wieder ein. Löst er bei ausgestecktem Laufband erneut aus, **brechen Sie den Test ab** und lassen Sie die Elektroinstallation von einer Elektrofachkraft prüfen.
 2. Stecken Sie die anderen Geräte im selben Bereich aus und versuchen Sie es dann mit dem Laufband allein.
 3. Löst der FI auch mit dem Laufband allein aus, **steht das Laufband unter Verdacht**: Hören Sie hier auf und rufen Sie den Kundendienst an.
 4. Löst er nur aus, wenn alles eingesteckt ist, bitten Sie eine Elektrofachkraft, die Stromkreise aufzuteilen.

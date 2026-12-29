@@ -40,17 +40,19 @@ Un appareil qui lit le tapis en Bluetooth reçoit la vitesse **annoncée**. Si e
 
 ## Mesurer la vraie vitesse de la bande
 
-1. Tapis **éteint et débranché**, mesurez la longueur totale de la bande : faites une marque, puis avancez la bande à la main en reportant le mètre, jusqu'au retour de la marque.
-2. Collez un petit repère de couleur au bord de la bande.
+> Ne touchez jamais la bande en marche, ne posez pas d'objet dessus et tenez les enfants à l'écart. Si quelqu'un court, fixez la pince de la clé de sécurité à ses vêtements et demandez à une autre personne de filmer à distance.
+
+1. Tapis **éteint et débranché**, mesurez la longueur totale de la bande : faites une marque, puis avancez la bande à la main en reportant le mètre, jusqu'au retour de la marque. Cette longueur figure parfois aussi sur la fiche de la bande de rechange.
+2. Collez un petit repère de couleur au bord de la bande. Un trait ou une jonction déjà bien visible peut suffire.
 3. Remettez le tapis en marche à une vitesse stable. Quelqu'un filme le repère, sans s'approcher de la bande.
-4. Sur la vidéo, comptez 30 tours et notez la durée.
+4. Sur la vidéo, chronométrez 30 tours complets, du premier au 31e passage du repère au même endroit.
 5. Calculez : vitesse (km/h) = longueur (m) × tours ÷ durée (s) × 3,6.
 
 Exemple : une bande de 3 m fait 30 tours en 32,4 s. Elle a parcouru 90 m, soit 2,78 m/s, donc **10 km/h**. Si la console affiche 10,2 km/h, elle annonce 2 % de trop.
 
-Faites la mesure à vide, puis, si possible, avec un coureur : le poids et les appuis ralentissent un peu la bande.
+Exemple réel : sur notre Domyos T900D réglé à 10 km/h, sans coureur, une vidéo montre 56 tours en 60,72 s. La bande de rechange est donnée pour 2,95 m : cela fait environ **9,8 km/h**, soit 2 % de moins que la console. Ce résultat vaut pour ce tapis et cette vitesse : le vôtre peut être différent. Une bande tendue est un peu plus longue que sur la fiche, et 1 cm de plus ajoute environ 0,03 km/h.
 
-> Ne touchez jamais la bande en marche, ne posez pas d'objet dessus et tenez les enfants à l'écart. Faites cette mesure avec la clé de sécurité à portée de main.
+Faites la mesure à vide, puis, si possible, avec un coureur : le poids et les appuis ralentissent un peu la bande.
 
 ## Comment mettre les deux d'accord
 
@@ -58,7 +60,7 @@ Faites la mesure à vide, puis, si possible, avec un coureur : le poids et les a
 - **Avec un capteur de foulée :** il mesure le pied plutôt que le bras. L'écart diminue, surtout à allure régulière.
 - **Avec la vitesse du tapis :** certains tapis l'envoient à la montre, et un boîtier comme Trotalink sert à cela. La montre et le tapis utilisent alors la même source.
 
-Dans nos essais, une séance suivie par Trotalink a donné 3 100 m sur la montre, avec 0,02 km/h d'écart moyen entre la vitesse enregistrée par la montre et celle calculée par le boîtier. Cela prouve que la vitesse est bien transmise, pas que le tapis est exact : nous n'avons pas mesuré la bande elle-même.
+Lors d'une séance avec Trotalink, la montre a enregistré 3 100 m. L'écart moyen entre la vitesse enregistrée par la montre et celle calculée par le boîtier était de 0,02 km/h. Les deux valeurs concordent, mais elles peuvent partager la même erreur. À 10 km/h affichés, nous avons [mesuré à vide](https://trotalink.com/apprendre/distance-montre-tapis.html#mesurer-la-vraie-vitesse-de-la-bande) environ 9,8 km/h, soit 2 % de moins.
 
 ## Questions fréquentes
 
@@ -79,6 +81,7 @@ Non. Choisissez l'activité « Tapis de course » : elle coupe le GPS, qui ne fe
 - [Willwacher et al., 2021, Scientific Reports : variations de vitesse de la bande sur quatre tapis](https://pubmed.ncbi.nlm.nih.gov/33500528/)
 - [Garmin : étalonnage de la distance sur tapis de course](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/FR-FR/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
 - [Decathlon : support du tapis T900D (bande détendue, vitesse qui ralentit)](https://support.decathlon.fr/t900d)
+- [Decathlon : bande de rechange des tapis T900, 2 950 × 510 mm](https://www.decathlon.be/fr/p/bande-de-course/302572/m8505702)
 - Mesures de Trotalink sur un Domyos T900D et une Garmin Epix Pro, décembre 2026
 
 ---
@@ -879,7 +882,7 @@ La montre lisse l'allure pour la rendre lisible. Pendant une rampe, elle affiche
 
 # Régler l'inclinaison et refaire un parcours réel sur tapis
 
-**En clair.** Une pente de **1 %** compense l'absence de vent, mais surtout quand on court vite : aux deux vitesses les plus basses de l'étude, 0 % convenait aussi. Le dénivelé se calcule facilement : 1 km à 5 % fait environ **50 m** de montée. Pour refaire une vraie course, on part de son fichier GPX et on transforme l'altitude en pentes.
+**En clair.** La règle du **1 %** est un repère, pas une loi : elle vient d'une petite étude de 1996, et les études suivantes se contredisent. À allure tranquille, 0 % convient aussi. Le dénivelé se calcule facilement : 1 km à 5 % fait environ **50 m** de montée. Pour refaire une vraie course, on part de son fichier GPX et on transforme l'altitude en pentes.
 
 Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/inclinaison-parcours-reel.html
 
@@ -892,9 +895,20 @@ Cette règle vient d'une étude de 1996. Neuf coureurs entraînés ont couru de 
 | 10,5 et 12 km/h | 0 % ou 1 % : pas de différence nette |
 | 13,5 km/h | 1 % |
 | 15 et 16,5 km/h | 1 à 2 % |
-| 18 km/h | entre 1 et 2 %, sans différence nette |
+| 18 km/h | Consommation d'oxygène sur route entre les valeurs à 1 et 2 %. Aucune différence statistiquement significative avec les pentes testées. |
 
-En pratique : à allure tranquille, courez à plat si vous préférez. Pour une séance rapide qui doit ressembler à la route, mettez 1 %. L'étude porte sur neuf hommes entraînés et des efforts de 6 minutes : gardez-la comme un repère.
+L'étude porte sur neuf hommes entraînés et des efforts de 6 minutes. Depuis, d'autres ont comparé le tapis et l'extérieur, sans tomber d'accord :
+
+| Étude | Comparaison | Résultat |
+|---|---|---|
+| 2015, 13 coureurs | piste et tapis à 1 %, 16 km/h | tapis plus dur : sur piste, les coureurs consomment environ 9 % d'oxygène en moins |
+| 2019, synthèse de 34 études | extérieur et tapis à 0 % ou 1 % | pas de différence nette de consommation d'oxygène à effort modéré |
+| 2024, 14 coureurs | piste et tapis, 14 km/h | tapis plus dur |
+| 2026, 12 coureurs | piste et tapis à 1 %, 8 à 15 km/h | tapis plus facile : sur piste, les coureurs consomment environ 3,6 % d'oxygène en plus |
+
+Ces groupes sont petits et souvent très entraînés. Le tapis, le sol, le vent et le coureur changent le résultat.
+
+En pratique : à allure tranquille, courez à plat si vous préférez. Pour une séance rapide qui doit ressembler à la route, 1 % reste un choix raisonnable, sans garantie que l'effort soit le même. Si vous suivez votre fréquence cardiaque, elle règle déjà l'effort, avec ou sans pente.
 
 ## Calculer le dénivelé
 
@@ -950,6 +964,10 @@ En salle, la montre ne connaît pas la pente. Certaines utilisent un baromètre,
 ## Sources
 
 - [Jones et Doust, 1996 : pente de 1 % et coût énergétique de la course](https://pubmed.ncbi.nlm.nih.gov/8887211/)
+- [Miller et al., 2019 : synthèse de 34 études, tapis et extérieur (en anglais)](https://pubmed.ncbi.nlm.nih.gov/30847825/)
+- [Mooses et al., 2015 : course sur piste et sur tapis à 1 % (en anglais)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4447762)
+- [Nole et al., 2024 : faut-il une pente de 1 % ? (en anglais)](https://ciss-journal.org/article/view/10904)
+- [Shahidi et al., 2026 : coût énergétique sur piste et sur tapis à 1 % (en anglais)](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0355988)
 - [Decathlon : tapis T900D, inclinaison jusqu'à 10 %](https://support.decathlon.fr/t900d)
 - Profil des 20 km de Bruxelles et essai d'inclinaison : calculs et mesures de Trotalink, décembre 2026
 
@@ -1035,7 +1053,7 @@ Nous ne l'avons pas mesuré. Le port USB de la console suffit à l'alimenter, do
 
 # Le tapis de course fait sauter le courant : que faire ?
 
-**En clair.** Regardez d'abord **ce qui a sauté**. Si c'est le **disjoncteur**, il y a trop de courant : circuit trop chargé, moteur bloqué ou court-circuit. Si c'est le **différentiel**, du courant s'échappe vers la terre, dans le tapis ou ailleurs. **N'essayez plus rien** en cas d'odeur de brûlé, de chaleur, de câble abîmé, d'humidité ou de picotement : coupez le courant au tableau et faites contrôler. Sinon, essayez **une seule fois** le tapis seul sur une prise murale. Si la protection saute encore, débranchez-le et contactez le service après-vente. **Ne retirez jamais le différentiel.**
+**En clair.** Regardez d'abord **ce qui a sauté**. Si c'est le **disjoncteur**, il y a trop de courant : circuit trop chargé, moteur bloqué ou court-circuit. Si c'est le **différentiel**, du courant s'échappe vers la terre, dans le tapis ou ailleurs. **N'essayez plus rien** en cas d'odeur de brûlé, de chaleur, de câble abîmé, d'humidité ou de picotement : coupez le courant au tableau et faites contrôler. Sinon, débranchez le tapis et réarmez la protection. Si elle saute de nouveau, arrêtez les essais et appelez un électricien. Si elle tient, essayez **une seule fois** le tapis seul sur une prise murale. Si la protection saute encore, débranchez-le et contactez le service après-vente. **Ne retirez jamais le différentiel.**
 
 Par [Sébastien Batteur](https://github.com/SebastienBatteur) · Publié le 2026-12-20 · https://trotalink.com/apprendre/tapis-fait-sauter-le-courant.html
 
@@ -1081,7 +1099,7 @@ Sur le T900D, le code **E5** de la console signale justement trop de courant dan
 
 Un tapis contient un variateur électronique et un filtre. Ce filtre laisse passer un très petit courant vers la terre, même sans panne. Il s'ajoute à celui des autres appareils protégés par le même différentiel : ordinateur, machine à laver, éclairage.
 
-1. Débranchez le tapis et relevez le différentiel. S'il saute encore, le problème est ailleurs.
+1. Débranchez le tapis et réarmez le différentiel. S'il déclenche de nouveau alors que le tapis est débranché, **arrêtez les essais** et faites vérifier l'installation par un électricien.
 2. Débranchez les autres appareils de la même zone, puis essayez le tapis seul.
 3. Si le différentiel saute encore avec le tapis seul, **le tapis est suspect** : arrêtez là et appelez le service après-vente.
 4. S'il ne saute que lorsque tout est branché, demandez à un électricien de répartir les circuits.

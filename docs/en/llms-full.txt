@@ -40,17 +40,19 @@ A device that reads the treadmill over Bluetooth receives the **reported** speed
 
 ## Measuring the real belt speed
 
-1. With the treadmill **switched off and unplugged**, measure the full length of the belt: make a mark, then move the belt by hand, carrying the tape measure along, until the mark comes back.
-2. Stick a small coloured marker on the edge of the belt.
+> Never touch the moving belt, do not put objects on it and keep children away. If someone runs on the belt, attach the safety clip to their clothing and have someone else film from a safe distance.
+
+1. With the treadmill **switched off and unplugged**, measure the full length of the belt: make a mark, then move the belt by hand, carrying the tape measure along, until the mark comes back. This length is sometimes also given on the page of the replacement belt.
+2. Stick a small coloured marker on the edge of the belt. A line or a seam that is already easy to see may be enough.
 3. Start the treadmill again at a steady speed. Someone films the marker, without getting close to the belt.
-4. On the video, count 30 turns and note the time.
+4. Time 30 full revolutions on the video, from the first to the 31st time the mark passes the same point.
 5. Work it out: speed (km/h) = length (m) × turns ÷ time (s) × 3.6.
 
 Example: a 3 m belt makes 30 turns in 32.4 s. It has covered 90 m, or 2.78 m/s, so **10 km/h**. If the console shows 10.2 km/h, it reports 2% too much.
 
-Measure with nobody on the belt, then, if possible, with a runner: weight and footfalls slow the belt down slightly.
+Real example: on our Domyos T900D set to 10 km/h, with no runner, a video shows 56 turns in 60.72 s. The replacement belt is listed as 2.95 m: that makes about **9.8 km/h**, or 2% less than the console. This result holds for this treadmill and this speed: yours may be different. A belt under tension is slightly longer than on the product page, and 1 cm more adds about 0.03 km/h.
 
-> Never touch the moving belt, do not put objects on it and keep children away. Make this measurement with the safety key within reach.
+Measure with nobody on the belt, then, if possible, with a runner: weight and footfalls slow the belt down slightly.
 
 ## Getting your watch and treadmill to match
 
@@ -58,7 +60,7 @@ Measure with nobody on the belt, then, if possible, with a runner: weight and fo
 - **With a foot pod:** it measures the foot rather than the arm. The gap shrinks, especially at a steady pace.
 - **With the treadmill's speed:** some treadmills send it to the watch, and a box like Trotalink does exactly that. The watch and the treadmill then use the same source.
 
-In our tests, a session followed by Trotalink gave 3,100 m on the watch, with an average difference of 0.02 km/h between the speed recorded by the watch and the one worked out by the box. This proves that the speed is passed on correctly, not that the treadmill is accurate: we did not measure the belt itself.
+On one run with Trotalink, the watch recorded 3,100 m. The speed recorded by the watch differed from the speed calculated by the box by an average of 0.02 km/h. The two readings agree, but both can share the same error. With the display showing 10 km/h, we [measured the belt speed without a runner](https://trotalink.com/en/learn/watch-treadmill-distance.html#measuring-the-real-belt-speed) at about 9.8 km/h, roughly 2% lower.
 
 ## Frequently asked questions
 
@@ -79,6 +81,7 @@ No. Choose the "Treadmill" activity: it turns off GPS, which would only add erro
 - [Willwacher et al., 2021, Scientific Reports: belt speed variations on four treadmills](https://pubmed.ncbi.nlm.nih.gov/33500528/)
 - [Garmin: calibrating the treadmill distance](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/EN-US/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
 - [Decathlon: T900D treadmill support, in French (loose belt, speed dropping)](https://support.decathlon.fr/t900d)
+- [Decathlon: replacement belt for T900 treadmills, 2,950 × 510 mm (in French)](https://www.decathlon.be/fr/p/bande-de-course/302572/m8505702)
 - Trotalink measurements on a Domyos T900D and a Garmin Epix Pro, December 2026
 
 ---
@@ -879,7 +882,7 @@ The watch smooths the pace to make it readable. During a ramp, it shows a slight
 
 # Setting the incline and running a real route on a treadmill
 
-**In short.** A slope of **1%** makes up for the lack of wind, but mostly when you run fast: at the two lowest speeds of the study, 0% was fine too. Elevation gain is easy to work out: 1 km at 5% makes about **50 m** of climbing. To run a real race again, you start from its GPX file and turn the altitude into slopes.
+**In short.** The **1%** rule is a guide, not a law: it comes from a small study published in 1996, and later studies contradict each other. At an easy pace, 0% is fine too. Elevation gain is easy to work out: 1 km at 5% makes about **50 m** of climbing. To run a real race again, you start from its GPX file and turn the altitude into slopes.
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-20 · https://trotalink.com/en/learn/incline-real-route.html
 
@@ -892,9 +895,20 @@ This rule comes from a study published in 1996. Nine trained runners ran at 10.5
 | 10.5 and 12 km/h | 0% or 1%: no clear difference |
 | 13.5 km/h | 1% |
 | 15 and 16.5 km/h | 1 to 2% |
-| 18 km/h | between 1 and 2%, with no clear difference |
+| 18 km/h | Oxygen uptake on the road fell between the values at 1% and 2%. No tested grade differed significantly from road running. |
 
-In practice: at an easy pace, run flat if you prefer. For a fast session that should feel like the road, set 1%. The study covers nine trained men and efforts of 6 minutes: treat it as a guide.
+The study covers nine trained men and efforts of 6 minutes. Since then, others have compared the treadmill with running outdoors, without agreeing:
+
+| Study | Comparison | Result |
+|---|---|---|
+| 2015, 13 runners | track and treadmill at 1%, 16 km/h | treadmill harder: runners used about 9% less oxygen on the track |
+| 2019, review of 34 studies | outdoors and treadmill at 0% or 1% | no clear difference in oxygen at moderate effort |
+| 2024, 14 runners | track and treadmill, 14 km/h | treadmill harder |
+| 2026, 12 runners | track and treadmill at 1%, 8 to 15 km/h | treadmill easier: runners used about 3.6% more oxygen on the track |
+
+These groups are small and often highly trained. The treadmill, the ground, the wind and the runner all change the result.
+
+In practice: at an easy pace, run flat if you prefer. For a fast session that should feel like the road, 1% is still a reasonable choice, with no guarantee that the effort is the same. If you follow your heart rate, it already sets the effort, with or without a slope.
 
 ## Working out elevation gain
 
@@ -950,6 +964,10 @@ Indoors, the watch does not know the slope. Some use a barometer, which cannot s
 ## Sources
 
 - [Jones and Doust, 1996: 1% slope and the energy cost of running](https://pubmed.ncbi.nlm.nih.gov/8887211/)
+- [Miller et al., 2019: review of 34 studies, treadmill and overground](https://pubmed.ncbi.nlm.nih.gov/30847825/)
+- [Mooses et al., 2015: running on a track and on a treadmill at 1%](https://pmc.ncbi.nlm.nih.gov/articles/PMC4447762)
+- [Nole et al., 2024: should a 1% slope be used?](https://ciss-journal.org/article/view/10904)
+- [Shahidi et al., 2026: energy cost on a track and on a treadmill at 1%](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0355988)
 - [Decathlon: T900D treadmill, incline up to 10% (in French)](https://support.decathlon.fr/t900d)
 - Profile of the 20 km of Brussels and incline test: Trotalink calculations and measurements, December 2026
 
@@ -1035,7 +1053,7 @@ We have not measured it. The USB port of the console is enough to power it, so v
 
 # Your treadmill trips the power: what to do
 
-**In short.** First look at **what has tripped**. If it is the **circuit breaker**, there is too much current: overloaded circuit, jammed motor or short circuit. If it is the **residual current device (RCD)**, current is escaping to earth, in the treadmill or elsewhere. **Do not try anything else** if there is a burning smell, heat, a damaged cable, damp or a tingle: cut the power at the panel and have it checked. Otherwise, try the treadmill alone on a wall socket, **once only**. If the protection trips again, unplug it and contact customer service. **Never remove the RCD.**
+**In short.** First look at **what has tripped**. If it is the **circuit breaker**, there is too much current: overloaded circuit, jammed motor or short circuit. If it is the **residual current device (RCD)**, current is escaping to earth, in the treadmill or elsewhere. **Do not try anything else** if there is a burning smell, heat, a damaged cable, damp or a tingle: cut the power at the panel and have it checked. Otherwise, unplug the treadmill and reset the protection. If it trips again, stop testing and call an electrician. If it holds, try the treadmill alone on a wall socket, **once only**. If the protection trips again, unplug it and contact customer service. **Never remove the RCD.**
 
 By [Sébastien Batteur](https://github.com/SebastienBatteur) · Published 2026-12-20 · https://trotalink.com/en/learn/treadmill-trips-breaker.html
 
@@ -1081,7 +1099,7 @@ On the T900D, code **E5** on the console means exactly that: too much current in
 
 A treadmill contains an electronic motor drive and a filter. This filter lets a very small current through to earth, even without a fault. It adds to that of the other appliances protected by the same RCD: computer, washing machine, lighting.
 
-1. Unplug the treadmill and reset the RCD. If it trips again, the problem is elsewhere.
+1. Unplug the treadmill and reset the RCD. If it trips again with the treadmill unplugged, **stop testing** and have an electrician check the installation.
 2. Unplug the other appliances in the same area, then try the treadmill alone.
 3. If the RCD still trips with the treadmill alone, **the treadmill is suspect**: stop there and call customer service.
 4. If it only trips when everything is plugged in, ask an electrician to spread out the circuits.

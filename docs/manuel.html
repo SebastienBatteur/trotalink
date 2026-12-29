@@ -81,12 +81,12 @@
   <li>le <strong>relais</strong> reçoit les étapes d'entraînement envoyées par le champ de données « Etape tapis » de la montre, sert la page web (Wi-Fi), garde le code d'accès, le journal, l'historique, et installe les mises à jour.</li>
 </ul>
 <p>Deux cartes sont nécessaires : la montre n'accepte qu'une seule liaison Bluetooth avec une même puce. Le capteur de foulée occupe celle de la carte principale, le champ de données doit donc parler à une autre puce.</p>
-<p>Sans le relais, la page est muette, mais la console, la clé et le bouton BOOT de la carte principale arrêtent toujours la bande.</p>
+<p>Sans le relais, la page ne répond plus. Utilisez le bouton Stop de la console ou la clé de sécurité pour arrêter la bande. Le bouton BOOT de la carte principale ne fonctionne que si cette carte est opérationnelle.</p>
 
 <!-- ============================================================ -->
 <h2 id="securite">2. Règles de sécurité</h2>
 <div class="callout danger">
-  <p><strong>Gardez toujours la clé de sécurité accrochée.</strong> Si le boîtier s'éteint ou redémarre, la bande <strong>garde sa dernière vitesse</strong> : seules la console et la clé l'arrêtent alors. Restez à portée du bouton Stop de la console. N'utilisez pas le boîtier avec des enfants ou des animaux près du tapis.</p>
+  <p><strong>Fixez toujours la pince de la clé de sécurité à vos vêtements.</strong> Si le boîtier s'éteint ou redémarre, la bande <strong>garde sa dernière vitesse</strong> : seules la console et la clé l'arrêtent alors. Restez à portée du bouton Stop de la console. N'utilisez pas le boîtier avec des enfants ou des animaux près du tapis.</p>
   <p>Trotalink n'est pas un appareil médical : la fréquence cardiaque sert à régler l'allure, pas à surveiller votre santé. Logiciel fourni sans aucune garantie, usage à vos risques.</p>
 </div>
 <p>Le firmware applique ces règles en permanence, quelle que soit la source de la commande (page, montre, console série) :</p>
@@ -98,7 +98,7 @@
   <li><strong>Fréquence cardiaque douteuse</strong> (absente, à 0, incohérente ou vieille de plus de 5 s) : la vitesse ne bouge plus.</li>
   <li><strong>Liaison avec le tapis perdue</strong> : la séance est suspendue et aucune consigne n'est renvoyée à la reconnexion.</li>
   <li><strong>Consigne non appliquée</strong> par le tapis : elle est renvoyée deux fois, puis la commande est suspendue (et notée dans le journal).</li>
-  <li><strong>STOP</strong> toujours disponible, sauf pendant une mise à jour (console et clé seulement) : gros bouton de la page (jamais de code ni de confirmation), bouton BOOT de la carte principale, commande <code>stop</code>, console et clé. Un arrêt que le tapis ne confirme pas est renvoyé ; si rien n'y fait, le journal vous dit d'utiliser la console.</li>
+  <li><strong>STOP</strong> toujours disponible, sauf pendant une mise à jour (console et clé seulement) : gros bouton de la page (jamais de code ni de confirmation), bouton BOOT de la carte principale (si elle fonctionne), commande <code>stop</code>, console et clé. Un arrêt que le tapis ne confirme pas est renvoyé ; si rien n'y fait, le journal vous dit d'utiliser la console.</li>
   <li><strong>Mises à jour refusées</strong> si la bande tourne, si une séance est en cours, si le fichier n'est pas signé par le projet, ou s'il est plus ancien que la version installée.</li>
 </ul>
 
@@ -403,12 +403,12 @@
 <div class="table-wrap"><table>
   <thead><tr><th>Bouton</th><th>Action</th></tr></thead>
   <tbody>
-    <tr><td>BOOT de la carte principale</td><td><strong>STOP</strong> : arrête la bande.</td></tr>
+    <tr><td>BOOT de la carte principale</td><td><strong>STOP</strong> : arrête la bande, si cette carte fonctionne et qu'elle est connectée au tapis. Sinon, utilisez la console ou la clé.</td></tr>
     <tr><td>BOOT du relais, appui court (moins de 2 s)</td><td>Configuration du Wi-Fi de la maison par Bluetooth (5 min).</td></tr>
     <tr><td>BOOT du relais, tenu 10 s</td><td>Efface le code d'accès et rétablit le mot de passe d'origine du point d'accès.</td></tr>
   </tbody>
 </table></div>
-<p class="mute small">Le bouton RST d'une carte la redémarre : la bande garde alors sa vitesse. Pour arrêter, utilisez BOOT de la carte principale, la console ou la clé.</p>
+<p class="mute small">Le bouton RST d'une carte la redémarre : la bande garde alors sa vitesse. Pour arrêter, utilisez la console ou la clé.</p>
 
 <!-- ============================================================ -->
 <h2 id="mises-a-jour">14. Mises à jour</h2>

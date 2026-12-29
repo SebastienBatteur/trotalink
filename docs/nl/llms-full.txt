@@ -6,7 +6,7 @@ Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd o
 
 ## Twee apparaten, twee methodes
 
-| Apparaat | Wat het meet | Wat het misleidt |
+| Apparaat | Wat het meet | Mogelijke oorzaken van meetfouten |
 |---|---|---|
 | Alleen het horloge | Het ritme en de omvang van je armbewegingen | Handen aan de steunen, een pas die verandert, een ongewone snelheid |
 | Horloge met voetsensor | De beweging van je voet, of de snelheid van de band | Slechte kalibratie, bijna lege batterij |
@@ -24,7 +24,7 @@ Buiten volgt het horloge zijn positie via satellieten. Binnen valt dat houvast w
 
 ## Heeft de loopband altijd gelijk?
 
-Nee. Een studie mat de snelheid van vier loopbanden terwijl mensen erop wandelden en liepen: de gemiddelde snelheid van de band lag tussen ongeveer **98 en 103 %** van de gevraagde snelheid. Op 10 getoonde km kan dat 200 tot 300 m schelen. De band vertraagt ook een beetje telkens als je voet neerkomt, vooral met een zwaardere loper.
+Nee. Een studie mat de snelheid van vier loopbanden terwijl mensen erop wandelden en liepen: de gemiddelde snelheid van de band lag tussen ongeveer **98 en 103 %** van de gevraagde snelheid. Bij een weergegeven afstand van 10 km kan dat 200 tot 300 m schelen. De band vertraagt ook een beetje telkens als je voet neerkomt, vooral met een zwaardere loper.
 
 Thuis kan een slappe of slecht onderhouden band slippen en trager bewegen dan het scherm aangeeft.
 
@@ -40,17 +40,19 @@ Een apparaat dat de loopband via bluetooth uitleest, krijgt de **gemelde** snelh
 
 ## De werkelijke snelheid van de band meten
 
-1. Meet de totale lengte van de band met de loopband **uit en de stekker uitgetrokken**: zet een streepje, schuif de band met de hand door en verplaats de meter telkens, tot het streepje terugkomt.
-2. Kleef een klein gekleurd merkteken op de rand van de band.
+> Raak een draaiende band nooit aan, leg er niets op en houd kinderen uit de buurt. Loopt er iemand op de band? Bevestig dan de clip van de veiligheidssleutel aan de kleding van de loper. Laat iemand anders vanop veilige afstand filmen.
+
+1. Meet de totale lengte van de band met de loopband **uit en de stekker uitgetrokken**: zet een streepje, schuif de band met de hand door en verplaats het meetlint telkens tot het streepje terugkomt. Die lengte staat soms ook op de productpagina van de vervangband.
+2. Kleef een klein gekleurd merkteken op de rand van de band. Een streep of een naad die al goed zichtbaar is, kan volstaan.
 3. Zet de loopband weer aan op een stabiele snelheid. Iemand filmt het merkteken, zonder dicht bij de band te komen.
-4. Tel op de video 30 omwentelingen en noteer de duur.
+4. Meet op de video hoelang 30 volledige omwentelingen duren. Start de tijdmeting wanneer het merkteken voor het eerst een vast punt passeert en stop bij de 31e passage.
 5. Bereken: snelheid (km/h) = lengte (m) × omwentelingen ÷ duur (s) × 3,6.
 
 Voorbeeld: een band van 3 m maakt 30 omwentelingen in 32,4 s. Hij heeft 90 m afgelegd, dus 2,78 m/s, ofwel **10 km/h**. Toont de console 10,2 km/h, dan meldt ze 2 % te veel.
 
-Meet eerst zonder loper en daarna, als het kan, met een loper: het gewicht en het neerkomen van de voeten vertragen de band een beetje.
+Onze meting: op onze Domyos T900D, ingesteld op 10 km/h en zonder loper, toont een video 56 omwentelingen in 60,72 s. De vervangband is volgens de productpagina 2,95 m lang: dat geeft ongeveer **9,8 km/h**, dus 2 % minder dan de console. Dit resultaat geldt voor deze loopband en deze snelheid: die van jou kan anders zijn. Een gespannen band is iets langer dan op de productpagina, en 1 cm meer voegt ongeveer 0,03 km/h toe.
 
-> Raak een draaiende band nooit aan, leg er niets op en houd kinderen uit de buurt. Doe deze meting met de veiligheidssleutel binnen handbereik.
+Meet eerst zonder loper en daarna, als het kan, met een loper: het gewicht en het neerkomen van de voeten vertragen de band een beetje.
 
 ## Hoe je de twee gelijk krijgt
 
@@ -58,7 +60,7 @@ Meet eerst zonder loper en daarna, als het kan, met een loper: het gewicht en he
 - **Met een voetsensor:** die meet je voet in plaats van je arm. Het verschil wordt kleiner, vooral bij een gelijkmatig tempo.
 - **Met de snelheid van de loopband:** sommige loopbanden sturen die naar het horloge, en daar dient ook een kastje zoals Trotalink voor. Het horloge en de loopband gebruiken dan dezelfde bron.
 
-In onze tests gaf een sessie met Trotalink 3.100 m op het horloge, met gemiddeld 0,02 km/h verschil tussen de snelheid die het horloge registreerde en die het kastje berekende. Dat bewijst dat de snelheid goed wordt doorgegeven, niet dat de loopband juist is: we hebben de band zelf niet gemeten.
+Tijdens een test met Trotalink registreerde het horloge 3.100 m. De geregistreerde snelheid verschilde gemiddeld 0,02 km/h van de snelheid die het kastje berekende. De waarden komen goed overeen, maar kunnen dezelfde fout bevatten. Toen de console 10 km/h aangaf, [maten we zonder loper](https://trotalink.com/nl/leren/afstand-horloge-loopband.html#de-werkelijke-snelheid-van-de-band-meten) ongeveer 9,8 km/h. Dat is zo'n 2 % minder.
 
 ## Veelgestelde vragen
 
@@ -79,6 +81,7 @@ Nee. Kies de activiteit ‘Loopband’: die schakelt gps uit, want dat zou binne
 - [Willwacher et al., 2021, Scientific Reports (in het Engels): snelheidsvariaties van de band op vier loopbanden](https://pubmed.ncbi.nlm.nih.gov/33500528/)
 - [Garmin (in het Engels): de loopbandafstand kalibreren](https://www8.garmin.com/manuals/webhelp/GUID-E5C62F3F-DCE3-4197-8CA5-E419B2A55D12/EN-US/GUID-86541696-B60E-44BC-9A46-4349C86A1CD8.html)
 - [Decathlon (in het Frans): ondersteuning voor de T900D-loopband (slappe band, snelheid die daalt)](https://support.decathlon.fr/t900d)
+- [Decathlon (in het Frans): vervangband voor de T900-loopbanden, 2.950 × 510 mm](https://www.decathlon.be/fr/p/bande-de-course/302572/m8505702)
 - Metingen van Trotalink op een Domyos T900D en een Garmin Epix Pro, december 2026
 
 ---
@@ -594,7 +597,7 @@ Met een gratis diagnose-app zoals **nRF Connect**:
 | Supported Speed Range | `0x2AD4` | Snelheidsbereik onbekend |
 | Supported Inclination Range | `0x2AD5` | Helling waarschijnlijk niet aan te sturen |
 
-> Kijk alleen. Schrijf niets naar deze elementen met een diagnose-app: een opdracht kan de band doen starten.
+> Gebruik de diagnose-app alleen om de waarden uit te lezen. Schrijf geen waarden naar de loopband: een opdracht kan de band doen starten.
 
 ## Waarom een test nodig blijft
 
@@ -603,7 +606,7 @@ Het bedieningspunt garandeert niet dat je de snelheid **en** de helling kunt reg
 - hij aanvaardt een snelheid van 1 tot 18 km/h en een helling van 0 tot 10 %;
 - een snelheidsopdracht terwijl de band stilstaat, wordt aanvaard, maar **de band start niet**: er is eerst een startopdracht nodig;
 - hij aanvaardt maar één verbinding tegelijk;
-- als het apparaat dat aanstuurt uitgaat of als de bluetoothverbinding wegvalt, **houdt de band zijn laatste snelheid**.
+- als het apparaat dat aanstuurt uitgaat of als de bluetoothverbinding wegvalt, **houdt de band de laatst ingestelde snelheid**.
 
 Dat laatste punt is het belangrijkste: bediening op afstand vervangt nooit de veiligheidssleutel.
 
@@ -622,7 +625,7 @@ De testassistent van Trotalink volgt deze volgorde en maakt een [rapport om te d
 
 Door een band die zonder waarschuwing versnelt, kun je vallen. Sommige merken houden de aansturing daarom voor hun eigen apps of voor partners.
 
-### Kan een loopband zonder bluetooth toch aan te sturen zijn?
+### Kun je ook een loopband zonder bluetooth aansturen?
 
 Niet zomaar. Je zou aan de elektronica van de console moeten werken, en dat raden we af: je verliest de garantie en de oorspronkelijke beveiligingen.
 
@@ -641,7 +644,7 @@ In de regel niet. Zwift leest de snelheid van de loopband en laat je personage v
 
 # Wat gebeurt er als bluetooth wegvalt terwijl je loopt?
 
-**Kort gezegd.** **Reken er niet op dat de band stopt als de verbinding wegvalt.** Bij de loopband die we hebben getest, loopt de band door op zijn laatste snelheid. Regel dan de snelheid op de console, of druk op **Stop**. Maak de veiligheidssleutel altijd vast aan je kleding: die stopt de band zonder bluetooth.
+**Kort gezegd.** **Reken er niet op dat de band stopt als de verbinding wegvalt.** Bij de loopband die we hebben getest, loopt de band door op de laatst ingestelde snelheid. Regel dan de snelheid op de console, of druk op **Stop**. Maak de veiligheidssleutel altijd vast aan je kleding: die stopt de band zonder bluetooth.
 
 Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/bluetooth-valt-weg.html
 
@@ -649,7 +652,7 @@ Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd o
 
 ## Wat de band doet
 
-Op de **Domyos T900D** hebben we de verbinding verbroken en het apparaat dat aanstuurde uitgezet: **de band houdt zijn laatste snelheid**. Dat is onaangenaam, maar door een bruuske stop kun je ook vallen.
+Op de **Domyos T900D** hebben we de verbinding verbroken en het apparaat dat aanstuurde uitgezet: **de band houdt de laatst ingestelde snelheid**. Dat is onaangenaam, maar door een bruuske stop kun je ook vallen.
 
 Een snelheidswijziging die net **voor** de onderbreking is gevraagd, kan ook nog helemaal worden uitgevoerd: de band blijft dan enkele seconden versnellen of vertragen.
 
@@ -681,7 +684,7 @@ Als een voetsensor wegvalt, gebruikt het horloge dan weer zijn eigen schatting? 
 | Loopband weer verbonden | Er wordt geen enkele opdracht vanzelf opnieuw verstuurd: je moet op **Hervatten** drukken |
 | Stappen van het horloge, langer dan 15 seconden | De snelheid blijft gelijk, daarna gaat het volgen verder zodra de stappen terug zijn |
 | Hartslag, langer dan 5 seconden | De regeling verhoogt de snelheid niet meer |
-| Kastje uit | De band houdt zijn laatste snelheid |
+| Kastje uit | De band houdt de laatst ingestelde snelheid |
 
 Een 0 ontvangen betekent niet dat de band stilstaat. Het horloge kan dan pauzeren terwijl jij nog loopt. In onze test vond het kastje de loopband na 6 seconden terug. De details staan in [de handleiding](https://trotalink.com/nl/handleiding.html#securite).
 
@@ -879,7 +882,7 @@ Het horloge vlakt het tempo af om het leesbaar te maken. Tijdens het versnellen 
 
 # De helling instellen en een echte route lopen op de loopband
 
-**Kort gezegd.** Een helling van **1 %** compenseert het gebrek aan wind, maar vooral als je snel loopt: bij de twee laagste snelheden van de studie was 0 % ook goed. Hoogtemeters bereken je makkelijk: 1 km aan 5 % is ongeveer **50 m** klimmen. Om een echte wedstrijd na te lopen, vertrek je van het GPX-bestand en zet je de hoogte om in hellingen.
+**Kort gezegd.** De regel van **1 %** is een richtlijn uit een kleine studie van 1996. Later onderzoek leverde uiteenlopende resultaten op. Bij een rustig tempo is 0 % ook goed. Hoogtemeters bereken je makkelijk: 1 km aan 5 % is ongeveer **50 m** klimmen. Met de hoogteverschillen en afstanden uit een GPX-bestand bereken je de helling per trajectdeel.
 
 Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/helling-echte-route.html
 
@@ -887,14 +890,25 @@ Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd o
 
 Deze regel komt uit een studie van 1996. Negen getrainde lopers liepen van 10,5 tot 18 km/h, op een loopband met verschillende hellingen en op een vlakke weg. Het idee: op een loopband remt de lucht de loper niet af, dus is de inspanning iets kleiner.
 
-| Snelheid | Helling die het dichtst bij de weg ligt |
+| Snelheid | Helling waarbij het zuurstofverbruik het meest lijkt op dat op de weg |
 |---|---|
 | 10,5 en 12 km/h | 0 % of 1 %: geen duidelijk verschil |
 | 13,5 km/h | 1 % |
 | 15 en 16,5 km/h | 1 tot 2 % |
-| 18 km/h | tussen 1 en 2 %, zonder duidelijk verschil |
+| 18 km/h | Het zuurstofverbruik op de weg lag tussen de waarden bij 1 en 2 %. Bij geen van de geteste hellingen was het verschil met lopen op de weg statistisch significant. |
 
-In de praktijk: loop bij een rustig tempo gerust vlak als je dat liever hebt. Voor een snelle sessie die op de weg moet lijken, stel je 1 % in. De studie gaat over negen getrainde mannen en inspanningen van 6 minuten: zie ze als een richtlijn.
+De studie gaat over negen getrainde mannen en inspanningen van 6 minuten. Sindsdien hebben anderen de loopband met buiten lopen vergeleken, zonder het eens te worden:
+
+| Studie | Vergelijking | Resultaat |
+|---|---|---|
+| 2015, 13 lopers | piste en loopband op 1 %, 16 km/h | loopband zwaarder: op de piste verbruiken lopers ongeveer 9 % minder zuurstof |
+| 2019, overzicht van 34 studies | buiten en loopband op 0 % of 1 % | geen duidelijk verschil in zuurstofopname bij matige inspanning |
+| 2024, 14 lopers | piste en loopband, 14 km/h | loopband zwaarder |
+| 2026, 12 lopers | piste en loopband op 1 %, 8 tot 15 km/h | loopband lichter: op de piste verbruiken lopers ongeveer 3,6 % meer zuurstof |
+
+Deze groepen zijn klein en vaak heel goed getraind. De loopband, de ondergrond, de wind en de loper veranderen het resultaat.
+
+In de praktijk: loop bij een rustig tempo gerust vlak als je dat liever hebt. Voor een snelle sessie die op de weg moet lijken, blijft 1 % een redelijke keuze, zonder garantie dat de inspanning dezelfde is. Volg je je hartslag, dan regelt die de inspanning al, met of zonder helling.
 
 ## De hoogtemeters berekenen
 
@@ -950,6 +964,10 @@ Binnen kent het horloge de helling niet. Sommige gebruiken een barometer, en die
 ## Bronnen
 
 - [Jones en Doust, 1996 (in het Engels): helling van 1 % en energieverbruik bij het lopen](https://pubmed.ncbi.nlm.nih.gov/8887211/)
+- [Miller et al., 2019 (in het Engels): overzicht van 34 studies, loopband en buiten](https://pubmed.ncbi.nlm.nih.gov/30847825/)
+- [Mooses et al., 2015 (in het Engels): lopen op de piste en op een loopband op 1 %](https://pmc.ncbi.nlm.nih.gov/articles/PMC4447762)
+- [Nole et al., 2024 (in het Engels): is een helling van 1 % nodig?](https://ciss-journal.org/article/view/10904)
+- [Shahidi et al., 2026 (in het Engels): energieverbruik op de piste en op een loopband op 1 %](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0355988)
 - [Decathlon (in het Frans): T900D-loopband, helling tot 10 %](https://support.decathlon.fr/t900d)
 - Profiel van de 20 km door Brussel en hellingtest: berekeningen en metingen van Trotalink, december 2026
 
@@ -1035,7 +1053,7 @@ We hebben het niet gemeten. De USB-poort van de console volstaat om het te voede
 
 # De loopband doet de stroom uitvallen: wat nu?
 
-**Kort gezegd.** Kijk eerst **wat er is uitgevallen**. Is het de **automaat** (automatische zekering), dan loopt er te veel stroom: een overbelaste stroomkring, een geblokkeerde motor of kortsluiting. Is het de **verliesstroomschakelaar** (ook differentieel, of aardlekschakelaar in Nederland), dan lekt er stroom weg naar de aarde, in de loopband of ergens anders. **Probeer niets meer** bij een brandgeur, ongewone warmte, een beschadigde kabel, vocht of tintelingen: schakel de stroom uit in de verdeelkast en laat alles nakijken. Merk je niets van dat alles, probeer dan **één enkele keer** de loopband alleen op een stopcontact in de muur. Valt de beveiliging weer uit, trek dan de stekker uit en neem contact op met de klantendienst. **Verwijder nooit de verliesstroomschakelaar.**
+**Kort gezegd.** Kijk eerst **wat er is uitgevallen**. Is het de **automaat** (automatische zekering), dan loopt er te veel stroom: een overbelaste stroomkring, een geblokkeerde motor of kortsluiting. Is het de **verliesstroomschakelaar** (ook differentieel, of aardlekschakelaar in Nederland), dan lekt er stroom weg naar de aarde, in de loopband of ergens anders. **Probeer niets meer** bij een brandgeur, ongewone warmte, een beschadigde kabel, vocht of tintelingen: schakel de stroom uit in de verdeelkast en laat alles nakijken. Merk je niets van dat alles, trek dan de stekker van de loopband uit en schakel de beveiliging weer in. Valt ze opnieuw uit, stop dan met testen en bel een elektricien. Blijft ze ingeschakeld, probeer dan **één enkele keer** de loopband alleen op een stopcontact in de muur. Valt de beveiliging weer uit, trek dan de stekker uit en neem contact op met de klantendienst. **Verwijder nooit de verliesstroomschakelaar.**
 
 Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/loopband-stroom-valt-uit.html
 
@@ -1081,7 +1099,7 @@ Op de T900D wijst code **E5** op de console precies op te veel stroom in de moto
 
 In een loopband zitten een elektronische snelheidsregelaar en een filter. Dat filter laat een heel kleine stroom naar de aarde door, ook zonder defect. Die komt bij de stroom van de andere toestellen achter dezelfde verliesstroomschakelaar: computer, wasmachine, verlichting.
 
-1. Trek de stekker van de loopband uit en schakel de verliesstroomschakelaar weer in. Valt hij weer uit, dan zit het probleem ergens anders.
+1. Trek de stekker van de loopband uit het stopcontact en schakel de verliesstroomschakelaar weer in. Valt hij opnieuw uit terwijl de loopband niet aangesloten is? **Stop dan met testen** en laat een elektricien de installatie nakijken.
 2. Trek de stekker uit van de andere toestellen in dezelfde zone en probeer dan de loopband alleen.
 3. Als de verliesstroomschakelaar met alleen de loopband nog altijd uitvalt, **is de loopband verdacht**: stop daar en bel de klantendienst.
 4. Valt hij alleen uit als alles is aangesloten, vraag dan een elektricien om de stroomkringen te verdelen.

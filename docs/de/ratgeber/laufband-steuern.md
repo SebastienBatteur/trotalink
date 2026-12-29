@@ -30,7 +30,7 @@ Prüfen Sie den **genauen** Modellnamen. Zwei Laufbänder derselben Reihe könne
 Mit einer kostenlosen Diagnose-App wie **nRF Connect**:
 
 1. Schließen Sie alle Apps, die mit dem Laufband verbunden sind.
-2. Schalten Sie das Laufband ein, das Band steht, niemand ist darauf.
+2. Schalten Sie das Laufband ein. Lassen Sie das Band stillstehen und achten Sie darauf, dass niemand darauf steht.
 3. Suchen Sie das Gerät und verbinden Sie sich.
 4. Suchen Sie den Dienst **Fitness Machine** (`0x1826`).
 5. Sehen Sie nach, ob er **Fitness Machine Control Point** (`0x2AD9`) enthält.
@@ -44,7 +44,7 @@ Mit einer kostenlosen Diagnose-App wie **nRF Connect**:
 | Supported Speed Range | `0x2AD4` | Geschwindigkeitsbereich unbekannt |
 | Supported Inclination Range | `0x2AD5` | Steigung vermutlich nicht steuerbar |
 
-> Sehen Sie nur nach. Schreiben Sie mit einer Diagnose-App nichts in diese Elemente: Ein Befehl könnte das Band in Gang setzen.
+> Lesen Sie die Werte in der Diagnose-App nur aus. Ändern Sie keine Werte: Ein Befehl könnte das Band in Gang setzen.
 
 ## Warum ein Test trotzdem nötig ist
 
