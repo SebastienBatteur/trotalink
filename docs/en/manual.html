@@ -99,7 +99,7 @@
   <li><strong>Doubtful heart rate</strong> (missing, at 0, inconsistent or more than 5 s old): the speed no longer changes.</li>
   <li><strong>Connection to the treadmill lost</strong>: the session is suspended and no command is sent again on reconnection.</li>
   <li><strong>Command not applied</strong> by the treadmill: it is sent again twice, then control is suspended (and noted in the log).</li>
-  <li><strong>STOP</strong> always available, except during an update (console and safety key only): big button on the page (never a code or a confirmation), BOOT button on the main board, <code>stop</code> command, console and safety key. A stop that the treadmill does not confirm is sent again; if nothing works, the log tells you to use the console.</li>
+  <li><strong>STOP</strong> always available, except during an update (console and safety key only): big button on the page (never a code or a confirmation), BOOT button on the main board (if it is working), <code>stop</code> command, console and safety key. A stop that the treadmill does not confirm is sent again; if nothing works, the log tells you to use the console.</li>
   <li><strong>Updates refused</strong> if the belt is moving, if a session is in progress, if the file is not signed by the project, or if it is older than the installed version.</li>
 </ul>
 
@@ -404,12 +404,12 @@
 <div class="table-wrap"><table>
   <thead><tr><th>Button</th><th>Action</th></tr></thead>
   <tbody>
-    <tr><td>BOOT on the main board</td><td><strong>STOP</strong>: stops the belt.</td></tr>
+    <tr><td>BOOT on the main board</td><td><strong>STOP</strong>: stops the belt, if this board is working and connected to the treadmill. Otherwise, use the console or the safety key.</td></tr>
     <tr><td>BOOT on the relay, short press (less than 2 s)</td><td>Home Wi-Fi setup over Bluetooth (5 min).</td></tr>
     <tr><td>BOOT on the relay, held for 10 s</td><td>Erases the access code and restores the original access point password.</td></tr>
   </tbody>
 </table></div>
-<p class="mute small">The RST button on a board restarts it: the belt then keeps its speed. To stop, use BOOT on the main board, the console or the safety key.</p>
+<p class="mute small">The RST button on a board restarts it: the belt then keeps its speed. To stop, use the console or the safety key.</p>
 
 <!-- ============================================================ -->
 <h2 id="mises-a-jour">14. Updates</h2>

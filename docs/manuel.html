@@ -98,7 +98,7 @@
   <li><strong>Fréquence cardiaque douteuse</strong> (absente, à 0, incohérente ou vieille de plus de 5 s) : la vitesse ne bouge plus.</li>
   <li><strong>Liaison avec le tapis perdue</strong> : la séance est suspendue et aucune consigne n'est renvoyée à la reconnexion.</li>
   <li><strong>Consigne non appliquée</strong> par le tapis : elle est renvoyée deux fois, puis la commande est suspendue (et notée dans le journal).</li>
-  <li><strong>STOP</strong> toujours disponible, sauf pendant une mise à jour (console et clé seulement) : gros bouton de la page (jamais de code ni de confirmation), bouton BOOT de la carte principale, commande <code>stop</code>, console et clé. Un arrêt que le tapis ne confirme pas est renvoyé ; si rien n'y fait, le journal vous dit d'utiliser la console.</li>
+  <li><strong>STOP</strong> toujours disponible, sauf pendant une mise à jour (console et clé seulement) : gros bouton de la page (jamais de code ni de confirmation), bouton BOOT de la carte principale (si elle fonctionne), commande <code>stop</code>, console et clé. Un arrêt que le tapis ne confirme pas est renvoyé ; si rien n'y fait, le journal vous dit d'utiliser la console.</li>
   <li><strong>Mises à jour refusées</strong> si la bande tourne, si une séance est en cours, si le fichier n'est pas signé par le projet, ou s'il est plus ancien que la version installée.</li>
 </ul>
 
@@ -403,12 +403,12 @@
 <div class="table-wrap"><table>
   <thead><tr><th>Bouton</th><th>Action</th></tr></thead>
   <tbody>
-    <tr><td>BOOT de la carte principale</td><td><strong>STOP</strong> : arrête la bande.</td></tr>
+    <tr><td>BOOT de la carte principale</td><td><strong>STOP</strong> : arrête la bande, si cette carte fonctionne et qu'elle est connectée au tapis. Sinon, utilisez la console ou la clé.</td></tr>
     <tr><td>BOOT du relais, appui court (moins de 2 s)</td><td>Configuration du Wi-Fi de la maison par Bluetooth (5 min).</td></tr>
     <tr><td>BOOT du relais, tenu 10 s</td><td>Efface le code d'accès et rétablit le mot de passe d'origine du point d'accès.</td></tr>
   </tbody>
 </table></div>
-<p class="mute small">Le bouton RST d'une carte la redémarre : la bande garde alors sa vitesse. Pour arrêter, utilisez BOOT de la carte principale, la console ou la clé.</p>
+<p class="mute small">Le bouton RST d'une carte la redémarre : la bande garde alors sa vitesse. Pour arrêter, utilisez la console ou la clé.</p>
 
 <!-- ============================================================ -->
 <h2 id="mises-a-jour">14. Mises à jour</h2>

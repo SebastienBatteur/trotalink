@@ -87,7 +87,7 @@
 <!-- ============================================================ -->
 <h2 id="securite">2. Veiligheidsregels</h2>
 <div class="callout danger">
-  <p><strong>Maak de veiligheidssleutel altijd aan je kleding vast.</strong> Als het kastje uitgaat of opnieuw start, <strong>houdt de band zijn laatste snelheid</strong>: alleen de console en de sleutel kunnen hem dan stoppen. Blijf binnen bereik van de Stop-knop van de console. Gebruik het kastje niet als er kinderen of dieren in de buurt van de loopband zijn.</p>
+  <p><strong>Maak de clip van de veiligheidssleutel altijd vast aan je kleding.</strong> Als het kastje uitgaat of opnieuw start, <strong>houdt de band zijn laatste snelheid</strong>: alleen de console en de sleutel kunnen hem dan stoppen. Blijf binnen bereik van de Stop-knop van de console. Gebruik het kastje niet als er kinderen of dieren in de buurt van de loopband zijn.</p>
   <p>Trotalink is geen medisch apparaat: de hartslag dient om het tempo te regelen, niet om je gezondheid te bewaken. De software wordt geleverd zonder enige garantie; gebruik op eigen risico.</p>
 </div>
 <p>De firmware past deze regels altijd toe, waar de opdracht ook vandaan komt (pagina, horloge, seriële console):</p>
@@ -99,7 +99,7 @@
   <li><strong>Twijfelachtige hartslag</strong> (ontbreekt, staat op 0, is onlogisch of ouder dan 5 s): de snelheid verandert niet meer.</li>
   <li><strong>Verbinding met de loopband verbroken</strong>: de sessie wordt onderbroken en bij het opnieuw verbinden wordt geen enkele opdracht opnieuw verzonden.</li>
   <li><strong>Opdracht niet uitgevoerd</strong> door de loopband: ze wordt twee keer opnieuw verzonden, daarna wordt de bediening onderbroken (en dat komt in het logboek).</li>
-  <li><strong>STOP</strong> altijd beschikbaar, behalve tijdens een update (alleen console en sleutel): grote knop op de pagina (nooit een code of bevestiging), BOOT-knop van de hoofdkaart, commando <code>stop</code>, console en sleutel. Een stop die de loopband niet bevestigt, wordt opnieuw verzonden; als niets helpt, zegt het logboek dat je de console moet gebruiken.</li>
+  <li><strong>STOP</strong> altijd beschikbaar, behalve tijdens een update (alleen console en sleutel): grote knop op de pagina (nooit een code of bevestiging), BOOT-knop van de hoofdkaart (als die werkt), commando <code>stop</code>, console en sleutel. Een stop die de loopband niet bevestigt, wordt opnieuw verzonden; als niets helpt, zegt het logboek dat je de console moet gebruiken.</li>
   <li><strong>Updates geweigerd</strong> als de band draait, als er een sessie bezig is, als het bestand niet door het project is ondertekend, of als het ouder is dan de geïnstalleerde versie.</li>
 </ul>
 
@@ -404,12 +404,12 @@
 <div class="table-wrap"><table>
   <thead><tr><th>Knop</th><th>Actie</th></tr></thead>
   <tbody>
-    <tr><td>BOOT van de hoofdkaart</td><td><strong>STOP</strong>: stopt de band.</td></tr>
+    <tr><td>BOOT van de hoofdkaart</td><td><strong>STOP</strong>: stopt de band, als deze kaart werkt en met de loopband verbonden is. Gebruik anders de console of de sleutel.</td></tr>
     <tr><td>BOOT van het relais, korte druk (minder dan 2 s)</td><td>Wifi thuis instellen via bluetooth (5 min).</td></tr>
     <tr><td>BOOT van het relais, 10 s ingedrukt</td><td>Wist de toegangscode en herstelt het oorspronkelijke wachtwoord van het toegangspunt.</td></tr>
   </tbody>
 </table></div>
-<p class="mute small">De RST-knop van een kaart start die kaart opnieuw: de band houdt dan zijn snelheid. Gebruik om te stoppen BOOT van de hoofdkaart, de console of de sleutel.</p>
+<p class="mute small">De RST-knop van een kaart start die kaart opnieuw: de band houdt dan zijn snelheid. Gebruik om te stoppen de console of de sleutel.</p>
 
 <!-- ============================================================ -->
 <h2 id="mises-a-jour">14. Updates</h2>
