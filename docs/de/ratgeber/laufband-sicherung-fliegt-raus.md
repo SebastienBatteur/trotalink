@@ -46,7 +46,7 @@ Am T900D meldet der Code **E5** der Konsole genau das: zu viel Strom im Motor. D
 
 Ein Laufband enthält eine elektronische Motorsteuerung und einen Filter. Dieser Filter lässt auch ohne Defekt einen sehr kleinen Strom zur Erde ab. Er kommt zu dem der anderen Geräte hinzu, die am selben FI hängen: Computer, Waschmaschine, Beleuchtung.
 
-1. Ziehen Sie den Netzstecker des Laufbands und schalten Sie den FI wieder ein. Löst er wieder aus, liegt das Problem anderswo.
+1. Ziehen Sie den Netzstecker des Laufbands und schalten Sie den FI wieder ein. Löst er bei ausgestecktem Laufband erneut aus, **brechen Sie den Test ab** und lassen Sie die Elektroinstallation von einer Elektrofachkraft prüfen.
 2. Stecken Sie die anderen Geräte im selben Bereich aus und versuchen Sie es dann mit dem Laufband allein.
 3. Löst der FI auch mit dem Laufband allein aus, **steht das Laufband unter Verdacht**: Hören Sie hier auf und rufen Sie den Kundendienst an.
 4. Löst er nur aus, wenn alles eingesteckt ist, bitten Sie eine Elektrofachkraft, die Stromkreise aufzuteilen.

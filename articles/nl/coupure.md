@@ -3,8 +3,8 @@ slug: bluetooth-valt-weg
 theme: connecter
 titre: Wat gebeurt er als bluetooth wegvalt terwijl je loopt?
 titre_seo: Bluetooth valt weg op de loopband: wat gebeurt er?
-desc: Als de bluetoothverbinding wegvalt, kan de loopband op zijn laatste snelheid doorlopen. Wat de band en het horloge doen, wat jij doet en hoe je het vermijdt.
-clair: **Reken er niet op dat de band stopt als de verbinding wegvalt.** Bij de loopband die we hebben getest, loopt de band door op zijn laatste snelheid. Regel dan de snelheid op de console, of druk op **Stop**. Maak de veiligheidssleutel altijd vast aan je kleding: die stopt de band zonder bluetooth.
+desc: Als de bluetoothverbinding wegvalt, kan de loopband op de laatst ingestelde snelheid doorlopen. Wat de band en het horloge doen, wat jij doet en hoe je het vermijdt.
+clair: **Reken er niet op dat de band stopt als de verbinding wegvalt.** Bij de loopband die we hebben getest, loopt de band door op de laatst ingestelde snelheid. Regel dan de snelheid op de console, of druk op **Stop**. Maak de veiligheidssleutel altijd vast aan je kleding: die stopt de band zonder bluetooth.
 publie: 2026-12-20
 voir: commander detecter cardio
 ---
@@ -12,7 +12,7 @@ voir: commander detecter cardio
 
 ## Wat de band doet
 
-Op de **Domyos T900D** hebben we de verbinding verbroken en het apparaat dat aanstuurde uitgezet: **de band houdt zijn laatste snelheid**. Dat is onaangenaam, maar door een bruuske stop kun je ook vallen.
+Op de **Domyos T900D** hebben we de verbinding verbroken en het apparaat dat aanstuurde uitgezet: **de band houdt de laatst ingestelde snelheid**. Dat is onaangenaam, maar door een bruuske stop kun je ook vallen.
 
 Een snelheidswijziging die net **voor** de onderbreking is gevraagd, kan ook nog helemaal worden uitgevoerd: de band blijft dan enkele seconden versnellen of vertragen.
 
@@ -44,7 +44,7 @@ Als een voetsensor wegvalt, gebruikt het horloge dan weer zijn eigen schatting? 
 | Loopband weer verbonden | Er wordt geen enkele opdracht vanzelf opnieuw verstuurd: je moet op **Hervatten** drukken |
 | Stappen van het horloge, langer dan 15 seconden | De snelheid blijft gelijk, daarna gaat het volgen verder zodra de stappen terug zijn |
 | Hartslag, langer dan 5 seconden | De regeling verhoogt de snelheid niet meer |
-| Kastje uit | De band houdt zijn laatste snelheid |
+| Kastje uit | De band houdt de laatst ingestelde snelheid |
 
 Een 0 ontvangen betekent niet dat de band stilstaat. Het horloge kan dan pauzeren terwijl jij nog loopt. In onze test vond het kastje de loopband na 6 seconden terug. De details staan in [de handleiding](site:manuel.html#securite).
 

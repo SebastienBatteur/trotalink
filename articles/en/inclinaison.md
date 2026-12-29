@@ -18,16 +18,16 @@ This rule comes from a study published in 1996. Nine trained runners ran at 10.5
 | 10.5 and 12 km/h | 0% or 1%: no clear difference |
 | 13.5 km/h | 1% |
 | 15 and 16.5 km/h | 1 to 2% |
-| 18 km/h | between 1 and 2%, with no clear difference |
+| 18 km/h | Oxygen uptake on the road fell between the values at 1% and 2%. No tested grade differed significantly from road running. |
 
 The study covers nine trained men and efforts of 6 minutes. Since then, others have compared the treadmill with running outdoors, without agreeing:
 
 | Study | Comparison | Result |
 |---|---|---|
-| 2015, 13 runners | track and treadmill at 1%, 16 km/h | treadmill harder: the track takes about 9% less oxygen |
+| 2015, 13 runners | track and treadmill at 1%, 16 km/h | treadmill harder: runners used about 9% less oxygen on the track |
 | 2019, review of 34 studies | outdoors and treadmill at 0% or 1% | no clear difference in oxygen at moderate effort |
 | 2024, 14 runners | track and treadmill, 14 km/h | treadmill harder |
-| 2026, 12 runners | track and treadmill at 1%, 8 to 15 km/h | treadmill easier: the track takes about 3.6% more oxygen |
+| 2026, 12 runners | track and treadmill at 1%, 8 to 15 km/h | treadmill easier: runners used about 3.6% more oxygen on the track |
 
 These groups are small and often highly trained. The treadmill, the ground, the wind and the runner all change the result.
 

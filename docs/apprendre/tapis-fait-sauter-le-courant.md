@@ -46,7 +46,7 @@ Sur le T900D, le code **E5** de la console signale justement trop de courant dan
 
 Un tapis contient un variateur électronique et un filtre. Ce filtre laisse passer un très petit courant vers la terre, même sans panne. Il s'ajoute à celui des autres appareils protégés par le même différentiel : ordinateur, machine à laver, éclairage.
 
-1. Débranchez le tapis et relevez le différentiel. S'il saute encore, le problème est ailleurs.
+1. Débranchez le tapis et réarmez le différentiel. S'il déclenche de nouveau alors que le tapis est débranché, **arrêtez les essais** et faites vérifier l'installation par un électricien.
 2. Débranchez les autres appareils de la même zone, puis essayez le tapis seul.
 3. Si le différentiel saute encore avec le tapis seul, **le tapis est suspect** : arrêtez là et appelez le service après-vente.
 4. S'il ne saute que lorsque tout est branché, demandez à un électricien de répartir les circuits.

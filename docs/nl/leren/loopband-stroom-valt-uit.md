@@ -46,7 +46,7 @@ Op de T900D wijst code **E5** op de console precies op te veel stroom in de moto
 
 In een loopband zitten een elektronische snelheidsregelaar en een filter. Dat filter laat een heel kleine stroom naar de aarde door, ook zonder defect. Die komt bij de stroom van de andere toestellen achter dezelfde verliesstroomschakelaar: computer, wasmachine, verlichting.
 
-1. Trek de stekker van de loopband uit en schakel de verliesstroomschakelaar weer in. Valt hij weer uit, dan zit het probleem ergens anders.
+1. Trek de stekker van de loopband uit het stopcontact en schakel de verliesstroomschakelaar weer in. Valt hij opnieuw uit terwijl de loopband niet aangesloten is? **Stop dan met testen** en laat een elektricien de installatie nakijken.
 2. Trek de stekker uit van de andere toestellen in dezelfde zone en probeer dan de loopband alleen.
 3. Als de verliesstroomschakelaar met alleen de loopband nog altijd uitvalt, **is de loopband verdacht**: stop daar en bel de klantendienst.
 4. Valt hij alleen uit als alles is aangesloten, vraag dan een elektricien om de stroomkringen te verdelen.

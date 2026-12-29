@@ -11,7 +11,7 @@ voir: etalonner footpod allure
 ---
 ## Twee apparaten, twee methodes
 
-| Apparaat | Wat het meet | Wat het misleidt |
+| Apparaat | Wat het meet | Mogelijke oorzaken van meetfouten |
 |---|---|---|
 | Alleen het horloge | Het ritme en de omvang van je armbewegingen | Handen aan de steunen, een pas die verandert, een ongewone snelheid |
 | Horloge met voetsensor | De beweging van je voet, of de snelheid van de band | Slechte kalibratie, bijna lege batterij |
@@ -29,7 +29,7 @@ Buiten volgt het horloge zijn positie via satellieten. Binnen valt dat houvast w
 
 ## Heeft de loopband altijd gelijk?
 
-Nee. Een studie mat de snelheid van vier loopbanden terwijl mensen erop wandelden en liepen: de gemiddelde snelheid van de band lag tussen ongeveer **98 en 103 %** van de gevraagde snelheid. Op 10 getoonde km kan dat 200 tot 300 m schelen. De band vertraagt ook een beetje telkens als je voet neerkomt, vooral met een zwaardere loper.
+Nee. Een studie mat de snelheid van vier loopbanden terwijl mensen erop wandelden en liepen: de gemiddelde snelheid van de band lag tussen ongeveer **98 en 103 %** van de gevraagde snelheid. Bij een weergegeven afstand van 10 km kan dat 200 tot 300 m schelen. De band vertraagt ook een beetje telkens als je voet neerkomt, vooral met een zwaardere loper.
 
 Thuis kan een slappe of slecht onderhouden band slippen en trager bewegen dan het scherm aangeeft.
 
@@ -45,19 +45,19 @@ Een apparaat dat de loopband via bluetooth uitleest, krijgt de **gemelde** snelh
 
 ## De werkelijke snelheid van de band meten
 
-1. Meet de totale lengte van de band met de loopband **uit en de stekker uitgetrokken**: zet een streepje, schuif de band met de hand door en verplaats de meter telkens, tot het streepje terugkomt. Die lengte staat soms ook op de productpagina van de vervangband.
+> [!warn] Raak een draaiende band nooit aan, leg er niets op en houd kinderen uit de buurt. Loopt er iemand op de band? Bevestig dan de clip van de veiligheidssleutel aan de kleding van de loper. Laat iemand anders vanop veilige afstand filmen.
+
+1. Meet de totale lengte van de band met de loopband **uit en de stekker uitgetrokken**: zet een streepje, schuif de band met de hand door en verplaats het meetlint telkens tot het streepje terugkomt. Die lengte staat soms ook op de productpagina van de vervangband.
 2. Kleef een klein gekleurd merkteken op de rand van de band. Een streep of een naad die al goed zichtbaar is, kan volstaan.
 3. Zet de loopband weer aan op een stabiele snelheid. Iemand filmt het merkteken, zonder dicht bij de band te komen.
-4. Tel op de video 30 omwentelingen en noteer de duur.
+4. Meet op de video hoelang 30 volledige omwentelingen duren. Start de tijdmeting wanneer het merkteken voor het eerst een vast punt passeert en stop bij de 31e passage.
 5. Bereken: snelheid (km/h) = lengte (m) × omwentelingen ÷ duur (s) × 3,6.
 
 Voorbeeld: een band van 3 m maakt 30 omwentelingen in 32,4 s. Hij heeft 90 m afgelegd, dus 2,78 m/s, ofwel **10 km/h**. Toont de console 10,2 km/h, dan meldt ze 2 % te veel.
 
-Echt voorbeeld: op onze Domyos T900D, ingesteld op 10 km/h en zonder loper, toont een video 56 omwentelingen in 60,72 s. De vervangband is volgens de productpagina 2,95 m lang: dat geeft ongeveer **9,8 km/h**, dus 2 % minder dan de console. Dit resultaat geldt voor deze loopband en deze snelheid: die van jou kan anders zijn. Een gespannen band is iets langer dan op de productpagina, en 1 cm meer voegt ongeveer 0,03 km/h toe.
+Onze meting: op onze Domyos T900D, ingesteld op 10 km/h en zonder loper, toont een video 56 omwentelingen in 60,72 s. De vervangband is volgens de productpagina 2,95 m lang: dat geeft ongeveer **9,8 km/h**, dus 2 % minder dan de console. Dit resultaat geldt voor deze loopband en deze snelheid: die van jou kan anders zijn. Een gespannen band is iets langer dan op de productpagina, en 1 cm meer voegt ongeveer 0,03 km/h toe.
 
 Meet eerst zonder loper en daarna, als het kan, met een loper: het gewicht en het neerkomen van de voeten vertragen de band een beetje.
-
-> [!warn] Raak een draaiende band nooit aan, leg er niets op en houd kinderen uit de buurt. Doe deze meting met de veiligheidssleutel binnen handbereik.
 
 ## Hoe je de twee gelijk krijgt
 
@@ -65,7 +65,7 @@ Meet eerst zonder loper en daarna, als het kan, met een loper: het gewicht en he
 - **Met een voetsensor:** die meet je voet in plaats van je arm. Het verschil wordt kleiner, vooral bij een gelijkmatig tempo.
 - **Met de snelheid van de loopband:** sommige loopbanden sturen die naar het horloge, en daar dient ook een kastje zoals Trotalink voor. Het horloge en de loopband gebruiken dan dezelfde bron.
 
-In onze tests gaf een sessie met Trotalink 3.100 m op het horloge, met gemiddeld 0,02 km/h verschil tussen de snelheid die het horloge registreerde en die het kastje berekende. Dat bewijst dat de snelheid goed wordt doorgegeven, niet dat de loopband juist is: die van ons draait bij 10 km/h ongeveer 2 % trager dan aangegeven, [gemeten zonder loper](art:distance#mesurer-la-vraie-vitesse-de-la-bande). Het horloge neemt dat verschil dan over.
+Tijdens een test met Trotalink registreerde het horloge 3.100 m. De geregistreerde snelheid verschilde gemiddeld 0,02 km/h van de snelheid die het kastje berekende. De waarden komen goed overeen, maar kunnen dezelfde fout bevatten. Toen de console 10 km/h aangaf, [maten we zonder loper](art:distance#mesurer-la-vraie-vitesse-de-la-bande) ongeveer 9,8 km/h. Dat is zo'n 2 % minder.
 
 ## Veelgestelde vragen
 

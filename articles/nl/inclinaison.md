@@ -4,7 +4,7 @@ theme: courir
 titre: De helling instellen en een echte route lopen op de loopband
 titre_seo: Helling van de loopband: 1 %, hoogtemeters en GPX-routes
 desc: Moet je altijd 1 % instellen? Hoe je hoogtemeters op een loopband berekent, en hoe je het reliëf van een echte wedstrijd volgt vanuit een GPX-bestand.
-clair: De regel van **1 %** is een richtlijn, geen wet: ze komt uit een kleine studie van 1996, en latere studies spreken elkaar tegen. Bij een rustig tempo is 0 % ook goed. Hoogtemeters bereken je makkelijk: 1 km aan 5 % is ongeveer **50 m** klimmen. Om een echte wedstrijd na te lopen, vertrek je van het GPX-bestand en zet je de hoogte om in hellingen.
+clair: De regel van **1 %** is een richtlijn uit een kleine studie van 1996. Later onderzoek leverde uiteenlopende resultaten op. Bij een rustig tempo is 0 % ook goed. Hoogtemeters bereken je makkelijk: 1 km aan 5 % is ongeveer **50 m** klimmen. Met de hoogteverschillen en afstanden uit een GPX-bestand bereken je de helling per trajectdeel.
 publie: 2026-12-20
 maj: 2026-12-29
 voir: allure fractionne commander
@@ -13,21 +13,21 @@ voir: allure fractionne commander
 
 Deze regel komt uit een studie van 1996. Negen getrainde lopers liepen van 10,5 tot 18 km/h, op een loopband met verschillende hellingen en op een vlakke weg. Het idee: op een loopband remt de lucht de loper niet af, dus is de inspanning iets kleiner.
 
-| Snelheid | Helling die het dichtst bij de weg ligt |
+| Snelheid | Helling waarbij het zuurstofverbruik het meest lijkt op dat op de weg |
 |---|---|
 | 10,5 en 12 km/h | 0 % of 1 %: geen duidelijk verschil |
 | 13,5 km/h | 1 % |
 | 15 en 16,5 km/h | 1 tot 2 % |
-| 18 km/h | tussen 1 en 2 %, zonder duidelijk verschil |
+| 18 km/h | Het zuurstofverbruik op de weg lag tussen de waarden bij 1 en 2 %. Bij geen van de geteste hellingen was het verschil met lopen op de weg statistisch significant. |
 
 De studie gaat over negen getrainde mannen en inspanningen van 6 minuten. Sindsdien hebben anderen de loopband met buiten lopen vergeleken, zonder het eens te worden:
 
 | Studie | Vergelijking | Resultaat |
 |---|---|---|
-| 2015, 13 lopers | piste en loopband op 1 %, 16 km/h | loopband zwaarder: de piste vraagt ongeveer 9 % minder zuurstof |
-| 2019, overzicht van 34 studies | buiten en loopband op 0 % of 1 % | geen duidelijk verschil in zuurstof bij matige inspanning |
+| 2015, 13 lopers | piste en loopband op 1 %, 16 km/h | loopband zwaarder: op de piste verbruiken lopers ongeveer 9 % minder zuurstof |
+| 2019, overzicht van 34 studies | buiten en loopband op 0 % of 1 % | geen duidelijk verschil in zuurstofopname bij matige inspanning |
 | 2024, 14 lopers | piste en loopband, 14 km/h | loopband zwaarder |
-| 2026, 12 lopers | piste en loopband op 1 %, 8 tot 15 km/h | loopband lichter: de piste vraagt ongeveer 3,6 % meer zuurstof |
+| 2026, 12 lopers | piste en loopband op 1 %, 8 tot 15 km/h | loopband lichter: op de piste verbruiken lopers ongeveer 3,6 % meer zuurstof |
 
 Deze groepen zijn klein en vaak heel goed getraind. De loopband, de ondergrond, de wind en de loper veranderen het resultaat.
 

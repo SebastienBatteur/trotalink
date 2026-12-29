@@ -48,7 +48,7 @@ Met een gratis diagnose-app zoals **nRF Connect**:
 | Supported Speed Range | `0x2AD4` | Snelheidsbereik onbekend |
 | Supported Inclination Range | `0x2AD5` | Helling waarschijnlijk niet aan te sturen |
 
-> [!warn] Kijk alleen. Schrijf niets naar deze elementen met een diagnose-app: een opdracht kan de band doen starten.
+> [!warn] Gebruik de diagnose-app alleen om de waarden uit te lezen. Schrijf geen waarden naar de loopband: een opdracht kan de band doen starten.
 
 ## Waarom een test nodig blijft
 
@@ -57,7 +57,7 @@ Het bedieningspunt garandeert niet dat je de snelheid **en** de helling kunt reg
 - hij aanvaardt een snelheid van 1 tot 18 km/h en een helling van 0 tot 10 %;
 - een snelheidsopdracht terwijl de band stilstaat, wordt aanvaard, maar **de band start niet**: er is eerst een startopdracht nodig;
 - hij aanvaardt maar één verbinding tegelijk;
-- als het apparaat dat aanstuurt uitgaat of als de bluetoothverbinding wegvalt, **houdt de band zijn laatste snelheid**.
+- als het apparaat dat aanstuurt uitgaat of als de bluetoothverbinding wegvalt, **houdt de band de laatst ingestelde snelheid**.
 
 Dat laatste punt is het belangrijkste: bediening op afstand vervangt nooit de veiligheidssleutel.
 
@@ -76,7 +76,7 @@ De testassistent van Trotalink volgt deze volgorde en maakt een [rapport om te d
 
 Door een band die zonder waarschuwing versnelt, kun je vallen. Sommige merken houden de aansturing daarom voor hun eigen apps of voor partners.
 
-### Kan een loopband zonder bluetooth toch aan te sturen zijn?
+### Kun je ook een loopband zonder bluetooth aansturen?
 
 Niet zomaar. Je zou aan de elektronica van de console moeten werken, en dat raden we af: je verliest de garantie en de oorspronkelijke beveiligingen.
 

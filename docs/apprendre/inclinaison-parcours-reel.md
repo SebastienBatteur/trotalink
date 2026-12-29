@@ -13,16 +13,16 @@ Cette règle vient d'une étude de 1996. Neuf coureurs entraînés ont couru de 
 | 10,5 et 12 km/h | 0 % ou 1 % : pas de différence nette |
 | 13,5 km/h | 1 % |
 | 15 et 16,5 km/h | 1 à 2 % |
-| 18 km/h | entre 1 et 2 %, sans différence nette |
+| 18 km/h | Consommation d'oxygène sur route entre les valeurs à 1 et 2 %. Aucune différence statistiquement significative avec les pentes testées. |
 
 L'étude porte sur neuf hommes entraînés et des efforts de 6 minutes. Depuis, d'autres ont comparé le tapis et l'extérieur, sans tomber d'accord :
 
 | Étude | Comparaison | Résultat |
 |---|---|---|
-| 2015, 13 coureurs | piste et tapis à 1 %, 16 km/h | tapis plus dur : la piste demande environ 9 % d'oxygène en moins |
-| 2019, synthèse de 34 études | extérieur et tapis à 0 % ou 1 % | pas de différence nette d'oxygène à effort modéré |
+| 2015, 13 coureurs | piste et tapis à 1 %, 16 km/h | tapis plus dur : sur piste, les coureurs consomment environ 9 % d'oxygène en moins |
+| 2019, synthèse de 34 études | extérieur et tapis à 0 % ou 1 % | pas de différence nette de consommation d'oxygène à effort modéré |
 | 2024, 14 coureurs | piste et tapis, 14 km/h | tapis plus dur |
-| 2026, 12 coureurs | piste et tapis à 1 %, 8 à 15 km/h | tapis plus facile : la piste demande environ 3,6 % d'oxygène en plus |
+| 2026, 12 coureurs | piste et tapis à 1 %, 8 à 15 km/h | tapis plus facile : sur piste, les coureurs consomment environ 3,6 % d'oxygène en plus |
 
 Ces groupes sont petits et souvent très entraînés. Le tapis, le sol, le vent et le coureur changent le résultat.
 

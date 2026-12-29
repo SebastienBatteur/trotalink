@@ -1,6 +1,6 @@
 # Die Steigung einstellen und eine echte Strecke nachlaufen
 
-**Kurz gesagt.** Die **1 %**-Regel ist ein Anhaltspunkt, kein Gesetz: Sie stammt aus einer kleinen Studie von 1996, und spätere Studien widersprechen sich. Bei lockerer Pace passen auch 0 %. Höhenmeter lassen sich leicht berechnen: 1 km mit 5 % ergibt etwa **50 m** Anstieg. Um einen echten Lauf nachzulaufen, nimmt man seine GPX-Datei und rechnet die Höhe in Steigungen um.
+**Kurz gesagt.** Die Regel „**1 %** Steigung“ ist ein Richtwert: Sie stammt aus einer kleinen Studie von 1996, und spätere Studien widersprechen sich. Bei lockerem Tempo können Sie auch mit 0 % laufen. Höhenmeter lassen sich leicht berechnen: 1 km mit 5 % ergibt etwa **50 m** Anstieg. Aus den Höhenunterschieden und Streckenlängen in einer GPX-Datei können Sie die Steigung für jeden Abschnitt berechnen.
 
 Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/steigung-echte-strecke.html
 
@@ -8,21 +8,21 @@ Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht
 
 Diese Regel stammt aus einer Studie von 1996. Neun trainierte Läufer liefen mit 10,5 bis 18 km/h, auf dem Laufband mit mehreren Steigungen und auf ebener Straße. Die Idee dahinter: Auf dem Laufband bremst die Luft nicht, die Belastung ist also etwas geringer.
 
-| Geschwindigkeit | Steigung, die der Straße am nächsten kommt |
+| Geschwindigkeit | Steigung mit ähnlichem Sauerstoffverbrauch wie beim Straßenlauf |
 |---|---|
 | 10,5 und 12 km/h | 0 % oder 1 %: kein klarer Unterschied |
 | 13,5 km/h | 1 % |
 | 15 und 16,5 km/h | 1 bis 2 % |
-| 18 km/h | zwischen 1 und 2 %, ohne klaren Unterschied |
+| 18 km/h | Die Sauerstoffaufnahme auf der Straße lag zwischen den Werten bei 1 und 2 %. Bei keiner getesteten Steigung war der Unterschied zum Straßenlauf statistisch signifikant. |
 
 Die Studie umfasst neun trainierte Männer und Belastungen von 6 Minuten. Seitdem haben andere das Laufband mit dem Laufen im Freien verglichen, ohne sich einig zu werden:
 
 | Studie | Vergleich | Ergebnis |
 |---|---|---|
-| 2015, 13 Läufer | Bahn und Laufband mit 1 %, 16 km/h | Laufband anstrengender: Die Bahn braucht etwa 9 % weniger Sauerstoff |
-| 2019, Übersicht über 34 Studien | im Freien und Laufband mit 0 % oder 1 % | kein klarer Unterschied beim Sauerstoff bei mäßiger Belastung |
+| 2015, 13 Läufer | Bahn und Laufband mit 1 %, 16 km/h | Laufband anstrengender: Sauerstoffaufnahme auf der Bahn etwa 9 % niedriger |
+| 2019, Übersicht über 34 Studien | im Freien und Laufband mit 0 % oder 1 % | kein klarer Unterschied in der Sauerstoffaufnahme bei mäßiger Belastung |
 | 2024, 14 Läufer | Bahn und Laufband, 14 km/h | Laufband anstrengender |
-| 2026, 12 Läufer | Bahn und Laufband mit 1 %, 8 bis 15 km/h | Laufband leichter: Die Bahn braucht etwa 3,6 % mehr Sauerstoff |
+| 2026, 12 Läufer | Bahn und Laufband mit 1 %, 8 bis 15 km/h | Laufband leichter: Sauerstoffaufnahme auf der Bahn etwa 3,6 % höher |
 
 Diese Gruppen sind klein und oft sehr gut trainiert. Laufband, Untergrund, Wind und Läufer verändern das Ergebnis.
 

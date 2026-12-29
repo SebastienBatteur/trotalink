@@ -46,7 +46,7 @@ On the T900D, code **E5** on the console means exactly that: too much current in
 
 A treadmill contains an electronic motor drive and a filter. This filter lets a very small current through to earth, even without a fault. It adds to that of the other appliances protected by the same RCD: computer, washing machine, lighting.
 
-1. Unplug the treadmill and reset the RCD. If it trips again, the problem is elsewhere.
+1. Unplug the treadmill and reset the RCD. If it trips again with the treadmill unplugged, **stop testing** and have an electrician check the installation.
 2. Unplug the other appliances in the same area, then try the treadmill alone.
 3. If the RCD still trips with the treadmill alone, **the treadmill is suspect**: stop there and call customer service.
 4. If it only trips when everything is plugged in, ask an electrician to spread out the circuits.

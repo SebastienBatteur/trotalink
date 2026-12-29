@@ -19,7 +19,7 @@ Elk artikel bestaat in Markdown: vervang `.html` door `.md`. De volledige tekst 
 - [Waarom vindt mijn Garmin-horloge mijn loopband niet?](https://trotalink.com/nl/leren/horloge-vindt-loopband-niet.md): Je loopband heeft bluetooth, maar je Garmin-horloge vindt hem niet? De meest voorkomende reden, de controles op volgorde en de mogelijke oplossingen.
 - [Bluetooth, ANT+ en FTMS eenvoudig uitgelegd](https://trotalink.com/nl/leren/bluetooth-ant-ftms.md): Bluetooth en ANT+ vervoeren de gegevens, FTMS is de taal van fitnesstoestellen. Wie praat met wie tussen de loopband, het horloge en de telefoon.
 - [Hoe weet je of een app je loopband kan aansturen?](https://trotalink.com/nl/leren/loopband-aansturen.md): ‘Verbonden’ betekent niet ‘aan te sturen’. Drie controles, van de handleiding tot een test via bluetooth, om te weten of een app de snelheid kan regelen.
-- [Wat gebeurt er als bluetooth wegvalt terwijl je loopt?](https://trotalink.com/nl/leren/bluetooth-valt-weg.md): Als de bluetoothverbinding wegvalt, kan de loopband op zijn laatste snelheid doorlopen. Wat de band en het horloge doen, wat jij doet en hoe je het vermijdt.
+- [Wat gebeurt er als bluetooth wegvalt terwijl je loopt?](https://trotalink.com/nl/leren/bluetooth-valt-weg.md): Als de bluetoothverbinding wegvalt, kan de loopband op de laatst ingestelde snelheid doorlopen. Wat de band en het horloge doen, wat jij doet en hoe je het vermijdt.
 
 ## Lopen: hartslag, intervallen, hoogteverschil
 

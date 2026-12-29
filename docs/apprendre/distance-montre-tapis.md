@@ -40,10 +40,12 @@ Un appareil qui lit le tapis en Bluetooth reçoit la vitesse **annoncée**. Si e
 
 ## Mesurer la vraie vitesse de la bande
 
+> Ne touchez jamais la bande en marche, ne posez pas d'objet dessus et tenez les enfants à l'écart. Si quelqu'un court, fixez la pince de la clé de sécurité à ses vêtements et demandez à une autre personne de filmer à distance.
+
 1. Tapis **éteint et débranché**, mesurez la longueur totale de la bande : faites une marque, puis avancez la bande à la main en reportant le mètre, jusqu'au retour de la marque. Cette longueur figure parfois aussi sur la fiche de la bande de rechange.
 2. Collez un petit repère de couleur au bord de la bande. Un trait ou une jonction déjà bien visible peut suffire.
 3. Remettez le tapis en marche à une vitesse stable. Quelqu'un filme le repère, sans s'approcher de la bande.
-4. Sur la vidéo, comptez 30 tours et notez la durée.
+4. Sur la vidéo, chronométrez 30 tours complets, du premier au 31e passage du repère au même endroit.
 5. Calculez : vitesse (km/h) = longueur (m) × tours ÷ durée (s) × 3,6.
 
 Exemple : une bande de 3 m fait 30 tours en 32,4 s. Elle a parcouru 90 m, soit 2,78 m/s, donc **10 km/h**. Si la console affiche 10,2 km/h, elle annonce 2 % de trop.
@@ -52,15 +54,13 @@ Exemple réel : sur notre Domyos T900D réglé à 10 km/h, sans coureur, une vid
 
 Faites la mesure à vide, puis, si possible, avec un coureur : le poids et les appuis ralentissent un peu la bande.
 
-> Ne touchez jamais la bande en marche, ne posez pas d'objet dessus et tenez les enfants à l'écart. Faites cette mesure avec la clé de sécurité à portée de main.
-
 ## Comment mettre les deux d'accord
 
 - **Sans matériel :** [étalonnez la montre](https://trotalink.com/apprendre/etalonner-montre-garmin.html) à la fin d'une course, avec la distance du tapis.
 - **Avec un capteur de foulée :** il mesure le pied plutôt que le bras. L'écart diminue, surtout à allure régulière.
 - **Avec la vitesse du tapis :** certains tapis l'envoient à la montre, et un boîtier comme Trotalink sert à cela. La montre et le tapis utilisent alors la même source.
 
-Dans nos essais, une séance suivie par Trotalink a donné 3 100 m sur la montre, avec 0,02 km/h d'écart moyen entre la vitesse enregistrée par la montre et celle calculée par le boîtier. Cela prouve que la vitesse est bien transmise, pas que le tapis est exact : le nôtre va environ 2 % moins vite qu'affiché à 10 km/h, [mesuré à vide](https://trotalink.com/apprendre/distance-montre-tapis.html#mesurer-la-vraie-vitesse-de-la-bande). La montre reprend alors cet écart.
+Lors d'une séance avec Trotalink, la montre a enregistré 3 100 m. L'écart moyen entre la vitesse enregistrée par la montre et celle calculée par le boîtier était de 0,02 km/h. Les deux valeurs concordent, mais elles peuvent partager la même erreur. À 10 km/h affichés, nous avons [mesuré à vide](https://trotalink.com/apprendre/distance-montre-tapis.html#mesurer-la-vraie-vitesse-de-la-bande) environ 9,8 km/h, soit 2 % de moins.
 
 ## Questions fréquentes
 

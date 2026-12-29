@@ -40,10 +40,12 @@ A device that reads the treadmill over Bluetooth receives the **reported** speed
 
 ## Measuring the real belt speed
 
+> Never touch the moving belt, do not put objects on it and keep children away. If someone runs on the belt, attach the safety clip to their clothing and have someone else film from a safe distance.
+
 1. With the treadmill **switched off and unplugged**, measure the full length of the belt: make a mark, then move the belt by hand, carrying the tape measure along, until the mark comes back. This length is sometimes also given on the page of the replacement belt.
 2. Stick a small coloured marker on the edge of the belt. A line or a seam that is already easy to see may be enough.
 3. Start the treadmill again at a steady speed. Someone films the marker, without getting close to the belt.
-4. On the video, count 30 turns and note the time.
+4. Time 30 full revolutions on the video, from the first to the 31st time the mark passes the same point.
 5. Work it out: speed (km/h) = length (m) × turns ÷ time (s) × 3.6.
 
 Example: a 3 m belt makes 30 turns in 32.4 s. It has covered 90 m, or 2.78 m/s, so **10 km/h**. If the console shows 10.2 km/h, it reports 2% too much.
@@ -52,15 +54,13 @@ Real example: on our Domyos T900D set to 10 km/h, with no runner, a video shows 
 
 Measure with nobody on the belt, then, if possible, with a runner: weight and footfalls slow the belt down slightly.
 
-> Never touch the moving belt, do not put objects on it and keep children away. Make this measurement with the safety key within reach.
-
 ## Getting your watch and treadmill to match
 
 - **Without extra equipment:** [calibrate the watch](https://trotalink.com/en/learn/calibrate-garmin-watch.html) at the end of a run, using the treadmill's distance.
 - **With a foot pod:** it measures the foot rather than the arm. The gap shrinks, especially at a steady pace.
 - **With the treadmill's speed:** some treadmills send it to the watch, and a box like Trotalink does exactly that. The watch and the treadmill then use the same source.
 
-In our tests, a session followed by Trotalink gave 3,100 m on the watch, with an average difference of 0.02 km/h between the speed recorded by the watch and the one worked out by the box. This proves that the speed is passed on correctly, not that the treadmill is accurate: ours runs about 2% slower than displayed at 10 km/h, [measured with no runner](https://trotalink.com/en/learn/watch-treadmill-distance.html#measuring-the-real-belt-speed). The watch then picks up that gap.
+On one run with Trotalink, the watch recorded 3,100 m. The speed recorded by the watch differed from the speed calculated by the box by an average of 0.02 km/h. The two readings agree, but both can share the same error. With the display showing 10 km/h, we [measured the belt speed without a runner](https://trotalink.com/en/learn/watch-treadmill-distance.html#measuring-the-real-belt-speed) at about 9.8 km/h, roughly 2% lower.
 
 ## Frequently asked questions
 

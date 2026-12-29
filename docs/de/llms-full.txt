@@ -6,7 +6,7 @@ Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht
 
 ## Zwei Geräte, zwei Methoden
 
-| Gerät | Was es misst | Was es täuscht |
+| Gerät | Was es misst | Mögliche Fehlerquellen |
 |---|---|---|
 | Uhr allein | Rhythmus und Umfang der Armbewegungen | Hände an den Haltegriffen, veränderter Laufschritt, ungewohnte Geschwindigkeit |
 | Uhr mit Laufsensor | Die Bewegung des Fußes oder die Geschwindigkeit des Bands | Schlechte Kalibrierung, schwache Batterie |
@@ -40,19 +40,19 @@ Ein Gerät, das das Laufband per Bluetooth ausliest, erhält die **gemeldete** G
 
 ## Die tatsächliche Geschwindigkeit des Bands messen
 
+> Berühren Sie nie das laufende Band, legen Sie nichts darauf und halten Sie Kinder fern. Wenn jemand auf dem Band läuft, befestigen Sie den Clip des Sicherheitsschlüssels an der Kleidung dieser Person. Eine zweite Person filmt aus sicherer Entfernung.
+
 1. Messen Sie bei **ausgeschaltetem und ausgestecktem** Laufband die gesamte Länge des Bands: Machen Sie eine Markierung, schieben Sie das Band von Hand weiter und setzen Sie dabei das Maßband immer wieder neu an, bis die Markierung zurückkommt. Diese Länge steht manchmal auch auf der Produktseite des Ersatzbands.
 2. Kleben Sie eine kleine farbige Markierung an den Rand des Bands. Ein Strich oder eine Nahtstelle, die bereits gut sichtbar ist, kann genügen.
 3. Schalten Sie das Laufband wieder ein und lassen Sie es mit gleichbleibender Geschwindigkeit laufen. Jemand filmt die Markierung, ohne dem Band zu nahe zu kommen.
-4. Zählen Sie im Video 30 Umläufe und notieren Sie die Dauer.
+4. Messen Sie im Video die Zeit für 30 volle Umläufe. Starten Sie beim ersten Durchgang der Markierung an einem festen Punkt und stoppen Sie beim 31. Durchgang.
 5. Rechnen Sie: Geschwindigkeit (km/h) = Länge (m) × Umläufe ÷ Dauer (s) × 3,6.
 
 Beispiel: Ein 3 m langes Band macht 30 Umläufe in 32,4 s. Es hat 90 m zurückgelegt, also 2,78 m/s und damit **10 km/h**. Zeigt die Konsole 10,2 km/h an, meldet sie 2 % zu viel.
 
-Echtes Beispiel: Auf unserem Domyos T900D, eingestellt auf 10 km/h und ohne Läufer, zeigt ein Video 56 Umläufe in 60,72 s. Das Ersatzband ist mit 2,95 m angegeben: Das ergibt etwa **9,8 km/h**, also 2 % weniger als die Konsole. Dieses Ergebnis gilt für dieses Laufband und diese Geschwindigkeit: Ihres kann abweichen. Ein gespanntes Band ist etwas länger als auf der Produktseite angegeben, und 1 cm mehr ergibt etwa 0,03 km/h zusätzlich.
+Messung an unserem Gerät: Auf unserem Domyos T900D, eingestellt auf 10 km/h und ohne Läufer, zeigt ein Video 56 Umläufe in 60,72 s. Das Ersatzband ist mit 2,95 m angegeben: Das ergibt etwa **9,8 km/h**, also 2 % weniger als die Konsole. Dieses Ergebnis gilt für dieses Laufband und diese Geschwindigkeit: Ihres kann abweichen. Ein gespanntes Band ist etwas länger als auf der Produktseite angegeben, und 1 cm mehr ergibt etwa 0,03 km/h zusätzlich.
 
 Messen Sie zuerst mit leerem Band, dann nach Möglichkeit mit einer laufenden Person: Gewicht und Fußaufsatz bremsen das Band etwas.
-
-> Berühren Sie nie das laufende Band, legen Sie nichts darauf und halten Sie Kinder fern. Führen Sie diese Messung mit dem Sicherheitsschlüssel in Reichweite durch.
 
 ## So stimmen beide überein
 
@@ -60,7 +60,7 @@ Messen Sie zuerst mit leerem Band, dann nach Möglichkeit mit einer laufenden Pe
 - **Mit einem Laufsensor:** Er misst den Fuß statt den Arm. Die Abweichung wird kleiner, vor allem bei gleichmäßiger Pace.
 - **Mit der Geschwindigkeit des Laufbands:** Manche Laufbänder senden sie an die Uhr, und eine Box wie Trotalink ist genau dafür da. Uhr und Laufband nutzen dann dieselbe Quelle.
 
-In unseren Tests ergab eine von Trotalink begleitete Einheit 3.100 m auf der Uhr, bei einer mittleren Abweichung von 0,02 km/h zwischen der von der Uhr aufgezeichneten und der von der Box berechneten Geschwindigkeit. Das beweist, dass die Geschwindigkeit korrekt übertragen wird, nicht aber, dass das Laufband genau ist: Unseres läuft bei 10 km/h etwa 2 % langsamer als angezeigt, [ohne Läufer gemessen](https://trotalink.com/de/ratgeber/distanz-uhr-laufband.html#die-tatsachliche-geschwindigkeit-des-bands-messen). Die Uhr übernimmt dann diese Abweichung.
+Bei einem Test mit Trotalink zeichnete die Uhr 3.100 m auf. Die aufgezeichnete Geschwindigkeit wich im Mittel um 0,02 km/h von der Geschwindigkeit ab, die die Box berechnete. Beide Werte stimmen gut überein, können aber denselben Fehler enthalten. Bei einer Anzeige von 10 km/h haben wir [ohne Läufer](https://trotalink.com/de/ratgeber/distanz-uhr-laufband.html#die-tatsachliche-geschwindigkeit-des-bands-messen) etwa 9,8 km/h gemessen, also rund 2 % weniger.
 
 ## Häufige Fragen
 
@@ -583,7 +583,7 @@ Prüfen Sie den **genauen** Modellnamen. Zwei Laufbänder derselben Reihe könne
 Mit einer kostenlosen Diagnose-App wie **nRF Connect**:
 
 1. Schließen Sie alle Apps, die mit dem Laufband verbunden sind.
-2. Schalten Sie das Laufband ein, das Band steht, niemand ist darauf.
+2. Schalten Sie das Laufband ein. Lassen Sie das Band stillstehen und achten Sie darauf, dass niemand darauf steht.
 3. Suchen Sie das Gerät und verbinden Sie sich.
 4. Suchen Sie den Dienst **Fitness Machine** (`0x1826`).
 5. Sehen Sie nach, ob er **Fitness Machine Control Point** (`0x2AD9`) enthält.
@@ -597,7 +597,7 @@ Mit einer kostenlosen Diagnose-App wie **nRF Connect**:
 | Supported Speed Range | `0x2AD4` | Geschwindigkeitsbereich unbekannt |
 | Supported Inclination Range | `0x2AD5` | Steigung vermutlich nicht steuerbar |
 
-> Sehen Sie nur nach. Schreiben Sie mit einer Diagnose-App nichts in diese Elemente: Ein Befehl könnte das Band in Gang setzen.
+> Lesen Sie die Werte in der Diagnose-App nur aus. Ändern Sie keine Werte: Ein Befehl könnte das Band in Gang setzen.
 
 ## Warum ein Test trotzdem nötig ist
 
@@ -712,7 +712,7 @@ Ohne Verbindung kommt kein neuer Befehl an. Eine bereits angeforderte Erhöhung 
 
 ### Geht meine Aktivität verloren?
 
-Nein, die Aktivität wird in der Uhr aufgezeichnet. Ein Teil der Pace oder der Distanz kann fehlen.
+Nein, die Aktivität wird in der Uhr aufgezeichnet. Bei den Tempo- oder Distanzdaten kann es Lücken geben.
 
 ### Kann WLAN die Bluetooth-Verbindung unterbrechen?
 
@@ -882,7 +882,7 @@ Die Uhr glättet die Pace, damit sie lesbar ist. Während eines Tempowechsels ze
 
 # Die Steigung einstellen und eine echte Strecke nachlaufen
 
-**Kurz gesagt.** Die **1 %**-Regel ist ein Anhaltspunkt, kein Gesetz: Sie stammt aus einer kleinen Studie von 1996, und spätere Studien widersprechen sich. Bei lockerer Pace passen auch 0 %. Höhenmeter lassen sich leicht berechnen: 1 km mit 5 % ergibt etwa **50 m** Anstieg. Um einen echten Lauf nachzulaufen, nimmt man seine GPX-Datei und rechnet die Höhe in Steigungen um.
+**Kurz gesagt.** Die Regel „**1 %** Steigung“ ist ein Richtwert: Sie stammt aus einer kleinen Studie von 1996, und spätere Studien widersprechen sich. Bei lockerem Tempo können Sie auch mit 0 % laufen. Höhenmeter lassen sich leicht berechnen: 1 km mit 5 % ergibt etwa **50 m** Anstieg. Aus den Höhenunterschieden und Streckenlängen in einer GPX-Datei können Sie die Steigung für jeden Abschnitt berechnen.
 
 Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht am 2026-12-20 · https://trotalink.com/de/ratgeber/steigung-echte-strecke.html
 
@@ -890,21 +890,21 @@ Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht
 
 Diese Regel stammt aus einer Studie von 1996. Neun trainierte Läufer liefen mit 10,5 bis 18 km/h, auf dem Laufband mit mehreren Steigungen und auf ebener Straße. Die Idee dahinter: Auf dem Laufband bremst die Luft nicht, die Belastung ist also etwas geringer.
 
-| Geschwindigkeit | Steigung, die der Straße am nächsten kommt |
+| Geschwindigkeit | Steigung mit ähnlichem Sauerstoffverbrauch wie beim Straßenlauf |
 |---|---|
 | 10,5 und 12 km/h | 0 % oder 1 %: kein klarer Unterschied |
 | 13,5 km/h | 1 % |
 | 15 und 16,5 km/h | 1 bis 2 % |
-| 18 km/h | zwischen 1 und 2 %, ohne klaren Unterschied |
+| 18 km/h | Die Sauerstoffaufnahme auf der Straße lag zwischen den Werten bei 1 und 2 %. Bei keiner getesteten Steigung war der Unterschied zum Straßenlauf statistisch signifikant. |
 
 Die Studie umfasst neun trainierte Männer und Belastungen von 6 Minuten. Seitdem haben andere das Laufband mit dem Laufen im Freien verglichen, ohne sich einig zu werden:
 
 | Studie | Vergleich | Ergebnis |
 |---|---|---|
-| 2015, 13 Läufer | Bahn und Laufband mit 1 %, 16 km/h | Laufband anstrengender: Die Bahn braucht etwa 9 % weniger Sauerstoff |
-| 2019, Übersicht über 34 Studien | im Freien und Laufband mit 0 % oder 1 % | kein klarer Unterschied beim Sauerstoff bei mäßiger Belastung |
+| 2015, 13 Läufer | Bahn und Laufband mit 1 %, 16 km/h | Laufband anstrengender: Sauerstoffaufnahme auf der Bahn etwa 9 % niedriger |
+| 2019, Übersicht über 34 Studien | im Freien und Laufband mit 0 % oder 1 % | kein klarer Unterschied in der Sauerstoffaufnahme bei mäßiger Belastung |
 | 2024, 14 Läufer | Bahn und Laufband, 14 km/h | Laufband anstrengender |
-| 2026, 12 Läufer | Bahn und Laufband mit 1 %, 8 bis 15 km/h | Laufband leichter: Die Bahn braucht etwa 3,6 % mehr Sauerstoff |
+| 2026, 12 Läufer | Bahn und Laufband mit 1 %, 8 bis 15 km/h | Laufband leichter: Sauerstoffaufnahme auf der Bahn etwa 3,6 % höher |
 
 Diese Gruppen sind klein und oft sehr gut trainiert. Laufband, Untergrund, Wind und Läufer verändern das Ergebnis.
 
@@ -1099,7 +1099,7 @@ Am T900D meldet der Code **E5** der Konsole genau das: zu viel Strom im Motor. D
 
 Ein Laufband enthält eine elektronische Motorsteuerung und einen Filter. Dieser Filter lässt auch ohne Defekt einen sehr kleinen Strom zur Erde ab. Er kommt zu dem der anderen Geräte hinzu, die am selben FI hängen: Computer, Waschmaschine, Beleuchtung.
 
-1. Ziehen Sie den Netzstecker des Laufbands und schalten Sie den FI wieder ein. Löst er wieder aus, liegt das Problem anderswo.
+1. Ziehen Sie den Netzstecker des Laufbands und schalten Sie den FI wieder ein. Löst er bei ausgestecktem Laufband erneut aus, **brechen Sie den Test ab** und lassen Sie die Elektroinstallation von einer Elektrofachkraft prüfen.
 2. Stecken Sie die anderen Geräte im selben Bereich aus und versuchen Sie es dann mit dem Laufband allein.
 3. Löst der FI auch mit dem Laufband allein aus, **steht das Laufband unter Verdacht**: Hören Sie hier auf und rufen Sie den Kundendienst an.
 4. Löst er nur aus, wenn alles eingesteckt ist, bitten Sie eine Elektrofachkraft, die Stromkreise aufzuteilen.

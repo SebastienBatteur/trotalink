@@ -6,6 +6,7 @@ titre_seo: Tapis de course qui fait sauter le différentiel : que faire ?
 desc: Disjoncteur ou différentiel ? Reconnaître lequel saute, les causes fréquentes avec un tapis de course, les vérifications sans danger et quand s'arrêter.
 clair: Regardez d'abord **ce qui a sauté**. Si c'est le **disjoncteur**, il y a trop de courant : circuit trop chargé, moteur bloqué ou court-circuit. Si c'est le **différentiel**, du courant s'échappe vers la terre, dans le tapis ou ailleurs. **N'essayez plus rien** en cas d'odeur de brûlé, de chaleur, de câble abîmé, d'humidité ou de picotement : coupez le courant au tableau et faites contrôler. Sinon, essayez **une seule fois** le tapis seul sur une prise murale. Si la protection saute encore, débranchez-le et contactez le service après-vente. **Ne retirez jamais le différentiel.**
 publie: 2026-12-20
+maj: 2026-12-29
 voir: consommation commander distance
 ---
 > [!danger] N'ouvrez pas le capot du moteur et ne travaillez pas dans le tableau électrique. Si vous sentez un picotement en touchant le tapis, coupez le courant au tableau, débranchez l'appareil et ne l'utilisez plus.
@@ -50,7 +51,7 @@ Sur le T900D, le code **E5** de la console signale justement trop de courant dan
 
 Un tapis contient un variateur électronique et un filtre. Ce filtre laisse passer un très petit courant vers la terre, même sans panne. Il s'ajoute à celui des autres appareils protégés par le même différentiel : ordinateur, machine à laver, éclairage.
 
-1. Débranchez le tapis et relevez le différentiel. S'il saute encore, le problème est ailleurs.
+1. Débranchez le tapis et réarmez le différentiel. S'il déclenche de nouveau alors que le tapis est débranché, **arrêtez les essais** et faites vérifier l'installation par un électricien.
 2. Débranchez les autres appareils de la même zone, puis essayez le tapis seul.
 3. Si le différentiel saute encore avec le tapis seul, **le tapis est suspect** : arrêtez là et appelez le service après-vente.
 4. S'il ne saute que lorsque tout est branché, demandez à un électricien de répartir les circuits.

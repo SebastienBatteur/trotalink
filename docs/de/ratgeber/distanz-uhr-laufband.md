@@ -6,7 +6,7 @@ Von [Sébastien Batteur](https://github.com/SebastienBatteur) · Veröffentlicht
 
 ## Zwei Geräte, zwei Methoden
 
-| Gerät | Was es misst | Was es täuscht |
+| Gerät | Was es misst | Mögliche Fehlerquellen |
 |---|---|---|
 | Uhr allein | Rhythmus und Umfang der Armbewegungen | Hände an den Haltegriffen, veränderter Laufschritt, ungewohnte Geschwindigkeit |
 | Uhr mit Laufsensor | Die Bewegung des Fußes oder die Geschwindigkeit des Bands | Schlechte Kalibrierung, schwache Batterie |
@@ -40,19 +40,19 @@ Ein Gerät, das das Laufband per Bluetooth ausliest, erhält die **gemeldete** G
 
 ## Die tatsächliche Geschwindigkeit des Bands messen
 
+> Berühren Sie nie das laufende Band, legen Sie nichts darauf und halten Sie Kinder fern. Wenn jemand auf dem Band läuft, befestigen Sie den Clip des Sicherheitsschlüssels an der Kleidung dieser Person. Eine zweite Person filmt aus sicherer Entfernung.
+
 1. Messen Sie bei **ausgeschaltetem und ausgestecktem** Laufband die gesamte Länge des Bands: Machen Sie eine Markierung, schieben Sie das Band von Hand weiter und setzen Sie dabei das Maßband immer wieder neu an, bis die Markierung zurückkommt. Diese Länge steht manchmal auch auf der Produktseite des Ersatzbands.
 2. Kleben Sie eine kleine farbige Markierung an den Rand des Bands. Ein Strich oder eine Nahtstelle, die bereits gut sichtbar ist, kann genügen.
 3. Schalten Sie das Laufband wieder ein und lassen Sie es mit gleichbleibender Geschwindigkeit laufen. Jemand filmt die Markierung, ohne dem Band zu nahe zu kommen.
-4. Zählen Sie im Video 30 Umläufe und notieren Sie die Dauer.
+4. Messen Sie im Video die Zeit für 30 volle Umläufe. Starten Sie beim ersten Durchgang der Markierung an einem festen Punkt und stoppen Sie beim 31. Durchgang.
 5. Rechnen Sie: Geschwindigkeit (km/h) = Länge (m) × Umläufe ÷ Dauer (s) × 3,6.
 
 Beispiel: Ein 3 m langes Band macht 30 Umläufe in 32,4 s. Es hat 90 m zurückgelegt, also 2,78 m/s und damit **10 km/h**. Zeigt die Konsole 10,2 km/h an, meldet sie 2 % zu viel.
 
-Echtes Beispiel: Auf unserem Domyos T900D, eingestellt auf 10 km/h und ohne Läufer, zeigt ein Video 56 Umläufe in 60,72 s. Das Ersatzband ist mit 2,95 m angegeben: Das ergibt etwa **9,8 km/h**, also 2 % weniger als die Konsole. Dieses Ergebnis gilt für dieses Laufband und diese Geschwindigkeit: Ihres kann abweichen. Ein gespanntes Band ist etwas länger als auf der Produktseite angegeben, und 1 cm mehr ergibt etwa 0,03 km/h zusätzlich.
+Messung an unserem Gerät: Auf unserem Domyos T900D, eingestellt auf 10 km/h und ohne Läufer, zeigt ein Video 56 Umläufe in 60,72 s. Das Ersatzband ist mit 2,95 m angegeben: Das ergibt etwa **9,8 km/h**, also 2 % weniger als die Konsole. Dieses Ergebnis gilt für dieses Laufband und diese Geschwindigkeit: Ihres kann abweichen. Ein gespanntes Band ist etwas länger als auf der Produktseite angegeben, und 1 cm mehr ergibt etwa 0,03 km/h zusätzlich.
 
 Messen Sie zuerst mit leerem Band, dann nach Möglichkeit mit einer laufenden Person: Gewicht und Fußaufsatz bremsen das Band etwas.
-
-> Berühren Sie nie das laufende Band, legen Sie nichts darauf und halten Sie Kinder fern. Führen Sie diese Messung mit dem Sicherheitsschlüssel in Reichweite durch.
 
 ## So stimmen beide überein
 
@@ -60,7 +60,7 @@ Messen Sie zuerst mit leerem Band, dann nach Möglichkeit mit einer laufenden Pe
 - **Mit einem Laufsensor:** Er misst den Fuß statt den Arm. Die Abweichung wird kleiner, vor allem bei gleichmäßiger Pace.
 - **Mit der Geschwindigkeit des Laufbands:** Manche Laufbänder senden sie an die Uhr, und eine Box wie Trotalink ist genau dafür da. Uhr und Laufband nutzen dann dieselbe Quelle.
 
-In unseren Tests ergab eine von Trotalink begleitete Einheit 3.100 m auf der Uhr, bei einer mittleren Abweichung von 0,02 km/h zwischen der von der Uhr aufgezeichneten und der von der Box berechneten Geschwindigkeit. Das beweist, dass die Geschwindigkeit korrekt übertragen wird, nicht aber, dass das Laufband genau ist: Unseres läuft bei 10 km/h etwa 2 % langsamer als angezeigt, [ohne Läufer gemessen](https://trotalink.com/de/ratgeber/distanz-uhr-laufband.html#die-tatsachliche-geschwindigkeit-des-bands-messen). Die Uhr übernimmt dann diese Abweichung.
+Bei einem Test mit Trotalink zeichnete die Uhr 3.100 m auf. Die aufgezeichnete Geschwindigkeit wich im Mittel um 0,02 km/h von der Geschwindigkeit ab, die die Box berechnete. Beide Werte stimmen gut überein, können aber denselben Fehler enthalten. Bei einer Anzeige von 10 km/h haben wir [ohne Läufer](https://trotalink.com/de/ratgeber/distanz-uhr-laufband.html#die-tatsachliche-geschwindigkeit-des-bands-messen) etwa 9,8 km/h gemessen, also rund 2 % weniger.
 
 ## Häufige Fragen
 

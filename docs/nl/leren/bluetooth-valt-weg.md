@@ -1,6 +1,6 @@
 # Wat gebeurt er als bluetooth wegvalt terwijl je loopt?
 
-**Kort gezegd.** **Reken er niet op dat de band stopt als de verbinding wegvalt.** Bij de loopband die we hebben getest, loopt de band door op zijn laatste snelheid. Regel dan de snelheid op de console, of druk op **Stop**. Maak de veiligheidssleutel altijd vast aan je kleding: die stopt de band zonder bluetooth.
+**Kort gezegd.** **Reken er niet op dat de band stopt als de verbinding wegvalt.** Bij de loopband die we hebben getest, loopt de band door op de laatst ingestelde snelheid. Regel dan de snelheid op de console, of druk op **Stop**. Maak de veiligheidssleutel altijd vast aan je kleding: die stopt de band zonder bluetooth.
 
 Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/bluetooth-valt-weg.html
 
@@ -8,7 +8,7 @@ Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd o
 
 ## Wat de band doet
 
-Op de **Domyos T900D** hebben we de verbinding verbroken en het apparaat dat aanstuurde uitgezet: **de band houdt zijn laatste snelheid**. Dat is onaangenaam, maar door een bruuske stop kun je ook vallen.
+Op de **Domyos T900D** hebben we de verbinding verbroken en het apparaat dat aanstuurde uitgezet: **de band houdt de laatst ingestelde snelheid**. Dat is onaangenaam, maar door een bruuske stop kun je ook vallen.
 
 Een snelheidswijziging die net **voor** de onderbreking is gevraagd, kan ook nog helemaal worden uitgevoerd: de band blijft dan enkele seconden versnellen of vertragen.
 
@@ -40,7 +40,7 @@ Als een voetsensor wegvalt, gebruikt het horloge dan weer zijn eigen schatting? 
 | Loopband weer verbonden | Er wordt geen enkele opdracht vanzelf opnieuw verstuurd: je moet op **Hervatten** drukken |
 | Stappen van het horloge, langer dan 15 seconden | De snelheid blijft gelijk, daarna gaat het volgen verder zodra de stappen terug zijn |
 | Hartslag, langer dan 5 seconden | De regeling verhoogt de snelheid niet meer |
-| Kastje uit | De band houdt zijn laatste snelheid |
+| Kastje uit | De band houdt de laatst ingestelde snelheid |
 
 Een 0 ontvangen betekent niet dat de band stilstaat. Het horloge kan dan pauzeren terwijl jij nog loopt. In onze test vond het kastje de loopband na 6 seconden terug. De details staan in [de handleiding](https://trotalink.com/nl/handleiding.html#securite).
 
