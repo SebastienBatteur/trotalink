@@ -508,6 +508,10 @@ d'avance au-dessus, et une baisse part de la vitesse réelle. Validé : Base 38:
   inclinaison suspendue (la vitesse n'est pas touchée) jusqu'à « Reprendre ». Suivi coupé ou parcours
   retiré en montée → retour à 0 %. Fin du parcours → 0 %. Refus 0x03 par le tapis (non supporté /
   paramètre) → plus d'essai jusqu'à la reconnexion.
+- **Vitesse réelle du T900D** (vidéo du 2026-12-29, 10 km/h affichés, personne dessus) : 56 tours de bande en 60,72 s, soit
+  1,084 s par tour. Vitesse = longueur de la boucle (m) × 3,3205 km/h. Bande d'origine : 2 950 × 510 mm (pièce Decathlon
+  8505702), donc **9,80 km/h réels pour 10 affichés (−2 %)**, à vide et à cette seule vitesse ; +0,03 km/h par cm de bande en
+  plus (bande tendue : un peu plus longue). Pas mesuré avec un coureur ; aucune correction dans le code.
 - **À VÉRIFIER** sur le T900D : inclinaison commandable, plage, pas, vitesse du plateau, écho 0x06.
 
 ### Profils par montre (`components/profiles`, 2026-12-17)

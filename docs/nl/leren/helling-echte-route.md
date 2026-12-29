@@ -1,6 +1,6 @@
 # De helling instellen en een echte route lopen op de loopband
 
-**Kort gezegd.** Een helling van **1 %** compenseert het gebrek aan wind, maar vooral als je snel loopt: bij de twee laagste snelheden van de studie was 0 % ook goed. Hoogtemeters bereken je makkelijk: 1 km aan 5 % is ongeveer **50 m** klimmen. Om een echte wedstrijd na te lopen, vertrek je van het GPX-bestand en zet je de hoogte om in hellingen.
+**Kort gezegd.** De regel van **1 %** is een richtlijn, geen wet: ze komt uit een kleine studie van 1996, en latere studies spreken elkaar tegen. Bij een rustig tempo is 0 % ook goed. Hoogtemeters bereken je makkelijk: 1 km aan 5 % is ongeveer **50 m** klimmen. Om een echte wedstrijd na te lopen, vertrek je van het GPX-bestand en zet je de hoogte om in hellingen.
 
 Door [Sébastien Batteur](https://github.com/SebastienBatteur) · Gepubliceerd op 2026-12-20 · https://trotalink.com/nl/leren/helling-echte-route.html
 
@@ -15,7 +15,18 @@ Deze regel komt uit een studie van 1996. Negen getrainde lopers liepen van 10,5 
 | 15 en 16,5 km/h | 1 tot 2 % |
 | 18 km/h | tussen 1 en 2 %, zonder duidelijk verschil |
 
-In de praktijk: loop bij een rustig tempo gerust vlak als je dat liever hebt. Voor een snelle sessie die op de weg moet lijken, stel je 1 % in. De studie gaat over negen getrainde mannen en inspanningen van 6 minuten: zie ze als een richtlijn.
+De studie gaat over negen getrainde mannen en inspanningen van 6 minuten. Sindsdien hebben anderen de loopband met buiten lopen vergeleken, zonder het eens te worden:
+
+| Studie | Vergelijking | Resultaat |
+|---|---|---|
+| 2015, 13 lopers | piste en loopband op 1 %, 16 km/h | loopband zwaarder: de piste vraagt ongeveer 9 % minder zuurstof |
+| 2019, overzicht van 34 studies | buiten en loopband op 0 % of 1 % | geen duidelijk verschil in zuurstof bij matige inspanning |
+| 2024, 14 lopers | piste en loopband, 14 km/h | loopband zwaarder |
+| 2026, 12 lopers | piste en loopband op 1 %, 8 tot 15 km/h | loopband lichter: de piste vraagt ongeveer 3,6 % meer zuurstof |
+
+Deze groepen zijn klein en vaak heel goed getraind. De loopband, de ondergrond, de wind en de loper veranderen het resultaat.
+
+In de praktijk: loop bij een rustig tempo gerust vlak als je dat liever hebt. Voor een snelle sessie die op de weg moet lijken, blijft 1 % een redelijke keuze, zonder garantie dat de inspanning dezelfde is. Volg je je hartslag, dan regelt die de inspanning al, met of zonder helling.
 
 ## De hoogtemeters berekenen
 
@@ -71,5 +82,9 @@ Binnen kent het horloge de helling niet. Sommige gebruiken een barometer, en die
 ## Bronnen
 
 - [Jones en Doust, 1996 (in het Engels): helling van 1 % en energieverbruik bij het lopen](https://pubmed.ncbi.nlm.nih.gov/8887211/)
+- [Miller et al., 2019 (in het Engels): overzicht van 34 studies, loopband en buiten](https://pubmed.ncbi.nlm.nih.gov/30847825/)
+- [Mooses et al., 2015 (in het Engels): lopen op de piste en op een loopband op 1 %](https://pmc.ncbi.nlm.nih.gov/articles/PMC4447762)
+- [Nole et al., 2024 (in het Engels): is een helling van 1 % nodig?](https://ciss-journal.org/article/view/10904)
+- [Shahidi et al., 2026 (in het Engels): energieverbruik op de piste en op een loopband op 1 %](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0355988)
 - [Decathlon (in het Frans): T900D-loopband, helling tot 10 %](https://support.decathlon.fr/t900d)
 - Profiel van de 20 km door Brussel en hellingtest: berekeningen en metingen van Trotalink, december 2026
